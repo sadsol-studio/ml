@@ -1,11 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
-import { emptyProgress, maxNoteLength, maxNotes, mergeProgress, type LessonNote, type Progress } from "./progress/data";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { emptyProgress, maxNoteLength, maxNotes, mergeProgress, type LessonNote, type Progress, type StudyPlan } from "./progress/data";
 import { openProgressStorage, type ProgressStorage } from "./progress/storage.client";
+import { syncAccount } from "./account/sync.client";
 
 export type Theme = "light" | "dark" | "system";
 
-export function useLearningState() {
-  const [saved, setSaved] = useState<Progress | null>(null);
+export function useLearningState(accountId: string | null = null) {
+  const [snapshot, setSnapshot] = useState<{ accountId: string | null; value: Progress } | null>(null);
+  const saved = snapshot?.accountId === accountId ? snapshot.value : null;
+  const syncTimer = useRef<number | undefined>(undefined);
   const [storageMode, setStorageMode] = useState<ProgressStorage["mode"] | null>(null);
   const [storageError, setStorageError] = useState(false);
   const [theme, setTheme] = useState<Theme>("system");
@@ -13,13 +16,13 @@ export function useLearningState() {
   useEffect(() => {
     let active = true;
     let unsubscribe: (() => void) | undefined;
-    void openProgressStorage().then(async (storage) => {
+    void openProgressStorage(accountId).then(async (storage) => {
       if (!active) return;
       const value = await storage.read();
       if (!active) return;
-      setSaved(value);
+      setSnapshot({ accountId, value });
       setStorageMode(storage.mode);
-      unsubscribe = storage.subscribe(setSaved);
+      unsubscribe = storage.subscribe((value) => setSnapshot({ accountId, value }));
     }).catch(() => {
       if (active) setStorageError(true);
     });
@@ -31,12 +34,29 @@ export function useLearningState() {
       active = false;
       unsubscribe?.();
     };
-  }, []);
+  }, [accountId]);
+
+  useEffect(() => {
+    if (accountId === null) return;
+    const refresh = () => { void syncAccount(accountId).catch(() => {}); };
+    refresh();
+    const interval = window.setInterval(() => { if (!document.hidden) refresh(); }, 12000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearTimeout(syncTimer.current);
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [accountId]);
 
   const update = useCallback(async (apply: (value: Progress) => Progress) => {
-    const storage = await openProgressStorage();
+    const storage = await openProgressStorage(accountId);
     await storage.update(apply);
-  }, []);
+    if (accountId !== null) {
+      window.clearTimeout(syncTimer.current);
+      syncTimer.current = window.setTimeout(() => { void syncAccount(accountId).catch(() => {}); }, 250);
+    }
+  }, [accountId]);
 
   const recordActivity = useCallback((apply: (value: Progress) => Progress) => {
     void update(apply).then(() => setStorageError(false), () => setStorageError(true));
@@ -94,8 +114,26 @@ export function useLearningState() {
   }
 
   async function exportProgress() {
-    const storage = await openProgressStorage();
+    const storage = await openProgressStorage(accountId);
     return storage.read();
+  }
+
+  function saveStudyPlan(plan: StudyPlan) {
+    return update((value) => ({ ...value, plan }));
+  }
+
+  function updatePython(updateFields: Partial<Progress["python"]>) {
+    return update((value) => ({ ...value, python: { ...value.python, ...updateFields } }));
+  }
+
+  async function synchronize() {
+    if (accountId) await syncAccount(accountId);
+  }
+
+  async function copyGuestData() {
+    const guest = await openProgressStorage();
+    await importProgress(await guest.read());
+    await synchronize();
   }
 
   function changeTheme(value: Theme) {
@@ -107,6 +145,7 @@ export function useLearningState() {
   }
 
   return {
+    accountId,
     progress: saved ?? emptyProgress,
     ready: saved !== null,
     storageMode,
@@ -121,6 +160,10 @@ export function useLearningState() {
     importProgress,
     clearProgress,
     exportProgress,
+    saveStudyPlan,
+    updatePython,
+    synchronize,
+    copyGuestData,
     changeTheme,
   };
 }

@@ -28,7 +28,7 @@ export function ThemeOptions({ state, ru, onSelect }: { state: LearningState; ru
   );
 }
 
-export function WorkspaceShell({ locale, context, state, children }: { locale: Locale; context: string; state: LearningState; children: ReactNode }) {
+export function WorkspaceShell({ locale, context, state, accountName, children }: { locale: Locale; context: string; state: LearningState; accountName?: string; children: ReactNode }) {
   const ru = locale === "ru";
   const base = `/${locale}`;
   const { pathname, search, hash } = useLocation();
@@ -57,7 +57,7 @@ export function WorkspaceShell({ locale, context, state, children }: { locale: L
         <div className="sidebar-bottom">
           <NavLink className="identity" to={`${base}/profile`} onClick={() => dialog.current?.close()}>
             <UserCircle size={30} weight="thin" aria-hidden="true" />
-            <span><strong>{ru ? "Гость" : "Guest learner"}</strong><small>{ru ? "Мой профиль" : "My profile"}</small></span>
+            <span><strong>{accountName || (ru ? "Гость" : "Guest learner")}</strong><small>{ru ? "Мой профиль" : "My profile"}</small></span>
           </NavLink>
         </div>
       </>

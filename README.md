@@ -12,7 +12,7 @@ Start with a single lesson or work through a structured path. Courses are design
 
 **Linear Regression** introduces the basic questions behind supervised learning. What can a model learn from a dataset? How do you measure its mistakes? How can you tell whether it works on new data?
 
-The course works through those questions with a straight-line model, short practice questions, and a project that compares a fitted model with a simple baseline.
+The course works through those questions with a straight-line model, short practice questions, a Python exercise with automatic checks, and a project that compares a fitted model with a simple baseline.
 
 ## Where it’s going
 

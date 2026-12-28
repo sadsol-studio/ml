@@ -1,15 +1,19 @@
 import Dexie, { liveQuery, type Table } from "dexie";
+import { reconcileProgress } from "./reconcile";
 import { emptyProgress, mergeProgress, progressSchema, readLegacyProgress, type Progress } from "./data";
 
 const legacyKey = "sadsol.ml.progress.v1";
 const fallbackKey = "sadsol.ml.progress.v2";
-type Record = { key: "guest"; progress: Progress };
+type Record = { key: string; progress: Progress; synced?: Progress; revision?: number };
+type SyncState = { progress: Progress; synced: Progress; revision: number };
 type Update = (previous: Progress) => Progress;
 export type ProgressStorage = {
   mode: "indexeddb" | "localstorage" | "memory";
   read: () => Promise<Progress>;
   update: (apply: Update) => Promise<Progress>;
   subscribe: (listener: (value: Progress) => void) => () => void;
+  snapshot?: () => Promise<SyncState>;
+  acknowledge?: (expected: SyncState, remote: Progress, revision: number) => Promise<void>;
 };
 
 class LearningDatabase extends Dexie {
@@ -22,6 +26,7 @@ class LearningDatabase extends Dexie {
 }
 
 let storage: Promise<ProgressStorage> | undefined;
+const accountStorage = new Map<string, Promise<ProgressStorage>>();
 
 function readLocal(key: string) {
   try {
@@ -46,18 +51,27 @@ function fallbackProgress(): Progress | undefined {
   }
 }
 
-async function openIndexedDB(): Promise<ProgressStorage> {
+async function openIndexedDB(key: string): Promise<ProgressStorage> {
   const database = new LearningDatabase();
-  const legacy = readLocal(legacyKey);
-  const fallback = fallbackProgress();
-  const read = async () => (await database.records.get("guest"))?.progress ?? emptyProgress;
+  const legacy = key === "guest" ? readLocal(legacyKey) : null;
+  const fallback = key === "guest" ? fallbackProgress() : undefined;
+  const snapshot = async (): Promise<SyncState> => {
+    const record = await database.records.get(key);
+    return {
+      progress: record ? progressSchema.parse(record.progress) : emptyProgress,
+      synced: record?.synced ? progressSchema.parse(record.synced) : emptyProgress,
+      revision: record?.revision ?? 0,
+    };
+  };
+  const read = async () => (await snapshot()).progress;
 
   const update: ProgressStorage["update"] = (apply) => database.transaction("rw", database.records, async () => {
-    const previous = await read();
+    const record = await snapshot();
+    const previous = record.progress;
     const next = apply(previous);
     if (next !== previous) {
       const progress = progressSchema.parse(next);
-      await database.records.put({ key: "guest", progress });
+      await database.records.put({ key, progress, synced: record.synced, revision: record.revision });
       return progress;
     }
     return previous;
@@ -79,6 +93,15 @@ async function openIndexedDB(): Promise<ProgressStorage> {
     mode: "indexeddb",
     read,
     update,
+    snapshot,
+    async acknowledge(expected, remote, revision) {
+      await database.transaction("rw", database.records, async () => {
+        const current = await snapshot();
+        if (current.revision !== expected.revision) return;
+        const progress = reconcileProgress(expected.progress, current.progress, remote);
+        await database.records.put({ key, progress, synced: remote, revision });
+      });
+    },
     subscribe(listener) {
       const subscription = liveQuery(read).subscribe({ next: listener, error: () => {} });
       return () => subscription.unsubscribe();
@@ -122,7 +145,17 @@ function openFallback(): ProgressStorage {
   };
 }
 
-export function openProgressStorage() {
-  storage ??= openIndexedDB().catch(openFallback);
-  return storage;
+export function openProgressStorage(accountId: string | null = null) {
+  if (accountId === null) {
+    storage ??= openIndexedDB("guest").catch(openFallback);
+    return storage;
+  }
+  const existing = accountStorage.get(accountId);
+  if (existing) return existing;
+  const opened = openIndexedDB(`account:${accountId}`).catch((error: unknown) => {
+    accountStorage.delete(accountId);
+    throw error;
+  });
+  accountStorage.set(accountId, opened);
+  return opened;
 }

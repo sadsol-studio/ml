@@ -12,10 +12,27 @@ const note = z.strictObject({
   text: z.string().trim().min(1).max(maxNoteLength),
 });
 
+export const goalSchema = z.enum(["foundations", "evaluation", "implementation"]);
+export const planSchema = z.strictObject({
+  goal: goalSchema,
+  diagnostic: z.tuple([z.boolean(), z.boolean(), z.boolean()]),
+});
+export type StudyPlan = z.infer<typeof planSchema>;
+
+const pythonSchema = z.strictObject({
+  draft: z.string().max(16000).nullable(),
+  revealed: z.boolean(),
+  assisted: z.boolean(),
+  independent: z.boolean(),
+});
+const emptyPython = { draft: null, revealed: false, assisted: false, independent: false };
+
 export const progressSchema = z.strictObject({
   completed: z.array(lessonId).max(2000),
   passed: z.array(lessonId).max(2000),
   lastLesson: lessonId.nullable(),
+  plan: planSchema.nullable().default(null),
+  python: pythonSchema.default(emptyPython),
   notes: z.array(note).max(maxNotes).refine(
     (notes) => new Set(notes.map(({ id }) => id)).size === notes.length,
   ),
@@ -31,7 +48,7 @@ export type Progress = z.infer<typeof progressSchema>;
 export type LessonNote = z.infer<typeof note>;
 export type ProgressBackup = z.infer<typeof backupSchema>;
 
-export const emptyProgress: Progress = { completed: [], passed: [], lastLesson: null, notes: [] };
+export const emptyProgress: Progress = { completed: [], passed: [], lastLesson: null, notes: [], plan: null, python: emptyPython };
 
 function legacyIds(value: unknown) {
   if (!Array.isArray(value)) return [];
@@ -44,6 +61,7 @@ export function readLegacyProgress(raw: string | null): Progress {
     if (!record || !Array.isArray(record.completed) || !Array.isArray(record.passed)) return emptyProgress;
     const lastLesson = lessonId.safeParse(record.lastLesson);
     return {
+      ...emptyProgress,
       completed: legacyIds(record.completed),
       passed: legacyIds(record.passed),
       lastLesson: lastLesson.success ? lastLesson.data : null,
@@ -73,6 +91,13 @@ export function mergeProgress(current: Progress, incoming: Progress): Progress {
     completed: [...new Set([...current.completed, ...incoming.completed])],
     passed: [...new Set([...current.passed, ...incoming.passed])],
     lastLesson: current.lastLesson ?? incoming.lastLesson,
+    plan: current.plan ?? incoming.plan,
+    python: {
+      draft: current.python.draft ?? incoming.python.draft,
+      independent: current.python.independent || incoming.python.independent,
+      assisted: current.python.assisted || incoming.python.assisted,
+      revealed: current.python.revealed || incoming.python.revealed,
+    },
     notes,
   });
 }

@@ -5,6 +5,15 @@ import "./styles.css";
 
 const initializeTheme = `try {const value = localStorage.getItem("sadsol.ml.theme"); if (value === "dark" || value === "light") document.documentElement.dataset.theme = value;} catch {}`;
 
+export function headers() {
+  return {
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  };
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   const locale = useLocation().pathname.split("/")[1] === "ru" ? "ru" : "en";
   return (
