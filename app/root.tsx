@@ -22,6 +22,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
+        <link rel="icon" type="image/svg+xml" href="/ml-mark.svg" />
         <link rel="manifest" href="/site.webmanifest" />
         <meta name="theme-color" content="#181818" />
         <Links />
