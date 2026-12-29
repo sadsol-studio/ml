@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { emptyProgress, maxNoteLength, maxNotes, mergeProgress, type LessonNote, type Progress, type StudyPlan } from "./progress/data";
+import { emptyProgress, addHistory, trimStudyDays, exerciseProgress, legacyExerciseId, maxNoteLength, maxNotes, mergeProgress, type CareerGoal, type ReadinessAssessment, type ProjectSubmission, type ExerciseProgress, type LessonNote, type Progress, type StudyPlan } from "./progress/data";
 import { openProgressStorage, type ProgressStorage } from "./progress/storage.client";
 import { syncAccount } from "./account/sync.client";
 
@@ -40,12 +40,14 @@ export function useLearningState(accountId: string | null = null) {
     if (accountId === null) return;
     const refresh = () => { void syncAccount(accountId).catch(() => {}); };
     refresh();
-    const interval = window.setInterval(() => { if (!document.hidden) refresh(); }, 12000);
+    const interval = window.setInterval(() => { if (!document.hidden) refresh(); }, 60000);
     window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
     return () => {
       window.clearTimeout(syncTimer.current);
       window.clearInterval(interval);
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
     };
   }, [accountId]);
 
@@ -54,7 +56,7 @@ export function useLearningState(accountId: string | null = null) {
     await storage.update(apply);
     if (accountId !== null) {
       window.clearTimeout(syncTimer.current);
-      syncTimer.current = window.setTimeout(() => { void syncAccount(accountId).catch(() => {}); }, 250);
+      syncTimer.current = window.setTimeout(() => { void syncAccount(accountId).catch(() => {}); }, 1500);
     }
   }, [accountId]);
 
@@ -66,11 +68,12 @@ export function useLearningState(accountId: string | null = null) {
     recordActivity((value) => {
       const marked = value.completed.includes(id);
       if (marked === completed) return value;
-      return {
+      const next = {
         ...value,
         completed: completed ? [...value.completed, id] : value.completed.filter((item) => item !== id),
         lastLesson: id,
       };
+      return completed ? addHistory(next, "lesson", id) : next;
     });
   }
 
@@ -79,7 +82,7 @@ export function useLearningState(accountId: string | null = null) {
   }, [recordActivity]);
 
   function passQuiz(id: string) {
-    recordActivity((value) => value.passed.includes(id) ? value : { ...value, passed: [...value.passed, id] });
+    recordActivity((value) => value.passed.includes(id) ? value : addHistory({ ...value, passed: [...value.passed, id] }, "quiz", id));
   }
 
   function addNote(lessonId: string, value: string) {
@@ -122,8 +125,45 @@ export function useLearningState(accountId: string | null = null) {
     return update((value) => ({ ...value, plan }));
   }
 
-  function updatePython(updateFields: Partial<Progress["python"]>) {
-    return update((value) => ({ ...value, python: { ...value.python, ...updateFields } }));
+  function saveCareerGoal(careerGoal: CareerGoal | null) {
+    return update((value) => ({ ...value, careerGoal, readiness: value.readiness?.goal === careerGoal?.id ? value.readiness : null }));
+  }
+
+  function saveOnboarding(careerGoal: CareerGoal, readiness: ReadinessAssessment, weeklyMinutes: number) {
+    if (careerGoal.id !== readiness.goal) throw new Error("Mismatched career assessment");
+    if (!Number.isInteger(weeklyMinutes) || weeklyMinutes<5 || weeklyMinutes>10080) throw new Error("Invalid study schedule");
+    return update((value) => ({ ...value, careerGoal, readiness, weeklyMinutes }));
+  }
+
+  function saveProjectSubmission(id: string, submission: Omit<ProjectSubmission,"updatedAt">) {
+    return update((value) => ({ ...value, submissions:{...value.submissions,[id]:{...submission,updatedAt:new Date().toISOString()}} }));
+  }
+
+  function saveReadiness(readiness: ReadinessAssessment) {
+    return update((value) => ({ ...value, readiness }));
+  }
+
+  function saveWeeklyMinutes(weeklyMinutes: number | null) {
+    return update((value) => ({ ...value, weeklyMinutes }));
+  }
+
+  const recordStudyTime = useCallback((day: string, seconds: number) => {
+    if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 60) return;
+    recordActivity((value) => ({
+      ...value, studyDays: trimStudyDays({ ...value.studyDays, [day]: Math.min(86400, (value.studyDays[day] ?? 0) + Math.floor(seconds)) }),
+    }));
+  }, [recordActivity]);
+
+  function updateExercise(id: string, updateFields: Partial<ExerciseProgress>) {
+    return update((value) => {
+      const previous = exerciseProgress(value, id);
+      const next = { ...previous, ...updateFields };
+      const updated = id === legacyExerciseId
+        ? { ...value, python: next }
+        : { ...value, exercises: { ...value.exercises, [id]: next } };
+      return next.independent && !previous.independent ? addHistory(updated, "practice", id)
+        : next.assisted && !previous.assisted ? addHistory(updated, "assisted", id) : updated;
+    });
   }
 
   async function synchronize() {
@@ -161,7 +201,13 @@ export function useLearningState(accountId: string | null = null) {
     clearProgress,
     exportProgress,
     saveStudyPlan,
-    updatePython,
+    saveCareerGoal,
+    saveOnboarding,
+    saveReadiness,
+    saveProjectSubmission,
+    saveWeeklyMinutes,
+    recordStudyTime,
+    updateExercise,
     synchronize,
     copyGuestData,
     changeTheme,

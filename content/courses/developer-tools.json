@@ -1,0 +1,1730 @@
+{
+  "id": "developer-tools",
+  "direction": "programming",
+  "requires": [
+    "python-foundations"
+  ],
+  "module": "developer-tools-workflow",
+  "modules": [
+    {
+      "id": "developer-tools-workflow",
+      "title": {
+        "en": "Shell and version control",
+        "ru": "Оболочка и контроль версий"
+      },
+      "lessons": [
+        "developer-tools-shell",
+        "developer-tools-pipeline",
+        "developer-tools-git"
+      ]
+    },
+    {
+      "id": "developer-tools-reproducibility",
+      "title": {
+        "en": "Reproducible environments",
+        "ru": "Воспроизводимые окружения"
+      },
+      "lessons": [
+        "developer-tools-venv",
+        "developer-tools-notebooks",
+        "developer-tools-testing",
+        "developer-tools-containers"
+      ]
+    }
+  ],
+  "release": "0.1.0",
+  "title": {
+    "en": "Developer tools and reproducible workflows",
+    "ru": "Инструменты разработчика и воспроизводимость"
+  },
+  "track": {
+    "en": "Programming",
+    "ru": "Программирование"
+  },
+  "summary": {
+    "en": "Work with Linux, Git, isolated environments, notebooks and containers.",
+    "ru": "Работайте с Linux, Git, изолированными окружениями, ноутбуками и контейнерами."
+  },
+  "observations": [],
+  "sources": [
+    {
+      "id": "developer-tools-mit",
+      "title": {
+        "en": "The Missing Semester: lectures",
+        "ru": "The Missing Semester: лекции"
+      },
+      "author": "MIT CSAIL",
+      "href": "https://missing.csail.mit.edu/",
+      "usage": "reference"
+    },
+    {
+      "id": "developer-tools-git",
+      "title": {
+        "en": "Pro Git",
+        "ru": "Pro Git"
+      },
+      "author": "Scott Chacon and Ben Straub",
+      "href": "https://git-scm.com/book/en/v2",
+      "usage": "reference"
+    },
+    {
+      "id": "developer-tools-venv",
+      "title": {
+        "en": "venv documentation",
+        "ru": "Документация venv"
+      },
+      "author": "Python Software Foundation",
+      "href": "https://docs.python.org/3/library/venv.html",
+      "usage": "reference"
+    },
+    {
+      "id": "developer-tools-jupyter",
+      "title": {
+        "en": "Jupyter documentation",
+        "ru": "Документация Jupyter"
+      },
+      "author": "Project Jupyter",
+      "href": "https://docs.jupyter.org/en/latest/",
+      "usage": "reference"
+    },
+    {
+      "id": "developer-tools-docker",
+      "title": {
+        "en": "Docker learning resources",
+        "ru": "Учебные материалы Docker"
+      },
+      "author": "Docker",
+      "href": "https://docs.docker.com/get-started/",
+      "usage": "reference"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "developer-tools-shell",
+      "minutes": 75,
+      "title": {
+        "en": "Shell and paths",
+        "ru": "Терминал и пути"
+      },
+      "summary": {
+        "en": "The shell starts programs in a current working directory",
+        "ru": "Оболочка запускает программы из текущего рабочего каталога"
+      },
+      "prerequisites": [],
+      "blocks": [
+        {
+          "id": "developer-tools-shell-section-1",
+          "type": "theory",
+          "heading": {
+            "en": "1. Terminal, shell and prompt",
+            "ru": "1. Терминал, оболочка и приглашение"
+          },
+          "text": {
+            "en": "The terminal is a text interface, the shell is a program that reads and interprets commands, and the prompt marks where input starts. In the simulator enter the command without its prompt and press Enter; program output appears beneath it. The simulator is intentionally not a real operating system and uses a small virtual filesystem. In a real Linux terminal a command executes with your user privileges, so understand a command before running it. This lesson teaches ordinary file navigation, not administration.",
+            "ru": "Терминал — текстовый интерфейс, оболочка — программа, читающая и интерпретирующая команды, приглашение показывает место ввода. В симуляторе вводите команду без приглашения и нажимайте Enter; вывод появляется ниже. Симулятор намеренно не настоящая ОС и использует небольшую виртуальную файловую систему. В реальном Linux команды выполняются с правами пользователя, поэтому понимайте их до запуска. Урок обучает обычной навигации, а не администрированию."
+          }
+        },
+        {
+          "id": "developer-tools-shell-section-2",
+          "type": "theory",
+          "heading": {
+            "en": "2. Directories, paths and command arguments",
+            "ru": "2. Каталоги, пути и аргументы команд"
+          },
+          "text": {
+            "en": "A directory groups files and other directories. pwd prints your current working directory; ls lists contents; cd changes the working directory. A path beginning with / is absolute; a path without / at the beginning is relative to the working directory. The special . means current directory and .. its parent. mkdir creates directories; -p permits creating missing parents. Arguments follow the command name; names with spaces must be quoted so the shell treats them as one argument. A file path points to data, not necessarily an executable command.",
+            "ru": "Каталог объединяет файлы и другие каталоги. pwd печатает текущий рабочий каталог; ls перечисляет содержимое; cd меняет рабочий каталог. Путь от / абсолютный, без / в начале — относительно рабочего каталога. . означает текущий каталог, .. — родительский. mkdir создаёт каталоги; -p разрешает создать пропущенные родительские. Аргументы следуют за именем команды; имена с пробелами берите в кавычки, чтобы оболочка считала их одним аргументом. Путь файла указывает на данные, не обязательно на исполняемую команду."
+          }
+        },
+        {
+          "id": "developer-tools-shell-section-3",
+          "type": "theory",
+          "heading": {
+            "en": "3. Write and inspect a small file",
+            "ru": "3. Запишите и проверьте небольшой файл"
+          },
+          "text": {
+            "en": "printf formats output; the sequence backslash-n represents a newline. The > operator redirects the output into a named file, replacing its previous content or creating the file if absent. cat reads a text file and prints its contents; ls confirms that the file exists. In a real terminal redirection can overwrite important files, so practice only in an isolated folder. A No such directory message often means a path or current directory is wrong. In an ML project, an agreed folder layout makes paths to datasets, scripts and results predictable.",
+            "ru": "printf формирует вывод; последовательность обратная косая черта и n означает перевод строки. Оператор > перенаправляет вывод в названный файл, заменяя прежнее содержимое или создавая отсутствующий файл. cat читает текстовый файл и выводит его содержимое; ls подтверждает существование файла. В настоящем терминале перенаправление может перезаписать важные файлы, поэтому практикуйтесь в изолированной папке. No such directory часто означает неверный путь или рабочий каталог. В ML согласованная структура папок делает пути к данным, скриптам и результатам предсказуемыми."
+          }
+        },
+        {
+          "id": "developer-tools-shell-example",
+          "type": "markdown",
+          "text": {
+            "en": "Try ordinary shell commands in the virtual terminal below. The prompt shows the working directory; relative paths are interpreted from there. This small example illustrates directory creation, navigation and file contents, not the solution to the workshop.\n\n```bash\npwd\nmkdir -p examples/data\ncd examples\nls\nprintf \"demo\\n\" > note.txt\ncat note.txt\ncd ..\n```\n\nHere `pwd` reports the location, `ls` lists entries, and `>` writes the text into a virtual file. The simulator implements an explicitly limited subset of shell behavior. On your own machine, use a dedicated practice folder.",
+            "ru": "Попробуйте обычные команды оболочки в учебном терминале ниже. Приглашение показывает рабочий каталог; относительные пути отсчитываются от него. Это пример создания каталога, навигации и содержимого файла, а не готовое решение практикума.\n\n```bash\npwd\nmkdir -p examples/data\ncd examples\nls\nprintf \"demo\\n\" > note.txt\ncat note.txt\ncd ..\n```\n\n`pwd` покажет положение, `ls` — содержимое, `>` запишет текст в виртуальный файл. Симулятор поддерживает ограниченное подмножество Bash. На своём компьютере выполняйте учебные команды в отдельной папке."
+          }
+        },
+        {
+          "id": "developer-tools-shell-walkthrough",
+          "type": "markdown",
+          "text": {
+            "en": "### First local action\nA terminal is an application for typed commands. On Linux, open your terminal from the application menu; you should see a prompt. Type only the command, not the prompt. Press Enter. `pwd` prints the current directory; `mkdir -p ml-lab` makes a folder; `cd ml-lab` enters it; `ls -la` lists it. If you see Permission denied, choose a folder you own, never use administrator privileges just to learn. The browser example uses PurePosixPath without opening or creating files; this is intentionally separate from the local lab.\nTry writing a path with spaces in quotes, then identify its base and file name. In a real ML project that prevents incorrect paths when importing datasets.",
+            "ru": "### Первое локальное действие\nТерминал — приложение для текстовых команд. В Linux откройте терминал через меню приложений; появится приглашение. Вводите только команду, не само приглашение. Нажмите Enter. `pwd` печатает текущий каталог, `mkdir -p ml-lab` создаёт папку, `cd ml-lab` входит в неё, `ls -la` перечисляет содержимое. При Permission denied выберите папку, которой владеете; не используйте права администратора только для обучения. Браузерный пример использует PurePosixPath без создания файлов; это отдельная практика.\nПопробуйте путь с пробелом в кавычках, определите базу и имя файла. В ML это защищает от неверных путей при импорте датасетов."
+          }
+        },
+        {
+          "id": "developer-tools-shell-lab",
+          "type": "markdown",
+          "text": {
+            "en": "Local terminal only: create an isolated directory and list it.\n\n```bash\nmkdir -p ml-lab\ncd ml-lab\npwd\nls -la\n```",
+            "ru": "В локальном терминале: создайте отдельный каталог и выведите его содержимое.\n\n```bash\nmkdir -p ml-lab\ncd ml-lab\npwd\nls -la\n```"
+          }
+        },
+        {
+          "id": "developer-tools-shell-study-plan",
+          "type": "markdown",
+          "text": {
+            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Complete the simulator checklist rather than a Python substitute: inspect pwd, create ml-lab, enter it, write README.txt containing study, then verify with ls and cat. Independent extension: create a sibling folder named reports and write notes.txt containing ready; verify contents, then return to ml-lab. Explain the absolute and relative paths. The older Python practice is only a path-model analogy. The external video is optional and not counted.",
+            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Выполните чеклист симулятора, не заменяя его Python: pwd, создайте ml-lab, войдите, запишите README.txt со study, проверьте ls и cat. Самостоятельно создайте соседний reports и notes.txt со строкой ready; проверьте содержимое и вернитесь в ml-lab. Объясните абсолютный и относительный пути. Старое Python-задание — лишь аналогия модели путей. Внешнее видео дополнительно и не входит в расчёт."
+          }
+        },
+        {
+          "id": "developer-tools-shell-video-practice-guide",
+          "type": "markdown",
+          "text": {
+            "en": "**Video guide and practice:** In Course Overview and the Shell, practice pwd, ls, cd and basic path arguments in the on-platform virtual terminal; no real operating-system commands are required. Verify your README file contents. The video supplements the written lesson; do not skip the worked example, primary exercise and independent task. If it shows local software, you can follow the corresponding browser exercise instead. Long videos do not have to be watched in full.",
+            "ru": "**Как смотреть видео и практиковаться:** В Course Overview and the Shell попрактикуйте pwd, ls, cd и аргументы путей в виртуальном терминале платформы; команды настоящей ОС не нужны. Проверьте содержимое README. Видео дополняет письменный урок; не пропускайте разобранный пример, основное задание и самостоятельное задание. Если автор работает локально, можно выполнить соответствующую браузерную практику. Длинные видео необязательно смотреть целиком."
+          }
+        },
+        {
+          "id": "developer-tools-shell-worked-bridge",
+          "type": "markdown",
+          "text": {
+            "ru": "### Разберём на конкретных данных\n\nВ виртуальном терминале различайте абсолютный путь /home/student/demo.txt и относительный demo.txt: второй ищется в текущем каталоге. После mkdir папка ещё не стала рабочей — нужен cd. Перед перенаправлением вывода проверьте pwd. В примере создайте отдельный каталог notes, войдите в него и запишите одну строку. Проверьте её cat и вернитесь `cd ..` (две точки, не три).",
+            "en": "### Trace a concrete example\n\nIn the virtual terminal distinguish an absolute path /home/student/demo.txt from relative demo.txt, which is resolved in the working directory. mkdir does not change directory; use cd. Check pwd before redirecting output. For extra practice create a separate notes directory, enter it, write one line, verify with cat and return with cd .. (two dots)."
+          }
+        },
+        {
+          "id": "university-lecture",
+          "type": "youtube-lecture",
+          "videoId": "Z56Jmr9Z34Q",
+          "title": {
+            "en": "The Missing Semester: Course Overview and the Shell",
+            "ru": "Missing Semester: обзор курса и командная оболочка"
+          },
+          "author": "MIT CSAIL / The Missing Semester",
+          "language": "en",
+          "source": "https://missing.csail.mit.edu/2020/course-shell/"
+        }
+      ],
+      "exercise": {
+        "id": "developer-tools-shell-exercise",
+        "title": {
+          "en": "Practice: Shell and paths",
+          "ru": "Практика: Терминал и пути"
+        },
+        "description": {
+          "en": "Join two path parts without touching the disk. Work in stages: identify the input and desired output; implement one example by hand; preserve the supplied names and input contract; write the code and run all tests, including the boundary example. Example acceptance check: join_path(\"/tmp/lab\", \"data.csv\")==\"/tmp/lab/data.csv\".\n\n**Inputs and return value.** base is a simple absolute POSIX path and name is the appended component (even with a leading / it is treated as relative by this contract). Remove extra slashes at the join only; . and .. are outside the inputs. Return a string.",
+          "ru": "Соедините две части пути без доступа к диску. Сначала вычислите результат примера вручную. Затем дополните шаблон, не меняя имя функции и её параметры. Запустите проверки, в том числе для граничных значений. Пример вызова и ожидаемого результата: join_path(\"/tmp/lab\", \"data.csv\")==\"/tmp/lab/data.csv\".\n\n**Входные данные и результат.** base — абсолютный простой POSIX-путь, name — добавляемая часть (даже при ведущем / по условию это относительная часть). Удалите лишние косые черты только на стыке; не разрешайте . и .., они не входят в входные данные. Верните строку."
+        },
+        "starter": "def join_path(base, name):\n    pass",
+        "hint": {
+          "en": "Strip only unnecessary separators at the boundary.",
+          "ru": "Уберите лишние разделители только на стыке."
+        },
+        "explanation": {
+          "en": "Strip only unnecessary separators at the boundary.",
+          "ru": "Уберите лишние разделители только на стыке."
+        },
+        "solution": "def join_path(base, name):\n    return base.rstrip(\"/\") + \"/\" + name.lstrip(\"/\")",
+        "checks": [
+          {
+            "label": {
+              "en": "Case 1",
+              "ru": "Случай 1"
+            },
+            "expression": "join_path(\"/tmp/lab\", \"data.csv\")==\"/tmp/lab/data.csv\""
+          },
+          {
+            "label": {
+              "en": "Case 2",
+              "ru": "Случай 2"
+            },
+            "expression": "join_path(\"/tmp/\", \"/train.py\")==\"/tmp/train.py\""
+          },
+          {
+            "label": {
+              "en": "Additional independent case",
+              "ru": "Дополнительный независимый случай"
+            },
+            "expression": "join_path(\"/\",\"a\")==\"/a\""
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "en": "What resolves a relative path?",
+          "ru": "От чего отсчитывается относительный путь?"
+        },
+        "choices": [
+          {
+            "en": "Always the root",
+            "ru": "Всегда корень"
+          },
+          {
+            "en": "Current directory",
+            "ru": "Текущий каталог"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "en": "Relative paths depend on the working directory.",
+          "ru": "Относительные пути зависят от текущего каталога."
+        }
+      },
+      "transfer": {
+        "id": "developer-tools-shell-transfer",
+        "title": {
+          "en": "Normalize a path representation",
+          "ru": "Нормализуйте представление пути"
+        },
+        "description": {
+          "en": "Model a path in Python only after practicing the real terminal tasks. Join base and two folder parts with slash separators, preserving the leading slash. Example: /home plus ml and notes -> /home/ml/notes. Inputs are simple POSIX path fragments. Steps: read the input contract, manually calculate one expected case, write the implementation without copying the main task, then run all checks. Example acceptance condition: path3(\"/home\",\"ml\",\"notes\")==\"/home/ml/notes\".",
+          "ru": "Смоделируйте путь в Python только после практики терминала. Соедините base и две части папок через косые черты, сохранив ведущую. Пример: /home, ml, notes → /home/ml/notes. Входы — простые части POSIX-пути. Сначала вычислите результат примера вручную. Используйте указанные параметры и решите задачу самостоятельно, затем запустите проверки. Пример вызова и ожидаемого результата: path3(\"/home\",\"ml\",\"notes\")==\"/home/ml/notes\"."
+        },
+        "starter": "def path3(base,a,b):\n    pass",
+        "solution": "def path3(base,a,b):\n    return base.rstrip(\"/\")+\"/\"+a.strip(\"/\")+\"/\"+b.strip(\"/\")",
+        "hint": {
+          "en": "Trim separators at joins; this does not touch any actual filesystem.",
+          "ru": "Уберите разделители на стыках; реальные файлы не затрагиваются."
+        },
+        "explanation": {
+          "en": "Trim separators at joins; this does not touch any actual filesystem. Validate the algorithm against both the ordinary case and the supplied boundary/empty case before using larger inputs.",
+          "ru": "Уберите разделители на стыках; реальные файлы не затрагиваются. Сверьте алгоритм с обычным и заданным граничным или пустым случаем до обработки больших входов."
+        },
+        "checks": [
+          {
+            "label": {
+              "en": "Case 1",
+              "ru": "Случай 1"
+            },
+            "expression": "path3(\"/home\",\"ml\",\"notes\")==\"/home/ml/notes\""
+          },
+          {
+            "label": {
+              "en": "Case 2",
+              "ru": "Случай 2"
+            },
+            "expression": "path3(\"/tmp/\",\"/x/\",\"/y\")==\"/tmp/x/y\""
+          },
+          {
+            "label": {
+              "en": "Case 3",
+              "ru": "Случай 3"
+            },
+            "expression": "path3(\"/\",\"a\",\"b\")==\"/a/b\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "developer-tools-pipeline",
+      "minutes": 75,
+      "title": {
+        "en": "Pipes and text streams",
+        "ru": "Конвейеры и текстовые потоки"
+      },
+      "summary": {
+        "en": "A pipeline feeds one process output into the next process input",
+        "ru": "Конвейер передаёт вывод одной программы на вход другой"
+      },
+      "prerequisites": [
+        "developer-tools-shell"
+      ],
+      "blocks": [
+        {
+          "id": "developer-tools-pipeline-section-1",
+          "type": "theory",
+          "heading": {
+            "en": "1. Streams and text records",
+            "ru": "1. Потоки и текстовые записи"
+          },
+          "text": {
+            "en": "Many tiny command-line tools process lines of text. Standard output is the stream of normal results and standard error is the separate stream of diagnostics. A pipeline connects the standard output of one command to the standard input of the next; it does not move or duplicate the original file by itself. This makes it possible to combine simple operations instead of writing one large script. Distinguish printing to the screen, passing a stream and creating a new output file.",
+            "ru": "Многие небольшие утилиты обрабатывают текст построчно. Стандартный вывод — поток обычных результатов, стандартный поток ошибок — отдельная диагностика. Конвейер передаёт стандартный вывод одной команды на стандартный ввод следующей; сам по себе он не переносит и не дублирует исходный файл. Так простые операции комбинируются вместо одного большого скрипта. Различайте вывод на экран, передачу потока и создание выходного файла."
+          }
+        },
+        {
+          "id": "developer-tools-pipeline-section-2",
+          "type": "theory",
+          "heading": {
+            "en": "2. Filter lines with grep",
+            "ru": "2. Фильтруйте строки с grep"
+          },
+          "text": {
+            "en": "grep retains lines matching a pattern. In the teaching simulator, a leading ^ means the match begins at the first character; grep \"^ok \" sample.log retains records starting with ok followed by a space. Quotation marks protect spaces inside the argument. The option -F is for literal text matching. This restricted simulator does not implement general regular expressions, substitutions, or extensions of real shells. Read the sample first with cat so you know what the filter should preserve.",
+            "ru": "grep оставляет строки, удовлетворяющие шаблону. В симуляторе ^ в начале означает совпадение с первого символа; grep \"^ok \" sample.log оставляет записи, начинающиеся с ok и пробела. Кавычки защищают пробелы в аргументе. Опция -F предназначена для буквального поиска текста. Ограниченный симулятор не реализует произвольные регулярные выражения, подстановки и расширения настоящих оболочек. Сначала прочитайте данные cat, чтобы понимать ожидаемый результат фильтрации."
+          }
+        },
+        {
+          "id": "developer-tools-pipeline-section-3",
+          "type": "theory",
+          "heading": {
+            "en": "3. Pipe, count and redirect",
+            "ru": "3. Конвейер, подсчёт и перенаправление"
+          },
+          "text": {
+            "en": "The pipe character | feeds one output stream into the next command. wc -l counts newline characters in its input; for ordinary text with a newline at each record this is the line count. First run grep alone, then append | wc -l and predict the count. Finally > count.txt stores the count rather than prints it. In the supplied log there are five records, three beginning with ok; the expected count is 3. Inspect the intermediate file to verify the selection before comparing a number. Never overwrite the original log when generating a filtered view.",
+            "ru": "Символ | передаёт один поток вывода следующей команде. wc -l считает переводы строк во входе; для текста с переводом строки в каждой записи это количество строк. Сначала выполните grep отдельно, затем добавьте | wc -l и предскажите число. Наконец > count.txt сохраняет результат вместо печати. В данном журнале пять записей, три начинаются с ok; ожидается 3. Изучите промежуточный файл до проверки числа. Не перезаписывайте исходный журнал при создании фильтра."
+          }
+        },
+        {
+          "id": "developer-tools-pipeline-example",
+          "type": "markdown",
+          "text": {
+            "en": "A stream travels from one command to the next. In a toy file with lines `ready first`, `pending second`, `ready third`, the following commands separate and count the ready rows.\n\n```bash\nprintf \"ready first\\npending second\\nready third\\n\" > demo.log\ngrep \"^ready \" demo.log\ngrep \"^ready \" demo.log | wc -l\n```\n\nThe count is 2. Redirection writes a file; a pipe connects the previous output to the next input.",
+            "ru": "Поток передаётся от одной команды к следующей. В учебном файле со строками `ready first`, `pending second`, `ready third` команды выделяют и подсчитывают готовые строки.\n\n```bash\nprintf \"ready first\\npending second\\nready third\\n\" > demo.log\ngrep \"^ready \" demo.log\ngrep \"^ready \" demo.log | wc -l\n```\n\nРезультат — 2. Перенаправление записывает файл, конвейер соединяет вывод предыдущего процесса со входом следующего."
+          }
+        },
+        {
+          "id": "developer-tools-pipeline-walkthrough",
+          "type": "markdown",
+          "text": {
+            "en": "### Trace the pipeline\nThe toy list has two lines beginning with ok, so startswith returns True, False, True; Python sums True as 1. In the shell lab, printf writes three lines, grep retains the two matching ones, wc -l counts them. Run grep alone before the full pipeline. A common mistake is redirecting output with > to a file you did not intend to overwrite. Keep practice files disposable. A log pipeline can summarize completed and failed data jobs, which is useful before scheduling training.",
+            "ru": "### Проследите конвейер\nВ учебном списке две строки начинаются с ok: startswith возвращает True, False, True; Python суммирует True как 1. В терминале printf записывает три строки, grep оставляет две совпавшие, wc -l их считает. Выполните grep отдельно до полного конвейера. Типичная ошибка — перенаправить > в файл, который не собирались перезаписывать. Используйте одноразовые учебные файлы. Сводка по журналу позволяет оценивать успешные и сбойные задачи обработки до запуска обучения."
+          }
+        },
+        {
+          "id": "developer-tools-pipeline-lab",
+          "type": "markdown",
+          "text": {
+            "en": "Local terminal: create sample text and count selected lines.\n\n```bash\nprintf \"ok A\\nerror B\\nok C\\n\" > sample.txt\ngrep \"^ok \" sample.txt | wc -l\n```",
+            "ru": "Локальный терминал: создайте учебный текст и посчитайте строки.\n\n```bash\nprintf \"ok A\\nerror B\\nok C\\n\" > sample.txt\ngrep \"^ok \" sample.txt | wc -l\n```"
+          }
+        },
+        {
+          "id": "developer-tools-pipeline-study-plan",
+          "type": "markdown",
+          "text": {
+            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). In the simulator retain successful.log, count its records through a pipe, and read count.txt. Transfer without the solution: create errors.log containing error records and count them into error-count.txt; the log contains one error. Compare the source with both filtered copies. The Python analogy only models prefix membership and is not a Bash exercise. The external video is optional and not counted.",
+            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). В симуляторе сохраните successful.log, посчитайте его строки через конвейер и прочитайте count.txt. Перенос без решения: создайте errors.log с записями error, посчитайте их в error-count.txt; в журнале одна ошибка. Сравните источник с двумя фильтрованными копиями. Аналогия Python только моделирует проверку префикса и не является Bash-упражнением. Внешнее видео дополнительно и не входит в расчёт."
+          }
+        },
+        {
+          "id": "developer-tools-pipeline-video-practice-guide",
+          "type": "markdown",
+          "text": {
+            "en": "**Video guide and practice:** Concentrate on the explanations of grep and the pipe operator. Ignore remote-machine examples: the platform exercise uses only fictional local logs. Filter successful rows, count them with wc -l, and verify both output files in the simulator. The video supplements the written lesson; do not skip the worked example, primary exercise and independent task. If it shows local software, you can follow the corresponding browser exercise instead. Long videos do not have to be watched in full.",
+            "ru": "**Как смотреть видео и практиковаться:** Сосредоточьтесь на объяснениях grep и оператора конвейера. Пропустите примеры удалённых машин: практикум платформы использует только вымышленные локальные журналы. Отфильтруйте успешные строки, посчитайте wc -l, проверьте оба файла в симуляторе. Видео дополняет письменный урок; не пропускайте разобранный пример, основное задание и самостоятельное задание. Если автор работает локально, можно выполнить соответствующую браузерную практику. Длинные видео необязательно смотреть целиком."
+          }
+        },
+        {
+          "id": "developer-tools-pipeline-worked-bridge",
+          "type": "markdown",
+          "text": {
+            "ru": "### Разберём на конкретных данных\n\nЕсли в журнале три строки, две начинаются с done и одна с undone, шаблон ^done оставит две, а простой поиск done может найти все три. Сначала проверьте вывод фильтра, затем число строк. В учебной оболочке | — отдельный оператор между командами; > записывает результат в файл, а не отправляет его на вход следующей команды.",
+            "en": "### Trace a concrete example\n\nIf a log has two lines beginning done and one beginning undone, pattern ^done retains two while searching for done may match all three. Inspect filtered output before counting lines. In the teaching shell | connects two commands; > writes a result to a file."
+          }
+        },
+        {
+          "id": "developer-tools-pipeline-video-topic-1",
+          "type": "youtube-lecture",
+          "videoId": "sz_dsktIjt4",
+          "title": {
+            "en": "Missing Semester: Data Wrangling",
+            "ru": "Missing Semester: конвейеры обработки данных"
+          },
+          "author": "MIT / Missing Semester",
+          "language": "en",
+          "source": "https://missing.csail.mit.edu/2020/data-wrangling/"
+        }
+      ],
+      "exercise": {
+        "id": "developer-tools-pipeline-exercise",
+        "title": {
+          "en": "Practice: Pipes and text streams",
+          "ru": "Практика: Конвейеры и текстовые потоки"
+        },
+        "description": {
+          "en": "Count lines beginning with a given prefix. Work in stages: identify the input and desired output; implement one example by hand; preserve the supplied names and input contract; write the code and run all tests, including the boundary example. Example acceptance check: count_prefix([\"a\",\"ab\",\"z\"],\"a\")==2.\n\n**Inputs and return value.** lines is a list of strings; prefix is a literal starting substring. Case matters; matches inside a line do not count. Empty input gives 0.",
+          "ru": "Посчитайте строки, начинающиеся с заданного префикса. Сначала вычислите результат примера вручную. Затем дополните шаблон, не меняя имя функции и её параметры. Запустите проверки, в том числе для граничных значений. Пример вызова и ожидаемого результата: count_prefix([\"a\",\"ab\",\"z\"],\"a\")==2.\n\n**Входные данные и результат.** lines — список строк, prefix — строка для точного начала. Регистр важен; совпадение внутри строки не считается. Пустой список даёт 0."
+        },
+        "starter": "def count_prefix(lines,prefix):\n    pass",
+        "hint": {
+          "en": "startsWith is called startswith in Python; aggregate booleans.",
+          "ru": "В Python используйте startswith и суммируйте логические значения."
+        },
+        "explanation": {
+          "en": "startsWith is called startswith in Python; aggregate booleans.",
+          "ru": "В Python используйте startswith и суммируйте логические значения."
+        },
+        "solution": "def count_prefix(lines,prefix):\n    return sum(line.startswith(prefix) for line in lines)",
+        "checks": [
+          {
+            "label": {
+              "en": "Case 1",
+              "ru": "Случай 1"
+            },
+            "expression": "count_prefix([\"a\",\"ab\",\"z\"],\"a\")==2"
+          },
+          {
+            "label": {
+              "en": "Case 2",
+              "ru": "Случай 2"
+            },
+            "expression": "count_prefix([],\"a\")==0"
+          },
+          {
+            "label": {
+              "en": "Additional independent case",
+              "ru": "Дополнительный независимый случай"
+            },
+            "expression": "count_prefix([\"\",\"ok\",\"ok \"],\"ok \")==1"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "en": "What does a pipe pass?",
+          "ru": "Что передаёт конвейер?"
+        },
+        "choices": [
+          {
+            "en": "Output stream",
+            "ru": "Поток вывода"
+          },
+          {
+            "en": "An entire new filesystem",
+            "ru": "Новую файловую систему"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "en": "The output stream becomes the next input stream.",
+          "ru": "Выходной поток становится входным потоком следующей программы."
+        }
+      },
+      "transfer": {
+        "id": "developer-tools-pipeline-transfer",
+        "title": {
+          "en": "Aggregate text after filtering",
+          "ru": "Агрегируйте текст после фильтрации"
+        },
+        "description": {
+          "en": "Model a pipeline returning the number of characters in lines beginning with the given prefix, excluding newline terminators. Example [\"ok a\",\"error\",\"ok b\"] with prefix \"ok \" gives 8. First complete the simulator pipeline. Steps: read the input contract, manually calculate one expected case, write the implementation without copying the main task, then run all checks. Example acceptance condition: filtered_chars([\"ok a\",\"error\",\"ok b\"],\"ok \")==8.",
+          "ru": "Смоделируйте конвейер: верните число символов в строках, начинающихся с префикса, без переводов строк. [\"ok a\",\"error\",\"ok b\"] с \"ok \" даёт 8. Сначала выполните конвейер в симуляторе. Сначала вычислите результат примера вручную. Используйте указанные параметры и решите задачу самостоятельно, затем запустите проверки. Пример вызова и ожидаемого результата: filtered_chars([\"ok a\",\"error\",\"ok b\"],\"ok \")==8."
+        },
+        "starter": "def filtered_chars(lines,prefix):\n    pass",
+        "solution": "def filtered_chars(lines,prefix):\n    return sum(len(x.rstrip(\"\\n\")) for x in lines if x.startswith(prefix))",
+        "hint": {
+          "en": "Filter first, then aggregate lengths.",
+          "ru": "Сначала фильтруйте, затем агрегируйте длины."
+        },
+        "explanation": {
+          "en": "Filter first, then aggregate lengths. Validate the algorithm against both the ordinary case and the supplied boundary/empty case before using larger inputs.",
+          "ru": "Сначала фильтруйте, затем агрегируйте длины. Сверьте алгоритм с обычным и заданным граничным или пустым случаем до обработки больших входов."
+        },
+        "checks": [
+          {
+            "label": {
+              "en": "Case 1",
+              "ru": "Случай 1"
+            },
+            "expression": "filtered_chars([\"ok a\",\"error\",\"ok b\"],\"ok \")==8"
+          },
+          {
+            "label": {
+              "en": "Case 2",
+              "ru": "Случай 2"
+            },
+            "expression": "filtered_chars([\"a\\n\",\"ab\\n\"],\"a\")==3"
+          },
+          {
+            "label": {
+              "en": "Case 3",
+              "ru": "Случай 3"
+            },
+            "expression": "filtered_chars([],\"x\")==0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "developer-tools-git",
+      "minutes": 75,
+      "title": {
+        "en": "Git snapshots and branches",
+        "ru": "Снимки и ветки Git"
+      },
+      "summary": {
+        "en": "Git records versioned snapshots",
+        "ru": "Git записывает снимки файлов"
+      },
+      "prerequisites": [
+        "developer-tools-pipeline"
+      ],
+      "blocks": [
+        {
+          "id": "developer-tools-git-section-1",
+          "type": "theory",
+          "heading": {
+            "en": "1. Repository, working copies and snapshots",
+            "ru": "1. Репозиторий, рабочие файлы и снимки"
+          },
+          "text": {
+            "en": "Git is a version control system: a repository holds a history of committed project snapshots. The working tree contains current editable files, the index holds the snapshot proposed for the next commit, and HEAD identifies the checked-out history position (typically the current branch tip). git init initializes a repository; git status reports untracked files, modified files and staged changes. A snapshot does not automatically upload anything. The browser teaching Git is a restricted virtual repository, not a real local or remote Git service.",
+            "ru": "Git — система контроля версий: репозиторий хранит историю сохранённых снимков проекта. Рабочее дерево содержит редактируемые файлы, индекс хранит предлагаемый следующий снимок, HEAD показывает текущую позицию истории (обычно вершину выбранной ветки). git init создаёт репозиторий; git status показывает неотслеживаемые, изменённые и подготовленные файлы. Снимок ничего автоматически не загружает наружу. Учебный Git в браузере — ограниченный виртуальный репозиторий, а не настоящая локальная или удалённая служба."
+          }
+        },
+        {
+          "id": "developer-tools-git-section-2",
+          "type": "theory",
+          "heading": {
+            "en": "2. Add, review, commit",
+            "ru": "2. Добавить, просмотреть, зафиксировать"
+          },
+          "text": {
+            "en": "git add README.md copies the current contents into the index. Editing the working file again after add leaves the previous staged snapshot until you add again. git diff compares unstaged changes to the index, whereas git diff --cached compares the index with HEAD. Inspect the staged change before git commit -m \"message\": the commit saves that index and links it to earlier history. A message should describe what changed. git log --oneline shows the resulting snapshots with identifiers and summaries.",
+            "ru": "git add README.md копирует текущее содержимое в индекс. Редактирование после add оставляет прежний подготовленный снимок, пока вы снова не выполните add. git diff сравнивает непроиндексированные изменения с индексом, а git diff --cached — индекс с HEAD. Изучите подготовленное изменение до git commit -m \"message\": коммит сохраняет этот индекс и связывает его с прошлой историей. Сообщение описывает изменение. git log --oneline показывает снимки с идентификаторами и сообщениями."
+          }
+        },
+        {
+          "id": "developer-tools-git-section-3",
+          "type": "theory",
+          "heading": {
+            "en": "3. Branches and clean working state",
+            "ru": "3. Ветки и чистое рабочее дерево"
+          },
+          "text": {
+            "en": "A branch is a name pointing to a commit, not another full copy of all files. git switch -c experiment creates a new branch at the current commit and selects it. New commits advance only the selected branch; the former main remains at its previous commit. git switch main selects the main branch and restores its snapshot when the working tree and index are clean. The simulator requires a clean tree to switch an existing branch. Record source code and configuration in Git, but keep credentials and huge generated datasets out of commits.",
+            "ru": "Ветка — имя, указывающее на коммит, а не ещё одна полная копия файлов. git switch -c experiment создаёт ветку на текущем коммите и выбирает её. Новые коммиты двигают только выбранную ветку; main остаётся на прежнем коммите. git switch main выбирает main и восстанавливает снимок при чистом рабочем дереве и индексе. Симулятор требует чистое дерево для перехода в существующую ветку. Храните код и конфигурацию в Git, но не помещайте ключи и огромные сгенерированные датасеты в коммиты."
+          }
+        },
+        {
+          "id": "developer-tools-git-example",
+          "type": "markdown",
+          "text": {
+            "en": "A commit is a saved snapshot of staged files, not every change in the working directory. In the virtual repository, study the difference between working-tree changes and the staging area.\n\n```bash\ngit init\nprintf \"first\\n\" > demo.txt\ngit status\ngit add demo.txt\ngit diff --cached\ngit commit -m \"Add demo\"\ngit status\n```\n\nThe first status shows an untracked file; the staged diff shows the upcoming snapshot; after commit the repository is clean. The rest of the lab uses different files and a separate branch.",
+            "ru": "Коммит — сохранённый снимок подготовленных файлов, а не всех изменений рабочего каталога. В виртуальном репозитории изучите отличие рабочего дерева от индекса.\n\n```bash\ngit init\nprintf \"first\\n\" > demo.txt\ngit status\ngit add demo.txt\ngit diff --cached\ngit commit -m \"Add demo\"\ngit status\n```\n\nПервый status покажет неотслеживаемый файл, staged diff — будущий снимок, после commit дерево чистое. Практикум дальше использует другие файлы и отдельную ветку."
+          }
+        },
+        {
+          "id": "developer-tools-git-walkthrough",
+          "type": "markdown",
+          "text": {
+            "en": "### Think in three snapshots\nThe dictionary diff example compares old and new mappings: b changed and c is new; the exercise adds deleted keys to this reasoning. In the terminal create a README, edit it, run git status, then git diff, then git add and git diff --cached. The first diff compares unstaged edits; the cached diff previews staged edits. Commit only after inspecting. A Git snapshot is not magic remote backup; pushing is separate. Do not paste secret API keys into README or commits. For ML, commit code and configuration while documenting datasets rather than blindly committing large artifacts.",
+            "ru": "### Мыслите тремя снимками\nПример словарного diff сравнивает старое и новое: b изменилось, c добавилось; задание учитывает удалённые ключи. В терминале создайте README, измените его, выполните git status, затем git diff, git add и git diff --cached. Первый diff сравнивает непроиндексированные правки, cached показывает индекс. Коммитьте после проверки. Снимок Git не является автоматической удалённой копией, push отдельный. Не помещайте секретные ключи API в README и коммиты. В ML фиксируйте код и конфигурацию, документируйте датасеты вместо слепого коммита больших артефактов."
+          }
+        },
+        {
+          "id": "developer-tools-git-lab",
+          "type": "markdown",
+          "text": {
+            "en": "Run in a new local training repository; inspect the staged change.\n\n```bash\ngit init\nprintf \"study\\n\" > README.md\ngit add README.md\ngit diff --cached\ngit status\n```",
+            "ru": "В новом локальном учебном репозитории проверьте подготовленные изменения.\n\n```bash\ngit init\nprintf \"study\\n\" > README.md\ngit add README.md\ngit diff --cached\ngit status\n```"
+          }
+        },
+        {
+          "id": "developer-tools-git-study-plan",
+          "type": "markdown",
+          "text": {
+            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Complete the virtual Git checklist: create first README on main, stage/review/commit, branch experiment, edit to second and commit, inspect log. Independent extension: switch main and cat README to confirm first; switch experiment and confirm second. Explain working file versus index versus commit before checking. The external video is optional and not counted.",
+            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Выполните чеклист виртуального Git: первый README на main, add/diff/commit, ветка experiment, редакция second и коммит, просмотр log. Самостоятельно переключитесь main и cat README для проверки first; переключитесь experiment и проверьте second. Объясните рабочий файл, индекс и коммит до проверки. Внешнее видео дополнительно и не входит в расчёт."
+          }
+        },
+        {
+          "id": "developer-tools-git-video-practice-guide",
+          "type": "markdown",
+          "text": {
+            "en": "**Video guide and practice:** Watch Git’s working tree, staging area, commit history and branches. Perform the virtual repository workflow in the lesson, compare staged diff and two commits, then inspect the branch state. The video supplements the written lesson; do not skip the worked example, primary exercise and independent task. If it shows local software, you can follow the corresponding browser exercise instead. Long videos do not have to be watched in full.",
+            "ru": "**Как смотреть видео и практиковаться:** Посмотрите рабочее дерево Git, индекс, историю коммитов и ветки. Выполните сценарий виртуального репозитория урока, сравните staged diff и два коммита, затем изучите состояние ветки. Видео дополняет письменный урок; не пропускайте разобранный пример, основное задание и самостоятельное задание. Если автор работает локально, можно выполнить соответствующую браузерную практику. Длинные видео необязательно смотреть целиком."
+          }
+        },
+        {
+          "id": "developer-tools-git-worked-bridge",
+          "type": "markdown",
+          "text": {
+            "ru": "### Разберём на конкретных данных\n\nМодель снимков: README сначала содержит v1, вы выполняете add, затем меняете файл на v2, не повторяя add. Индекс содержит v1, рабочий файл — v2; diff и diff --cached показывают разные сравнения. Снимок попадёт в историю только после commit. Сравните состояния в симуляторе, не используя сетевые команды.",
+            "en": "### Trace a concrete example\n\nSnapshot model: README initially contains v1; stage it, edit to v2 without staging again. The index holds v1 and the working file holds v2; diff and diff --cached compare different states. A snapshot enters history only after commit. Inspect these states in the simulator, without network commands."
+          }
+        },
+        {
+          "id": "university-lecture",
+          "type": "youtube-lecture",
+          "videoId": "2sjqTHE0zok",
+          "title": {
+            "en": "The Missing Semester: Version Control (Git)",
+            "ru": "Missing Semester: контроль версий (Git)"
+          },
+          "author": "MIT CSAIL / The Missing Semester",
+          "language": "en",
+          "source": "https://missing.csail.mit.edu/2020/version-control/"
+        }
+      ],
+      "exercise": {
+        "id": "developer-tools-git-exercise",
+        "title": {
+          "en": "Practice: Git snapshots and branches",
+          "ru": "Практика: Снимки и ветки Git"
+        },
+        "description": {
+          "en": "Return sorted names whose contents changed, were added or removed. Work in stages: identify the input and desired output; implement one example by hand; preserve the supplied names and input contract; write the code and run all tests, including the boundary example. Example acceptance check: changed({\"a\":1,\"b\":2},{\"a\":2,\"c\":3})==[\"a\",\"b\",\"c\"].\n\n**Inputs and return value.** old and new map file name to text content. A name is changed if removed, added, or present with different content. Return unique names in alphabetical order.",
+          "ru": "Верните отсортированные имена изменённых, добавленных или удалённых файлов. Сначала вычислите результат примера вручную. Затем дополните шаблон, не меняя имя функции и её параметры. Запустите проверки, в том числе для граничных значений. Пример вызова и ожидаемого результата: changed({\"a\":1,\"b\":2},{\"a\":2,\"c\":3})==[\"a\",\"b\",\"c\"].\n\n**Входные данные и результат.** old и new — словари имя файла → текст содержимого. Имя считается изменённым, если исчезло, появилось или сохранилось с другим содержимым. Верните список уникальных имён в алфавитном порядке."
+        },
+        "starter": "def changed(old,new):\n    pass",
+        "hint": {
+          "en": "Look at the union of keys; a deletion is also a change.",
+          "ru": "Рассмотрите объединение ключей: удаление тоже изменение."
+        },
+        "explanation": {
+          "en": "Look at the union of keys; a deletion is also a change.",
+          "ru": "Рассмотрите объединение ключей: удаление тоже изменение."
+        },
+        "solution": "def changed(old,new):\n    return sorted(k for k in old.keys() | new.keys() if k not in old or k not in new or old[k]!=new[k])",
+        "checks": [
+          {
+            "label": {
+              "en": "Case 1",
+              "ru": "Случай 1"
+            },
+            "expression": "changed({\"a\":1,\"b\":2},{\"a\":2,\"c\":3})==[\"a\",\"b\",\"c\"]"
+          },
+          {
+            "label": {
+              "en": "Case 2",
+              "ru": "Случай 2"
+            },
+            "expression": "changed({\"x\":1},{\"x\":1})==[]"
+          },
+          {
+            "label": {
+              "en": "Additional independent case",
+              "ru": "Дополнительный независимый случай"
+            },
+            "expression": "changed({\"a\":None},{})==[\"a\"]"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "en": "What does staging choose?",
+          "ru": "Что выбирает индекс Git?"
+        },
+        "choices": [
+          {
+            "en": "A copy of every branch",
+            "ru": "Копию каждой ветки"
+          },
+          {
+            "en": "Content for the next commit",
+            "ru": "Содержимое следующего коммита"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "en": "The index defines the next snapshot.",
+          "ru": "Индекс определяет будущий снимок."
+        }
+      },
+      "transfer": {
+        "id": "developer-tools-git-transfer",
+        "title": {
+          "en": "Identify staged additions and removals",
+          "ru": "Определите подготовленные добавления и удаления"
+        },
+        "description": {
+          "en": "Using toy snapshots only, return (sorted added keys, sorted deleted keys). Files with changed values but same name are neither. This is an analogy after the simulator Git tasks. Steps: read the input contract, manually calculate one expected case, write the implementation without copying the main task, then run all checks. Example acceptance condition: add_remove({\"a\":1,\"b\":2},{\"a\":3,\"c\":4})==([\"c\"],[\"b\"]).",
+          "ru": "На учебных снимках верните (сортированные добавления, сортированные удаления). Изменённые значения при том же имени не относятся к ним. Это аналогия после Git-симулятора. Сначала вычислите результат примера вручную. Используйте указанные параметры и решите задачу самостоятельно, затем запустите проверки. Пример вызова и ожидаемого результата: add_remove({\"a\":1,\"b\":2},{\"a\":3,\"c\":4})==([\"c\"],[\"b\"])."
+        },
+        "starter": "def add_remove(old,new):\n    pass",
+        "solution": "def add_remove(old,new):\n    return sorted(new.keys()-old.keys()),sorted(old.keys()-new.keys())",
+        "hint": {
+          "en": "Compare sets of names, not file content.",
+          "ru": "Сравните множества имён, не содержимое."
+        },
+        "explanation": {
+          "en": "Compare sets of names, not file content. Validate the algorithm against both the ordinary case and the supplied boundary/empty case before using larger inputs.",
+          "ru": "Сравните множества имён, не содержимое. Сверьте алгоритм с обычным и заданным граничным или пустым случаем до обработки больших входов."
+        },
+        "checks": [
+          {
+            "label": {
+              "en": "Case 1",
+              "ru": "Случай 1"
+            },
+            "expression": "add_remove({\"a\":1,\"b\":2},{\"a\":3,\"c\":4})==([\"c\"],[\"b\"])"
+          },
+          {
+            "label": {
+              "en": "Case 2",
+              "ru": "Случай 2"
+            },
+            "expression": "add_remove({},{\"x\":0})==([\"x\"],[])"
+          },
+          {
+            "label": {
+              "en": "Case 3",
+              "ru": "Случай 3"
+            },
+            "expression": "add_remove({\"x\":0},{\"x\":1})==([],[])"
+          }
+        ]
+      }
+    },
+    {
+      "id": "developer-tools-venv",
+      "minutes": 75,
+      "title": {
+        "en": "Python environments",
+        "ru": "Окружения Python"
+      },
+      "summary": {
+        "en": "Python packages have versions and dependencies",
+        "ru": "Пакеты Python имеют версии и зависимости"
+      },
+      "prerequisites": [
+        "developer-tools-git"
+      ],
+      "blocks": [
+        {
+          "id": "developer-tools-venv-section-1",
+          "type": "theory",
+          "heading": {
+            "en": "1. Interpreter and packages",
+            "ru": "1. Интерпретатор и пакеты"
+          },
+          "text": {
+            "en": "The Python interpreter is the program executing Python. A package adds reusable code beyond the language and standard library. Packages depend on other packages and versions; incompatible versions can change behavior. A virtual environment provides a project-specific interpreter reference and package installation directory. It does not create a full virtual machine or isolate network/security boundaries. Use an environment for each project to reduce conflicts.",
+            "ru": "Интерпретатор Python — программа, выполняющая код. Пакет добавляет повторно используемый код сверх языка и стандартной библиотеки. Пакеты зависят от других пакетов и версий; несовместимые версии меняют поведение. Виртуальное окружение предоставляет ссылку на интерпретатор проекта и отдельный каталог установки библиотек. Оно не создаёт полноценную виртуальную машину и не изолирует сеть или безопасность. Используйте окружение на проект для уменьшения конфликтов."
+          }
+        },
+        {
+          "id": "developer-tools-venv-section-2",
+          "type": "theory",
+          "heading": {
+            "en": "2. Create and verify environment",
+            "ru": "2. Создайте и проверьте окружение"
+          },
+          "text": {
+            "en": "python3 -m venv .venv asks the selected Python interpreter to run its venv module and create the environment folder. source .venv/bin/activate changes the current shell search path so python selects that environment on Linux. python -V reports the interpreter version and python -m pip --version shows which interpreter’s package tool is in use. Activation is a convenience, not the creation itself. deactivate restores the previous shell path. Use the official instructions for your operating system if python3 or activation differs.",
+            "ru": "python3 -m venv .venv просит выбранный интерпретатор запустить модуль venv и создать каталог окружения. source .venv/bin/activate меняет путь поиска текущей оболочки Linux, чтобы python выбирал окружение. python -V сообщает версию интерпретатора, python -m pip --version показывает средство установки пакетов этого интерпретатора. Активация — удобство, не создание окружения. deactivate возвращает прежний путь. При отличиях python3 или активации используйте официальную инструкцию ОС."
+          }
+        },
+        {
+          "id": "developer-tools-venv-section-3",
+          "type": "theory",
+          "heading": {
+            "en": "3. Record reproducible dependencies",
+            "ru": "3. Фиксируйте воспроизводимые зависимости"
+          },
+          "text": {
+            "en": "A package pin has name==version, for example numpy==2.2.0; the version shown is an illustrative example, not a universal recommendation. A requirements file lists intended dependencies. A reproducible experiment also documents the Python version, OS, source dataset version and random seed where relevant. Use trusted package sources; avoid unknown installers or blindly copying another person’s environment. The browser task formats pins deterministically to illustrate how a manifest is organized without actually installing anything.",
+            "ru": "Закрепление пакета записывается name==version, например numpy==2.2.0; это иллюстрация, а не универсальная рекомендация. Файл requirements перечисляет нужные зависимости. Воспроизводимый эксперимент также документирует версию Python, ОС, версию датасета и seed при необходимости. Используйте доверенные источники пакетов, избегайте неизвестных установщиков и слепого копирования чужого окружения. Браузерное задание детерминированно форматирует версии, моделируя манифест без установки."
+          }
+        },
+        {
+          "id": "developer-tools-venv-example",
+          "type": "code",
+          "language": "python",
+          "code": "requirements={'numpy':'2.2.0','pandas':'2.2.3'}\nprint(sorted(f'{k}=={v}' for k,v in requirements.items()))",
+          "expectedOutput": "['numpy==2.2.0', 'pandas==2.2.3']"
+        },
+        {
+          "id": "developer-tools-venv-walkthrough",
+          "type": "markdown",
+          "text": {
+            "en": "### Prepare an isolated notebook environment\nThe example produces alphabetically ordered package==version strings. In local practice, create a virtual environment inside the disposable folder and activate it. Run python -V and python -m pip --version; their output should refer to the intended interpreter. If python3 is not installed, consult the official OS installation instructions rather than assuming sudo is needed. `deactivate` exits the environment. Record the interpreter version separately: dependency pins alone do not capture OS or hardware differences.",
+            "ru": "### Подготовьте изолированное окружение\nПример выдаёт строки package==version по алфавиту. Локально создайте окружение внутри учебной папки и активируйте. Выполните python -V и python -m pip --version; вывод должен относиться к выбранному интерпретатору. Если python3 не установлен, используйте официальную инструкцию ОС, не предполагая обязательный sudo. `deactivate` покидает окружение. Запишите версию интерпретатора отдельно: закрепление пакетов не описывает ОС и железо."
+          }
+        },
+        {
+          "id": "developer-tools-venv-lab",
+          "type": "markdown",
+          "text": {
+            "en": "Local terminal example; activate the environment. Install dependencies only from sources you trust.\n\n```bash\npython3 -m venv .venv\nsource .venv/bin/activate\npython -V\npython -m pip --version\n```",
+            "ru": "Пример для локального терминала: активируйте окружение. Устанавливайте зависимости только из доверенных источников.\n\n```bash\npython3 -m venv .venv\nsource .venv/bin/activate\npython -V\npython -m pip --version\n```"
+          }
+        },
+        {
+          "id": "developer-tools-venv-study-plan",
+          "type": "markdown",
+          "text": {
+            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Create and activate a local environment if available; record the paths and version outputs, then deactivate. In the browser, format the supplied package dictionary. Transfer the idea to checking required manifest keys and duplicate version changes. The external video is optional and not counted.",
+            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Создайте и активируйте локальное окружение, если доступно; запишите выведенные пути и версии, затем деактивируйте. В браузере отформатируйте заданный словарь пакетов. Перенесите идею на проверку необходимых полей манифеста и изменений версий. Внешнее видео дополнительно и не входит в расчёт."
+          }
+        },
+        {
+          "id": "developer-tools-venv-video-practice-guide",
+          "type": "markdown",
+          "text": {
+            "en": "**Video guide and practice:** Use the Dependencies & Environments and Reproducibility sections, not deployment or publishing. Compare the lesson’s venv commands and pinned manifest. Verify interpreter and dependency versions in a disposable local environment if available; finish the browser manifest task. The video supplements the written lesson; do not skip the worked example, primary exercise and independent task. If it shows local software, you can follow the corresponding browser exercise instead. Long videos do not have to be watched in full.",
+            "ru": "**Как смотреть видео и практиковаться:** Используйте разделы Dependencies & Environments и Reproducibility, не развёртывание и публикацию. Сопоставьте команды venv и фиксацию версий урока. Проверьте интерпретатор и зависимости в одноразовом локальном окружении при наличии; завершите браузерную задачу манифеста. Видео дополняет письменный урок; не пропускайте разобранный пример, основное задание и самостоятельное задание. Если автор работает локально, можно выполнить соответствующую браузерную практику. Длинные видео необязательно смотреть целиком."
+          }
+        },
+        {
+          "id": "developer-tools-venv-worked-bridge",
+          "type": "markdown",
+          "text": {
+            "ru": "### Разберём на конкретных данных\n\nВиртуальное окружение — отдельный набор установленных библиотек для проекта, а не ещё одна ОС. requirements.txt перечисляет требуемые версии; совпадение только двух прямых зависимостей не доказывает полную воспроизводимость. В примере пакеты beta версии 1.2 и alpha версии 3.4 превращаются в alpha==3.4, beta==1.2 по имени; версии сравнивайте как строки только для проверки равенства, не для порядка релизов.",
+            "en": "### Trace a concrete example\n\nA virtual environment is a separate project-specific collection of installed libraries, not another OS. requirements.txt lists requested versions; matching two direct dependencies does not prove full reproducibility. For beta 1.2 and alpha 3.4, alphabetical pins are alpha==3.4, beta==1.2. Treat versions as strings for equality, not release ordering."
+          }
+        },
+        {
+          "id": "developer-tools-venv-video-topic-1",
+          "type": "youtube-lecture",
+          "videoId": "KBMiB-8P4Ns",
+          "title": {
+            "en": "Missing Semester: Packaging and Shipping Code",
+            "ru": "Missing Semester: зависимости и воспроизводимые окружения"
+          },
+          "author": "MIT / Missing Semester",
+          "language": "en",
+          "source": "https://missing.csail.mit.edu/2026/shipping-code/"
+        }
+      ],
+      "exercise": {
+        "id": "developer-tools-venv-exercise",
+        "title": {
+          "en": "Practice: Python environments",
+          "ru": "Практика: Окружения Python"
+        },
+        "description": {
+          "en": "Build deterministic package pins from a name-to-version dictionary. Work in stages: identify the input and desired output; implement one example by hand; preserve the supplied names and input contract; write the code and run all tests, including the boundary example. Example acceptance check: pins({\"b\":\"2\",\"a\":\"1\"})==[\"a==1\",\"b==2\"].\n\n**Inputs and return value.** packages maps package name to version string. Return a list of name==version strings sorted by name. Do not sort versions or install packages.",
+          "ru": "Постройте отсортированные строки закреплённых версий из словаря. Сначала вычислите результат примера вручную. Затем дополните шаблон, не меняя имя функции и её параметры. Запустите проверки, в том числе для граничных значений. Пример вызова и ожидаемого результата: pins({\"b\":\"2\",\"a\":\"1\"})==[\"a==1\",\"b==2\"].\n\n**Входные данные и результат.** packages — словарь имя пакета → версия (строка). Верните список строк name==version, отсортированный по имени. Не сортируйте версии и не устанавливайте пакеты."
+        },
+        "starter": "def pins(packages):\n    pass",
+        "hint": {
+          "en": "Sort package names first, then format each line.",
+          "ru": "Сначала сортируйте имена, затем форматируйте строки."
+        },
+        "explanation": {
+          "en": "Sort package names first, then format each line.",
+          "ru": "Сначала сортируйте имена, затем форматируйте строки."
+        },
+        "solution": "def pins(packages):\n    return [f\"{k}=={packages[k]}\" for k in sorted(packages)]",
+        "checks": [
+          {
+            "label": {
+              "en": "Case 1",
+              "ru": "Случай 1"
+            },
+            "expression": "pins({\"b\":\"2\",\"a\":\"1\"})==[\"a==1\",\"b==2\"]"
+          },
+          {
+            "label": {
+              "en": "Case 2",
+              "ru": "Случай 2"
+            },
+            "expression": "pins({})==[]"
+          },
+          {
+            "label": {
+              "en": "Additional independent case",
+              "ru": "Дополнительный независимый случай"
+            },
+            "expression": "pins({\"same\":\"1\",\"alpha\":\"2\"})==[\"alpha==2\",\"same==1\"]"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "en": "What is a virtual environment for?",
+          "ru": "Зачем виртуальное окружение?"
+        },
+        "choices": [
+          {
+            "en": "Isolate project dependencies",
+            "ru": "Изолировать зависимости проекта"
+          },
+          {
+            "en": "Guarantee identical output on every CPU",
+            "ru": "Гарантировать одинаковый результат на любом CPU"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "en": "It isolates dependencies, not all platform differences.",
+          "ru": "Оно изолирует зависимости, но не устраняет различия платформ."
+        }
+      },
+      "transfer": {
+        "id": "developer-tools-venv-transfer",
+        "title": {
+          "en": "Compare dependency pins",
+          "ru": "Сравните версии зависимостей"
+        },
+        "description": {
+          "en": "Given two name-to-version dictionaries, return sorted names present in both whose versions differ. New and removed names are excluded. Steps: read the input contract, manually calculate one expected case, write the implementation without copying the main task, then run all checks. Example acceptance condition: upgrades({\"numpy\":\"1\",\"x\":\"2\"},{\"numpy\":\"2\",\"y\":\"1\"})==[\"numpy\"].",
+          "ru": "По двум словарям имя-версия верните отсортированные имена, присутствующие в обоих, с разными версиями. Новые и удалённые исключите. Сначала вычислите результат примера вручную. Используйте указанные параметры и решите задачу самостоятельно, затем запустите проверки. Пример вызова и ожидаемого результата: upgrades({\"numpy\":\"1\",\"x\":\"2\"},{\"numpy\":\"2\",\"y\":\"1\"})==[\"numpy\"]."
+        },
+        "starter": "def upgrades(a,b):\n    pass",
+        "solution": "def upgrades(a,b):\n    return sorted(k for k in a.keys()&b.keys() if a[k]!=b[k])",
+        "hint": {
+          "en": "Intersect the names before comparing versions.",
+          "ru": "Пересеките имена до сравнения версий."
+        },
+        "explanation": {
+          "en": "Intersect the names before comparing versions. Validate the algorithm against both the ordinary case and the supplied boundary/empty case before using larger inputs.",
+          "ru": "Пересеките имена до сравнения версий. Сверьте алгоритм с обычным и заданным граничным или пустым случаем до обработки больших входов."
+        },
+        "checks": [
+          {
+            "label": {
+              "en": "Case 1",
+              "ru": "Случай 1"
+            },
+            "expression": "upgrades({\"numpy\":\"1\",\"x\":\"2\"},{\"numpy\":\"2\",\"y\":\"1\"})==[\"numpy\"]"
+          },
+          {
+            "label": {
+              "en": "Case 2",
+              "ru": "Случай 2"
+            },
+            "expression": "upgrades({\"a\":\"1\"},{\"a\":\"1\"})==[]"
+          },
+          {
+            "label": {
+              "en": "Case 3",
+              "ru": "Случай 3"
+            },
+            "expression": "upgrades({},{\"b\":\"2\"})==[]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "developer-tools-notebooks",
+      "minutes": 75,
+      "title": {
+        "en": "Jupyter and Colab",
+        "ru": "Jupyter и Colab"
+      },
+      "summary": {
+        "en": "A notebook mixes prose, executable cells and outputs",
+        "ru": "Ноутбук объединяет текст, исполняемые ячейки и результаты"
+      },
+      "prerequisites": [
+        "developer-tools-venv"
+      ],
+      "blocks": [
+        {
+          "id": "developer-tools-notebooks-section-1",
+          "type": "theory",
+          "heading": {
+            "en": "1. Notebook, cells and kernel",
+            "ru": "1. Ноутбук, ячейки и ядро"
+          },
+          "text": {
+            "en": "A notebook combines explanatory Markdown cells with executable code cells. A kernel is the interpreter process holding variables, functions and imports. Traditional Jupyter permits running cells in a different order, so the current state may depend on earlier runs. This platform’s isolated notebook instead replays all code cells through the selected cell in a fresh environment, preserving sequence without hidden stale state. A notebook is useful for documenting an experiment next to its code and figures.",
+            "ru": "Ноутбук сочетает поясняющие Markdown-ячейки с исполняемым кодом. Ядро — процесс интерпретатора, хранящий переменные, функции и импорты. Обычный Jupyter позволяет запускать ячейки в разном порядке, и состояние зависит от прошлых запусков. Изолированный ноутбук этой платформы воспроизводит код до выбранной ячейки в свежем окружении, сохраняя порядок без скрытого старого состояния. Ноутбук удобен для описания эксперимента рядом с кодом и графиками."
+          }
+        },
+        {
+          "id": "developer-tools-notebooks-section-2",
+          "type": "theory",
+          "heading": {
+            "en": "2. Control inputs and clean execution",
+            "ru": "2. Контролируйте входы и чистый запуск"
+          },
+          "text": {
+            "en": "Put experiment parameters first, computation functions next, and output/plotting last. For example define values, compute mean, print it in a separate cell. A change in values must be reflected by rerunning calculation cells. In a conventional notebook choose restart kernel and run all to detect hidden dependencies; on this platform Run all replays the current notebook. Label a result with the input settings and preserve old comparisons as separate experiments rather than overwriting explanations.",
+            "ru": "Помещайте параметры эксперимента в начало, функции вычисления затем, а вывод и графики — последними. Например, задайте values, вычислите mean, напечатайте в отдельной ячейке. Изменение values должно отражаться повторным запуском расчёта. В обычном ноутбуке перезапустите ядро и выполните всё, чтобы найти скрытые зависимости; здесь Run all повторяет текущий ноутбук. Подписывайте результат входными параметрами и сохраняйте старые сравнения отдельно, не перезаписывая пояснения."
+          }
+        },
+        {
+          "id": "developer-tools-notebooks-section-3",
+          "type": "theory",
+          "heading": {
+            "en": "3. Local or remote environment",
+            "ru": "3. Локальная или удалённая среда"
+          },
+          "text": {
+            "en": "An ipynb file stores cell source, metadata and optionally outputs. Export it and reopen in a compatible environment to share a reproducible workflow. Colab may execute on remote infrastructure, unlike the local browser interpreter; verify privacy and resource constraints before uploading anything. Never paste private credentials in cells. Check that outputs do not contain sensitive values before sharing. In the pure-Python exercise, a function depending only on explicit data inputs keeps repeated runs predictable.",
+            "ru": "Файл ipynb хранит исходники ячеек, метаданные и необязательные результаты. Экспортируйте и открывайте в совместимой среде для обмена воспроизводимым процессом. Colab может выполнять код удалённо, в отличие от локального браузерного интерпретатора; перед загрузкой проверяйте приватность и ограничения ресурсов. Не помещайте секреты в ячейки. Перед передачей проверяйте вывод на чувствительные значения. В задаче Python функция зависит только от явных входных данных, поэтому повторяемые запуски предсказуемы."
+          }
+        },
+        {
+          "id": "developer-tools-notebooks-example",
+          "type": "code",
+          "language": "python",
+          "code": "def mean(xs):\n    return sum(xs)/len(xs)\nprint(mean([2,4,6]))",
+          "expectedOutput": "4.0"
+        },
+        {
+          "id": "developer-tools-notebooks-walkthrough",
+          "type": "markdown",
+          "text": {
+            "en": "### Notebook vs IDE vs browser\nAn IDE is a local code editor with run/debug tools; a notebook splits text and code into cells. Neither is required to start Python. In the example, mean([2,4,6]) equals 4.0 because sum is 12 and length is 3. Put the definition in one notebook cell and the call in another, edit the input and rerun the second cell. Restart and run all to verify ordering. Avoid silently relying on a variable from an old deleted cell. When you share a notebook, document dependencies and remove outputs containing private information.",
+            "ru": "### Ноутбук, IDE и браузер\nIDE — локальный редактор кода со средствами запуска и отладки; ноутбук делит текст и код на ячейки. Для начала изучения Python не нужен ни один из них. В примере mean([2,4,6]) равна 4.0: сумма 12, длина 3. Поместите определение в одну ячейку, вызов — в другую, измените ввод и повторите вторую. Перезапустите и выполните всё, чтобы проверить порядок. Не полагайтесь на переменные из старых удалённых ячеек. При передаче ноутбука документируйте зависимости и удаляйте вывод с приватной информацией."
+          }
+        },
+        {
+          "id": "developer-tools-notebooks-lab",
+          "type": "markdown",
+          "text": {
+            "en": "Notebook lab: create Markdown and Python cells. Run a calculation, change its input, then restart kernel and run all. Export the notebook and remove sensitive output.",
+            "ru": "Лабораторная: создайте ячейки Markdown и Python. Выполните расчёт, поменяйте вход, затем перезапустите ядро и выполните всё. Экспортируйте ноутбук без конфиденциальных результатов."
+          }
+        },
+        {
+          "id": "developer-tools-notebooks-study-plan",
+          "type": "markdown",
+          "text": {
+            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Open the interactive notebook, add parameter and computation cells, run all twice with different inputs and compare results. Export an ipynb and reopen it without automatic execution. Use the browser exercise to test empty data and prevent reliance on a global variable. The external video is optional and not counted.",
+            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Откройте интерактивный ноутбук, добавьте ячейки параметров и вычисления, дважды запустите всё с разными входами и сравните. Экспортируйте ipynb и откройте без автоматического выполнения. В браузерном задании проверьте пустые данные и отсутствие зависимости от глобальной переменной. Внешнее видео дополнительно и не входит в расчёт."
+          }
+        },
+        {
+          "id": "developer-tools-notebooks-video-practice-guide",
+          "type": "markdown",
+          "text": {
+            "en": "**Video guide and practice:** Select the published Jupyter Notebook Interface and Cell Types and Cell Mode chapters. Compare Markdown/code and execution order. Use the platform’s notebook, run a parameter change twice, and export the reproducible result. The video’s installation steps are optional. The video supplements the written lesson; do not skip the worked example, primary exercise and independent task. If it shows local software, you can follow the corresponding browser exercise instead. Long videos do not have to be watched in full.",
+            "ru": "**Как смотреть видео и практиковаться:** Выберите опубликованные главы Jupyter Notebook Interface и Cell Types and Cell Mode. Сравните Markdown/код и порядок исполнения. Используйте ноутбук платформы, дважды запустите изменение параметров, экспортируйте воспроизводимый результат. Установка из видео необязательна. Видео дополняет письменный урок; не пропускайте разобранный пример, основное задание и самостоятельное задание. Если автор работает локально, можно выполнить соответствующую браузерную практику. Длинные видео необязательно смотреть целиком."
+          }
+        },
+        {
+          "id": "developer-tools-notebooks-worked-bridge",
+          "type": "markdown",
+          "text": {
+            "ru": "### Разберём на конкретных данных\n\nСоздайте в учебном ноутбуке первую ячейку values=[2,6], вторую с print(sum(values)/len(values)). После полного запуска получите 4.0. Измените первую ячейку на [2,8] и повторите полный запуск: 5.0. Сравните историю. В обычном Jupyter состояние ядра сохраняется между исполнениями; платформа повторяет предыдущие ячейки в изолированной среде, поэтому не рассчитывайте на скрытые результаты старого запуска.",
+            "en": "### Trace a concrete example\n\nCreate a notebook cell values=[2,6] followed by print(sum(values)/len(values)). Run all and get 4.0. Change the first cell to [2,8], rerun all and get 5.0. Compare history. Ordinary Jupyter retains kernel state between executions; the platform replays preceding cells in an isolated environment, so do not rely on hidden results from an older run."
+          }
+        },
+        {
+          "id": "developer-tools-notebooks-video-topic-1",
+          "type": "youtube-lecture",
+          "videoId": "WcDaZ67TVRo",
+          "title": {
+            "en": "Data Analysis with Python — Jupyter interface and cell types",
+            "ru": "Анализ данных на Python: интерфейс Jupyter и типы ячеек"
+          },
+          "author": "Frank Andrade / freeCodeCamp.org",
+          "language": "en",
+          "source": "https://www.youtube.com/watch?v=WcDaZ67TVRo"
+        }
+      ],
+      "exercise": {
+        "id": "developer-tools-notebooks-exercise",
+        "title": {
+          "en": "Practice: Jupyter and Colab",
+          "ru": "Практика: Jupyter и Colab"
+        },
+        "description": {
+          "en": "Produce a reproducible summary from input values without global state. Return count and mean; mean is None if empty. Work in stages: identify the input and desired output; implement one example by hand; preserve the supplied names and input contract; write the code and run all tests, including the boundary example. Example acceptance check: summary([2,4])==(2,3).\n\n**Inputs and return value.** xs is a list of numbers. Return the tuple (count, mean); [] gives (0, None). Calculate from the argument rather than an external variable.",
+          "ru": "Сформируйте воспроизводимую сводку из значений без глобального состояния: количество и среднее; для пустого списка среднее None. Сначала вычислите результат примера вручную. Затем дополните шаблон, не меняя имя функции и её параметры. Запустите проверки, в том числе для граничных значений. Пример вызова и ожидаемого результата: summary([2,4])==(2,3).\n\n**Входные данные и результат.** xs — список чисел. Верните кортеж (количество, среднее); для [] — (0, None). Сумму рассчитывайте из параметра, не из переменной вне функции."
+        },
+        "starter": "def summary(xs):\n    pass",
+        "hint": {
+          "en": "Read only the function argument.",
+          "ru": "Читайте только аргумент функции."
+        },
+        "explanation": {
+          "en": "Read only the function argument.",
+          "ru": "Читайте только аргумент функции."
+        },
+        "solution": "def summary(xs):\n    return (len(xs), sum(xs)/len(xs) if xs else None)",
+        "checks": [
+          {
+            "label": {
+              "en": "Case 1",
+              "ru": "Случай 1"
+            },
+            "expression": "summary([2,4])==(2,3)"
+          },
+          {
+            "label": {
+              "en": "Case 2",
+              "ru": "Случай 2"
+            },
+            "expression": "summary([])==(0,None)"
+          },
+          {
+            "label": {
+              "en": "Additional independent case",
+              "ru": "Дополнительный независимый случай"
+            },
+            "expression": "summary([-2,0,2])==(3,0)"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "en": "Why restart a notebook kernel?",
+          "ru": "Зачем перезапускать ядро ноутбука?"
+        },
+        "choices": [
+          {
+            "en": "Change Python syntax",
+            "ru": "Изменить синтаксис Python"
+          },
+          {
+            "en": "Expose hidden dependence on previous execution",
+            "ru": "Обнаружить скрытую зависимость от прежних запусков"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "en": "A clean run verifies ordering and state.",
+          "ru": "Чистый запуск проверяет порядок и состояние."
+        }
+      },
+      "transfer": {
+        "id": "developer-tools-notebooks-transfer",
+        "title": {
+          "en": "Explicit experiment parameters",
+          "ru": "Явные параметры эксперимента"
+        },
+        "description": {
+          "en": "Create a summary from data and a scale factor explicitly passed. Return (count, scaled total), no global state. Empty data has total 0. Steps: read the input contract, manually calculate one expected case, write the implementation without copying the main task, then run all checks. Example acceptance condition: experiment([1,2],3)==(2,9).",
+          "ru": "Создайте сводку из данных и явно переданного масштаба. Верните (количество, масштабированная сумма), без глобального состояния. Для пустых данных сумма 0. Сначала вычислите результат примера вручную. Используйте указанные параметры и решите задачу самостоятельно, затем запустите проверки. Пример вызова и ожидаемого результата: experiment([1,2],3)==(2,9)."
+        },
+        "starter": "def experiment(xs,factor):\n    pass",
+        "solution": "def experiment(xs,factor):\n    return len(xs),sum(xs)*factor",
+        "hint": {
+          "en": "Read only the passed arguments.",
+          "ru": "Читайте только переданные аргументы."
+        },
+        "explanation": {
+          "en": "Read only the passed arguments. Validate the algorithm against both the ordinary case and the supplied boundary/empty case before using larger inputs.",
+          "ru": "Читайте только переданные аргументы. Сверьте алгоритм с обычным и заданным граничным или пустым случаем до обработки больших входов."
+        },
+        "checks": [
+          {
+            "label": {
+              "en": "Case 1",
+              "ru": "Случай 1"
+            },
+            "expression": "experiment([1,2],3)==(2,9)"
+          },
+          {
+            "label": {
+              "en": "Case 2",
+              "ru": "Случай 2"
+            },
+            "expression": "experiment([],4)==(0,0)"
+          },
+          {
+            "label": {
+              "en": "Case 3",
+              "ru": "Случай 3"
+            },
+            "expression": "experiment([2],0)==(1,0)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "developer-tools-testing",
+      "minutes": 75,
+      "title": {
+        "en": "Debugging and tests",
+        "ru": "Отладка и тесты"
+      },
+      "summary": {
+        "en": "Start debugging with a small reproducible input",
+        "ru": "Начинайте отладку с небольшого воспроизводимого входа"
+      },
+      "prerequisites": [
+        "developer-tools-notebooks"
+      ],
+      "blocks": [
+        {
+          "id": "developer-tools-testing-section-1",
+          "type": "theory",
+          "heading": {
+            "en": "1. Reproduce the smallest failing case",
+            "ru": "1. Воспроизведите минимальный сбой"
+          },
+          "text": {
+            "en": "Debugging begins with a reproducible input and expected output. Record what happened, what should happen, and isolate one computation. Use print to inspect intermediates and traceback to find the failing instruction. A traceback locates an exception but may not identify the original bad assumption. Change one thing at a time to test hypotheses; avoid rewriting unrelated logic immediately.",
+            "ru": "Отладка начинается с воспроизводимого входа и ожидаемого результата. Запишите, что произошло, что должно было, изолируйте одно вычисление. Используйте print для промежуточных значений и traceback для строки ошибки. Traceback указывает исключение, но не обязательно исходное неверное предположение. Меняйте по одной вещи для проверки гипотез, не переписывайте сразу несвязанную логику."
+          }
+        },
+        {
+          "id": "developer-tools-testing-section-2",
+          "type": "theory",
+          "heading": {
+            "en": "2. Select boundaries and failure cases",
+            "ru": "2. Выбирайте границы и сбойные случаи"
+          },
+          "text": {
+            "en": "The contract of a function describes input, output and special cases. Unit tests should compare real results with independent expected values. For a clamp operation, test below the lower bound, inside the interval and above the upper bound. For division, zero denominator deserves an explicit guard if the intended contract returns None. Test negative or fractional values when appropriate. A test that only calls the function without checking output gives little evidence.",
+            "ru": "Контракт функции описывает вход, выход и особые случаи. Модульный тест сравнивает настоящий результат с независимо ожидаемым. Для clamp проверьте ниже нижней границы, внутри и выше верхней. Для деления нужен явный случай нулевого знаменателя, если контракт требует None. Проверяйте отрицательные или дробные значения, когда уместно. Тест, который только вызывает функцию без сравнения результата, даёт мало доказательств."
+          }
+        },
+        {
+          "id": "developer-tools-testing-section-3",
+          "type": "theory",
+          "heading": {
+            "en": "3. Regression checks for ML pipelines",
+            "ru": "3. Регрессионные проверки ML-конвейера"
+          },
+          "text": {
+            "en": "Turn a reproduced bug into a regression test that fails before correction and passes after. Rerun previous tests to confirm unchanged behavior. In a data pipeline test missing values, column order, units and shapes; in an evaluation pipeline test a tiny metric against a manually calculated result. These checks validate logic, not model quality on new observations. Never mistake the fact that a program ran for confirmation that its output is scientifically valid.",
+            "ru": "Превратите воспроизведённую ошибку в регрессионный тест, который падает до исправления и проходит после. Повторите старые тесты, чтобы подтвердить неизменность поведения. В конвейере данных проверяйте пропуски, порядок столбцов, единицы и формы; в оценке модели — небольшую метрику по ручному расчёту. Проверки подтверждают логику, не качество модели на новых наблюдениях. Сам факт запуска программы не доказывает научную корректность вывода."
+          }
+        },
+        {
+          "id": "developer-tools-testing-example",
+          "type": "code",
+          "language": "python",
+          "code": "def clamp(x,lo,hi): return min(hi,max(lo,x))\nassert clamp(-1,0,1)==0\nassert clamp(2,0,1)==1"
+        },
+        {
+          "id": "developer-tools-testing-walkthrough",
+          "type": "markdown",
+          "text": {
+            "en": "### Reproduce a failure\nclamp(-1,0,1) becomes max(0,-1)=0 then min(1,0)=0. clamp(2,0,1) returns 1. Write an assertion for a value already inside the interval. For safe_div, start by checking b==0; only divide after the guard. Test positive, negative and zero. Never hide errors by returning 0 for every failed calculation. For data pipelines a test like this protects normalizing functions from silent unexpected inputs.",
+            "ru": "### Воспроизведите сбой\nclamp(-1,0,1) получает max(0,-1)=0, затем min(1,0)=0. clamp(2,0,1) возвращает 1. Напишите assert для значения внутри интервала. Для safe_div сначала проверьте b==0; делите только после проверки. Проверьте положительные, отрицательные и нулевые случаи. Не скрывайте ошибки, возвращая 0 для каждого сбоя. В конвейере данных такой тест защищает функции нормировки от неожиданных входов."
+          }
+        },
+        {
+          "id": "developer-tools-testing-study-plan",
+          "type": "markdown",
+          "text": {
+            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Use the safe division exercise and deliberately test an invalid denominator; then add a valid negative case. For independent transfer verify boundary conditions without copying a provided implementation. Document one failed test and what changed to fix it. The external video is optional and not counted.",
+            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Выполните безопасное деление и нарочно проверьте нулевой знаменатель; добавьте допустимый отрицательный случай. Для переноса проверьте границы без копирования реализации. Запишите один неуспешный тест и какое исправление его устранило. Внешнее видео дополнительно и не входит в расчёт."
+          }
+        },
+        {
+          "id": "developer-tools-testing-video-practice-guide",
+          "type": "markdown",
+          "text": {
+            "en": "**Video guide and practice:** In Debugging and Profiling, focus on isolating a failing case, reading output and validating a hypothesis. Reproduce a boundary failure in safe_div and retain a regression check. The video supplements the written lesson; do not skip the worked example, primary exercise and independent task. If it shows local software, you can follow the corresponding browser exercise instead. Long videos do not have to be watched in full.",
+            "ru": "**Как смотреть видео и практиковаться:** В Debugging and Profiling сосредоточьтесь на изоляции сбойного случая, чтении вывода и проверке гипотезы. Воспроизведите граничный сбой safe_div и сохраните регрессионный тест. Видео дополняет письменный урок; не пропускайте разобранный пример, основное задание и самостоятельное задание. Если автор работает локально, можно выполнить соответствующую браузерную практику. Длинные видео необязательно смотреть целиком."
+          }
+        },
+        {
+          "id": "developer-tools-testing-worked-bridge",
+          "type": "markdown",
+          "text": {
+            "ru": "### Разберём на конкретных данных\n\nПример минимального сбоя: функция, считающая долю, делит 4 на 0 и вызывает ZeroDivisionError. Определите контракт: при нуле возвращать None, при других числах делить. Проверка на обычных входах недостаточна. Попробуйте 4/2, 0/3, -4/2 и 4/0. Для каждого независимо запишите ожидаемое значение до изменения кода.",
+            "en": "### Trace a concrete example\n\nMinimal failure: a ratio function divides 4 by 0 and raises ZeroDivisionError. Define the contract: return None at zero and divide otherwise. Ordinary inputs alone are insufficient. Try 4/2, 0/3, -4/2 and 4/0. Write expected results independently before adjusting the code."
+          }
+        },
+        {
+          "id": "university-lecture",
+          "type": "youtube-lecture",
+          "videoId": "l812pUnKxME",
+          "title": {
+            "en": "The Missing Semester: Debugging and Profiling",
+            "ru": "Missing Semester: отладка и профилирование"
+          },
+          "author": "MIT CSAIL / The Missing Semester",
+          "language": "en",
+          "source": "https://missing.csail.mit.edu/2020/debugging-profiling/"
+        }
+      ],
+      "exercise": {
+        "id": "developer-tools-testing-exercise",
+        "title": {
+          "en": "Practice: Debugging and tests",
+          "ru": "Практика: Отладка и тесты"
+        },
+        "description": {
+          "en": "Implement a division function that returns None for zero denominator. Work in stages: identify the input and desired output; implement one example by hand; preserve the supplied names and input contract; write the code and run all tests, including the boundary example. Example acceptance check: safe_div(6,3)==2.\n\n**Inputs and return value.** a and b are finite numbers; use / if b!=0. A zero numerator is valid. Return None only for a zero denominator.",
+          "ru": "Реализуйте деление с результатом None при нулевом знаменателе. Сначала вычислите результат примера вручную. Затем дополните шаблон, не меняя имя функции и её параметры. Запустите проверки, в том числе для граничных значений. Пример вызова и ожидаемого результата: safe_div(6,3)==2.\n\n**Входные данные и результат.** a и b — конечные числа, делите с / при b!=0. Нулевой числитель допустим. Возвращайте None только для нулевого знаменателя."
+        },
+        "starter": "def safe_div(a,b):\n    pass",
+        "hint": {
+          "en": "Check the zero case before division.",
+          "ru": "Проверьте ноль до деления."
+        },
+        "explanation": {
+          "en": "Check the zero case before division.",
+          "ru": "Проверьте ноль до деления."
+        },
+        "solution": "def safe_div(a,b):\n    return a/b if b else None",
+        "checks": [
+          {
+            "label": {
+              "en": "Case 1",
+              "ru": "Случай 1"
+            },
+            "expression": "safe_div(6,3)==2"
+          },
+          {
+            "label": {
+              "en": "Case 2",
+              "ru": "Случай 2"
+            },
+            "expression": "safe_div(1,0) is None"
+          },
+          {
+            "label": {
+              "en": "Case 3",
+              "ru": "Случай 3"
+            },
+            "expression": "safe_div(-3,2)==-1.5"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "en": "What is a regression test?",
+          "ru": "Что такое регрессионный тест?"
+        },
+        "choices": [
+          {
+            "en": "A check that a fixed problem does not recur",
+            "ru": "Проверка, что исправленная проблема не возвращается"
+          },
+          {
+            "en": "A replacement for reasoning about code",
+            "ru": "Замена анализа кода"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "en": "Keep the failing case as a lasting check.",
+          "ru": "Сохраните ранее падавший случай как постоянную проверку."
+        }
+      },
+      "transfer": {
+        "id": "developer-tools-testing-transfer",
+        "title": {
+          "en": "Validate a metric function",
+          "ru": "Проверьте функцию метрики"
+        },
+        "description": {
+          "en": "Implement signed_error(actual,predicted) as actual minus predicted, then add explicit assertions for zero, positive and negative results. Steps: read the input contract, manually calculate one expected case, write the implementation without copying the main task, then run all checks. Example acceptance condition: signed_error(5,2)==3.",
+          "ru": "Реализуйте signed_error(actual,predicted) как факт минус прогноз, затем добавьте assert для нулевого, положительного и отрицательного результата. Сначала вычислите результат примера вручную. Используйте указанные параметры и решите задачу самостоятельно, затем запустите проверки. Пример вызова и ожидаемого результата: signed_error(5,2)==3."
+        },
+        "starter": "def signed_error(actual,predicted):\n    pass",
+        "solution": "def signed_error(actual,predicted):\n    return actual-predicted\nassert signed_error(3,3)==0\nassert signed_error(6,4)==2\nassert signed_error(2,5)==-3",
+        "hint": {
+          "en": "Use a precise sign convention.",
+          "ru": "Используйте точное соглашение о знаке."
+        },
+        "explanation": {
+          "en": "Use a precise sign convention. Validate the algorithm against both the ordinary case and the supplied boundary/empty case before using larger inputs.",
+          "ru": "Используйте точное соглашение о знаке. Сверьте алгоритм с обычным и заданным граничным или пустым случаем до обработки больших входов."
+        },
+        "checks": [
+          {
+            "label": {
+              "en": "Case 1",
+              "ru": "Случай 1"
+            },
+            "expression": "signed_error(5,2)==3"
+          },
+          {
+            "label": {
+              "en": "Case 2",
+              "ru": "Случай 2"
+            },
+            "expression": "signed_error(2,5)==-3"
+          },
+          {
+            "label": {
+              "en": "Case 3",
+              "ru": "Случай 3"
+            },
+            "expression": "signed_error(9,9)==0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "developer-tools-containers",
+      "minutes": 75,
+      "title": {
+        "en": "Containers and repeatable runs",
+        "ru": "Контейнеры и повторяемые запуски"
+      },
+      "summary": {
+        "en": "A container runs an application with an image-defined filesystem and process configuration while sharing the host kernel",
+        "ru": "Контейнер запускает приложение с файловой системой и параметрами процесса из образа, разделяя ядро хоста"
+      },
+      "prerequisites": [
+        "developer-tools-testing"
+      ],
+      "blocks": [
+        {
+          "id": "developer-tools-containers-section-1",
+          "type": "theory",
+          "heading": {
+            "en": "1. Image, container and host",
+            "ru": "1. Образ, контейнер и хост"
+          },
+          "text": {
+            "en": "A container is an isolated process environment configured from an image: a bundle describing files, dependencies and launch settings. The host provides the operating-system kernel. A container is not a virtual machine and is not automatically a complete security boundary. A Dockerfile is a text recipe used to build an image; running an image starts an instance called a container. Building and running are separate steps. Docker is optional for this course, and is not installed or run by the browser.",
+            "ru": "Контейнер — изолированное окружение процесса, сконфигурированное из образа: набора файлов, зависимостей и параметров запуска. Хост предоставляет ядро ОС. Контейнер не виртуальная машина и не автоматическая полная граница безопасности. Dockerfile — текстовый рецепт сборки образа; запуск образа создаёт экземпляр-контейнер. Сборка и запуск — разные шаги. Docker необязателен для курса; браузер его не устанавливает и не запускает."
+          }
+        },
+        {
+          "id": "developer-tools-containers-section-2",
+          "type": "theory",
+          "heading": {
+            "en": "2. Read Dockerfile instructions",
+            "ru": "2. Читайте инструкции Dockerfile"
+          },
+          "text": {
+            "en": "FROM selects a base image, ideally a known version. WORKDIR establishes the working directory inside the image. COPY incorporates selected project files from the build context. CMD sets the default runtime command; its JSON-array form gives arguments separately. In the example, an application file main.py is copied and later invoked by python main.py. Keep the build context small and exclude secrets and unrelated datasets. Read each instruction before building locally.",
+            "ru": "FROM выбирает базовый образ, желательно известной версии. WORKDIR задаёт рабочий каталог внутри образа. COPY включает выбранные файлы проекта из контекста сборки. CMD задаёт команду запуска по умолчанию; JSON-массив передаёт аргументы отдельно. В примере файл main.py копируется и затем вызывается python main.py. Держите контекст сборки маленьким, исключайте секреты и посторонние датасеты. Читайте инструкции до локальной сборки."
+          }
+        },
+        {
+          "id": "developer-tools-containers-section-3",
+          "type": "theory",
+          "heading": {
+            "en": "3. Reproducibility and persistent data",
+            "ru": "3. Воспроизводимость и постоянные данные"
+          },
+          "text": {
+            "en": "A container may be removed and replaced; output written only to its mutable layer can disappear. A mounted volume can preserve data outside it. Record the code revision, base image and dependency versions together to reproduce a run. An explicit manifest helps detect missing information: the browser exercise checks required nonempty fields without creating an image. Distinguish a successful image build from successful program tests.",
+            "ru": "Контейнер может удаляться и заменяться; вывод только в его изменяемом слое может исчезнуть. Подключённый том сохраняет данные вне контейнера. Фиксируйте ревизию кода, базовый образ и версии зависимостей вместе для повторения запуска. Явный манифест помогает обнаружить пропуски: браузерное задание проверяет заполненные поля без создания образа. Различайте успешную сборку образа и успешные тесты программы."
+          }
+        },
+        {
+          "id": "developer-tools-containers-example",
+          "type": "code",
+          "language": "python",
+          "code": "config={'base':'python:3.12-slim','command':'python main.py'}\nprint(config['base'])",
+          "expectedOutput": "python:3.12-slim"
+        },
+        {
+          "id": "developer-tools-containers-walkthrough",
+          "type": "markdown",
+          "text": {
+            "en": "### Read a Dockerfile\nFROM selects the base image; WORKDIR sets the path inside the container, not your host; COPY adds main.py into the image; CMD gives the default execution command. A Dockerfile is a recipe, an image is the built result, a container is a running (or stopped) instance. This is optional local practice after environments; if Docker is unavailable, complete the browser manifest exercise and document the setup. Pin exact versions for reproducibility and avoid unnecessary privileges. A container helps teammates rerun preprocessing with consistent dependencies.",
+            "ru": "### Читаем Dockerfile\nFROM выбирает базовый образ; WORKDIR задаёт путь внутри контейнера, не хоста; COPY добавляет main.py в образ; CMD задаёт команду запуска по умолчанию. Dockerfile — рецепт, образ — собранный результат, контейнер — его запущенный (или остановленный) экземпляр. Это необязательная локальная практика после окружений; если Docker недоступен, выполните браузерное задание с манифестом и задокументируйте настройку. Закрепляйте точные версии и избегайте лишних привилегий. Контейнер помогает повторять подготовку данных с одинаковыми зависимостями."
+          }
+        },
+        {
+          "id": "developer-tools-containers-lab",
+          "type": "markdown",
+          "text": {
+            "en": "Example Dockerfile for a local learning project; create main.py with a print statement before building on a machine with Docker.\n\n```dockerfile\nFROM python:3.12-slim\nWORKDIR /app\nCOPY main.py .\nCMD [\"python\", \"main.py\"]\n```",
+            "ru": "Пример Dockerfile для локального учебного проекта; перед сборкой создайте main.py с вызовом print на машине с Docker.\n\n```dockerfile\nFROM python:3.12-slim\nWORKDIR /app\nCOPY main.py .\nCMD [\"python\", \"main.py\"]\n```"
+          }
+        },
+        {
+          "id": "developer-tools-containers-study-plan",
+          "type": "markdown",
+          "text": {
+            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Read each Dockerfile instruction and sketch the resulting file locations. If Docker is installed locally, create a minimal main.py, use a disposable project and compare output; otherwise complete the manifest practice and explain image vs container. Transfer checks two independently specified environment records. The external video is optional and not counted.",
+            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Прочитайте инструкции Dockerfile и набросайте пути файлов. Если Docker локально установлен, создайте минимальный main.py, используйте одноразовый проект и сравните вывод; иначе выполните манифест и объясните образ и контейнер. Перенос проверяет две независимо заданные записи окружения. Внешнее видео дополнительно и не входит в расчёт."
+          }
+        },
+        {
+          "id": "developer-tools-containers-video-practice-guide",
+          "type": "markdown",
+          "text": {
+            "en": "**Video guide and practice:** Use the VMs & Containers and Configuration sections only. Identify host, image, running container and reproducibility tradeoffs; apply the supplied Dockerfile concept and manifest verification. Docker is optional and the browser cannot install it. The video supplements the written lesson; do not skip the worked example, primary exercise and independent task. If it shows local software, you can follow the corresponding browser exercise instead. Long videos do not have to be watched in full.",
+            "ru": "**Как смотреть видео и практиковаться:** Используйте только разделы VMs & Containers и Configuration. Различайте хост, образ, запущенный контейнер и компромиссы воспроизводимости; примените концепцию Dockerfile и проверку манифеста из урока. Docker необязателен, браузер его не устанавливает. Видео дополняет письменный урок; не пропускайте разобранный пример, основное задание и самостоятельное задание. Если автор работает локально, можно выполнить соответствующую браузерную практику. Длинные видео необязательно смотреть целиком."
+          }
+        },
+        {
+          "id": "developer-tools-containers-worked-bridge",
+          "type": "markdown",
+          "text": {
+            "ru": "### Разберём на конкретных данных\n\nЗапись CMD [\"python\", \"main.py\"] задаёт два аргумента запуска: имя программы и путь к скрипту. Не путайте с содержимым main.py. Для одноразового локального проекта с Docker и уже прочитанным Dockerfile можно собрать учебный образ `docker build -t ml-demo .`, затем запустить `docker run --rm ml-demo`; ожидается вывод вашего print. Это загрузит базовый образ при отсутствии локальной копии; без Docker достаточно разобрать рецепт и выполнить манифест. Платформа эти команды не выполняет.",
+            "en": "### Trace a concrete example\n\nCMD [\"python\", \"main.py\"] specifies two launch arguments: program and script path, not the contents of main.py. In a disposable local project with Docker and a reviewed Dockerfile, build with `docker build -t ml-demo .` and run with `docker run --rm ml-demo`; expect your print output. This may download a missing base image; without Docker, trace the recipe and complete the manifest task. The platform does not run these commands."
+          }
+        },
+        {
+          "id": "developer-tools-containers-video-topic-1",
+          "type": "youtube-lecture",
+          "videoId": "KBMiB-8P4Ns",
+          "title": {
+            "en": "Missing Semester: Packaging and Shipping Code",
+            "ru": "Missing Semester: упаковка и контейнеры"
+          },
+          "author": "MIT / Missing Semester",
+          "language": "en",
+          "source": "https://missing.csail.mit.edu/2026/shipping-code/"
+        }
+      ],
+      "exercise": {
+        "id": "developer-tools-containers-exercise",
+        "title": {
+          "en": "Practice: Containers and repeatable runs",
+          "ru": "Практика: Контейнеры и повторяемые запуски"
+        },
+        "description": {
+          "en": "Verify a toy run manifest has all required nonempty keys. Work in stages: identify the input and desired output; implement one example by hand; preserve the supplied names and input contract; write the code and run all tests, including the boundary example. Example acceptance check: valid_manifest({\"base\":\"python\",\"command\":\"run\",\"version\":\"1\"}) is True.\n\n**Inputs and return value.** m is a dictionary of text fields. base, command and version are required; an absent or empty string makes the result False. Other fields do not matter. Return True/False.",
+          "ru": "Проверьте наличие всех обязательных непустых полей учебного манифеста запуска. Сначала вычислите результат примера вручную. Затем дополните шаблон, не меняя имя функции и её параметры. Запустите проверки, в том числе для граничных значений. Пример вызова и ожидаемого результата: valid_manifest({\"base\":\"python\",\"command\":\"run\",\"version\":\"1\"}) is True.\n\n**Входные данные и результат.** m — словарь текстовых полей. Обязательны base, command и version; отсутствие поля или пустая строка дают False, остальные поля не важны. Возвращайте True/False."
+        },
+        "starter": "def valid_manifest(m):\n    pass",
+        "hint": {
+          "en": "Check each required field explicitly.",
+          "ru": "Проверяйте каждое обязательное поле явно."
+        },
+        "explanation": {
+          "en": "Check each required field explicitly.",
+          "ru": "Проверяйте каждое обязательное поле явно."
+        },
+        "solution": "def valid_manifest(m):\n    return all(bool(m.get(k)) for k in (\"base\",\"command\",\"version\"))",
+        "checks": [
+          {
+            "label": {
+              "en": "Case 1",
+              "ru": "Случай 1"
+            },
+            "expression": "valid_manifest({\"base\":\"python\",\"command\":\"run\",\"version\":\"1\"}) is True"
+          },
+          {
+            "label": {
+              "en": "Case 2",
+              "ru": "Случай 2"
+            },
+            "expression": "valid_manifest({\"base\":\"python\",\"command\":\"run\"}) is False"
+          },
+          {
+            "label": {
+              "en": "Additional independent case",
+              "ru": "Дополнительный независимый случай"
+            },
+            "expression": "valid_manifest({\"base\":\"x\",\"command\":\"\",\"version\":\"1\"}) is False"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "en": "Where can persistent data live?",
+          "ru": "Где могут храниться долговечные данные?"
+        },
+        "choices": [
+          {
+            "en": "Only a disposable container layer",
+            "ru": "Только одноразовый слой контейнера"
+          },
+          {
+            "en": "A mounted volume",
+            "ru": "Подключённый том"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "en": "A volume survives container replacement if retained.",
+          "ru": "Сохранённый том переживает замену контейнера."
+        }
+      },
+      "transfer": {
+        "id": "developer-tools-containers-transfer",
+        "title": {
+          "en": "Check run manifests",
+          "ru": "Проверьте манифесты запуска"
+        },
+        "description": {
+          "en": "Return sorted missing required names from a config dictionary. Required base, command and version must exist and be nonempty; report each missing field. Steps: read the input contract, manually calculate one expected case, write the implementation without copying the main task, then run all checks. Example acceptance condition: missing({\"base\":\"python\",\"command\":\"run\",\"version\":\"1\"})==[].",
+          "ru": "Верните отсортированные отсутствующие обязательные имена из словаря конфигурации. base, command, version должны существовать и быть непустыми; сообщите каждое отсутствующее поле. Сначала вычислите результат примера вручную. Используйте указанные параметры и решите задачу самостоятельно, затем запустите проверки. Пример вызова и ожидаемого результата: missing({\"base\":\"python\",\"command\":\"run\",\"version\":\"1\"})==[]."
+        },
+        "starter": "def missing(m):\n    pass",
+        "solution": "def missing(m):\n    return sorted(k for k in (\"base\",\"command\",\"version\") if not m.get(k))",
+        "hint": {
+          "en": "Check all required fields rather than stopping at the first one.",
+          "ru": "Проверяйте все обязательные поля, не останавливаясь на первом."
+        },
+        "explanation": {
+          "en": "Check all required fields rather than stopping at the first one. Validate the algorithm against both the ordinary case and the supplied boundary/empty case before using larger inputs.",
+          "ru": "Проверяйте все обязательные поля, не останавливаясь на первом. Сверьте алгоритм с обычным и заданным граничным или пустым случаем до обработки больших входов."
+        },
+        "checks": [
+          {
+            "label": {
+              "en": "Case 1",
+              "ru": "Случай 1"
+            },
+            "expression": "missing({\"base\":\"python\",\"command\":\"run\",\"version\":\"1\"})==[]"
+          },
+          {
+            "label": {
+              "en": "Case 2",
+              "ru": "Случай 2"
+            },
+            "expression": "missing({\"base\":\"python\"})==[\"command\",\"version\"]"
+          },
+          {
+            "label": {
+              "en": "Case 3",
+              "ru": "Случай 3"
+            },
+            "expression": "missing({\"command\":\"\",\"base\":\"x\",\"version\":\"1\"})==[\"command\"]"
+          }
+        ]
+      }
+    }
+  ],
+  "project": {
+    "id": "developer-tools-capstone",
+    "title": {
+      "en": "Reproducible experiment",
+      "ru": "Воспроизводимый эксперимент"
+    },
+    "summary": {
+      "en": "Create a small project with one deterministic data transformation and its reproducibility record.",
+      "ru": "Создайте маленький проект с детерминированным преобразованием данных и записью условий воспроизводимости."
+    },
+    "steps": [
+      {
+        "en": "Create README, a small synthetic data file, a Python summary script and tests.",
+        "ru": "Создайте README, учебные данные, скрипт сводки и тесты."
+      },
+      {
+        "en": "Make two commits and inspect the diff; record the Python version and environment instructions.",
+        "ru": "Сделайте два коммита и изучите diff; запишите версию Python и инструкции для окружения."
+      },
+      {
+        "en": "Re-run from a clean environment or notebook kernel and document the results.",
+        "ru": "Повторите запуск из чистого окружения или ядра и задокументируйте результаты."
+      }
+    ],
+    "exercise": {
+      "id": "developer-tools-project-core",
+      "title": {
+        "en": "Verify reproducible experiment records",
+        "ru": "Проверка воспроизводимости эксперимента"
+      },
+      "description": {
+        "en": "Implement manifest_diff(before,after) for two metadata dictionaries whose keys are strings. Return sorted changed keys including additions and deletions, and a Boolean identifying whether required fields python, command, data, dependencies are nonempty in after. Inputs contain ordinary Python values.",
+        "ru": "Реализуйте manifest_diff(before,after) для словарей метаданных со строковыми ключами. Верните отсортированные изменённые ключи, включая добавления и удаления, и bool, заполнены ли обязательные поля python, command, data, dependencies в after. Значения — обычные объекты Python."
+      },
+      "starter": "def manifest_diff(before,after):\n    pass",
+      "solution": "def manifest_diff(before,after):\n    changed=sorted(k for k in before.keys()|after.keys() if k not in before or k not in after or before[k]!=after[k])\n    ready=all(bool(after.get(k)) for k in (\"python\",\"command\",\"data\",\"dependencies\"))\n    return changed,ready",
+      "hint": {
+        "en": "Compare the union of keys and explicitly check required metadata; a changed dependency may require a clean rerun.",
+        "ru": "Сравните объединение ключей и явно проверьте метаданные; изменение зависимости может требовать чистого запуска."
+      },
+      "explanation": {
+        "en": "Compare the union of keys and explicitly check required metadata; a changed dependency may require a clean rerun.",
+        "ru": "Сравните объединение ключей и явно проверьте метаданные; изменение зависимости может требовать чистого запуска."
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "Case 1",
+            "ru": "Случай 1"
+          },
+          "expression": "manifest_diff({\"python\":\"3.11\"},{\"python\":\"3.12\",\"command\":\"run\",\"data\":\"sample\",\"dependencies\":[\"numpy\"]})==([\"command\",\"data\",\"dependencies\",\"python\"],True)"
+        },
+        {
+          "label": {
+            "en": "Case 2",
+            "ru": "Случай 2"
+          },
+          "expression": "manifest_diff({\"x\":\"old\"},{\"python\":\"3.12\"})==([\"python\",\"x\"],False)"
+        },
+        {
+          "label": {
+            "en": "Case 3",
+            "ru": "Случай 3"
+          },
+          "expression": "manifest_diff({},{} )==([],False)"
+        }
+      ]
+    },
+    "brief": {
+      "data": {
+        "ru": "Сделайте новый учебный репозиторий с data.csv, Python-скриптом сводки, tests и README. Пример данных: товар A=2, B=3, A=5.",
+        "en": "Create a new practice repository with data.csv, Python summary script, tests and README. Example data: A=2, B=3, A=5."
+      },
+      "deliverables": {
+        "ru": "Два осмысленных Git-коммита, инструкция запуска, manifest.json с python, command, data, dependencies и выходной файл.",
+        "en": "Two meaningful Git commits, run instructions, manifest.json containing python, command, data, dependencies, and output file."
+      },
+      "criteria": {
+        "ru": "С чистого клона вывод воспроизводится (A=7, B=3); тест проверяет изменение/удаление ключа манифеста; репозиторий не содержит секретов или окружения.",
+        "en": "A fresh clone reproduces A=7, B=3; a test detects changed/deleted manifest keys; no secrets or environment directories are committed."
+      },
+      "lessons": [
+        "developer-tools-venv",
+        "developer-tools-testing",
+        "developer-tools-notebooks"
+      ]
+    }
+  }
+}

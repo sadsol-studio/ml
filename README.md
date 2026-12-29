@@ -1,19 +1,47 @@
 # sadsol. ml
 
-**Free, open machine learning education.**
+**Free machine learning education · Бесплатное образование по машинному обучению**
 
-sadsol. ml is a machine learning platform in development at [sadsol. studio](https://sadsol.ru/). Our goal is to make the platform and its learning materials freely available as an open-source project.
+Образовательная платформа [sadsol.](https://sadsol.ru/) от Python и математики до исследовательского ML, с оригинальными материалами на русском и английском. Никаких обязательных платежей и регистрации.
 
-## Learn machine learning
+## Что внутри
 
-Start with a single lesson or work through a structured path. Courses are designed for independent study, with explanations, examples, exercises, and projects in both English and Russian. Lessons are open to everyone, and you can learn as a guest. Keep notes alongside lessons, then take your progress and notes to another device with a backup file.
+План занятий: 23 960 минут (399 ч 20 мин), 40% теория и разбор, 60% практические задания и проверка знаний. Длительность уроков — от 50 минут; направление и диагностика определяют стартовую точку.
 
-## The first course
+- 12 направлений, 59 курсов, 380 двуязычных уроков, 812 Python-заданий в манифестах и 14 отдельных SQL-заданий и 59 проектов.
+- 402 встраиваемых видеоблока (289 уникальных лекций) и дополнительные официальные видеоматериалы: Stanford, MIT, Berkeley и другие авторы. Встраивание YouTube выполняется только по запросу учащегося; материалы остаются у правообладателей.
+- Python выполняется непосредственно в изолированной браузерной среде. Более тяжёлые задания можно экспортировать в ноутбук для локального Python или Colab.
+- Лаборатория данных: собственный CSV, Python-код и реальные графики line/scatter/bar/histogram; 373 альтернативные задачи после разбора (на SQL — отдельная пара задач).
+- Карта навыков, диагностика, индивидуальные учебные цели, календарь активности, заметки и портфолио.
+- Гостевое обучение, импорт и экспорт прогресса, аккаунт для синхронизации.
+- Знакомство с платформой: 15 карьерных направлений и своя цель, диагностика, выбор недельного темпа, расчёт программы в днях и часах, недельный план, контрольные точки и учёт фактического темпа.
+- Настоящий SQLite в браузере, отдельный учебный симулятор Bash/Git, 299 дополнительных практических заданий: все курсы и уроки с видеолекциями покрыты, есть рубрики самопроверки.
+- Повторение по ошибкам с интервалами 1/3/7/14 дней, отдельные контрольные вопросы.
+- Python-ноутбук с несколькими ячейками, результатами, графиками, историей экспериментов и импортом/экспортом .ipynb.
+- Семь ML-челленджей с раздельными train/test наборами и сравнением с baseline.
+- Локальный редактор учебных материалов и экспорт предложений для ручного рассмотрения в GitHub.
 
-**Linear Regression** introduces the basic questions behind supervised learning. What can a model learn from a dataset? How do you measure its mistakes? How can you tell whether it works on new data?
+[Полная учебная программа](docs/CURRICULUM.md) · [Формат материалов](docs/CONTENT.md) · [Разработка и развёртывание](docs/DEVELOPMENT.md)
 
-The course works through those questions with a straight-line model, short practice questions, a Python exercise with automatic checks, and a project that compares a fitted model with a simple baseline.
+## Запуск
 
-## Where it’s going
+Требуются Node.js ≥22.13, npm и Python 3 для проверки контента.
 
-The curriculum will grow from Python, mathematics, and classical machine learning into deep learning and specialist paths. The long-term goal is a free, community-built alternative to a university machine learning curriculum, with space for both first-time learners and experienced engineers.
+```bash
+npm ci
+npm run content:check
+npm run check
+npm run dev
+```
+
+Рекомендуемый вариант для небольшого VPS: `npm run build:static` на машине разработки, затем раздача готовых файлов через Nginx. Гостевой режим не требует Node; для аккаунтов и синхронизации запускается только компактный API. См. [инструкцию для Nginx](docs/deploy-static/README.md) и [замеры ресурсов](docs/DEPLOY-RESOURCE-NOTES.md). Альтернативный SSR-запуск: `npm run build`, затем `npm run start`. Настройки базы, секретов и почты описаны в `.env.example` и документации разработки. Секреты не добавляются в Git.
+
+## Вклад сообщества
+
+Контент хранится в версионированных JSON-манифестах. При добавлении уроков нужны оригинальный материал или совместимая лицензия, обе локали, источники, практика и тесты. См. [CONTRIBUTING.md](CONTRIBUTING.md). Цель проекта — открытый исходный код; до публичной публикации владельцам нужно утвердить лицензии кода и оригинальных материалов.
+
+## English
+
+A free, bilingual, local-first learning platform. Learn Python, mathematics, classical ML, deep learning, computer vision, NLP and LLMs, reinforcement learning, audio, forecasting, recommender systems, ML systems and research. Practice in your browser or export notebooks for local use. Guest mode works without an account; account sync is optional. See the curriculum and development guides above.
+
+Итоговые проекты включают исходные данные, порядок работы, ссылки на связанные лабораторные, артефакты и критерии проверки. Шаблоны Jupyter Notebook скачиваются со страницы проекта.

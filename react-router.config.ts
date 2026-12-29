@@ -1,11 +1,16 @@
 import type { Config } from "@react-router/dev/config";
-import { course, lessonPath } from "./app/content/regression";
+import { catalog, coursePath, catalogLessonPath, projectPath } from "./app/content/catalog";
 
 export default {
+  routeDiscovery: { mode: "initial" },
   async prerender() {
     return ["en", "ru"].flatMap((locale) => [
-      `/${locale}/courses`,
-      ...course.lessons.map(({ id }) => `/${locale}${lessonPath(id)}`),
+      ...["", "/home","/onboarding","/courses","/projects","/paths","/practice","/review","/notebook","/challenges","/data-lab","/laboratory","/contribute","/settings","/profile","/account"].map(path=>`/${locale}${path}`),
+      ...catalog.flatMap((course) => [
+        `/${locale}${coursePath(course.id)}`,
+        ...(course.project ? [`/${locale}${projectPath(course.id, course.project.id)}`] : []),
+        ...course.lessons.map(({ id }) => `/${locale}${catalogLessonPath(course.id, id)}`),
+      ]),
     ]);
   },
 } satisfies Config;

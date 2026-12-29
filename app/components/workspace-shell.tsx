@@ -1,15 +1,19 @@
-import { useRef, type ReactNode } from "react";
-import { BookOpen, Code, Compass, FolderOpen, GearSix, List, SquaresFour, Sun, UserCircle, X } from "@phosphor-icons/react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { BookOpen, Code, Clock, Compass, FolderOpen, GearSix, GitPullRequest, House, Flask, List, SquaresFour, Sun, UserCircle, X } from "@phosphor-icons/react";
 import { Link, NavLink, useLocation } from "react-router";
 import type { Locale } from "../content/regression";
 import type { LearningState, Theme } from "../learning-state";
 
 export const pages = {
+  home: ["Home", "Главная", House],
   "": ["Overview", "Обзор", SquaresFour],
   courses: ["Courses", "Курсы", BookOpen],
   paths: ["Learning paths", "Маршруты", Compass],
   practice: ["Practice", "Практика", Code],
+  review: ["Review", "Повторение", Clock],
   projects: ["Projects", "Проекты", FolderOpen],
+  laboratory: ["Local AI lab", "AI-лаборатория", Flask],
+  contribute: ["Contribute", "Внести вклад", GitPullRequest],
   settings: ["Settings", "Настройки", GearSix],
 } as const;
 
@@ -34,6 +38,34 @@ export function WorkspaceShell({ locale, context, state, accountName, children }
   const { pathname, search, hash } = useLocation();
   const alternateLocale = ru ? "en" : "ru";
   const dialog = useRef<HTMLDialogElement>(null);
+  const main = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !main.current?.animate) return;
+    const animation = main.current.animate([{opacity:.86},{opacity:1}],{duration:180,easing:"ease-out"});
+    return () => animation.cancel();
+  }, [pathname]);
+  useEffect(()=>{
+    const root=main.current;
+    if(!root||window.matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in window))return;
+    const seen=new WeakSet<Element>();
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){
+        observer.unobserve(entry.target);
+        entry.target.animate?.([{opacity:.88},{opacity:1}],{duration:180,easing:"ease-out"});
+      }
+    },{threshold:.06});
+    const observe=()=>{
+      for(const el of root.querySelectorAll(".plain-panel,.reader-section,.catalog-card,.home-directions article,.workshop-task,.practice-tool,.route-group")){
+        if(seen.has(el))continue;
+        seen.add(el);
+        if(el.getBoundingClientRect().top>window.innerHeight+12)observer.observe(el);
+      }
+    };
+    observe();
+    const mutation=new MutationObserver(observe);
+    mutation.observe(root,{childList:true,subtree:true});
+    return ()=>{observer.disconnect();mutation.disconnect();};
+  },[pathname]);
   const themeDetails = useRef<HTMLDetailsElement>(null);
   const themeSummary = useRef<HTMLElement>(null);
   const localePath = `/${alternateLocale}${pathname.slice(3)}${search}${hash}`;
@@ -42,7 +74,7 @@ export function WorkspaceShell({ locale, context, state, accountName, children }
     return (
       <>
         <div className="sidebar-top">
-          <Link className="wordmark" to={base} onClick={() => dialog.current?.close()} aria-label="sadsol. ml">
+          <Link className="wordmark" to={`${base}/home`} onClick={() => dialog.current?.close()} aria-label="sadsol. ml">
             <strong>sadsol.</strong><span>ml</span>
           </Link>
         </div>
@@ -84,6 +116,7 @@ export function WorkspaceShell({ locale, context, state, accountName, children }
             <span className="breadcrumb-current">{context}</span>
           </div>
           <div className="top-actions">
+            {!accountName&&<Link className="header-login" to={`/${locale}/account?from=welcome`} aria-label={ru?"Войти в аккаунт":"Sign in to account"}><UserCircle size={23} weight="regular" aria-hidden="true"/><span>{ru?"Войти":"Sign in"}</span></Link>}
             <Link className="locale-switch" to={localePath} lang={alternateLocale} hrefLang={alternateLocale} aria-label={ru ? "English" : "Русский"}>
               <span aria-hidden="true">{alternateLocale.toUpperCase()}</span>
             </Link>
@@ -101,7 +134,7 @@ export function WorkspaceShell({ locale, context, state, accountName, children }
             </details>
           </div>
         </header>
-        <main id="main" className="main-content" tabIndex={-1}>{children}</main>
+        <main ref={main} id="main" className="main-content" tabIndex={-1}>{children}</main>
       </div>
     </div>
   );
