@@ -80,3 +80,9 @@ Read the [contribution guide](CONTRIBUTING.md) and [content format](docs/CONTENT
 An independent technology studio building software, web applications, machine learning systems, and digital tools.
 
 **[sadsol.ru](https://sadsol.ru) · [ml.sadsol.ru](https://ml.sadsol.ru)**
+
+## Licensing
+
+- **Source code:** [MIT License](LICENSE).
+- **Original educational content:** [CC BY-SA 4.0](LICENSE-CONTENT.md).
+- **Third-party resources:** retain their respective licenses and attribution requirements.
