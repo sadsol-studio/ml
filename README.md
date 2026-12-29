@@ -1,47 +1,81 @@
 # sadsol. ml
 
-**Free machine learning education · Бесплатное образование по машинному обучению**
+**Learn machine learning by building, experimenting, and solving real problems.**
 
-Образовательная платформа [sadsol.](https://sadsol.ru/) от Python и математики до исследовательского ML, с оригинальными материалами на русском и английском. Никаких обязательных платежей и регистрации.
+[Explore the platform](https://ml.sadsol.ru) · [Curriculum](docs/CURRICULUM.md) · [Contributing](CONTRIBUTING.md)
 
-## Что внутри
+sadsol. ml is a free, bilingual learning platform built by [sadsol.](https://sadsol.ru). It takes you from your first line of Python to machine learning, deep learning, and research through structured lessons, university lectures, interactive experiments, and hands-on projects.
 
-План занятий: 23 960 минут (399 ч 20 мин), 40% теория и разбор, 60% практические задания и проверка знаний. Длительность уроков — от 50 минут; направление и диагностика определяют стартовую точку.
+## Explore. Learn. Build.
 
-- 12 направлений, 59 курсов, 380 двуязычных уроков, 812 Python-заданий в манифестах и 14 отдельных SQL-заданий и 59 проектов.
-- 402 встраиваемых видеоблока (289 уникальных лекций) и дополнительные официальные видеоматериалы: Stanford, MIT, Berkeley и другие авторы. Встраивание YouTube выполняется только по запросу учащегося; материалы остаются у правообладателей.
-- Python выполняется непосредственно в изолированной браузерной среде. Более тяжёлые задания можно экспортировать в ноутбук для локального Python или Colab.
-- Лаборатория данных: собственный CSV, Python-код и реальные графики line/scatter/bar/histogram; 373 альтернативные задачи после разбора (на SQL — отдельная пара задач).
-- Карта навыков, диагностика, индивидуальные учебные цели, календарь активности, заметки и портфолио.
-- Гостевое обучение, импорт и экспорт прогресса, аккаунт для синхронизации.
-- Знакомство с платформой: 15 карьерных направлений и своя цель, диагностика, выбор недельного темпа, расчёт программы в днях и часах, недельный план, контрольные точки и учёт фактического темпа.
-- Настоящий SQLite в браузере, отдельный учебный симулятор Bash/Git, 299 дополнительных практических заданий: все курсы и уроки с видеолекциями покрыты, есть рубрики самопроверки.
-- Повторение по ошибкам с интервалами 1/3/7/14 дней, отдельные контрольные вопросы.
-- Python-ноутбук с несколькими ячейками, результатами, графиками, историей экспериментов и импортом/экспортом .ipynb.
-- Семь ML-челленджей с раздельными train/test наборами и сравнением с baseline.
-- Локальный редактор учебных материалов и экспорт предложений для ручного рассмотрения в GitHub.
+| 59 | 380 | 812 | 59 |
+| :---: | :---: | :---: | :---: |
+| Courses | Lessons | Python exercises | Projects |
 
-[Полная учебная программа](docs/CURRICULUM.md) · [Формат материалов](docs/CONTENT.md) · [Разработка и развёртывание](docs/DEVELOPMENT.md)
+**Learn at your own pace.** Choose a specialization, assess your knowledge, set a weekly goal, and follow a personalized learning path.
 
-## Запуск
+## Learning paths
 
-Требуются Node.js ≥22.13, npm и Python 3 для проверки контента.
+| Area | Topics |
+| --- | --- |
+| Foundations | Python, algorithms, SQL, linear algebra, calculus, probability, statistics |
+| Classical ML | Regression, classification, ensembles, feature engineering, evaluation |
+| Deep Learning | Neural networks, PyTorch, optimization, generative models |
+| Computer Vision | Image processing, detection, segmentation, vision transformers |
+| NLP & LLMs | Text processing, attention, transformers, fine-tuning, RAG, inference |
+| Reinforcement Learning | MDPs, tabular methods, DQN, policy gradients |
+| Applied ML | Audio, time series, recommendation systems |
+| ML Engineering | MLOps, model serving, distributed training, MLSecOps, research |
+
+Lessons combine original explanations, worked examples, curated lectures, and independent practice. The curriculum targets a 40/60 balance between theory and practice.
+
+## Features
+
+- **Interactive learning:** write and run Python directly in your browser, query SQLite, and explore data with interactive plots.
+- **Personalized roadmaps:** choose your career goal, take a placement assessment, and build a weekly study plan.
+- **Projects:** complete practical assignments with defined inputs, deliverables, acceptance criteria, and downloadable Jupyter notebooks.
+- **Progress tracking:** explore your skill profile, activity calendar, learning goals, and spaced repetition.
+- **Flexible workflow:** learn in English or Russian, start as a guest, and optionally create an account to synchronize progress.
+- **Local-first computing:** execute lightweight experiments on your device; use local Python or Colab for heavier workloads.
+
+## Tech stack
+
+React · TypeScript · React Router · Vite · Pyodide · SQLite · Node.js · Nginx
+
+The platform serves prerendered pages through Nginx. Python execution happens on the learner's device. A separate lightweight API handles accounts and progress synchronization.
+
+## Run locally
+
+Requires Node.js 22.13+ and Python 3.
 
 ```bash
 npm ci
-npm run content:check
-npm run check
 npm run dev
 ```
 
-Рекомендуемый вариант для небольшого VPS: `npm run build:static` на машине разработки, затем раздача готовых файлов через Nginx. Гостевой режим не требует Node; для аккаунтов и синхронизации запускается только компактный API. См. [инструкцию для Nginx](docs/deploy-static/README.md) и [замеры ресурсов](docs/DEPLOY-RESOURCE-NOTES.md). Альтернативный SSR-запуск: `npm run build`, затем `npm run start`. Настройки базы, секретов и почты описаны в `.env.example` и документации разработки. Секреты не добавляются в Git.
+Validate curriculum content and application types:
 
-## Вклад сообщества
+```bash
+npm run content:check
+npm run check
+```
 
-Контент хранится в версионированных JSON-манифестах. При добавлении уроков нужны оригинальный материал или совместимая лицензия, обе локали, источники, практика и тесты. См. [CONTRIBUTING.md](CONTRIBUTING.md). Цель проекта — открытый исходный код; до публичной публикации владельцам нужно утвердить лицензии кода и оригинальных материалов.
+Create a production build:
 
-## English
+```bash
+npm run build:static
+```
 
-A free, bilingual, local-first learning platform. Learn Python, mathematics, classical ML, deep learning, computer vision, NLP and LLMs, reinforcement learning, audio, forecasting, recommender systems, ML systems and research. Practice in your browser or export notebooks for local use. Guest mode works without an account; account sync is optional. See the curriculum and development guides above.
+See the [deployment guide](docs/deploy-static/README.md) for Nginx and account synchronization.
 
-Итоговые проекты включают исходные данные, порядок работы, ссылки на связанные лабораторные, артефакты и критерии проверки. Шаблоны Jupyter Notebook скачиваются со страницы проекта.
+## Contributing
+
+Courses use versioned bilingual JSON manifests. Contributions are welcome: improve explanations, add exercises, fix translations, or extend learning paths.
+
+Read the [contribution guide](CONTRIBUTING.md) and [content format](docs/CONTENT.md) before submitting a contribution.
+
+## About sadsol.
+
+An independent technology studio building software, web applications, machine learning systems, and digital tools.
+
+**[sadsol.ru](https://sadsol.ru) · [ml.sadsol.ru](https://ml.sadsol.ru)**
