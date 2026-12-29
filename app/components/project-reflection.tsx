@@ -11,7 +11,7 @@ export function ProjectReflection({ id, locale, state }: { id: string; locale: L
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   return <section className="reader-section">
-    <h2>{ru?"Отчёт о локальном проекте":"Local project reflection"}</h2>
+    <h2>{ru?"Отчёт по проекту":"Project reflection"}</h2>
     <p>{ru?"Опишите результат, метрики и возможные улучшения. Не добавляйте секреты или конфиденциальные данные.":"Describe the result, metrics and improvements. Do not paste secrets or confidential data."}</p>
     <form className="study-form" onSubmit={async event=>{event.preventDefault();setBusy(true);setMessage("");try{
       await state.saveProjectSubmission(id,{reflection:reflection.trim(),link:link.trim()||null,completed});
@@ -21,7 +21,7 @@ export function ProjectReflection({ id, locale, state }: { id: string; locale: L
       <textarea id="project-notes" rows={6} maxLength={4000} value={reflection} onChange={e=>setReflection(e.target.value)} disabled={!state.ready||busy}/>
       <label htmlFor="project-link">{ru?"Ссылка на проект":"Project link"}</label>
       <input id="project-link" type="url" placeholder="https://" maxLength={500} value={link} onChange={e=>setLink(e.target.value)} disabled={!state.ready||busy}/>
-      <label className="answer"><input type="checkbox" checked={completed} onChange={e=>setCompleted(e.target.checked)} disabled={!state.ready||busy}/>{ru?"Отметить локальную работу завершённой":"Mark local work complete"}</label>
+      <label className="answer"><input type="checkbox" checked={completed} onChange={e=>setCompleted(e.target.checked)} disabled={!state.ready||busy}/>{ru?"Отметить проект завершённым":"Mark project complete"}</label>
       <button type="submit" className="button secondary" disabled={!state.ready||busy}>{ru?"Сохранить отчёт":"Save project reflection"}</button>
       <p role="status">{message}</p>
     </form>

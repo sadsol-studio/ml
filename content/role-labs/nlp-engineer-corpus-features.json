@@ -1,0 +1,298 @@
+{
+  "id": "nlp-engineer-corpus-features",
+  "role": "nlp-engineer",
+  "level": "foundation",
+  "title": {
+    "ru": "Корпус и признаки текста",
+    "en": "Corpus and text features"
+  },
+  "brief": {
+    "ru": "Разберите маленький корпус токенов и вычислите частоты без утечки из проверочного документа. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Analyze a tiny token corpus and compute frequencies without validation leakage. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Разберите маленький корпус токенов и вычислите частоты без утечки из проверочного документа.\nAnalyze a tiny token corpus and compute frequencies without validation leakage.",
+      "localized": {
+        "ru": "Разберите маленький корпус токенов и вычислите частоты без утечки из проверочного документа. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Analyze a tiny token corpus and compute frequencies without validation leakage. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: train",
+        "en": "Input: train"
+      },
+      "content": "train = [['red', 'car', 'red'], ['blue', 'car'], ['red', 'bike']]"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: valid",
+        "en": "Input: valid"
+      },
+      "content": "valid = ['blue', 'truck', 'red']"
+    },
+    {
+      "id": "A04",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Используйте только предоставленные входы, округляйте итоговые дроби до 4 знаков после запятой.\nUse supplied inputs only; round final decimals to four places.",
+      "localized": {
+        "ru": "Используйте только предоставленные входы, округляйте итоговые дроби до 4 знаков после запятой.",
+        "en": "Use supplied inputs only; round final decimals to four places."
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\ndocuments: Training documents?\ntoken_count: Train token count?\nvocabulary: Train vocabulary size?\nred_count: Train red count?\ncar_df: Documents containing car?\noov: Validation OOV tokens?\nred_tf: red TF in first document?\nunknown_token: Unknown validation token?",
+      "localized": {
+        "ru": "Переменные результата:\ndocuments: Обучающих документов?\ntoken_count: Всего токенов train?\nvocabulary: Размер словаря train?\nred_count: Частота red в train?\ncar_df: Документов с car?\noov: Токенов valid вне словаря?\nred_tf: TF red в первом документе как count/length?\nunknown_token: Какой токен valid неизвестен?",
+        "en": "Result variables:\ndocuments: Training documents?\ntoken_count: Train token count?\nvocabulary: Train vocabulary size?\nred_count: Train red count?\ncar_df: Documents containing car?\noov: Validation OOV tokens?\nred_tf: red TF in first document?\nunknown_token: Unknown validation token?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "documents",
+          "kind": "number",
+          "prompt": {
+            "ru": "Обучающих документов?",
+            "en": "Training documents?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление documents: len(train). Для этих данных результат 3.",
+            "en": "Review documents: len(train). On these data the result is 3."
+          }
+        },
+        {
+          "id": "token-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Всего токенов train?",
+            "en": "Train token count?"
+          },
+          "expected": "7",
+          "feedback": {
+            "ru": "Проверьте вычисление token_count: len(tokens). Для этих данных результат 7.",
+            "en": "Review token_count: len(tokens). On these data the result is 7."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "vocabulary",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размер словаря train?",
+            "en": "Train vocabulary size?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление vocabulary: len(vocab). Для этих данных результат 4.",
+            "en": "Review vocabulary: len(vocab). On these data the result is 4."
+          }
+        },
+        {
+          "id": "red-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Частота red в train?",
+            "en": "Train red count?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление red_count: cnt[\"red\"]. Для этих данных результат 3.",
+            "en": "Review red_count: cnt[\"red\"]. On these data the result is 3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "car-df",
+          "kind": "number",
+          "prompt": {
+            "ru": "Документов с car?",
+            "en": "Documents containing car?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление car_df: sum(\"car\" in d for d in train). Для этих данных результат 2.",
+            "en": "Review car_df: sum(\"car\" in d for d in train). On these data the result is 2."
+          }
+        },
+        {
+          "id": "oov",
+          "kind": "number",
+          "prompt": {
+            "ru": "Токенов valid вне словаря?",
+            "en": "Validation OOV tokens?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление oov: sum(t not in vocab for t in valid). Для этих данных результат 1.",
+            "en": "Review oov: sum(t not in vocab for t in valid). On these data the result is 1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "red-tf",
+          "kind": "number",
+          "prompt": {
+            "ru": "TF red в первом документе как count/length?",
+            "en": "red TF in first document?"
+          },
+          "expected": "0.6667",
+          "feedback": {
+            "ru": "Проверьте вычисление red_tf: round(train[0].count(\"red\")/len(train[0]),4). Для этих данных результат 0.6667.",
+            "en": "Review red_tf: round(train[0].count(\"red\")/len(train[0]),4). On these data the result is 0.6667."
+          }
+        },
+        {
+          "id": "unknown-token",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какой токен valid неизвестен?",
+            "en": "Unknown validation token?"
+          },
+          "expected": "truck",
+          "feedback": {
+            "ru": "Проверьте вычисление unknown_token: next(t for t in valid if t not in vocab). Для этих данных результат truck.",
+            "en": "Review unknown_token: next(t for t in valid if t not in vocab). On these data the result is truck."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Задокументируйте словарь и частоты train, долю OOV на проверочном документе. Предложите правило обработки неизвестных слов без подглядывания в validation.",
+    "en": "Document training vocabulary and counts plus validation OOV. Propose handling unknown tokens without fitting on validation."
+  },
+  "exercise": {
+    "id": "nlp-engineer-corpus-features-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: documents, token_count, vocabulary, red_count, car_df, oov, red_tf, unknown_token. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: documents, token_count, vocabulary, red_count, car_df, oov, red_tf, unknown_token. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "train = [['red', 'car', 'red'], ['blue', 'car'], ['red', 'bike']]\nvalid = ['blue', 'truck', 'red']\n\n# TODO: implement the requested computations.\ndocuments = None  # Training documents?\ntoken_count = None  # Train token count?\nvocabulary = None  # Train vocabulary size?\nred_count = None  # Train red count?\ncar_df = None  # Documents containing car?\noov = None  # Validation OOV tokens?\nred_tf = None  # red TF in first document?\nunknown_token = None  # Unknown validation token?\n",
+    "solution": "train = [['red', 'car', 'red'], ['blue', 'car'], ['red', 'bike']]\nvalid = ['blue', 'truck', 'red']\nfrom collections import Counter\ntokens=[t for d in train for t in d];cnt=Counter(tokens);vocab=set(tokens)\ndocuments = len(train)\ntoken_count = len(tokens)\nvocabulary = len(vocab)\nred_count = cnt[\"red\"]\ncar_df = sum(\"car\" in d for d in train)\noov = sum(t not in vocab for t in valid)\nred_tf = round(train[0].count(\"red\")/len(train[0]),4)\nunknown_token = next(t for t in valid if t not in vocab)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Обучающих документов?",
+          "en": "Training documents?"
+        },
+        "expression": "abs(documents - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Всего токенов train?",
+          "en": "Train token count?"
+        },
+        "expression": "abs(token_count - 7) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Размер словаря train?",
+          "en": "Train vocabulary size?"
+        },
+        "expression": "abs(vocabulary - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Частота red в train?",
+          "en": "Train red count?"
+        },
+        "expression": "abs(red_count - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Документов с car?",
+          "en": "Documents containing car?"
+        },
+        "expression": "abs(car_df - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Токенов valid вне словаря?",
+          "en": "Validation OOV tokens?"
+        },
+        "expression": "abs(oov - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "TF red в первом документе как count/length?",
+          "en": "red TF in first document?"
+        },
+        "expression": "abs(red_tf - 0.6667) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Какой токен valid неизвестен?",
+          "en": "Unknown validation token?"
+        },
+        "expression": "unknown_token == 'truck'"
+      }
+    ]
+  }
+}

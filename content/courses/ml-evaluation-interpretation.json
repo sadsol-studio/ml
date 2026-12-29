@@ -22,9 +22,19 @@
         "ml-evaluation-interpretation-shift",
         "ml-evaluation-interpretation-real-experiment"
       ]
+    },
+    {
+      "id": "ml-evaluation-interpretation-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "ml-evaluation-interpretation-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Interpretation, diagnosis and fairness",
     "ru": "Интерпретация, диагностика и справедливость"
@@ -101,7 +111,7 @@
         "en": "Distinguish fitting failures",
         "ru": "Различайте причины плохого обучения"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [],
       "blocks": [
         {
@@ -195,6 +205,18 @@
           "author": "Stanford Online",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=XhyOAX6oSX4"
+        },
+        {
+          "id": "ml-evaluation-interpretation-bias-variance-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Смещение в теоретическом разложении ошибки описывает систематическое отклонение среднего предиктора от истинной функции, а дисперсия — изменчивость предиктора при повторных выборках. На практике истинная функция и множество независимых train-наборов обычно неизвестны. Поэтому кривые обучения и train-validation разрыв дают диагностические свидетельства, а не прямое численное доказательство теоретического смещения или дисперсии. Возможны другие объяснения высокого разрыва: сдвиг выбранного периода, утечка между группами, ошибки разметки или различные определения метрики. Обучающие и валидационные числа необходимо вычислять по сопоставимой метрике, с фиксированной схемой и несколькими повторами там, где случайность существенна.\n\n**Разбор 1. Три сложности.** Для моделей A,B,C обучающие MAE 7,3,1; validation MAE 7.5,4,6.\n\nСначала зафиксируем условия и сделаем расчёт. Разрывы 0,5;1;5. Выбор по val — B. A ошибается сильно на train и val; C отлично описывает train, но хуже на val.\n\nТеперь интерпретируем результат относительно поставленной задачи. Это согласуется с гипотезами недообучения A и переобучения C. Можно изменить признаки или ёмкость A, усилить регуляризацию C.\n\nВажно не переносить этот вывод без проверки: Перед выводом проверьте, имеют ли одинаковую структуру train и val, не вызван ли разрыв неравным распределением.\n\n**Разбор 2. Кривые обучения.** Для одной процедуры train sizes 20,100,500. Train RMSE 1,2,2.5; val RMSE 9,6,4.\n\nСначала зафиксируем условия и сделаем расчёт. Разрывы 8,4,1.5, уменьшаются. Validation улучшается при увеличении доступного train.\n\nТеперь интерпретируем результат относительно поставленной задачи. Такое поведение мотивирует собрать дополнительные независимые наблюдения и оценить кривую снова.\n\nВажно не переносить этот вывод без проверки: Не экстраполируйте линейно до произвольного числа строк; качество может выйти на плато. Точки кривой могут иметь разные случайные наборы.\n\n**Разбор 3. Одинаково высокие ошибки.** В эксперименте с ростом train от 100 до 400 ошибка train остаётся около 8, validation около 8,5.\n\nСначала зафиксируем условия и сделаем расчёт. Обобщающий разрыв .5 небольшой, но ошибки велики по предметному критерию 3. Дополнительные данные пока не улучшили метрику.\n\nТеперь интерпретируем результат относительно поставленной задачи. Следует проверить шум измерений, признаки, постановку цели и ёмкость модели. Простое уменьшение разрыва не является целевой функцией продукта.\n\nВажно не переносить этот вывод без проверки: Нельзя гарантировать улучшение от более сложной модели: сначала базовый эксперимент и проверка на validation.\n\n**Как применить к самостоятельной работе.** Для практики представьте данные в таблице train-size или complexity, train loss, validation loss и разрыв. Проверьте, что метрики одинаковы, а validation фиксирована. Сформулируйте гипотезу и два конкурирующих объяснения, затем предложите один проверяемый следующий эксперимент. Выбирайте окончательную модель по validation-целям, а тест открывайте после фиксации.\n\nПолезно сообщать не только среднюю кривую, но и разброс результатов повторов. Если разница кандидатов меньше вариативности разделений, не утверждайте уверенное превосходство без дополнительных данных. Укажите критерий выбора и вычислительную стоимость; более простая модель при близком качестве может быть инженерно предпочтительнее.",
+            "en": "**Problem formulation and mechanism.** Theoretical bias measures systematic deviation of the average predictor from the true function; variance measures predictor variation across training samples. In practice the true function and many independent training sets are usually unknown. Learning curves and train-validation gaps provide diagnostic evidence, not direct numerical proof of theoretical bias or variance. Other explanations include temporal shift, group leakage, label errors, or mismatched metrics. Compare train and validation metrics under a consistent protocol and repeat when randomness matters.\n\n**Worked example 1. Three complexities.** A,B,C train MAE7,3,1; validation7.5,4,6.\n\nFirst identify the conditions and calculate the result. Gaps .5,1,5. B best validation. A high error on both; C fits train strongly but worse validation.\n\nInterpret the result against the original task. Compatible with underfitting hypothesis A and overfitting C; consider features/capacity for A, regularization for C.\n\nA limitation matters for transfer: Check whether train and val represent matching populations before diagnosing cause.\n\n**Worked example 2. Learning curves.** Sample sizes20,100,500; train RMSE1,2,2.5; val RMSE9,6,4.\n\nFirst identify the conditions and calculate the result. Gaps 8,4,1.5, shrinking. Validation improves with more data.\n\nInterpret the result against the original task. This supports collecting additional independent examples and rechecking curve.\n\nA limitation matters for transfer: Do not extrapolate linearly indefinitely; curve may plateau and subsamples vary.\n\n**Worked example 3. High errors on both sets.** Training grows100→400, train error stays around8, validation around8.5.\n\nFirst identify the conditions and calculate the result. Generalization gap .5 small, but both errors large relative to target3. More data has not improved observed quality.\n\nInterpret the result against the original task. Investigate measurement noise, features, task definition and capacity. Small gap alone is not product objective.\n\nA limitation matters for transfer: Do not guarantee improvement from more complex model; test alternatives independently.\n\n**Applying the method independently.** Create a table of training size or complexity, train loss, validation loss and gap. Ensure consistent metric and fixed validation. State a hypothesis, two competing explanations and next verifiable experiment. Choose design against validation goals before opening final test.\n\nReport not only mean learning curves but also variation across runs. If candidate differences are smaller than resampling variation, avoid confident rankings without additional evidence. Record the selection rule and compute cost; a simpler model with comparable performance may be preferable operationally."
+          }
         }
       ],
       "exercise": {
@@ -321,7 +343,7 @@
         "en": "Measure a feature dependence",
         "ru": "Измеряйте зависимость от признака"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [
         "ml-evaluation-interpretation-bias-variance"
       ],
@@ -442,6 +464,18 @@
           "runtime": "local",
           "language": "python",
           "code": "import numpy as np\nfrom sklearn.datasets import load_wine\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.inspection import permutation_importance\nfrom sklearn.metrics import f1_score,accuracy_score,confusion_matrix\ndata=load_wine();X,y=data.data,data.target\nXtr,Xo,ytr,yo=train_test_split(X,y,test_size=.4,stratify=y,random_state=17)\nXv,Xte,yv,yte=train_test_split(Xo,yo,test_size=.5,stratify=yo,random_state=17)\nm=make_pipeline(StandardScaler(),LogisticRegression(max_iter=1000)).fit(Xtr,ytr)\nr=permutation_importance(m,Xv,yv,scoring=\"f1_macro\",n_repeats=8,random_state=3)\nfor i in np.argsort(-r.importances_mean)[:5]:print(data.feature_names[i],r.importances_mean[i],r.importances_std[i])\nthreshold=np.median(Xtr[:,0]);pred=m.predict(Xv)\nfor name,mask in [(\"low\",Xv[:,0]<=threshold),(\"high\",Xv[:,0]>threshold)]:\n    print(name,int(mask.sum()),accuracy_score(yv[mask],pred[mask]) if mask.any() else None)\ntest=m.predict(Xte);print(\"test macro F1\",f1_score(yte,test,average=\"macro\"),\"confusion\",confusion_matrix(yte,test).tolist())\n"
+        },
+        {
+          "id": "ml-evaluation-interpretation-permutation-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Permutation importance оценивает, насколько фиксированная модель зависит от наблюдаемой связи признака с другими данными. Сначала считают базовую метрику на eval, затем переставляют значения одного выбранного столбца между строками, сохраняя цель и остальные столбцы. При этом сохраняется маргинальное распределение значения, но разрушается соответствие конкретного объекта его признаку. Модель и preprocessing не переобучают. Для метрики, где выше лучше, важность равна baseline−permuted; для ошибки ниже лучше — permuted−baseline. Повторное перемешивание позволяет наблюдать вариативность. Это анализ reliance модели на данном распределении, не измерение причинного воздействия признака на реальный мир.\n\n**Разбор 1. Accuracy после перемешивания.** Baseline accuracy .80, после перемешивания X оценки .65,.70,.75, после Y .79,.80,.81.\n\nСначала зафиксируем условия и сделаем расчёт. Drop X [.15,.10,.05], среднее .10. Y [.01,0,−.01], среднее0.\n\nТеперь интерпретируем результат относительно поставленной задачи. На этой оценочной выборке модель сильнее зависит от связи X, но для Y отрицательный drop в одном повторе не доказывает вред.\n\nВажно не переносить этот вывод без проверки: Сравните разброс и выбранную метрику. Если класс редкий, accuracy может скрывать влияние признака на него.\n\n**Разбор 2. Метрика ошибки.** Для регрессии baseline MAE2.4. Три перемешивания признака дают 3.0,2.7,2.7.\n\nСначала зафиксируем условия и сделаем расчёт. При ошибке используем shuffled−base: .6,.3,.3, среднее .4.\n\nТеперь интерпретируем результат относительно поставленной задачи. Положительная важность означает рост ошибки при разрушении связи.\n\nВажно не переносить этот вывод без проверки: Знак отличается от accuracy; подпишите соглашение. Не усредняйте цифры MAE и accuracy в одной шкале.\n\n**Разбор 3. Коррелирующие столбцы.** В условном наборе признаки X и Z почти совпадают и оба доступны модели. Перемешивание X по отдельности даёт drop .02, Z — .03; групповое перемешивание пары даёт .20.\n\nСначала зафиксируем условия и сделаем расчёт. Каждый столбец по отдельности имеет слабое влияние, вместе влияние заметнее. Групповое перемешивание применяет одну перестановку к двум колонкам, сохраняя отношения внутри пары.\n\nТеперь интерпретируем результат относительно поставленной задачи. Модель может пользоваться заменяемой информацией. Отсутствие drop одного столбца не означает бесполезность фактора вне этой модели.\n\nВажно не переносить этот вывод без проверки: Для временных данных обычное перемешивание может разрушить допустимую последовательность. Установите протокол блоков или групп и оцените смысл альтернатив.\n\n**Как применить к самостоятельной работе.** Для самостоятельного анализа зафиксируйте baseline-метрику, одну и ту же оценочную матрицу, модель, перестановку и количество повторов. Посчитайте средний drop и диапазон. При коррелированных признаках рассмотрите совместное переставление и предложите проверку устойчивости результата по другим данным.\n\nПри интерпретации важности храните результаты каждого повторного перемешивания, а не только средний показатель. На малом eval одна перестановка может существенно изменить распределение ошибочных примеров. Сравните устойчивость порядков важности при нескольких случайных перестановках и на независимых срезах.\n\nДля проверки реализации удобно использовать маленькую модель с заранее известной зависимостью. Пусть predictor игнорирует второй столбец, а прогноз определяется первым. Перестановка второго столбца должна оставить все предсказания прежними; это помогает проверить, что pipeline не переобучается и идентификаторы строк не меняются. Если метрика при такой операции изменилась, проверьте случайность модели, соответствие целей и сохранённые параметры подготовки.",
+            "en": "**Problem formulation and mechanism.** Permutation importance measures a fixed model’s dependence on observed feature relationships. Score eval data then shuffle one column across rows, keeping labels and other features unchanged. This preserves its marginal values but breaks object-feature pairing. Do not refit model or preprocessing. For higher-better scores importance is baseline−permuted; for lower-better losses use permuted−baseline. Repeated shuffles estimate variability. It measures model reliance on a given distribution, not causal effects in the world.\n\n**Worked example 1. Accuracy after permutation.** Baseline accuracy .80; shuffled X .65,.70,.75; Y .79,.80,.81.\n\nFirst identify the conditions and calculate the result. X drops [.15,.10,.05], mean .10. Y [.01,0,-.01], mean0.\n\nInterpret the result against the original task. Model relies more on X on this evaluation set; one negative Y drop does not establish harm.\n\nA limitation matters for transfer: Inspect spread and metric; accuracy may hide effects on rare classes.\n\n**Worked example 2. Loss metric.** Regression baseline MAE2.4; permutations 3.0,2.7,2.7.\n\nFirst identify the conditions and calculate the result. For loss use shuffled-base: .6,.3,.3, mean.4.\n\nInterpret the result against the original task. Positive importance indicates higher error after breaking relationship.\n\nA limitation matters for transfer: Sign convention differs from accuracy; do not average incomparable metrics.\n\n**Worked example 3. Correlated columns.** Toy X,Z nearly identical and used by model. Shuffling X gives drop.02,Z .03; joint shuffle yields .20.\n\nFirst identify the conditions and calculate the result. Each alone weak, joint stronger. Joint shuffling uses same permutation for both columns, preserving within-pair relationships.\n\nInterpret the result against the original task. Model may use substitute information; zero drop for one feature does not imply irrelevance elsewhere.\n\nA limitation matters for transfer: For time data unrestricted shuffling can destroy valid order. Define block/group permutations and interpret scope.\n\n**Applying the method independently.** Freeze baseline metric, evaluation matrix, fitted model, permutation procedure and repetitions. Compute mean drop and range. For correlated features consider grouped permutation and stability checks on new held-out data.\n\nRetain results for every repetition, not just the mean. On a small evaluation set, one shuffle can materially alter which rows are misclassified. Examine ranking stability across shuffles and independent slices.\n\nValidate implementation with a toy model having known dependency. Suppose a predictor ignores the second column and depends on the first. Shuffling ignored column should preserve all predictions. This checks that the pipeline is not refitted and row IDs remain aligned. If the metric changes, investigate inference randomness, target alignment and persisted preprocessing."
+          }
         }
       ],
       "exercise": {
@@ -568,7 +602,7 @@
         "en": "Connect coefficients, PDP and SHAP",
         "ru": "Свяжите коэффициенты, PDP и SHAP"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [
         "ml-evaluation-interpretation-permutation"
       ],
@@ -666,6 +700,18 @@
           "author": "Full Stack Deep Learning",
           "language": "en",
           "source": "https://fullstackdeeplearning.com/course/2022/lecture-3-troubleshooting-and-testing/"
+        },
+        {
+          "id": "ml-evaluation-interpretation-local-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Объяснение модели может быть глобальным — характеризовать среднее поведение на наборе данных, или локальным — описывать конкретный прогноз. Для линейной модели вклады исходных признаков в raw score можно получить непосредственно через произведение коэффициента и координаты. При стандартизированных признаках вклад относится к преобразованному пространству, поэтому для предметной интерпретации сохраните шкалы. PDP усредняет результаты модели при фиксированном значении одного признака по другим строкам; feature dependencies могут сделать такие синтетические сочетания малореалистичными. SHAP-подходы раскладывают разность результата и базового уровня по вкладам признаков, но конкретные значения зависят от модели, фонового распределения и способа учёта зависимости.\n\n**Разбор 1. Линейный вклад.** Модель цены f=5+2x−z; объект x=4,z=3.\n\nСначала зафиксируем условия и сделаем расчёт. Вклад x=8, вклад z=−3, константа5; результат10. При увеличении x с4 до5 меняется на2, пока z фиксировано.\n\nТеперь интерпретируем результат относительно поставленной задачи. Это точное объяснение механизма линейного score для данной записи. Однако реальное изменение цены при повышении x может сопровождаться изменением z.\n\nВажно не переносить этот вывод без проверки: Не используйте условную модель для причинного обещания реального процесса.\n\n**Разбор 2. Partial dependence.** Модель f(x,z)=x×z; строки z=1,2,3, фиксируем x=2.\n\nСначала зафиксируем условия и сделаем расчёт. Предсказания [2,4,6], PDP mean=4. При x=3 предсказания [3,6,9], PDP mean=6.\n\nТеперь интерпретируем результат относительно поставленной задачи. PDP показывает average response по выбранному фоновому набору. У отдельной строки с z1 изменение лишь 1, с z3 — 3.\n\nВажно не переносить этот вывод без проверки: Если x,z тесно зависимы, искусственная фиксация x может создать сочетания, отсутствующие в данных.\n\n**Разбор 3. Сумма SHAP вкладов.** Предоставлено объяснение условной модели: baseline 10, вклад A +3, B −2, C +4. Все вклады находятся в единицах raw score.\n\nСначала зафиксируем условия и сделаем расчёт. Реконструкция=10+3−2+4=15. Разность с baseline равна5.\n\nТеперь интерпретируем результат относительно поставленной задачи. Аддитивное объяснение должно согласоваться с выбранным уровнем выхода. Если это logit, нужно отдельно преобразовать итог в вероятность.\n\nВажно не переносить этот вывод без проверки: Не складывайте вклад в logit с вероятностью и не используйте другую базу при сравнении двух локальных объяснений без уточнения.\n\n**Как применить к самостоятельной работе.** Для упражнения сначала укажите выход модели и его единицы, затем базовый уровень, отдельные вклады и сумму. Для PDP рассчитайте средние прогнозы по одному и тому же фоновому набору и обсудите допустимость искусственных комбинаций. В выводе отделите объяснение поведения модели от гипотез о реальном процессе.\n\nПри объяснении модели, использующей подготовленные признаки, отдельно сопоставьте их с исходными колонками. Например, несколько one-hot столбцов описывают одну категориальную переменную; при необходимости объедините вклад в согласованной шкале, сохраняя математический смысл разложения. Сравнивайте объяснения на одинаковой версии модели и справочном наборе, чтобы изменения не относились просто к обновлённому background.\n\nДля конкретного пользователя текста объяснения обычно достаточно в согласованных единицах результата: не переносите вклады из внутренних логитов в исходные единицы цены или вероятности без преобразования.",
+            "en": "**Problem formulation and mechanism.** Global explanations describe typical model behavior; local explanations describe a specific prediction. Linear raw-score contributions follow coefficient times feature value. Standardization means contributions live in transformed space, requiring saved scales for domain interpretation. PDP averages predictions under fixed feature values across other rows; dependent features may create unrealistic combinations. SHAP methods allocate the difference between prediction and baseline across feature contributions, depending on model, background distribution and treatment of dependencies.\n\n**Worked example 1. Linear contribution.** Price model f=5+2x−z; object x4,z3.\n\nFirst identify the conditions and calculate the result. x contribution8,z -3, intercept5; total10. Changing x4→5 adds2 if z fixed.\n\nInterpret the result against the original task. Exact explanation of linear score for this row; real price changes may involve changed z.\n\nA limitation matters for transfer: Avoid causal guarantees from conditional model behavior.\n\n**Worked example 2. Partial dependence.** Model f(x,z)=x*z; z values1,2,3; fix x2.\n\nFirst identify the conditions and calculate the result. At x2 predictions2,4,6 mean4; x3 predictions3,6,9 mean6.\n\nInterpret the result against the original task. PDP shows average response over background; individual change varies from1 to3.\n\nA limitation matters for transfer: Dependent x,z can make synthetic fixed-x combinations unsupported.\n\n**Worked example 3. SHAP contribution sum.** Supplied explanation baseline10, A+3,B−2,C+4, all in raw-score units.\n\nFirst identify the conditions and calculate the result. Reconstructed score15; difference from baseline5.\n\nInterpret the result against the original task. Additive explanation must match output scale; if logit, transform total to probability separately.\n\nA limitation matters for transfer: Do not add logit contributions to probabilities or compare differing baselines without qualification.\n\n**Applying the method independently.** State model output and scale, baseline, contributions and sum. For PDP average over a consistent background slice and discuss feasibility of synthetic combinations. Separate explanation of model behavior from real-world hypotheses.\n\nFor preprocessed features, map explanation coordinates to source columns. Several one-hot columns represent one categorical variable; group their contributions when justified while preserving additive scale. Compare explanations using the same model release and reference set so shifts are not merely background changes.\n\nA user-facing explanation should identify the approved output units, rather than mixing internal logits with original price or probability units. Document transformation before communicating a contribution."
+          }
         }
       ],
       "exercise": {
@@ -792,7 +838,7 @@
         "en": "Find weak subpopulations",
         "ru": "Найдите слабые подгруппы"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [
         "ml-evaluation-interpretation-local"
       ],
@@ -881,6 +927,18 @@
           "author": "Full Stack Deep Learning",
           "language": "en",
           "source": "https://fullstackdeeplearning.com/course/2022/lecture-3-troubleshooting-and-testing/"
+        },
+        {
+          "id": "ml-evaluation-interpretation-error-analysis-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Анализ ошибок определяет, в каких условиях модель работает хуже и какие изменения стоит исследовать. Срез может описывать устройство, период, диапазон одного признака, источник данных или наличие пропуска. Общая метрика объединяет разные ситуации, поэтому большой хорошо работающий сегмент может скрыть малый проблемный. При этом высокая ошибка на малом срезе имеет большую статистическую неопределённость. Для корректного отчёта определите срезы до итоговой оценки, если они известны заранее, укажите число объектов и знаменатели для каждой метрики. Если срез найден после просмотра множества тестовых случаев, рассматривайте его как исследовательскую гипотезу, которую надо подтвердить на новых наблюдениях.\n\n**Разбор 1. Общее и групповое среднее.** Группа A 40 объектов, 36 верно; B 10 объектов, 4 верно.\n\nСначала зафиксируем условия и сделаем расчёт. Общая accuracy=(36+4)/50=.8. По группам .9 и .4; равновзвешенная средняя .65. Разница групп .5.\n\nТеперь интерпретируем результат относительно поставленной задачи. Общая оценка 80% не говорит о одинаковой готовности модели для двух групп. Для применения важно знать назначение и влияние ошибки B.\n\nВажно не переносить этот вывод без проверки: Группа B всего из десяти объектов, поэтому один результат меняет метрику на десять пунктов.\n\n**Разбор 2. Небольшая выборка.** Для устройства F1 1 правильное из 2; F2 60 из 100.\n\nСначала зафиксируем условия и сделаем расчёт. F1 accuracy .5, F2 .6. Один дополнительный верный F1 меняет счётчик с1/2 до2/3≈.667, тогда как один дополнительный правильный F2 на 61/101≈.604.\n\nТеперь интерпретируем результат относительно поставленной задачи. Малые группы чувствительны к одному наблюдению. Сообщайте количество и не делайте сильного ранжирования без достаточных сведений.\n\nВажно не переносить этот вывод без проверки: Не удаляйте малый сегмент только чтобы улучшить общую метрику; укажите неопределённость и план сбора данных.\n\n**Разбор 3. Зависимость остатка от периода.** Неделя A имеет остатки [1,1,1,1], неделя B [−1,−1,−1,−1].\n\nСначала зафиксируем условия и сделаем расчёт. Общий signed mean 0, MAE1 в обеих неделях. Знаковые средние +1 и −1.\n\nТеперь интерпретируем результат относительно поставленной задачи. Одинаковое абсолютное качество скрывает направление промаха по периодам. Для предметной задачи важен тип систематической ошибки.\n\nВажно не переносить этот вывод без проверки: Причину различия нельзя установить по четырём примерам на период: изучите сдвиг данных, схему измерения и возможные сезонные факторы.\n\n**Как применить к самостоятельной работе.** В самостоятельном протоколе напишите общий показатель и отдельные срезы, знаменатели и статус достаточности данных. Оформите гипотезу ошибки, дополнительные данные для её проверки и следующий эксперимент. После исправления по увиденным тестовым ошибкам нужен новый независимый этап оценивания.\n\nЧтобы количественно описать неопределённость доли, можно использовать биномиальные интервалы при подходящих предположениях о независимости наблюдений. Например, оценка 50% на двух объектах гораздо менее определённа, чем 50% на двухстах. При повторных пользователях или временной зависимости обычное предположение независимости может нарушаться. Используйте групповой bootstrap или согласованный временной протокол. Сохраняйте правило расчёта интервала, объём среза и определение события.\n\nВ работе с несколькими срезами одни и те же объекты могут одновременно относиться к различным группам: например, ночной период и определённое устройство. Не суммируйте размеры пересекающихся срезов как число уникальных наблюдений. Если требуется разложение общей ошибки, выделите взаимно исключающие группы либо явно укажите пересечения. В отчёте полезно приводить таблицу полных чисел, по которым рассчитаны метрики; другой аналитик сможет воспроизвести результат. При последующем исправлении сравните не только проблемный сегмент, но и прежние успешно работающие группы, чтобы выявить возможный регресс.",
+            "en": "**Problem formulation and mechanism.** Error analysis identifies settings where a model performs worse and what to investigate. A slice may concern device, time, feature range, data source or missingness. Overall performance pools conditions, letting a large easy group hide a small difficult group. A tiny slice also has greater statistical uncertainty. Define slices before final evaluation when possible, record counts and metric denominators. A slice discovered after searching many test outcomes is exploratory and should be confirmed on new observations.\n\n**Worked example 1. Pooled and macro mean.** Group A 40 objects,36 correct; B10,4 correct.\n\nFirst identify the conditions and calculate the result. Pooled accuracy40/50=.8; A.9,B.4; equal-group mean .65, gap .5.\n\nInterpret the result against the original task. Overall80% does not establish equal readiness. Identify B context and error impact.\n\nA limitation matters for transfer: B has ten objects; one outcome changes rate by ten points.\n\n**Worked example 2. Small sample.** For device F1 1/2 correct; F2 60/100.\n\nFirst identify the conditions and calculate the result. F1 .5, F2 .6. One additional correct F1 gives2/3≈.667; F2 61/101≈.604.\n\nInterpret the result against the original task. Small groups are sensitive to individual rows. Report counts and avoid strong rankings on inadequate evidence.\n\nA limitation matters for transfer: Do not remove tiny groups merely to boost score; report uncertainty and collect data.\n\n**Worked example 3. Residuals by period.** Week A residuals [1,1,1,1]; B [-1,-1,-1,-1].\n\nFirst identify the conditions and calculate the result. Overall signed mean0, MAE1 both weeks, signed means +1 and -1.\n\nInterpret the result against the original task. Identical absolute quality hides direction differences. Business costs may depend on the sign.\n\nA limitation matters for transfer: Four observations per window do not establish cause; examine drift, measurement schema and seasonality.\n\n**Applying the method independently.** Write overall and slice metrics, denominators, and data sufficiency. Describe error hypothesis, additional evidence, and next experiment. If remediation uses inspected test failures, reserve new independent evaluation.\n\nQuantifying uncertainty of a rate can use binomial intervals when sample independence assumptions hold. An estimate of 50% from two observations is far less precise than 50% from two hundred. Repeated users or temporal dependence may violate independence; consider grouped bootstrap or agreed temporal protocols. Record interval method, slice size and event definition.\n\nSlices may overlap: the same object can belong to both nighttime and a particular device category. Do not sum overlapping slice sizes as distinct sample counts. When decomposing overall error, use mutually exclusive groups or document overlap explicitly. Include the original counts behind reported metrics so another analyst can reproduce the result. After remediation, compare both the problematic segment and previously successful groups to detect possible regression, using independent evaluation data rather than reusing test-driven selection rows."
+          }
         }
       ],
       "exercise": {
@@ -1007,7 +1065,7 @@
         "en": "Compare group outcomes and errors",
         "ru": "Сравнивайте исходы и ошибки групп"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-evaluation-interpretation-error-analysis"
       ],
@@ -1108,6 +1166,18 @@
           "author": "Microsoft Developer",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=Ts6tB2p97ek"
+        },
+        {
+          "id": "ml-evaluation-interpretation-fairness-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Метрики групповой справедливости описывают различия в решениях или ошибках по заранее определённым группам, но не решают сами вопрос этической или правовой допустимости. Demographic parity сравнивает доли выданных положительных решений независимо от истинных меток; equal opportunity сравнивает TPR среди реальных положительных; equalized odds рассматривает TPR и FPR. Разные знаменатели отражают разные вопросы. При различающихся базовых частотах событий невозможно автоматически ожидать равенства всех критериев одновременно. Оценивать их следует только в обоснованном и разрешённом контексте; для изучения используются синтетические агрегированные таблицы, а не реальные данные людей. Не подгоняйте модель под одну цифру без понимания полезной функции и возможного воздействия.\n\n**Разбор 1. Разница решений.** Условные группы A и B имеют по 20 объектов, положительные прогнозы 12 и 8. Истинные положительные группы A=10, B=10; TP A=8,B=7.\n\nСначала зафиксируем условия и сделаем расчёт. Доли положительных .6,.4, gap .2. TPR .8,.7, gap .1. FP A4, B1; FPR .4,.1, gap .3.\n\nТеперь интерпретируем результат относительно поставленной задачи. Разные метрики показывают разные величины различия между группами. Нужно интерпретировать их вместе с типом принимаемого решения.\n\nВажно не переносить этот вывод без проверки: Эти цифры не идентифицируют причины различий и не подтверждают отсутствие или наличие конкретного вреда.\n\n**Разбор 2. Отсутствующий знаменатель.** В группе C 12 объектов, реальных положительных нет, предсказано 3 положительных. В группе D 12 объектов, 4 реальных положительных, TP=2.\n\nСначала зафиксируем условия и сделаем расчёт. Positive rate C .25, D невозможно вычислить без полного числа предсказанных положительных. TPR C не определена, D=.5. FPR C=3/12=.25.\n\nТеперь интерпретируем результат относительно поставленной задачи. Некоторые метрики невозможно вычислить по имеющейся таблице; не подставляйте ноль в неизвестный показатель.\n\nВажно не переносить этот вывод без проверки: Размеры групп и фактическая частота важны для интерпретации.\n\n**Разбор 3. Разные частоты.** В группах A/B по100 объектов. У A 40 реальных положительных, TP=30, FP=6; у B 20 положительных, TP=15, FP=8.\n\nСначала зафиксируем условия и сделаем расчёт. TPR обе .75, FPR A6/60=.10, B8/80=.10. Доли решений A36%, B23%, не равны.\n\nТеперь интерпретируем результат относительно поставленной задачи. Equalized odds в этой синтетике выполнена, demographic parity нет. Различие частот объясняет математическую возможность такой комбинации критериев.\n\nВажно не переносить этот вывод без проверки: Выбор критерия зависит от назначения решения, ограничений и последствий. Не утверждайте, что одна из этих метрик универсально достаточна.\n\n**Как применить к самостоятельной работе.** Для каждой группы выпишите total, фактические положительные, predicted positive, TP,FP,FN,TN. Рассчитайте показатели с явно указанными знаменателями и неопределёнными случаями. Объясните, какие дополнительные сведения нужны для содержательного вывода, и избегайте выводов о людях или причинах различий по агрегированным цифрам.\n\nПри сравнении нескольких групп учитывайте требования минимального размера среза и конфиденциальности статистики. Очень маленькие группы дают нестабильные доли и могут создавать нежелательное раскрытие отдельных сведений. В отчёте указывайте только обоснованные агрегаты, согласованные с назначением оценки.",
+            "en": "**Problem formulation and mechanism.** Group fairness metrics describe decision or error differences across predefined groups; they do not by themselves settle ethical or legal acceptability. Demographic parity compares positive decision rates independent of truth; equal opportunity compares true-positive rates among positives; equalized odds uses both TPR and FPR. Distinct denominators answer distinct questions. Different event prevalences can make simultaneous equality infeasible. Assess these metrics only in justified, authorized contexts; practice uses synthetic aggregated tables, not real personal data. Do not optimize one number without considering utility and potential impact.\n\n**Worked example 1. Decision-rate gap.** Fictional groups A,B each20; predicted positive12,8; actual positives10 each; TP8,7.\n\nFirst identify the conditions and calculate the result. Positive rates .6,.4 gap .2. TPR .8,.7 gap .1. FPR .4,.1 gap .3.\n\nInterpret the result against the original task. Different metrics reveal different disparities; interpret with decision context.\n\nA limitation matters for transfer: Numbers do not identify causes or prove presence/absence of specific harm.\n\n**Worked example 2. Missing denominator.** C has12 objects, no actual positives, 3 predicted positives. D12 objects,4 actual positives,TP2.\n\nFirst identify the conditions and calculate the result. C positive rate .25, D rate unknown without total predicted positives. C TPR undefined, D=.5. C FPR=.25.\n\nInterpret the result against the original task. Some metrics cannot be computed from available counts; do not substitute zero for unknown.\n\nA limitation matters for transfer: Group support and true prevalence matter.\n\n**Worked example 3. Different prevalences.** Groups A/B each100. A actual positives40,TP30,FP6; B positives20,TP15,FP8.\n\nFirst identify the conditions and calculate the result. Both TPR .75 and FPR .10; positive decision rates36% and23%, unequal.\n\nInterpret the result against the original task. Equalized odds holds in this toy table while demographic parity differs; prevalence permits the combination.\n\nA limitation matters for transfer: Metric choice depends on decision purpose, constraints, and impact; none universally sufficient.\n\n**Applying the method independently.** For each group record total, actual positives, predicted positives, TP,FP,FN,TN. Calculate metrics with explicit denominators and undefined cases. Identify contextual evidence needed for substantive conclusions and avoid causal or personal claims from aggregates.\n\nFor multiple groups, consider minimum slice size and privacy of reported statistics. Tiny groups yield unstable rates and may disclose information about individuals. Report only justified aggregates consistent with the evaluation purpose."
+          }
         }
       ],
       "exercise": {
@@ -1234,7 +1304,7 @@
         "en": "Track model limitations after deployment",
         "ru": "Отслеживайте ограничения после внедрения"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [
         "ml-evaluation-interpretation-fairness"
       ],
@@ -1327,6 +1397,18 @@
           "author": "Full Stack Deep Learning",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=nra0Tt3a-Oc"
+        },
+        {
+          "id": "ml-evaluation-interpretation-shift-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** После внедрения данные модели могут изменяться из-за нового режима работы, способа измерения, состава наблюдений или изменения самой связи признаков с целью. Сдвиг распределения признаков, изменение частоты меток и concept drift — разные явления. Статистический сигнал показывает отличие выбранного показателя reference и current, но сам по себе не измеряет качество прогнозов. Для оценки качества нужны новые достоверные целевые значения, согласованный временной интервал и соответствие прогнозов фактам. При мониторинге сначала проверяют формат данных, полноту работы источника и сопоставимость периодов, затем интерпретируют числовые сигналы. Необходимо предусмотреть ответственного владельца, критерий дополнительной проверки и условия согласованного пересмотра модели.\n\n**Разбор 1. Изменение среднего.** Reference четыре значения [5,7,9,11], current [8,10,12,14], порог сигнала absolute mean shift >2.\n\nСначала зафиксируем условия и сделаем расчёт. Средние 8 и11, абсолютный сдвиг3 превышает2 на1. Сигнал мониторинга сработает.\n\nТеперь интерпретируем результат относительно поставленной задачи. Это изменение наблюдаемого признака в заданных окнах, а не измерение ошибки модели.\n\nВажно не переносить этот вывод без проверки: При четырёх наблюдениях оценки шумны. Убедитесь в единицах измерения, периодах и объёме, прежде чем менять модель.\n\n**Разбор 2. Изменение доли меток.** Reference 20 событий из200, current 30 из150, все метки подтверждены.\n\nСначала зафиксируем условия и сделаем расчёт. Доли 10% и20%, разница10 п.п. Общая частота события выросла, независимо от абсолютных размеров наборов.\n\nТеперь интерпретируем результат относительно поставленной задачи. Это может влиять на precision при той же полноте; вновь проверьте прогнозы на сопоставимых current строках.\n\nВажно не переносить этот вывод без проверки: Не утверждайте изменение P(y|X) только из различия базовых долей.\n\n**Разбор 3. Поздние метки.** В новом окне сформировано 100 прогнозов, к моменту оценки подтверждены 60 меток, 45 прогнозов из этих 60 верны.\n\nСначала зафиксируем условия и сделаем расчёт. Покрытие метками60%, accuracy на подтверждённой части45/60=75%. Остальные40 не могут быть автоматически правильными или ошибочными.\n\nТеперь интерпретируем результат относительно поставленной задачи. Если метки приходят быстрее для лёгких случаев, оценка этой подвыборки может быть смещена; дождитесь согласованного объёма или опишите задержку.\n\nВажно не переносить этот вывод без проверки: Не считать неполную оценку окончательным test и не запускать автоматическую замену модели без согласованного критерия.\n\n**Как применить к самостоятельной работе.** В практическом отчёте зафиксируйте версии модели и схемы данных, объёмы окон, статистику reference/current, порог сигнала и наличие меток. Различайте сигнал дрейфа, подтверждённое падение метрики и неизвестность. Предложите следующий шаг: проверку источника, сбор меток или согласованную переоценку.\n\nДля сравнения периодов используйте одинаковые определения признаков, интервалы времени и версии preprocessing. Если после обновления датчика изменилась единица измерения, статистический сигнал может отражать несоответствие схем, а не реальное изменение поведения. Запишите обоснование выбора окна и сохраните доступные воспроизводимые агрегаты без избыточных персональных сведений.\n\nЕсли мониторинг использует множество признаков и периодов, даже при стабильной системе часть порогов может срабатывать случайно. Задайте правило приоритета, минимальную длительность сигнала или требование подтверждающего наблюдения. Отдельно сохраняйте дату последней подтверждённой метрики и дату поступления новых меток.",
+            "en": "**Problem formulation and mechanism.** After deployment, data may change with operating mode, measurement process, sample population, or feature-target relationship. Feature distribution shift, prevalence shift, and concept drift differ. Statistical alerts identify reference/current differences but alone do not measure predictive quality. Quality assessment needs trustworthy recent labels, time scope, and matching prediction/target records. Monitoring first checks schema, source completeness, and comparability of periods, then interprets alerts. Define accountable owners, investigation criteria and approved model-review triggers.\n\n**Worked example 1. Mean shift.** Reference [5,7,9,11], current [8,10,12,14], alert if abs mean shift>2.\n\nFirst identify the conditions and calculate the result. Means8,11; shift3 exceeds2 by1. Monitoring alerts.\n\nInterpret the result against the original task. This is feature change across windows, not prediction error evidence.\n\nA limitation matters for transfer: Four rows are noisy; verify units, periods and volume before changing model.\n\n**Worked example 2. Prevalence shift.** Reference20 events/200, current30/150, labels verified.\n\nFirst identify the conditions and calculate the result. Rates10%,20%, change10 percentage points. Base frequency increased despite different sample sizes.\n\nInterpret the result against the original task. This may affect precision at the same recall; evaluate predictions on comparable current samples.\n\nA limitation matters for transfer: Do not establish changed P(y|X) from prevalence differences alone.\n\n**Worked example 3. Delayed labels.** New window has100 forecasts, labels available for60, of those45 correct.\n\nFirst identify the conditions and calculate the result. Label coverage60%, observed accuracy75%. Remaining40 unknown, not automatically correct or wrong.\n\nInterpret the result against the original task. If easy cases receive labels sooner, reported subset metric may be biased; wait for coverage or document delay.\n\nA limitation matters for transfer: Do not treat partial evaluation as complete or automatically replace model without an agreed rule.\n\n**Applying the method independently.** Record model/data versions, window sizes, reference/current statistic, alert cutoff and labels. Distinguish drift alert, confirmed performance drop, and unknown outcome. Propose source review, label collection, or approved reassessment.\n\nFor comparisons use matching feature definitions, periods, and preprocessing versions. A unit change after a sensor update may trigger schema inconsistency rather than genuine behavioral shift. Document window selection and preserve reproducible aggregates without unnecessary personal data.\n\nWhen monitoring many features and windows, some thresholds can trigger by chance even under stable operation. Define priorities, persistence requirements or corroboration rules. Separately store the date of the last verified quality measurement and the date new labels arrived."
+          }
         }
       ],
       "exercise": {
@@ -1453,7 +1535,7 @@
         "en": "Run an end-to-end sklearn comparison on UCI wine data",
         "ru": "Проведите сравнение sklearn на данных UCI Wine"
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [
         "ml-evaluation-interpretation-shift"
       ],
@@ -1565,6 +1647,18 @@
           "author": "Yury Kashnitsky / mlcourse.ai",
           "language": "en",
           "source": "https://mlcourse.ai/book/topic04/videolecture04.html"
+        },
+        {
+          "id": "ml-evaluation-interpretation-real-experiment-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Воспроизводимый эксперимент начинается с доступного набора данных и заранее описанного вопроса. Встроенный набор Wine допускает проверку многоклассового классификатора на 178 объектах и 13 измерениях, но его размеры и происхождение ограничивают выводы о будущих применениях. Для осмысленного сравнения необходимо использовать одно стратифицированное разбиение, простую baseline модель и кандидат с фиксированным pipeline. Macro-F1 сравнивает классы с равными весами; accuracy считает верные решения на всех объектах. Список проверенных конфигураций, параметры scaler, seed, версии пакетов и результаты фолдов следует сохранять до финальной оценки. Не пишите ожидаемую метрику как фактически измеренную, пока запуск не выполнен.\n\n**Разбор 1. Матрица классификации.** Условный трёхклассовый пример test: y=[A,A,B,B,C,C], predictions=[A,B,B,B,C,B].\n\nСначала зафиксируем условия и сделаем расчёт. A TP1 FP0 FN1 F1=2/3; B TP2 FP2 FN0 F1=4/6=2/3; C TP1 FP0 FN1 F1=2/3. Macro-F1=2/3, accuracy=4/6.\n\nТеперь интерпретируем результат относительно поставленной задачи. Совпадение macro-F1 и accuracy в этом примере случайное. В целом они различаются, особенно при дисбалансе.\n\nВажно не переносить этот вывод без проверки: Это синтетический расчёт, не фактическая производительность Wine.\n\n**Разбор 2. Stratified split.** В условном наборе 30 объектов класса A, 20 B, 10 C. Отложим 20% каждого класса.\n\nСначала зафиксируем условия и сделаем расчёт. Тест A6,B4,C2, всего12; train A24,B16,C8, всего48. Доли классов сохраняются точно.\n\nТеперь интерпретируем результат относительно поставленной задачи. В реальном наборе целые размеры требуют округления, поэтому стратификация сохраняет доли приблизительно, а не всегда ровно.\n\nВажно не переносить этот вывод без проверки: При повторяющихся объектах одного происхождения нужно учитывать группы; одной стратификации может быть недостаточно.\n\n**Разбор 3. Сравнение baseline.** Для одинаковых validation-фолдов dummy даёт macro-F1 [.30,.34,.29], pipeline [.82,.78,.81]. Это выдуманные иллюстративные значения.\n\nСначала зафиксируем условия и сделаем расчёт. Среднее dummy .93/3=.31; pipeline 2.41/3≈.803. Разность средних≈.493.\n\nТеперь интерпретируем результат относительно поставленной задачи. Если реальные результаты согласованы с этим типом сравнения, модель превосходит простой ориентир на validation. Сохраните все оценки, а после выбора кандидата выполните итоговый test.\n\nВажно не переносить этот вывод без проверки: Иллюстративные числа нельзя выдавать за реальные. Запишите фактическое время запуска, версию sklearn и полученные метрики в своём отчёте.\n\n**Как применить к самостоятельной работе.** При самостоятельном выполнении сначала составьте план: источник и его ограничения, признаки, целевая переменная, splitter и seed, базовый метод, кандидат, метрика, правило решения. Затем запустите код и сохраните фактические fold scores. Примените фиксированный pipeline к test, вычислите матрицу ошибок и разберите ограничения.\n\nПри интерпретации benchmark важно различать повторяемость и внешнюю применимость. Другой человек с тем же источником, разбиением и версиями может получить похожий результат, но это не доказывает, что модель подходит для других измерительных приборов или сортов, отсутствующих в наборе. Записывайте допущения об области данных. Если для внедрения нужны новые классы или приборы, требуется отдельный протокол сбора и независимой проверки.\n\nПеред запуском запишите контрольный baseline: например, DummyClassifier со стратегией most_frequent. Для логистической модели в Pipeline разместите StandardScaler перед LogisticRegression. Преобразования train fit-ятся внутри CV, затем выбранная конфигурация переобучается на всей разрешённой обучающей части. Проверьте порядок классов в confusion matrix и сохраните числа ошибок по каждому классу.",
+            "en": "**Problem formulation and mechanism.** A reproducible experiment begins with accessible data and a predefined question. Built-in Wine permits testing multiclass classification on 178 samples and 13 measurements, but size and provenance limit deployment conclusions. Use one stratified split, a simple baseline and candidate with a fixed pipeline. Macro-F1 weights classes equally; accuracy counts all correct examples. Preserve tested configurations, scaling parameters, seeds, versions and fold scores before final evaluation. Do not report expected metrics as measured until the experiment ran.\n\n**Worked example 1. Classification matrix.** Toy multiclass example y=[A,A,B,B,C,C], predictions=[A,B,B,B,C,B].\n\nFirst identify the conditions and calculate the result. A TP1 FP0 FN1 F1=2/3; B TP2 FP2 FN0 F1=2/3; C TP1 FP0 FN1 F1=2/3. Macro-F1 and accuracy both2/3.\n\nInterpret the result against the original task. Equality of macro-F1 and accuracy here is coincidental; imbalance often makes them differ.\n\nA limitation matters for transfer: Toy calculation, not measured Wine performance.\n\n**Worked example 2. Stratified split.** Toy dataset A30,B20,C10. Hold out 20% per class.\n\nFirst identify the conditions and calculate the result. Test6,4,2 total12; train24,16,8 total48. Class proportions preserved.\n\nInterpret the result against the original task. In real data integer rounding makes stratification approximate.\n\nA limitation matters for transfer: Related samples require grouping; stratification alone may not be sufficient.\n\n**Worked example 3. Baseline comparison.** On shared validation folds dummy macro-F1 [.30,.34,.29], pipeline [.82,.78,.81]. Fictional illustrative values.\n\nFirst identify the conditions and calculate the result. Dummy mean .31, pipeline≈.803, difference≈.493.\n\nInterpret the result against the original task. If actual observations follow this protocol, candidate improves baseline on validation. Keep all results and evaluate test after selection.\n\nA limitation matters for transfer: Toy values are not real results. Record measured runtime, sklearn version, and metrics in your own report.\n\n**Applying the method independently.** Write plan first: source and limits, features, target, splitter and seed, baseline, candidate, metric, decision rule. Run code and save actual fold scores. Apply frozen pipeline to test, compute confusion matrix and discuss limitations.\n\nBenchmark reproducibility differs from external validity. Another person using the same source, split and versions may reproduce results, but that does not establish usability on different instruments or absent cultivars. Record data-domain assumptions. New classes or instruments need separate data collection and independent evaluation.\n\nBefore execution establish a benchmark such as DummyClassifier using most_frequent. Put StandardScaler before LogisticRegression in a pipeline. Fitting preprocessing occurs within CV; refit the chosen configuration on all permitted training data. Check class order in the confusion matrix and save per-class error counts, along with actual measured outputs."
+          }
         }
       ],
       "exercise": {
@@ -1680,6 +1774,168 @@
           }
         ]
       }
+    },
+    {
+      "id": "ml-evaluation-interpretation-practicum",
+      "kind": "practicum",
+      "minutes": 130,
+      "title": {
+        "ru": "Практикум: ревью модели изображения",
+        "en": "Practicum: audit an image classifier"
+      },
+      "summary": {
+        "ru": "Проверьте ошибки по срезам и важность пикселей Digits.",
+        "en": "Evaluate slice errors and pixel importance on Digits."
+      },
+      "prerequisites": [
+        "ml-evaluation-interpretation-real-experiment"
+      ],
+      "blocks": [
+        {
+          "id": "ml-evaluation-interpretation-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий план и критерии",
+            "en": "Workflow and criteria"
+          },
+          "text": {
+            "ru": "Вернитесь к «Permutation importance», «Срезы ошибок и неопределённость», «Метрики справедливости» и «Сдвиг, мониторинг и карточки моделей». Используйте Digits, теперь задача не просто обучить, а обосновать качество классификатора. Объявите заранее макро-F1 основной метрикой, отложите test; baseline большинства и LogisticRegression со StandardScaler обучите на train. Разбейте изображения на низкую и высокую среднюю яркость относительно медианы train. Это технический срез, не социальная группа. Для бинарного отчёта положительный класс — цифра 8 против остальных; укажите знаменатели TPR и положительных прогнозов. Сравните accuracy и macro F1 на validation, проведите permutation importance по восьми повторениям на validation, не передавая метки в обучение повторно. Важность пикселей отражает изменение выбранной метрики при перестановке, а не причинный эффект и не гарантированное объяснение одного прогноза. Для самых частых ошибок найдите похожие изображения и объясните, где классификатор неустойчив. Если в группе мало примеров, не делайте уверенного вывода; пустая метрика недоступна. Зафиксируйте решение по validation, затем выполните test и подготовьте карточку модели с целями, ограничениями и условиями повторной оценки. Предложите, что контролировать при новых изображениях: масштабы пикселей, размер, долю неизвестных форматов и сдвиг яркости.",
+            "en": "Review Permutation importance, Error slices and uncertainty, Fairness metrics, and Shift, monitoring and model cards. Use Digits, now aiming to justify classifier quality rather than merely train it. Predeclare macro F1 as main metric, reserve test, fit majority baseline and standardized logistic regression on train. Slice images into low and high mean intensity relative to training median. This technical slice is not a social group. For binary reporting positive means digit 8 versus rest; report denominators for TPR and positive predictions. Compare accuracy and macro F1 on validation, run eight-repeat validation permutation importance without refitting on labels. Pixel importance measures the selected metric change when permuted, not causality or a guaranteed local explanation. Inspect similar images for frequent errors and explain model instability. If a slice is small, avoid firm conclusions; undefined metrics are unavailable. Freeze the validation decision, evaluate test and prepare a model card outlining goals, limitations and re-evaluation triggers. Propose what to monitor on new images: pixel scales, dimensions, unknown formats and brightness shift."
+          }
+        },
+        {
+          "id": "ml-evaluation-interpretation-practicum-method",
+          "type": "theory",
+          "heading": {
+            "ru": "Порядок выполнения",
+            "en": "Execution sequence"
+          },
+          "text": {
+            "ru": "Работайте последовательно: сначала самостоятельно выполните две функции в браузере и проверьте их на дополнительных примерах. Зафиксируйте входы, промежуточные результаты и выходы; автопроверка подтверждает вычислительную часть, но не качество отчёта. Затем откройте код эксперимента в локальном Python или Colab с NumPy и scikit-learn. Запустите его без изменений, сохраните версии библиотек, seed, размеры частей и исходную таблицу результатов. Перед финальной проверкой исследуйте одно заранее описанное изменение только на обучающей и валидационной частях (закомментируйте итоговый вывод test до выбора). Финальную проверку проводите после фиксации выбранного решения; если уже просмотрели результаты на test, новый подбор по ним не является независимой проверкой. Приложите таблицу метрик, описание выбора, два наблюдения по ошибкам и вывод о переносимости. Выполните три самостоятельных кейса, объясняя расчёты своими словами. Критерий готовности — код повторно выполняется, результаты обоснованы, ограничения названы, а не произвольный высокий балл.",
+            "en": "Work sequentially: first implement the two browser functions yourself and test additional examples. Record inputs, intermediate values and outputs; automatic checks establish computational correctness, not report quality. Then open the experiment in local Python or Colab with NumPy and scikit-learn. Run it unchanged, save library versions, seed, split sizes and original result table. Before final evaluation explore one predeclared change using training and validation partitions only (comment out the final test output until selection). Carry out final evaluation after freezing your choice; if you have already inspected test results, additional tuning based on those results is not independent evaluation. Submit a metric table, selection rationale, two observations about errors and a transferability conclusion. Complete three independent cases, explaining calculations in your own words. Completion requires reproducible code, evidence-based results and stated limitations rather than an arbitrary high score."
+          }
+        },
+        {
+          "id": "ml-evaluation-interpretation-practicum-local",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import numpy as np\nfrom sklearn.datasets import load_digits\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.inspection import permutation_importance\nfrom sklearn.metrics import f1_score,accuracy_score,confusion_matrix\nX,y=load_digits(return_X_y=True)\ntr,o=train_test_split(np.arange(len(y)),test_size=.4,stratify=y,random_state=56)\nva,te=train_test_split(o,test_size=.5,stratify=y[o],random_state=56)\nmodels=[DummyClassifier(strategy=\"most_frequent\"),make_pipeline(StandardScaler(),LogisticRegression(max_iter=1500))]\nfor m in models:m.fit(X[tr],y[tr])\nscores=[f1_score(y[va],m.predict(X[va]),average=\"macro\") for m in models];m=models[int(np.argmax(scores))]\nr=permutation_importance(m,X[va],y[va],scoring=\"f1_macro\",n_repeats=8,random_state=56)\nprint(\"validation\",scores,\"pixel importance\",np.argsort(-r.importances_mean)[:5])\ncut=np.median(X[tr].mean(axis=1));p=m.predict(X[va]);a=y[va]==8;b=p==8\nfor mask in (X[va].mean(axis=1)<=cut,X[va].mean(axis=1)>cut):\n    print(mask.sum(),a[mask].sum(),accuracy_score(a[mask],b[mask]) if mask.any() else None,b[mask].mean() if mask.any() else None,(b[mask]&a[mask]).sum()/a[mask].sum() if a[mask].sum() else None)\nfor mod in (m,models[0]):\n    p=mod.predict(X[te]); print(\"test\",f1_score(y[te],p,average=\"macro\"),confusion_matrix(y[te],p))\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Срез метрики",
+          "en": "Slice metric"
+        },
+        "description": {
+          "ru": "slice_report(actual,pred,group,g) возвращает n, accuracy, TPR для бинарных меток; None при отсутствии знаменателя.",
+          "en": "slice_report(actual,pred,group,g) returns n, accuracy and TPR for binary labels; None on zero denominator."
+        },
+        "starter": "def slice_report(actual,pred,group,g):\n    pass",
+        "solution": "def slice_report(actual,pred,group,g):\n    a=[(y,p) for y,p,x in zip(actual,pred,group) if x==g];n=len(a);k=sum(y==1 for y,p in a)\n    return n,sum(y==p for y,p in a)/n if n else None,sum(y==p==1 for y,p in a)/k if k else None",
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "slice_report([1,0],[1,1],[\"a\",\"a\"],\"a\")==(2,.5,1)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "slice_report([0],[0],[\"b\"],\"b\")==(1,1,None)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "slice_report([1],[0],[\"a\"],\"b\")==(0,None,None)"
+          }
+        ],
+        "hint": {
+          "ru": "Отдельно посчитайте число истинных положительных.",
+          "en": "Count actual positives separately."
+        },
+        "explanation": {
+          "ru": "Пустая группа и группа без positives имеют разные знаменатели.",
+          "en": "Empty slice and slice without positives have different denominators."
+        },
+        "id": "ml-evaluation-interpretation-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Измерение важности",
+          "en": "Importance measurement"
+        },
+        "description": {
+          "ru": "importance(base,shuffled_scores) возвращает среднее падение метрики относительно base.",
+          "en": "importance(base,shuffled_scores) returns mean metric drop relative to base."
+        },
+        "starter": "def importance(base,shuffled_scores):\n    pass",
+        "solution": "def importance(base,shuffled_scores):\n    return sum(base-v for v in shuffled_scores)/len(shuffled_scores)",
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "importance(8,[5,7])==2"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "importance(5,[6,6])==-1"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "importance(3,[3,3])==0"
+          }
+        ],
+        "hint": {
+          "ru": "Падение — исходная оценка минус переставленная.",
+          "en": "Drop is original score minus shuffled score."
+        },
+        "explanation": {
+          "ru": "Отрицательная важность возможна; не обрезайте её.",
+          "en": "Negative importance is possible; do not clip it."
+        },
+        "id": "ml-evaluation-interpretation-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Как трактовать важность пикселя?",
+          "en": "How interpret pixel importance?"
+        },
+        "choices": [
+          {
+            "ru": "Изменение метрики при перестановке на выбранных данных",
+            "en": "Metric change under permutation on selected data"
+          },
+          {
+            "ru": "Причинный эффект пикселя",
+            "en": "Causal effect of pixel"
+          },
+          {
+            "ru": "Гарантия качества нового изображения",
+            "en": "Guarantee on new image"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Перестановка оценивает чувствительность конкретной модели.",
+          "en": "Permutation estimates a specific model sensitivity."
+        }
+      }
     }
   ],
   "project": {
@@ -1694,20 +1950,36 @@
     },
     "steps": [
       {
-        "en": "Define the intended use.",
-        "ru": "Определите назначение."
+        "ru": "Реализуйте group_report в редакторе на синтетических строках, проверьте TPR и долю положительных прогнозов вручную. Добавьте собственную проверку группы без истинных положительных: TPR должен быть None.",
+        "en": "Implement group_report in the editor on synthetic rows; verify TPR and positive prediction rate manually. Add a group with no actual positives: TPR must be None."
       },
       {
-        "en": "Calculate accuracy and group disparities.",
-        "ru": "Посчитайте accuracy и различия групп."
+        "ru": "Загрузите Wine как в лабораторной permutation importance, выведите классы и признаки. Цель — подготовить доказательное ревью учебного классификатора, а не внедрять его в реальное производство.",
+        "en": "Load Wine as in the permutation importance lab and inspect classes/features. The goal is an evidence-based review of an educational classifier, not production deployment."
       },
       {
-        "en": "Document limitations and conditions for reconsideration.",
-        "ru": "Опишите ограничения и условия пересмотра."
+        "ru": "Воспроизведите стратифицированный split 60/20/20 с seed=17. Зафиксируйте порог alcohol как медиану train, положительный класс 2 и macro F1 как основную многоклассовую метрику. Опишите заранее, что недостаток примеров в срезе ведёт к дополнительной проверке, а не к вердикту.",
+        "en": "Reproduce stratified 60/20/20 with seed=17. Freeze alcohol cutoff at training median, class 2 as positive, and macro F1 as primary multiclass metric. Predeclare that small slices prompt further review, not a verdict."
       },
       {
-        "en": "Run real validation-only permutation and slice diagnostics before the final fixed test report.",
-        "ru": "Выполните диагностику важности и срезов только на валидации реальных данных до итогового фиксированного тестового отчёта."
+        "ru": "Обучите baseline most_frequent и pipeline StandardScaler/LogisticRegression по train. Сравните macro F1 на validation и зафиксируйте лучший (при равенстве baseline). Запишите ограничение: этот набор уже знаком по предыдущим курсам.",
+        "en": "Fit most_frequent baseline and StandardScaler/LogisticRegression pipeline on train. Compare validation macro F1 and freeze better candidate (baseline on ties). Note this dataset is familiar from prior courses."
+      },
+      {
+        "ru": "На validation выполните permutation_importance выбранной модели с scoring=\"f1_macro\", n_repeats=8, random_state=3. Покажите среднее падение и стандартное отклонение пяти наиболее важных признаков. Не считать важность причинным эффектом.",
+        "en": "Run permutation_importance on validation for chosen model with scoring=\"f1_macro\", n_repeats=8, random_state=3. Show average decrease and standard deviation for top five features. Importance is not causation."
+      },
+      {
+        "ru": "Составьте два validation-среза по alcohol, преобразуйте факт и прогноз в бинарную метку «класс 2». Выведите размеры, TPR, долю положительных прогнозов и бинарную accuracy; отдельно общую многоклассовую confusion matrix. Разрывы считайте только при определённых метриках.",
+        "en": "Build two validation slices by alcohol; convert actual and prediction to binary class-2 indicators. Report count, TPR, positive prediction rate and binary accuracy; separately overall multiclass confusion matrix. Compute gaps only when metrics are defined."
+      },
+      {
+        "ru": "Проанализируйте до пяти validation-ошибок (если их нет, покажите три корректных примера с наименьшей максимальной предсказанной вероятностью) и конфликты между важностью, общими и групповыми результатами. Сформулируйте решение о готовности к следующему эксперименту до просмотра test; не заявляйте, что классификатор справедлив по социальным группам.",
+        "en": "Analyze up to five validation errors (if none occur, show three correct examples with the lowest maximum predicted probability) and conflicts between importance, aggregate and slice results. Decide readiness for the next experiment before viewing test; do not claim the classifier is fair across social groups."
+      },
+      {
+        "ru": "После фиксации вычислите test macro F1 и confusion matrix выбранной модели и baseline один раз; составьте model card: назначение, данные, версии, метрики, ограничения, поводы для мониторинга сдвига, условия повторной проверки. Если оценки ухудшились, зафиксируйте это вместо подбора.",
+        "en": "After freezing, compute test macro F1 and confusion matrix for selected model and baseline once; produce a model card: intended use, data, versions, scores, limitations, drift-monitoring triggers and reevaluation conditions. Record deterioration instead of retuning."
       }
     ],
     "exercise": {
@@ -1756,21 +2028,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Возьмите модель из предыдущего курса и сформируйте таблицу (группа, факт, прогноз). Выберите две группы по реально существующему признаку; зафиксируйте правило группировки заранее.",
-        "en": "Use the previous model and (group, actual, predicted) rows. Choose two slices from a real feature and freeze the grouping rule first."
+        "ru": "После checkpoint на бинарных синтетических записях используйте реальные Wine (178 строк, 13 признаков, три класса) и лабораторную permutation-inspection. Разбиение 60/20/20 с seed=17. Группа — низкое/высокое значение alcohol относительно медианы train; для TPR и доли положительных прогнозов положительная метка означает класс 2 против остальных. Это технические срезы, не демографические группы. Локальный Python/Colab.",
+        "en": "After the checkpoint on synthetic binary rows, use real Wine (178 rows, 13 features, three classes) and the permutation-inspection lab. Split 60/20/20 with seed=17. Groups are low/high alcohol relative to the training median; for TPR and positive prediction rate, positive means class 2 versus all others. These are technical slices, not demographic groups. Local Python/Colab."
       },
       "deliverables": {
-        "ru": "Таблица размера групп, accuracy, TPR, долей положительных прогнозов и разрывов, важности признаков на validation, список ошибочных примеров и решение о релизе.",
-        "en": "Table of group sizes, accuracy, TPR, positive rates/gaps, validation feature importance, error cases and release decision."
+        "ru": "Код group_report, baseline и pipeline; validation macro F1 и permutation importance по 8 повторениям; таблица срезов, confusion matrix, список ошибок, mini model card с условиями допуска и мониторинга.",
+        "en": "group_report, baseline and pipeline code; validation macro F1 and permutation importance over eight repeats; slice table, confusion matrix, error list and mini model card with release/monitoring conditions."
       },
       "criteria": {
-        "ru": "Нулевой знаменатель отмечается как недоступная метрика; маленькие группы не интерпретируются как доказательство несправедливости. Отложенный тест не используется для донастройки.",
-        "en": "Zero denominators are marked unavailable; tiny slices are not evidence of unfairness. Do not retune on test."
+        "ru": "Разбиение, срезы, класс, метрика и решение о модели заданы заранее. Нулевой знаменатель — недоступная метрика, не ноль; перестановка на validation без переобучения, итоговый test после фиксации. Не делать вывод о справедливости без релевантных групп и контекста.",
+        "en": "Split, slices, positive class, metric and model selection are predeclared. Zero denominator means unavailable, not zero; permute validation without refitting, final test only after freezing. Do not infer fairness without relevant groups and context."
       },
       "lessons": [
-        "ml-evaluation-interpretation-real-experiment",
         "ml-evaluation-interpretation-permutation",
-        "ml-evaluation-interpretation-fairness"
+        "ml-evaluation-interpretation-error-analysis",
+        "ml-evaluation-interpretation-fairness",
+        "ml-evaluation-interpretation-shift"
       ]
     }
   }

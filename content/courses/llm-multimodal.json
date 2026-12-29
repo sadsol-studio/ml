@@ -6,7 +6,7 @@
     "vision-transformers"
   ],
   "module": "llm-multimodal-module",
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Multimodal language models",
     "ru": "Мультимодальные языковые модели"
@@ -45,7 +45,7 @@
   "lessons": [
     {
       "id": "llm-multimodal-patches",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Image patches and ViT",
         "ru": "Патчи изображения и ViT"
@@ -109,6 +109,18 @@
           }
         },
         {
+          "id": "llm-multimodal-patches-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Vision Transformer превращает изображение в последовательность векторов, чтобы применять к ним операции attention. Входное изображение обычно имеет высоту H, ширину W и число каналов C. Разбиение на неперекрывающиеся квадратные патчи стороны P даёт (H/P)×(W/P) патчей, если обе размеры делятся на P. Каждый патч содержит P×P×C чисел, которые располагаются в фиксированном порядке и линейно проецируются в размерность d_model. Патчи становятся аналогами входных токенов, но представляют пространственные фрагменты, а не словоформы.\n\nНапример, изображение 16×24 с тремя каналами и патчем 4×4 образует сетку 4×6 из 24 патчей. Каждый патч содержит 4×4×3=48 значений. Если embedding width равна 8, проекция патча имеет 48×8=384 веса и, возможно, восемь смещений. Применение одной и той же матрицы к 24 патчам не умножает число параметров на 24: параметры общие. Выходные токены имеют форму [24,8]. При добавлении специального CLS для классификации последовательность содержит 25 позиций. Для полного внимания это 625 пар на голову вместо 576 без CLS; разница включает связи с дополнительным токеном.\n\nПоложение патча имеет значение. Линейная проекция использует значения внутри конкретного фрагмента, но не сообщает, где он находится в исходной сетке. Если две области изображения визуально похожи, их embedding могут быть близкими независимо от координат. Позиционные представления сообщают положение, а механизм внимания учится сопоставлять участки. При развёртывании сетки по строкам патч с индексом 7 в сетке ширины 6 соответствует строке floor(7/6)=1, столбцу 7 mod 6=1, при нулевой индексации. Если перепутать порядок развёртывания при восстановлении карты внимания или пространственной разметки, области окажутся перемещены без изменения формы тензора.\n\nРазмер патча задаёт компромисс. Если при том же изображении уменьшить P с 4 до 2, сетка становится 8×12=96 токенов, в четыре раза больше. Площадь патча уменьшается в четыре раза, но количество пар полного attention растёт в шестнадцать раз. Более мелкие патчи лучше сохраняют локальные детали, например тонкие линии, однако повышают вычислительную стоимость. Большие патчи могут потерять мелкие объекты, поскольку их содержимое сжимается в один вектор. Фактическая точность зависит от задачи и обучающих данных, поэтому размер выбирают по контролируемым экспериментам. Для изображений, не делящихся на P, определяют resize, crop либо padding. Crop может удалить значимый объект по краям, padding добавляет искусственную область, resize меняет масштаб и соотношение сторон, если применяется без сохранения пропорций.\n\nНа практике preprocessing может преобразовывать пиксели в float, нормировать каналы и менять порядок HWC на CHW. Эти правила должны соответствовать модели. Нормировать цветовые каналы неверным средним или перепутать RGB и BGR означает менять распределение входов. Для контроля возьмите простое искусственное изображение с четырьмя различными цветными квадрантами. Проверьте количество патчей, первый и последний фрагменты, порядок каналов и координаты обратного отображения. Затем измерьте качество и время на одном и том же независимом наборе изображений при нескольких размерах патчей. Не трактуйте визуализацию attention как автоматическую сегментацию: она показывает внутреннее распределение весов, которое необходимо сопоставлять с разметкой и фактическими выходами.",
+            "en": "A Vision Transformer converts an image into a sequence of vectors in order to use attention. An input image typically has height H, width W and C channels. Splitting it into non-overlapping square patches of side P yields (H/P)×(W/P) patches if both spatial dimensions are divisible by P. Each patch contains P×P×C numbers flattened in a fixed order and linearly projected to d_model. Patches become input-token analogues, but represent spatial regions rather than words.\n\nFor example, an image 16×24 with three channels and 4×4 patches forms a 4×6 grid of 24 patches. Each patch contains 4×4×3=48 values. With embedding width eight, patch projection has 48×8=384 weights and possibly eight biases. Applying one shared matrix to 24 patches does not multiply parameter count by 24. Output tokens have shape [24,8]. Adding a special CLS classification token makes 25 positions. Full attention then has 625 pairs per head instead of 576 without CLS, including interactions with the extra token.\n\nPatch position matters. Projection processes values within a patch but does not indicate where the patch originated in the grid. Two visually similar regions may give close embeddings regardless of coordinates. Positional representations communicate locations, and attention learns relationships among regions. If the grid is flattened row-major, patch index seven in a grid of width six corresponds to row floor(7/6)=1 and column 7 mod 6=1 under zero-based indexing. If flattening order changes when reconstructing attention maps or spatial annotations, areas are misplaced without a tensor shape change.\n\nPatch size involves a trade-off. With the same image, decreasing P from four to two yields an 8×12 grid, 96 tokens, four times more. Patch area shrinks by four but full attention pair count grows sixteenfold. Smaller patches preserve more local detail such as thin lines at greater computational cost. Larger patches can obscure small objects because their content compresses into one vector. Actual accuracy depends on task and training data, so choose sizes through controlled experiments. For images not divisible by P, specify resizing, cropping or padding. Cropping can remove useful edge content, padding introduces artificial regions, and resizing may distort aspect ratio.\n\nPreprocessing may convert pixels to float, normalize channels and change HWC ordering to CHW. These rules must match the model. Normalizing channels with incorrect means or swapping RGB and BGR alters input distribution. For verification, create a simple synthetic image containing four distinct colored quadrants. Check patch count, first and last regions, channel order and reverse coordinate mapping. Evaluate quality and timing on equal held-out images for different patch sizes. Do not interpret attention visualization as automatic segmentation: it exposes internal weights, which should be compared with annotations and actual predictions."
+          }
+        },
+        {
           "id": "llm-multimodal-patches-worked-example",
           "type": "markdown",
           "text": {
@@ -157,14 +169,6 @@
           "author": "Stanford Online / Lucas Beyer",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=BP5CM0YxbP8"
-        },
-        {
-          "id": "llm-multimodal-patches-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
-          }
         }
       ],
       "quiz": {
@@ -283,7 +287,7 @@
     },
     {
       "id": "llm-multimodal-clip",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "Contrastive visual-text embeddings",
         "ru": "Контрастивные визуально-текстовые эмбеддинги"
@@ -341,6 +345,18 @@
           }
         },
         {
+          "id": "llm-multimodal-clip-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Контрастивное обучение изображений и текста строит согласованное пространство представлений. В CLIP-подобной схеме визуальный encoder преобразует изображение в вектор, текстовый encoder преобразует описание в вектор, и оба представления обычно нормируются. В каждом обучающем батче известны соответствия между изображениями и текстами. Матрица сходств содержит баллы всех комбинаций; пары с истинным соответствием должны получать более высокие баллы. Это отличается от классификатора с заранее фиксированными названиями классов: текстовые описания тоже являются входом модели.\n\nРассмотрим два изображения I1,I2 и два описания T1,T2, соответствующие парами I1–T1 и I2–T2. Сходства после нормировки равны [[0,8,0,2],[0,1,0,7]]. Для каждого изображения сравниваются оба текста, и правильные элементы находятся на диагонали. Для каждого текста сравниваются оба изображения, что даёт обратное направление обучения. Если вместо этих чисел использовать более удобные логиты [[ln3,0],[0,ln3]], softmax каждой строки даёт 3/4 для корректного описания. Средняя cross-entropy в направлении image→text равна −ln(3/4)≈0,288. Столбцы имеют ту же структуру, поэтому в обратном направлении потеря совпадает. Общая симметричная функция может быть средним двух направлений, а не суммой; это зависит от определённой конвенции.\n\nТемпература или обучаемый масштаб баллов изменяет резкость контрастивного распределения. При высоком масштабе сравнительно малые различия сходства превращаются в сильные различия вероятностей. Если положительная пара имеет косинус 0,4, отрицательная 0,3, разница невелика; умножение обоих на 10 даёт логиты 4 и 3 и вероятность положительной пары около 0,731 вместо примерно 0,525 без масштаба. Слишком большой масштаб при ошибочно размеченных парах может усиливать штраф за объекты, которые на самом деле похожи. В батче другие тексты часто считаются отрицательными, но если два изображения имеют практически одинаковое описание, формальное обозначение только одной пары создаёт ложные отрицательные примеры. Это свойство данных, а не доказательство плохой архитектуры.\n\nZero-shot классификация использует текстовые представления описаний классов без обучения отдельной головы на конкретном наборе. Например, вычисляются векторы описаний «фотография яблока» и «фотография груши». Изображение сравнивается с ними по сходству, выбирается лучшее соответствие. Формулировка описаний может влиять на результат, поэтому сравнивайте несколько заранее определённых шаблонов на независимом наборе. Нельзя объявлять вероятностью принадлежности к миру вне выбранных классов softmax по двум описаниям: даже изображение самолёта получит одно из двух распределений, сумма которых единица. Для отказа от классификации требуется дополнительная проверка, например порог и набор неизвестных категорий, использованные при оценке.\n\nПоиск изображений по тексту и поиск текста по изображению требуют раздельных метрик. Для каждого запроса можно считать recall@K: попал ли истинно связанный элемент в первые K позиций. Если релевантны несколько описаний одного изображения, оценка должна учитывать все известные подходящие идентификаторы. Не следует считать все батчевые не-диагональные пары обязательно неверными, если данные содержат множественные соответствия. На учебном наборе из небольших заранее заданных векторов проверьте нормировки, форму матрицы сходств и выбор правильных индексов по обоим направлениям.\n\nСравнивая две модели, фиксируйте набор изображений, тексты, шаблоны, preprocessing и список релевантных пар. Отдельно разбирайте ошибки мелких объектов, необычных ракурсов и похожих описаний. Простая близость в embedding-пространстве не устанавливает факт наличия объекта с необходимой достоверностью; для прикладной системы нужны независимая проверка и измеренные ограничения.\n\nОтдельно измеряйте совпадения при увеличении размера батча. Число сравнений растёт квадратично, но большее количество отрицательных пар может быть полезно только при корректных соответствиях. В наборе с повторяющимися описаниями заранее учитывайте ложные отрицательные пары.",
+            "en": "Contrastive image-text learning constructs a compatible representation space. A CLIP-like visual encoder maps images to vectors, while a text encoder maps descriptions to vectors, generally normalizing both. Each training batch includes known image-text correspondences. A similarity matrix scores all combinations; true pairs should receive higher scores. This differs from classification with fixed label names because textual descriptions themselves are model inputs.\n\nConsider two images I1,I2 and descriptions T1,T2 with matching pairs I1–T1 and I2–T2. Normalized similarities are [[0.8,0.2],[0.1,0.7]]. For each image both texts are compared, and correct elements are diagonal. Each text can also be compared with both images, providing the reverse training direction. For simple calculation use logits [[ln3,0],[0,ln3]] instead. Per-row softmax assigns 3/4 to the correct description. Mean image→text cross-entropy is −ln(3/4)≈0.288. Column structure matches, giving the same text→image loss. A symmetric objective can average the two directions rather than sum them, depending on convention.\n\nTemperature or learned score scaling changes contrastive distribution sharpness. At large scaling, small similarity differences become large probability differences. A positive cosine 0.4 and negative cosine 0.3 differ modestly; multiplying both by ten gives logits four and three, and positive probability around 0.731 instead of approximately 0.525 without scaling. Excessively sharp scaling on incorrectly annotated pairs can penalize genuinely similar objects. Other batch texts are often treated as negatives, although two images may have nearly identical descriptions. Marking only one pair positive introduces false negatives. This is a data property rather than proof of architectural failure.\n\nZero-shot classification uses textual class descriptions without training a dedicated head on that dataset. For example, compute vectors for “a photo of an apple” and “a photo of a pear”. Compare an image to these descriptions and select the strongest relation. Prompt wording affects results, so compare predefined templates using held-out examples. Softmax over two descriptions is not probability of class membership in the open world: an airplane image also receives a distribution summing to one. Rejecting unknowns requires separate evaluation, such as a threshold and unknown-category set.\n\nImage retrieval from text and text retrieval from images require separate metrics. For every query, recall@K measures whether known relevant items appear in top K. If multiple descriptions correspond to an image, evaluation must include all relevant identifiers. Do not assume every non-diagonal batch pair is false when multiple correspondences exist. For small teaching vectors, check normalization, similarity matrix shape and correct indices in both directions.\n\nWhen comparing models, fix image collection, texts, templates, preprocessing and relevance pairs. Inspect failures involving small objects, unusual viewpoints and similar descriptions. Embedding proximity alone does not establish an object's presence with required confidence; practical systems need independent verification and measured limits.\n\nMeasure behavior under increased batch size separately. Pair comparisons grow quadratically, but more negatives are useful only with accurate correspondence labels. Repeated descriptions call for explicit handling of false negatives."
+          }
+        },
+        {
           "id": "llm-multimodal-clip-lab",
           "type": "markdown",
           "text": {
@@ -363,14 +379,6 @@
           "title": {
             "en": "Further study: LLM Course",
             "ru": "Дополнительное изучение: LLM Course"
-          }
-        },
-        {
-          "id": "llm-multimodal-clip-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 40 minutes; then spend 60 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.\n\n**Extended local/Colab experiment:** Use a separately available licensed local CLIP checkpoint and six simple drawings you create yourself (colored shapes/counts). Pair each with captions, compute normalized similarities, inspect both retrieval directions, include two deliberately ambiguous examples and report exact top1 plus relevant-set recall. No remote inference.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 40 минут; затем 60 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается.\n\n**Расширенный локальный/Colab эксперимент:** Используйте отдельно доступный лицензированный локальный CLIP и шесть собственных простых рисунков (цветные фигуры/счёт). Свяжите подписи, вычислите нормированные сходства, оцените оба направления, добавьте два неоднозначных примера и укажите в отчёте top1 и recall множества. Без remote inference."
           }
         },
         {
@@ -517,7 +525,7 @@
     },
     {
       "id": "llm-multimodal-vlm",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Vision-language architecture and VQA",
         "ru": "Архитектура VLM и VQA"
@@ -575,6 +583,18 @@
           }
         },
         {
+          "id": "llm-multimodal-vlm-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Vision-language model связывает визуальные данные с языковым представлением, чтобы выдавать ответы или другие результаты с учётом изображения. Обычная схема включает visual encoder, проекцию или модуль согласования модальностей и языковую модель. Encoder извлекает признаки из изображения, проекция переводит их в размерность и формат, совместимый с языковыми входами, а языковая модель формирует ответ. Такой pipeline может использовать изображения с разным числом патчей, но для каждого запроса важно учитывать фактически переданное визуальное представление. Модель не получает автоматически все исходные пиксели в каждую языковую позицию: она опирается на преобразованные признаки, которые могут потерять мелкие детали.\n\nРассмотрим учебную конфигурацию. Visual encoder формирует 16 векторов ширины 32. Языковая модель работает в размерности 64. Линейная проекция visual→language имеет матрицу 32×64, то есть 2048 весов и при наличии смещения 64 параметра. После проекции получаются 16 визуальных токенов ширины 64. Если текстовый запрос содержит 20 токенов, а интерфейс добавляет три служебных маркера, простой конкатенирующий подход передаёт последовательность из 39 позиций. При лимите контекста 64 остаётся 25 позиций для продолжения, если дополнительные операции не меняют длину. Модель с отдельным cross-attention может не объединять все визуальные токены с текстовыми в одну последовательность, поэтому правила бюджета зависят от архитектуры. Другие подходы сжимают много визуальных патчей в меньшее число токенов, что экономит ресурсы, но может терять детали.\n\nВопросы VQA, visual question answering, следует делить по необходимой информации. Вопрос «какого цвета большой квадрат?» требует обнаружить нужный объект и извлечь цвет. «Сколько синих кругов?» требует подсчёта, а вопрос о точной надписи требует OCR и пространственного сопоставления. Если одна модель хорошо отвечает по общей тематике изображения, это не значит, что она точно читает мелкий текст. Синтетический тест может содержать одинаковые сцены с изменением только одного признака, например цвета или количества объектов. Тогда проверяется, действительно ли ответ зависит от изменённого визуального факта. При наличии двух одинаковых объектов с разными цветами вопрос без дополнительного уточнения может быть неоднозначным, и такая запись требует специальной разметки.\n\nДля оценки ответов важно определить формат. В учебном примере нужно вернуть целое число 3. Ответ «три» эквивалентен по смыслу, но строковое сравнение не совпадёт. Если цель — извлечение машинно читаемого числа, можно заранее задать строгий формат либо нормализовать допустимые формы. При задачах с открытыми ответами используйте несколько эталонов, рубрики или объективные проверяемые признаки. Не следует считать сходство длинного текста с эталоном доказательством правильности всех фактов. Для неоднозначных изображений и вопросов без достаточной информации необходимо отдельно оценивать отказ и запрос уточнения.\n\nОсобенно важно не опираться только на языковые шаблоны: если в обучающем наборе на вопрос «что на небе?» почти всегда ответ «облака», модель может угадывать ответ без анализа изображения. Проверьте контрфактические пары вымышленных изображений с одинаковым вопросом, но разными ответами. Дополнительно сравните поведение с пустым либо нейтральным изображением и полноценным визуальным входом. В отчёте отделяйте классификацию объектов, пространственные отношения, подсчёт и чтение текста. Сохраните разрешение, preprocessing, шаблон запроса, параметры генерации и ссылки на синтетические примеры для воспроизводимой проверки.",
+            "en": "A vision-language model connects visual inputs to language representations to generate answers or other outcomes conditioned on images. A common design includes visual encoder, projection or modality alignment module, and language model. The visual encoder extracts features, projection maps them to dimensions and formats compatible with language inputs, and the language model generates output. This pipeline may handle different patch counts, but every request requires accounting for actual supplied visual representations. The model does not automatically access every original pixel at every language position: it relies on transformed features that may lose small details.\n\nConsider a teaching configuration. A visual encoder outputs sixteen vectors of width 32; a language model uses width 64. A linear visual-to-language projection matrix is 32×64, containing 2048 weights and optionally 64 biases. Projection produces sixteen visual tokens of width 64. If textual input contains twenty tokens and the interface adds three markers, simple concatenation gives a 39-position sequence. For context limit 64, twenty-five positions remain for continuation when other operations do not adjust length. A model with separate cross-attention may not combine all visual and textual tokens into one sequence, so context accounting depends on architecture. Other approaches compress many visual patches into fewer tokens, saving compute but potentially losing detail.\n\nVisual question answering tasks vary by information required. “What color is the large square?” requires localization and color extraction. “How many blue circles?” requires counting, while asking for an exact sign requires OCR and spatial association. Strong performance on general image topics does not establish accurate reading of tiny text. A synthetic test can contain similar scenes differing in only one property such as color or count. This checks whether answers depend on the altered visual fact. With two similar objects of different colors, an underspecified question may be ambiguous and needs explicit annotation.\n\nDefine answer format before evaluation. In a toy example, expected output is integer 3. The word “three” has equivalent meaning but fails strict string equality. If the task requires machine-readable integers, specify strict output format or predefined normalization of equivalent forms. For open answers, use multiple references, rubrics or objectively verifiable attributes. Text similarity alone does not prove every fact is true. For ambiguous images and underspecified questions, evaluate appropriate clarification or abstention separately.\n\nAvoid relying on language priors alone: if nearly all training questions “what is in the sky?” have answer “clouds”, the model may guess without inspecting the image. Evaluate counterfactual fictional image pairs with identical questions and different expected answers. Compare behavior with empty or neutral visual input versus complete images. Report performance separately for object classification, spatial relations, counting and reading text. Preserve resolution, preprocessing, question template, generation settings and synthetic example references so evaluation can be reproduced."
+          }
+        },
+        {
           "id": "llm-multimodal-vlm-lab",
           "type": "markdown",
           "text": {
@@ -610,14 +630,6 @@
           "author": "Stanford Online / Ming Ding",
           "language": "en",
           "source": "https://web.stanford.edu/class/archive/cs/cs25/cs25.1246/"
-        },
-        {
-          "id": "llm-multimodal-vlm-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
-          }
         }
       ],
       "quiz": {
@@ -736,7 +748,7 @@
     },
     {
       "id": "llm-multimodal-ocr",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "OCR, layout and document extraction",
         "ru": "OCR, вёрстка и извлечение документов"
@@ -794,6 +806,18 @@
           }
         },
         {
+          "id": "llm-multimodal-ocr-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Распознавание текста в изображениях обычно состоит из определения областей текста, декодирования последовательности символов внутри каждой области и восстановления структуры документа. Обычный OCR может возвращать слова, строки и координаты ограничивающих прямоугольников. При извлечении полей из формы этих строк недостаточно: важно правильно связать подпись поля и значение. Например, на документе могут быть два числа рядом с различными заголовками, и текстовая модель без координат перепутает номер заказа с количеством товаров. Пространственные метаданные позволяют учитывать расположение, направление чтения и принадлежность к таблице.\n\nВозьмём синтетическую страницу с двумя столбцами. Слева метка A на координате (10,20) и значение 12 на (60,20); справа метка B на (110,20) и значение 34 на (160,20). Если распознанные блоки соединить только в порядке получения OCR, строка может оказаться «A B 12 34». Для восстановления полей используйте заданное правило: значение относится к ближайшей метке слева в рамках одной строки и своего столбца. Тогда A=12, B=34. В более сложных документах нужны границы областей и информация таблицы, иначе одно большое поле может пересекать несколько колонок. Нельзя считать координаты пикселей одинаковыми после resize или crop, не сохранив преобразование. Например, если ширина и высота уменьшены вдвое, точка (160,20) становится (80,10), а обратное преобразование умножает координаты на два при отсутствии дополнительных отступов.\n\nОшибки OCR оцениваются на уровне символов и слов. Character error rate (CER) равен расстоянию редактирования между эталоном и гипотезой, делённому на длину эталона в символах. Для эталона ABCD и результата ABXD требуется одна замена, CER=1/4=0,25. Если распознан ABCDE, требуется одна вставка, CER снова 0,25. CER может превышать единицу при большом числе вставок. Для пустого эталона знаменатель ноль; определите отдельное правило обработки пустых областей. Word error rate (WER) аналогично использует слова. Для извлечения существенных полей низкий CER не гарантирует правильность данных: одна ошибка в цифре суммы может быть критичнее нескольких опечаток в необязательном пояснении. Поэтому отдельно проверяйте точность полей.\n\nРазметка таблиц включает строки, столбцы и иногда объединённые ячейки. Для двух строк с повторяющимися названиями требуется сохранить структуру, а не просто набор найденных слов. Если используется bounding box в нулевой индексации и нормированных координатах, уточняйте формат [x_min,y_min,x_max,y_max] или [x,y,width,height]. Их смешивание меняет ширину и высоту. В синтетическом примере прямоугольник [10,20,40,50] в первом формате имеет ширину 30, высоту 30, тогда как интерпретация последних чисел как ширины и высоты даёт 40 и 50. Для зависимости от качества изображения проверяйте отдельные случаи с низким разрешением, лёгким поворотом или шумом, сохраняя эталонные строки и области.\n\nДокументы могут содержать конфиденциальные сведения. Для проверки локального OCR достаточно искусственных форм с вымышленными значениями. Не переносите реальные персональные данные на внешние сервисы без установленной необходимости и разрешения. При недостаточной уверенности в чтении символа система может вернуть пометку о ручной проверке вместо догадки. При оценке ответов храните точное эталонное значение, фактическое распознавание, координаты поля, тип его ошибки и уверенность, если она доступна. Сопоставьте результаты OCR с извлечением полей отдельно, чтобы не путать пропуск области с ошибкой чтения или связывания.",
+            "en": "Image text recognition generally involves detecting text regions, decoding their character sequences and recovering document structure. Ordinary OCR can return words, lines and bounding box coordinates. For form extraction those strings alone are insufficient: field labels must be matched to values. A document may contain two numbers next to different headings, and text models without coordinates may confuse order number with quantity. Spatial metadata supports layout, reading order and table association.\n\nConsider a synthetic two-column page. Left label A is at (10,20) with value 12 at (60,20); right label B at (110,20) with value 34 at (160,20). Joining recognized blocks in arbitrary OCR return order may produce “A B 12 34”. For field reconstruction, use a stated rule: a value belongs to the nearest left label within its own row and column. Then A=12 and B=34. More complex documents need region boundaries and table structure, or large fields can span columns. Pixel coordinates do not remain unchanged after resizing or cropping; preserve the transformation. For example, halving width and height maps point (160,20) to (80,10), while inverse transformation doubles coordinates in the absence of padding.\n\nOCR errors can be measured by characters or words. Character error rate (CER) equals edit distance from reference to prediction divided by reference character length. For gold ABCD and result ABXD, one substitution gives CER=1/4=0.25. With result ABCDE a single insertion also yields 0.25. CER can exceed one after many insertions. An empty reference gives denominator zero; define a separate handling rule for empty regions. Word error rate (WER) uses words similarly. In important field extraction, low CER does not guarantee correct data: one erroneous amount digit may matter more than several optional text typos. Evaluate field accuracy separately.\n\nTable annotations include rows, columns and sometimes merged cells. Repeated names across two rows require preserving structure, not just a bag of recognized words. For bounding boxes, state whether the format is [x_min,y_min,x_max,y_max] or [x,y,width,height] with zero indexing or normalized coordinates. Mixing these changes width and height. In a toy example, box [10,20,40,50] has width 30 and height 30 under the first format; interpreting the last numbers as width and height gives 40 and 50. To measure image quality effects, test low resolution, slight rotations and noise separately while retaining ground-truth strings and regions.\n\nDocuments may contain confidential information. Synthetic forms with fictional values are sufficient to test local OCR. Do not send real personal data to external services without established need and authorization. When character recognition is uncertain, the system can flag manual review rather than guess. For evaluation retain exact gold value, recognized value, field coordinates, error type and uncertainty if available. Compare OCR and field extraction independently to distinguish missing regions from recognition or association errors."
+          }
+        },
+        {
           "id": "llm-multimodal-ocr-math",
           "type": "math",
           "latex": "CER=\\frac{S+D+I}{N}"
@@ -821,14 +845,6 @@
           "title": {
             "en": "Further study: LLM Course",
             "ru": "Дополнительное изучение: LLM Course"
-          }
-        },
-        {
-          "id": "llm-multimodal-ocr-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 40 minutes; then spend 60 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.\n\n**Extended local/Colab experiment:** Create five synthetic documents with known numeric fields and layout, render them locally (own text/fonts), optionally run installed Tesseract or other local OCR. Compare exact field accuracy and CER on clean/blurred images; report failure region and do not infer missing values.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 40 минут; затем 60 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается.\n\n**Расширенный локальный/Colab эксперимент:** Создайте пять учебных документов с известными числовыми полями и layout, отрисуйте локально своим текстом/шрифтами, при наличии запустите Tesseract или иной локальный OCR. Сравните точность полей и CER чистых/размытых изображений; опишите проблемную область, не выводите отсутствующее."
           }
         },
         {
@@ -975,7 +991,7 @@
     },
     {
       "id": "llm-multimodal-evaluation",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Multimodal evaluation and privacy",
         "ru": "Мультимодальная оценка и приватность"
@@ -1033,6 +1049,18 @@
           }
         },
         {
+          "id": "llm-multimodal-evaluation-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Мультимодальные модели оценивают не только качество языка, но и способность учитывать визуальный или другой несловесный сигнал. Если ответ на вопрос об изображении совпадает с ожидаемым, это ещё не доказывает, что модель использовала изображение: ответ мог быть выведен из частого языкового шаблона. Для объективной проверки создаются группы синтетических примеров, где контролируемо меняется визуальный факт при неизменной формулировке вопроса, либо меняется вопрос при неизменном изображении. Такой дизайн позволяет отдельно измерить чувствительность к каждой модальности.\n\nПредположим, есть шесть пар изображений A и B. В каждой паре вопрос один и тот же, но правильные ответы различаются, например число предметов в первом изображении два, во втором три. Всего двенадцать ответов. Модель ответила верно на десять из двенадцати примеров, поэтому обычная точность 10/12≈83,3%. Если четыре пары имеют оба ответа правильными, а две — один правильный, точность на полностью корректных парах только 4/6≈66,7%. Именно второй показатель лучше отражает способность изменить ответ при изменении визуального факта. Остальные случаи следует анализировать отдельно: иногда модель ошибается только на сложном варианте изображения, иногда игнорирует изменение и повторяет тот же ответ.\n\nСложность визуального восприятия имеет разные источники: разрешение, размер объекта, цвет, расположение, окклюзия и текст. Один суммарный показатель скрывает различия между задачами. Разделите выборку на категории, например подсчёт, пространственные отношения, чтение текста и определение атрибута. Для каждой покажите число примеров и точность. Допустим, модель решила 18 из 20 задач по цвету и 4 из 10 по числу объектов. Общее micro accuracy равно 22/30≈73,3%. Среднее двух категорий, macro accuracy, равно (0,9+0,4)/2=0,65. Если важны редкие сложные задачи, второй показатель позволяет заметить, что хорошее качество по цвету доминирует в общей точности. При малом числе примеров оценки нестабильны; покажите размер каждой группы и не делайте широких выводов из одной сцены.\n\nПри анализе ответов, требующих координат, используйте соответствующую геометрическую метрику. Intersection over Union для прямоугольников равен площади пересечения, делённой на площадь объединения. Если эталонная область [0,0,4,4], а предсказание [2,0,6,4], площади равны по шестнадцать, пересечение имеет площадь восемь, объединение 24, IoU=1/3. Это не полная оценка распознавания: объект может обнаруживаться в правильной зоне, но с ошибочной категорией. Отдельно зафиксируйте критерии совпадения типа, положения и извлечённого текста.\n\nПриватность является компонентом дизайна мультимодального тестирования. Изображения могут содержать лица, адреса, документы, метаданные и идентификаторы. Для изучения форм, подсчёта, OCR и пространственных отношений подходят искусственные объекты с вымышленными цифрами и текстом. Храните только необходимый минимум данных, определяйте область доступа к результатам и срок хранения. При публикации результатов не прикладывайте изображения, которые содержат лишние индивидуальные сведения, и не используйте визуальное сходство как доказательство личности. Контрольные примеры должны проверять целевые способности модели, а не собирать дополнительные сведения о людях.\n\nОтчёт включает точные версии модели и preprocessing, шаблоны вопросов, правила сравнения ответов, метрики по категориям, ошибки на контрфактических парах и причины неопределённости. Если модель не уверена в чтении или вопрос требует отсутствующей детали, оцените, может ли она явно сообщить недостаток информации. Не заменяйте проверяемые факты красивыми объяснениями.\n\nВ отчёте полезно отдельно сравнивать уверенные ошибки и обоснованные отказы: их последствия различны. Для каждой категории сохраните конкретные примеры с неизменной исходной разметкой и не смешивайте повторные версии одного изображения между train и test.",
+            "en": "Multimodal model evaluation measures not only language quality but ability to incorporate visual or other nonlinguistic signals. A correct answer to an image question does not establish that the model used the image: it might rely on a frequent language pattern. Objective evaluation uses groups of synthetic examples where the visual fact changes while question wording remains fixed, or wording changes with an unchanged image. This design measures sensitivity to each modality.\n\nSuppose there are six image pairs A and B. Within each pair the question is identical but correct answers differ, for example object counts two and three. There are twelve answers overall. The model answers ten correctly, giving ordinary accuracy 10/12≈83.3%. If four pairs have both answers correct and two pairs only one right, fully correct pair accuracy is 4/6≈66.7%. This second measure better reflects the ability to change the answer with visual facts. Remaining cases require analysis: a model may err only on a difficult image variant or ignore the change and repeat an answer.\n\nVisual difficulty has multiple sources: resolution, object size, color, location, occlusion and text. One aggregate hides task differences. Partition data into counts, spatial relations, reading text and attribute identification, and report sample size and accuracy per group. Suppose the model solves eighteen of twenty color queries and four of ten count queries. Micro accuracy is 22/30≈73.3%. Mean category accuracy, macro accuracy, is (0.9+0.4)/2=0.65. When rare difficult tasks matter, the second number reveals that frequent color questions dominate the overall score. Small samples yield unstable estimates; report category sizes and avoid broad conclusions from a single scene.\n\nFor coordinate predictions use suitable geometric metrics. Intersection over Union for boxes is intersection area divided by union area. With gold [0,0,4,4] and predicted [2,0,6,4], both areas are sixteen, intersection eight and union twenty-four, so IoU=1/3. This is not complete recognition evaluation: a box may locate an object correctly while assigning the wrong category. Separately define correctness criteria for type, position and extracted text.\n\nPrivacy is part of multimodal evaluation design. Images may contain faces, addresses, documents, metadata and identifiers. Artificial objects with fictional values and text suffice for studying forms, counting, OCR and spatial relationships. Retain only necessary data, define access boundaries and retention duration. When publishing findings, avoid images containing unnecessary individual information and do not use visual similarity as identity proof. Test examples should measure targeted abilities rather than gather extra information about people.\n\nReports include model and preprocessing versions, question templates, answer comparison policy, per-group metrics, counterfactual pair failures and uncertainty reasons. When the model is uncertain about text or asked for an absent visual detail, evaluate whether it can state insufficient information. Do not replace verifiable facts with polished explanations. Keep a separate record of incorrect confident answers and correct abstentions, because these have distinct practical consequences."
+          }
+        },
+        {
           "id": "llm-multimodal-evaluation-lab",
           "type": "markdown",
           "text": {
@@ -1047,14 +1075,6 @@
           "title": {
             "en": "Further study: MIT 6.S191",
             "ru": "Дополнительное изучение: MIT 6.S191"
-          }
-        },
-        {
-          "id": "llm-multimodal-evaluation-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -1191,6 +1211,179 @@
           }
         ]
       }
+    },
+    {
+      "id": "llm-multimodal-practicum",
+      "kind": "practicum",
+      "minutes": 130,
+      "title": {
+        "ru": "Практикум: поиск изображений по тексту на Digits",
+        "en": "Practicum: text-image retrieval with Digits"
+      },
+      "summary": {
+        "ru": "Независимый практикум: выполните расчёты, затем локальный эксперимент и оформите проверяемый результат.",
+        "en": "Independent practicum: complete calculations, run a local experiment, and deliver verifiable results."
+      },
+      "prerequisites": [
+        "llm-multimodal-evaluation"
+      ],
+      "blocks": [
+        {
+          "id": "llm-multimodal-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Практическая работа: данные, эксперимент, отчёт",
+            "en": "Hands-on work: data, experiment, report"
+          },
+          "text": {
+            "ru": "Практикум переносит идею CLIP-подобного поиска из урока «Контрастивные визуально-текстовые эмбеддинги» на реальный учебный набор рукописных цифр. Scikit-learn load_digits содержит локально доступные изображения 8×8 и метки десяти классов; документация разработчиков по ссылке ниже подтверждает источник. Мы строим небольшую двухбашенную модель: визуальные признаки из пикселей и обучаемые векторы десяти заданных текстовых описаний «digit zero» … «digit nine». Это ограниченная категория текст–изображение с точной проверкой меток, не полноценный CLIP и не OCR произвольных документов. Изображения уже входят в набор библиотеки, не нужно скачивать внешние файлы или использовать личные фотографии.\n\nСначала решите браузерные задания на cosine и оценку top-K. Затем локально используйте scikit-learn, NumPy и PyTorch. Зафиксируйте seed=48, разделите данные стратифицированно 60/20/20, сохраните индексы. Пиксели нормируйте делением на 16 — диапазон указан документацией; не подгоняйте предобработку по test. Baseline для image→text: ближайший центроид класса в пространстве 64 пикселей, вычисленный из train. Для text→image возвращайте изображения по сходству с этим центроидом. Сравните с двухбашенной моделью, где image encoder — маленький MLP 64→32→16, а text encoder — десять обучаемых векторов ширины 16. Нормализуйте обе стороны, logits — scaled cosine по всем десяти классам, loss — cross-entropy. Это один положительный текст среди десяти классов, поэтому изображения одной цифры не объявляются отрицательными для её текста. Обучайте до 15 эпох с Adam lr=0.01 и batch 32, выбирайте checkpoint по development accuracy.\n\nНа test подсчитайте image→text accuracy и macro-F1. Для text→image создайте десять запросов, по одному на каждое описание класса. Возвращайте top-5 изображений из test и считайте долю изображений правильного класса в top-5, усредняя по запросам. Не путайте этот показатель с Recall@5 по всем изображениям класса: знаменатели различны. Сохраните ID изображений и эталонные метки, покажите пять ошибок классификации или все при меньшем числе. Сравните результаты при ослаблении контраста на части тестовых изображений как отдельную диагностическую пробу, не меняющую основной test. Сдайте notebook, split IDs, checkpoint, таблицы baseline и модели, галерею своих предсказаний с ID и компактный поисковый интерфейс «digit seven → top-5 изображений». Не заявляйте универсальность для незнакомых описаний: в данной модели словарь запросов фиксированный.",
+            "en": "This practicum transfers CLIP-style retrieval from the “Contrastive vision-text embeddings” lesson to a real instructional handwritten-digit dataset. Scikit-learn load_digits contains locally available 8×8 images and ten class labels; its official documentation below confirms provenance. We build a small two-tower system with image features and trainable vectors for ten fixed textual descriptions “digit zero” … “digit nine”. This is restricted class-based image-text retrieval with verifiable labels, not full CLIP or arbitrary document OCR. Images are bundled with the library, so no external files or personal photographs are needed.\n\nFirst complete browser cosine and top-K evaluation tasks. Locally use scikit-learn, NumPy and PyTorch. Fix seed 48, stratify a 60/20/20 split and retain indexes. Normalize pixels by dividing by sixteen as documented; do not fit preprocessing on test. Image→text baseline is nearest class centroid in 64-pixel space fitted from train. For text→image retrieve pictures by similarity to that centroid. Compare against a two-tower model with visual MLP 64→32→16 and text encoder consisting of ten learned 16-dimensional vectors. Normalize both sides, use scaled cosine logits for all ten classes and cross-entropy. Each image has one positive text among ten class descriptions, so images sharing a digit are not treated as negatives for that text. Train up to fifteen epochs with Adam lr 0.01 and batch 32; select checkpoint by development accuracy.\n\nOn test calculate image→text accuracy and macro-F1. For text→image create ten queries, one per class description. Return top-five test images and calculate correct-class proportion among top-five, then average across queries. Do not confuse this measure with Recall@5 over all images of a class; denominators differ. Keep image IDs and gold labels, show five classification mistakes or all if fewer. Compare reduced contrast on a subset of test images as a separate diagnostic probe, not a replacement for main test. Submit notebook, split IDs, checkpoint, both metric tables, a prediction gallery with IDs and compact retrieval interface “digit seven → top-five images”. Do not claim generalization to unfamiliar prompts: the query vocabulary here is fixed."
+          }
+        },
+        {
+          "id": "llm-multimodal-practicum-dataset",
+          "type": "link",
+          "href": "https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html",
+          "title": {
+            "ru": "load_digits — документация scikit-learn",
+            "en": "load_digits — scikit-learn documentation"
+          }
+        },
+        {
+          "id": "llm-multimodal-practicum-local-demo",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import copy, numpy as np, torch\nfrom torch import nn\nfrom sklearn.datasets import load_digits\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score,f1_score\ntorch.manual_seed(48)\nd=load_digits();X=torch.tensor(d.data/16,dtype=torch.float32);y=torch.tensor(d.target)\na,te=train_test_split(np.arange(len(y)),test_size=.2,stratify=d.target,random_state=48)\ntr,dev=train_test_split(a,test_size=.25,stratify=d.target[a],random_state=48)\ncentroids=torch.stack([X[tr][y[tr]==i].mean(0) for i in range(10)])\nnorm=nn.functional.normalize\nbase=norm(X[te])@norm(centroids).T\nclass Dual(nn.Module):\n    def __init__(self):\n        super().__init__();self.visual=nn.Sequential(nn.Linear(64,32),nn.ReLU(),nn.Linear(32,16));self.text=nn.Embedding(10,16)\n    def forward(self,x):return 10*norm(self.visual(x))@norm(self.text.weight).T\nm=Dual();opt=torch.optim.Adam(m.parameters(),lr=.01)\nbest=None\nfor epoch in range(15):\n    m.train()\n    for b in torch.tensor(tr)[torch.randperm(len(tr))].split(32):\n        loss=nn.functional.cross_entropy(m(X[b]),y[b]);opt.zero_grad();loss.backward();opt.step()\n    m.eval()\n    with torch.no_grad():score=(m(X[dev]).argmax(1)==y[dev]).float().mean().item()\n    if best is None or score>best[0]:best=(score,copy.deepcopy(m.state_dict()))\nm.load_state_dict(best[1]);m.eval()\ndef report(scores):\n    pred=scores.argmax(1)\n    top=scores.T.topk(5,dim=1).indices\n    precision=(y[te][top]==torch.arange(10)[:,None]).float().mean().item()\n    print(\"image accuracy\",accuracy_score(y[te],pred),\"macro F1\",f1_score(y[te],pred,average=\"macro\"),\"text precision@5\",precision)\n    print(\"wrong IDs\",te[(pred!=y[te]).numpy()][:5])\nreport(base)\nwith torch.no_grad():\n    report(m(X[te]))\n    print(\"diagnostic reduced contrast\");report(m(X[te]*.5))\ntorch.save(m.state_dict(),\"digits-dual.pt\")\n"
+        }
+      ],
+      "exercise": {
+        "id": "llm-multimodal-practicum-cosines",
+        "title": {
+          "ru": "Сходство текста и изображения",
+          "en": "Text-image similarity"
+        },
+        "description": {
+          "ru": "Реализуйте match_image(image,texts): texts — словарь ID→вектор той же длины. Косинус, при нулевой норме балл 0. Вернуть все ID по убыванию сходства, равенства по ID.",
+          "en": "Implement match_image(image,texts): dictionary ID→equal-dimensional vector. Cosine, zero norm gets 0. Return all IDs descending similarity, ties by ID."
+        },
+        "starter": "def match_image(image,texts):\n    return []",
+        "solution": "def match_image(image,texts):\n    import math\n    def score(v):\n        den=math.sqrt(sum(x*x for x in image)*sum(x*x for x in v))\n        return sum(a*b for a,b in zip(image,v))/den if den else 0\n    return sorted(texts,key=lambda k:(-score(texts[k]),k))",
+        "hint": {
+          "ru": "Вычислите нормы до деления.",
+          "en": "Compute norms before division."
+        },
+        "explanation": {
+          "ru": "Косинус не зависит от положительного масштаба.",
+          "en": "Cosine is invariant to positive scaling."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Оси",
+              "en": "Axes"
+            },
+            "expression": "match_image([1,0],{\"A\":[1,0],\"B\":[0,1]})==[\"A\",\"B\"]"
+          },
+          {
+            "label": {
+              "ru": "Масштаб",
+              "en": "Scale"
+            },
+            "expression": "match_image([1,0],{\"A\":[2,2],\"B\":[1,0]})==[\"B\",\"A\"]"
+          },
+          {
+            "label": {
+              "ru": "Ноль",
+              "en": "Zero"
+            },
+            "expression": "match_image([0,0],{\"B\":[1,2],\"A\":[3,4]})==[\"A\",\"B\"]"
+          },
+          {
+            "label": {
+              "ru": "Отрицательный",
+              "en": "Negative"
+            },
+            "expression": "match_image([1,0],{\"N\":[-1,0],\"P\":[0,0]})==[\"P\",\"N\"]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "llm-multimodal-practicum-precision",
+        "title": {
+          "ru": "Текстовый запрос и Precision@K",
+          "en": "Text query and Precision@K"
+        },
+        "description": {
+          "ru": "Реализуйте precision_k(gold,ranked,k) для множества релевантных ID и списка рангов без дубликатов. k>0 и список не короче k.",
+          "en": "Implement precision_k(gold,ranked,k) for set of relevant IDs and duplicate-free ranking. k>0, ranking length at least k."
+        },
+        "starter": "def precision_k(gold,ranked,k):\n    return 0.0",
+        "solution": "def precision_k(gold,ranked,k):\n    return sum(x in gold for x in ranked[:k])/k",
+        "hint": {
+          "ru": "Знаменатель — k, не размер gold.",
+          "en": "Denominator is k, not gold set size."
+        },
+        "explanation": {
+          "ru": "Precision измеряет долю полезных выданных изображений.",
+          "en": "Precision measures relevant fraction of returned images."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Два из трёх",
+              "en": "Two of three"
+            },
+            "expression": "precision_k({\"a\",\"c\"},[\"a\",\"b\",\"c\"],3)==2/3"
+          },
+          {
+            "label": {
+              "ru": "Нет",
+              "en": "None"
+            },
+            "expression": "precision_k(set(),[\"a\"],1)==0"
+          },
+          {
+            "label": {
+              "ru": "Первый",
+              "en": "First"
+            },
+            "expression": "precision_k({\"a\"},[\"b\",\"a\"],1)==0"
+          },
+          {
+            "label": {
+              "ru": "Все",
+              "en": "All"
+            },
+            "expression": "precision_k({\"a\",\"b\"},[\"a\",\"b\"],2)==1"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Можно ли считать модель универсальным CLIP?",
+          "en": "Can this model be considered general-purpose CLIP?"
+        },
+        "choices": [
+          {
+            "ru": "Нет, есть только десять заданных текстов классов",
+            "en": "No, only ten fixed class texts"
+          },
+          {
+            "ru": "Да, любой текст автоматически понимается",
+            "en": "Yes, arbitrary text is automatically understood"
+          },
+          {
+            "ru": "Да, любое изображение имеет правильную цифру",
+            "en": "Yes, every image has a valid digit"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Это ограниченная классовая задача.",
+          "en": "This is restricted class-level retrieval."
+        }
+      }
     }
   ],
   "project": {
@@ -1205,16 +1398,40 @@
     },
     "steps": [
       {
-        "en": "Create documents with known short answers and source boxes.",
-        "ru": "Создайте документы с известными короткими ответами и координатами источников."
+        "ru": "Создайте 20 собственных чёрно-белых карточек как матрицы пикселей или локальные PGM/PNG. На каждой два поля A/B с цифрами 0–9 и область S с 1–3 квадратами. Сохраните собственные двоичные шаблоны 5×7 для цифр 0–9 и меток A,B,S в glyphs.json. Каждое поле обведите прямоугольной рамкой с зазором не менее одного пикселя от текста/квадратов, чтобы рамка была отдельной связной компонентой. Рендеринг — чистым Python, Pillow необязателен.",
+        "en": "Create 20 original monochrome cards as pixel arrays or local PGM/PNG files. Each has A/B digit fields (0–9) and region S with 1–3 squares. Save original binary 5×7 patterns for digits 0–9 and labels A,B,S in glyphs.json. Outline each field with a rectangular frame separated from text/squares by at least one pixel, so frames form separate connected components. Render in plain Python; Pillow optional."
       },
       {
-        "en": "Compare text-only retrieval with locally run vision/text encoders.",
-        "ru": "Сравните текстовый поиск с локальными vision/text энкодерами."
+        "ru": "Сделайте четыре разные схемы размещения по пять карточек: горизонтальная, вертикальная, компактная, смещённая. Сохраните card_id, layout_id, точные значения A/B, число квадратов, bounding box каждого поля в xyxy. Три схемы — development 15, полностью четвёртая — test 5; seed=42 для вариантов.",
+        "en": "Make four placement layouts, five cards each: horizontal, vertical, compact and offset. Record card_id, layout_id, exact A/B values, square count and each field box in xyxy. Three layouts form development 15, entire fourth is test 5; seed 42 for variants."
       },
       {
-        "en": "Measure exact answer and region grounding; document failures on blur and small text.",
-        "ru": "Измерьте точность ответа и привязку к регионам; опишите ошибки на размытых и мелких текстах."
+        "ru": "Задайте по три вопроса на карточку: значение A, значение B, число квадратов. Gold answers и прямоугольники храните отдельно от модели. Baseline majority: наиболее частое значение соответствующего поля в development; при равенстве меньшее число. Это измеряет, сколько можно угадать без изображения.",
+        "en": "Define three questions per card: A value, B value and number of squares. Keep gold answers and boxes separate from prediction. Majority baseline uses most common development field value, lowest number on ties; this measures guesses without image evidence."
+      },
+      {
+        "ru": "Выполните cosine retrieve на отдельных синтетических векторах. Реализуйте визуальное чтение карточек: обход 4-соседей находит рамки как отдельные компоненты; внутри каждой рамки распознайте метку A/B/S по ближайшему шаблону, для A/B распознайте цифру посредством максимальной бинарной точности шаблона в скользящем окне 5×7. В рамке S после исключения метки считайте отдельные квадраты. Покажите найденные прямоугольники, gold координаты не передаются алгоритму. В шаблонах цифр разрешены разрывы, поэтому не предполагайте, что один символ всегда одна связная компонента.",
+        "en": "Complete cosine retrieve on separate synthetic vectors. Implement visual reading: a four-neighbor traversal finds frames as distinct components; inside each frame recognize A/B/S label by template match, and in A/B recognize the digit through highest binary template agreement in a sliding 5×7 window. In S, exclude the label then count separate squares. Show predicted boxes; keep gold coordinates hidden. Digit glyphs can be disconnected, so do not assume one connected component per glyph."
+      },
+      {
+        "ru": "Настройте допустимый порог несовпадения на 15 development карточках, предусмотрите UNKNOWN при неоднозначности. Если локальный OCR/vision encoder уже доступен, добавьте его как отдельный вариант с той же входной картинкой; отсутствие зависимости не блокирует собственное template matching. После настройки заморозьте порог.",
+        "en": "Tune mismatch threshold on fifteen development cards and return UNKNOWN on ambiguity. If a local OCR/vision encoder is already available, add it as a separate method using identical images; lack of dependencies does not block template matching. Freeze the threshold after tuning."
+      },
+      {
+        "ru": "Оцените на пяти test карточках: 15 ответов с exact-match, отдельно A/B и count, CER на распознанных строках A/B, IoU найденных полей и долю UNKNOWN. Сравните большинство с визуальным методом. Не заменяйте распознавание эталонными координатами; если поле не обнаружено, это ошибка либо UNKNOWN согласно контракту.",
+        "en": "Evaluate five test cards: 15 exact-match answers, per-field and count accuracy, CER for recognized A/B texts, IoU of predicted boxes and UNKNOWN rate. Compare majority with visual method. Never replace recognition with gold coordinates; an undetected field is an error or UNKNOWN under the contract."
+      },
+      {
+        "ru": "Проведите контролируемую проверку на трёх дополнительно созданных парных карточках: меняется одна цифра либо число квадратов при неизменном вопросе. Создайте ещё три копии с пропущенным фрагментом или ухудшенным контрастом. Запишите ошибки локализации, распознавания и связывания поля раздельно; не включайте эти пробы в основную test-метрику.",
+        "en": "Run controlled probes on three additional card pairs, changing one digit or square count with an unchanged question. Also create three copies with missing regions or reduced contrast. Record localization, recognition and field association errors separately; exclude the probes from the main test metric."
+      },
+      {
+        "ru": "Добавьте маленький поиск по распознанным полям: запрос «A=3» возвращает ID всех карточек, у которых предсказано A=3. Сравните результаты с gold совпадениями, сохраняя причины пропусков; при нечитаемом A карточка не считается совпадением. Это связывает OCR с поиском по визуальной коллекции.",
+        "en": "Add small retrieval over recognized fields: a query “A=3” returns IDs of cards predicted to have A=3. Compare with gold matches and record missing-result causes; unreadable A does not count as a match. This connects OCR to retrieval over a visual collection."
+      },
+      {
+        "ru": "Сдайте галерею собственных карточек, glyphs.json, annotations.csv, split manifest, notebook/скрипт распознавания, predictions.csv и локальный просмотрщик «карточка → вопрос → ответ с выделенным evidence box либо UNKNOWN». README объясняет отличия template matching от универсального OCR и ограничения результатов.",
+        "en": "Submit original card gallery, glyphs.json, annotations.csv, split manifest, recognition notebook/script, predictions.csv and a local viewer “card → question → answer with evidence box or UNKNOWN”. README explains template matching versus general OCR and result limits."
       }
     ],
     "exercise": {
@@ -1263,16 +1480,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Создайте 20 собственных изображений чёрно-белых карточек с простым текстом, диаграммами и размеченными областями; отложите 5 новых шаблонов/карточек.",
-        "en": "Create 20 original monochrome document cards with text, diagrams and annotated regions; hold out 5 new templates/cards."
+        "ru": "20 оригинальных бинарных карточек, четыре layout-группы по 5; development 15, test 5 целой новой схемы. Вымышленные цифры, собственные шаблоны 5×7, координаты полей, 3 вопроса на карточку. Дополнительные парные/повреждённые случаи проверяются отдельно.",
+        "en": "20 original binary cards in four layouts of five; development 15, held-out layout test 5. Fictional digits, original 5×7 templates, field boxes, three questions per card. Extra paired/damaged probes evaluated separately."
       },
       "deliverables": {
-        "ru": "Галерея с эталонными текстами и координатами, OCR или embeddings retrieval, top-k, CER и примеры связанных ответов с координатами доказательства.",
-        "en": "Gallery with reference text/boxes, OCR or embedding retrieval, top-k, CER and answered examples linked to evidence boxes."
+        "ru": "Галерея/матрицы, шаблоны цифр, аннотации и split, majority baseline и визуальный template matcher, CER, IoU, точность 15 ответов, проверки изменения изображения, просмотрщик с найденной областью и отчёт ошибок.",
+        "en": "Gallery/pixel arrays, glyph templates, annotations/split, majority baseline and visual template matcher, CER, IoU, 15-question accuracy, image perturbation checks, evidence viewer and error report."
       },
       "criteria": {
-        "ru": "Изображения и метки сопоставлены по ID; оценивайте отложенные шаблоны; нечитаемый текст отмечается как неизвестный, а не реконструируется наугад.",
-        "en": "Match images/labels by ID, evaluate heldout templates; mark unreadable text unknown instead of guessing."
+        "ru": "Все изображения собственные и не содержат персональных данных; layout holdout не участвует в выборе порога; распознаватель не получает gold поля; UNKNOWN обрабатывается явно, качество считается отдельно по типам вопросов и локализации. Это проверка упрощённого визуального pipeline, а не утверждение о готовом OCR.",
+        "en": "Original images without personal data; held-out layout ignored when tuning thresholds; recognition never receives gold boxes; explicit UNKNOWN, metrics by question type and localization. This tests a simplified vision pipeline, not claims of production OCR."
       },
       "lessons": [
         "llm-multimodal-ocr",
@@ -1293,6 +1510,16 @@
         "llm-multimodal-vlm",
         "llm-multimodal-ocr",
         "llm-multimodal-evaluation"
+      ]
+    },
+    {
+      "id": "llm-multimodal-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "llm-multimodal-practicum"
       ]
     }
   ]

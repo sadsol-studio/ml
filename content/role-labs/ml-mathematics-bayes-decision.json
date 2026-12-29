@@ -1,0 +1,334 @@
+{
+  "id": "ml-mathematics-bayes-decision",
+  "role": "ml-mathematics",
+  "level": "advanced",
+  "title": {
+    "ru": "Условные вероятности и решение",
+    "en": "Conditional probabilities and decision"
+  },
+  "brief": {
+    "ru": "По условному медицински нейтральному производственному примеру оцените ожидаемую долю дефектов после проверки и цену решений. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "In a neutral manufacturing example estimate posterior defect rate after a check and decision costs. Round fractional answers to four decimal places."
+  },
+  "minutes": 100,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "По условному медицински нейтральному производственному примеру оцените ожидаемую долю дефектов после проверки и цену решений.\nIn a neutral manufacturing example estimate posterior defect rate after a check and decision costs.",
+      "localized": {
+        "ru": "По условному медицински нейтральному производственному примеру оцените ожидаемую долю дефектов после проверки и цену решений. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "In a neutral manufacturing example estimate posterior defect rate after a check and decision costs. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: n",
+        "en": "Input: n"
+      },
+      "content": "n = 10000"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: defect_rate",
+        "en": "Input: defect_rate"
+      },
+      "content": "defect_rate = 0.02"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: sensitivity",
+        "en": "Input: sensitivity"
+      },
+      "content": "sensitivity = 0.9"
+    },
+    {
+      "id": "A05",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: false_positive_rate",
+        "en": "Input: false_positive_rate"
+      },
+      "content": "false_positive_rate = 0.05"
+    },
+    {
+      "id": "A06",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: cost_fp",
+        "en": "Input: cost_fp"
+      },
+      "content": "cost_fp = 2"
+    },
+    {
+      "id": "A07",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: cost_fn",
+        "en": "Input: cost_fn"
+      },
+      "content": "cost_fn = 30"
+    },
+    {
+      "id": "A08",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Ожидаемые количества из вероятностей; posterior=TP/(TP+FP). Только вымышленные данные.\nExpected counts based on probabilities; posterior=TP/(TP+FP). Fictional data only.",
+      "localized": {
+        "ru": "Ожидаемые количества из вероятностей; posterior=TP/(TP+FP). Только вымышленные данные.",
+        "en": "Expected counts based on probabilities; posterior=TP/(TP+FP). Fictional data only."
+      }
+    },
+    {
+      "id": "A09",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nreal_defects: Expected true defects?\ntp_count: Expected TP?\nfp_count: Expected FP?\nfn_count: Expected FN?\npositive_count: Expected positive signals?\nposterior: P(defect | positive), 4 decimals?\ncost: Expected FP and FN cost?\nrecall: Check recall?",
+      "localized": {
+        "ru": "Переменные результата:\nreal_defects: Истинных дефектов в ожидаемом подсчёте?\ntp_count: Ожидаемый TP?\nfp_count: Ожидаемый FP?\nfn_count: Ожидаемый FN?\npositive_count: Ожидаемых положительных сигналов?\nposterior: P(дефект | положительный сигнал), округлите до четырёх знаков?\ncost: Ожидаемая стоимость FP и FN?\nrecall: Recall проверки?",
+        "en": "Result variables:\nreal_defects: Expected true defects?\ntp_count: Expected TP?\nfp_count: Expected FP?\nfn_count: Expected FN?\npositive_count: Expected positive signals?\nposterior: P(defect | positive signal), rounded to four decimal places?\ncost: Expected FP and FN cost?\nrecall: Check recall?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "real-defects",
+          "kind": "number",
+          "prompt": {
+            "ru": "Истинных дефектов в ожидаемом подсчёте?",
+            "en": "Expected true defects?"
+          },
+          "expected": "200.0",
+          "feedback": {
+            "ru": "Проверьте вычисление real_defects: defects. Для этих данных результат 200.0.",
+            "en": "Review real_defects: defects. On these data the result is 200.0."
+          }
+        },
+        {
+          "id": "tp-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ожидаемый TP?",
+            "en": "Expected TP?"
+          },
+          "expected": "180.0",
+          "feedback": {
+            "ru": "Проверьте вычисление tp_count: round(tp,4). Для этих данных результат 180.0.",
+            "en": "Review tp_count: round(tp,4). On these data the result is 180.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "fp-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ожидаемый FP?",
+            "en": "Expected FP?"
+          },
+          "expected": "490.0",
+          "feedback": {
+            "ru": "Проверьте вычисление fp_count: round(fp,4). Для этих данных результат 490.0.",
+            "en": "Review fp_count: round(fp,4). On these data the result is 490.0."
+          }
+        },
+        {
+          "id": "fn-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ожидаемый FN?",
+            "en": "Expected FN?"
+          },
+          "expected": "20.0",
+          "feedback": {
+            "ru": "Проверьте вычисление fn_count: round(fn,4). Для этих данных результат 20.0.",
+            "en": "Review fn_count: round(fn,4). On these data the result is 20.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "positive-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ожидаемых положительных сигналов?",
+            "en": "Expected positive signals?"
+          },
+          "expected": "670.0",
+          "feedback": {
+            "ru": "Проверьте вычисление positive_count: round(positive,4). Для этих данных результат 670.0.",
+            "en": "Review positive_count: round(positive,4). On these data the result is 670.0."
+          }
+        },
+        {
+          "id": "posterior",
+          "kind": "number",
+          "prompt": {
+            "ru": "P(дефект | положительный сигнал), округлите до четырёх знаков?",
+            "en": "P(defect | positive signal), rounded to four decimal places?"
+          },
+          "expected": "0.2687",
+          "feedback": {
+            "ru": "Проверьте вычисление posterior: round(tp/positive,4). Для этих данных результат 0.2687.",
+            "en": "Review posterior: round(tp/positive,4). On these data the result is 0.2687."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "cost",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ожидаемая стоимость FP и FN?",
+            "en": "Expected FP and FN cost?"
+          },
+          "expected": "1580.0",
+          "feedback": {
+            "ru": "Проверьте вычисление cost: round(fp*cost_fp+fn*cost_fn,4). Для этих данных результат 1580.0.",
+            "en": "Review cost: round(fp*cost_fp+fn*cost_fn,4). On these data the result is 1580.0."
+          }
+        },
+        {
+          "id": "recall",
+          "kind": "number",
+          "prompt": {
+            "ru": "Recall проверки?",
+            "en": "Check recall?"
+          },
+          "expected": "0.9",
+          "feedback": {
+            "ru": "Проверьте вычисление recall: round(tp/defects,4). Для этих данных результат 0.9.",
+            "en": "Review recall: round(tp/defects,4). On these data the result is 0.9."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Постройте таблицу ожидаемых исходов и posterior, сравните расходы FP/FN. Объясните влияние базовой частоты и предложите проверку другого допустимого порога.",
+    "en": "Build expected outcome table, posterior and FP/FN costs. Explain effect of base rate and propose evaluating another permitted threshold."
+  },
+  "exercise": {
+    "id": "ml-mathematics-bayes-decision-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: real_defects, tp_count, fp_count, fn_count, positive_count, posterior, cost, recall. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: real_defects, tp_count, fp_count, fn_count, positive_count, posterior, cost, recall. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "n = 10000\ndefect_rate = 0.02\nsensitivity = 0.9\nfalse_positive_rate = 0.05\ncost_fp = 2\ncost_fn = 30\n\n# TODO: implement the requested computations.\nreal_defects = None  # Expected true defects?\ntp_count = None  # Expected TP?\nfp_count = None  # Expected FP?\nfn_count = None  # Expected FN?\npositive_count = None  # Expected positive signals?\nposterior = None  # P(defect | positive), 4 decimals?\ncost = None  # Expected FP and FN cost?\nrecall = None  # Check recall?\n",
+    "solution": "n = 10000\ndefect_rate = 0.02\nsensitivity = 0.9\nfalse_positive_rate = 0.05\ncost_fp = 2\ncost_fn = 30\ndefects=n*defect_rate;normal=n-defects\ntp=defects*sensitivity;fn=defects-tp;fp=normal*false_positive_rate;tn=normal-fp\npositive=tp+fp\nreal_defects = defects\ntp_count = round(tp,4)\nfp_count = round(fp,4)\nfn_count = round(fn,4)\npositive_count = round(positive,4)\nposterior = round(tp/positive,4)\ncost = round(fp*cost_fp+fn*cost_fn,4)\nrecall = round(tp/defects,4)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Истинных дефектов в ожидаемом подсчёте?",
+          "en": "Expected true defects?"
+        },
+        "expression": "abs(real_defects - 200.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Ожидаемый TP?",
+          "en": "Expected TP?"
+        },
+        "expression": "abs(tp_count - 180.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Ожидаемый FP?",
+          "en": "Expected FP?"
+        },
+        "expression": "abs(fp_count - 490.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Ожидаемый FN?",
+          "en": "Expected FN?"
+        },
+        "expression": "abs(fn_count - 20.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Ожидаемых положительных сигналов?",
+          "en": "Expected positive signals?"
+        },
+        "expression": "abs(positive_count - 670.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "P(дефект | положительный сигнал), округлите до четырёх знаков?",
+          "en": "P(defect | positive signal), rounded to four decimal places?"
+        },
+        "expression": "abs(posterior - 0.2687) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Ожидаемая стоимость FP и FN?",
+          "en": "Expected FP and FN cost?"
+        },
+        "expression": "abs(cost - 1580.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Recall проверки?",
+          "en": "Check recall?"
+        },
+        "expression": "abs(recall - 0.9) < 0.0001"
+      }
+    ]
+  }
+}

@@ -1,0 +1,364 @@
+{
+  "id": "ml-engineer-group-generalization",
+  "role": "ml-engineer",
+  "level": "advanced",
+  "title": {
+    "ru": "Выбор модели по группам",
+    "en": "Group generalization review"
+  },
+  "brief": {
+    "ru": "Проверьте обобщение прогноза по независимым группам магазинов. Разброс между группами важнее красивого среднего. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Evaluate predictions on independent store groups. Variation across groups matters beyond a good average. Round fractional answers to four decimal places."
+  },
+  "minutes": 95,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Проверьте обобщение прогноза по независимым группам магазинов. Разброс между группами важнее красивого среднего.\nEvaluate predictions on independent store groups. Variation across groups matters beyond a good average.",
+      "localized": {
+        "ru": "Проверьте обобщение прогноза по независимым группам магазинов. Разброс между группами важнее красивого среднего. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Evaluate predictions on independent store groups. Variation across groups matters beyond a good average. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: group",
+        "en": "Input: group"
+      },
+      "content": "group = ['A', 'A', 'A', 'B', 'B', 'C', 'C', 'C']"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: actual",
+        "en": "Input: actual"
+      },
+      "content": "actual = [4, 6, 8, 3, 9, 2, 5, 8]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          4,
+          6,
+          8,
+          3,
+          9,
+          2,
+          5,
+          8
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: candidate_a",
+        "en": "Input: candidate_a"
+      },
+      "content": "candidate_a = [4, 7, 8, 5, 7, 3, 4, 8]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          4,
+          7,
+          8,
+          5,
+          7,
+          3,
+          4,
+          8
+        ]
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: candidate_b",
+        "en": "Input: candidate_b"
+      },
+      "content": "candidate_b = [5, 6, 8, 3, 9, 3, 3, 7]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          5,
+          6,
+          8,
+          3,
+          9,
+          3,
+          3,
+          7
+        ]
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: max_group_error",
+        "en": "Input: max_group_error"
+      },
+      "content": "max_group_error = 2"
+    },
+    {
+      "id": "A07",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Не смешивайте группы в обучение. Сравнивайте micro и macro MAE; критерий задачи — минимальный худший групповой результат.\nKeep groups independent. Compare micro and macro MAE; minimize worst-group error.",
+      "localized": {
+        "ru": "Не смешивайте группы в обучение. Сравнивайте micro и macro MAE; критерий задачи — минимальный худший групповой результат.",
+        "en": "Keep groups independent. Compare micro and macro MAE; minimize worst-group error."
+      }
+    },
+    {
+      "id": "A08",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\ngroup_count: Independent groups?\na_overall: Overall MAE A?\nb_overall: Overall MAE B?\na_worst: Largest group MAE A?\nb_worst: Largest group MAE B?\nb_bad_groups: B groups above limit?\na_macro: Equally weighted group MAE A?\nbest_worst: Model with lower worst-group MAE? A/B",
+      "localized": {
+        "ru": "Переменные результата:\ngroup_count: Число независимых групп?\na_overall: Общая MAE A?\nb_overall: Общая MAE B?\na_worst: Наибольшая групповая MAE A?\nb_worst: Наибольшая групповая MAE B?\nb_bad_groups: Групп B с MAE выше допустимой?\na_macro: Средняя MAE A по группам с равными весами?\nbest_worst: Модель с меньшей худшей групповой MAE? A/B",
+        "en": "Result variables:\ngroup_count: Independent groups?\na_overall: Overall MAE A?\nb_overall: Overall MAE B?\na_worst: Largest group MAE A?\nb_worst: Largest group MAE B?\nb_bad_groups: B groups above limit?\na_macro: Equally weighted group MAE A?\nbest_worst: Model with lower worst-group MAE? A/B"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "group-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число независимых групп?",
+            "en": "Independent groups?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление group_count: len(groups). Для этих данных результат 3.",
+            "en": "Review group_count: len(groups). On these data the result is 3."
+          }
+        },
+        {
+          "id": "a-overall",
+          "kind": "number",
+          "prompt": {
+            "ru": "Общая MAE A?",
+            "en": "Overall MAE A?"
+          },
+          "expected": "0.875",
+          "feedback": {
+            "ru": "Проверьте вычисление a_overall: total_mae(candidate_a). Для этих данных результат 0.875.",
+            "en": "Review a_overall: total_mae(candidate_a). On these data the result is 0.875."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "b-overall",
+          "kind": "number",
+          "prompt": {
+            "ru": "Общая MAE B?",
+            "en": "Overall MAE B?"
+          },
+          "expected": "0.625",
+          "feedback": {
+            "ru": "Проверьте вычисление b_overall: total_mae(candidate_b). Для этих данных результат 0.625.",
+            "en": "Review b_overall: total_mae(candidate_b). On these data the result is 0.625."
+          }
+        },
+        {
+          "id": "a-worst",
+          "kind": "number",
+          "prompt": {
+            "ru": "Наибольшая групповая MAE A?",
+            "en": "Largest group MAE A?"
+          },
+          "expected": "2.0",
+          "feedback": {
+            "ru": "Проверьте вычисление a_worst: round(max(group_mae(candidate_a,g) for g in groups),4). Для этих данных результат 2.0.",
+            "en": "Review a_worst: round(max(group_mae(candidate_a,g) for g in groups),4). On these data the result is 2.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "b-worst",
+          "kind": "number",
+          "prompt": {
+            "ru": "Наибольшая групповая MAE B?",
+            "en": "Largest group MAE B?"
+          },
+          "expected": "1.3333",
+          "feedback": {
+            "ru": "Проверьте вычисление b_worst: round(max(group_mae(candidate_b,g) for g in groups),4). Для этих данных результат 1.3333.",
+            "en": "Review b_worst: round(max(group_mae(candidate_b,g) for g in groups),4). On these data the result is 1.3333."
+          }
+        },
+        {
+          "id": "b-bad-groups",
+          "kind": "number",
+          "prompt": {
+            "ru": "Групп B с MAE выше допустимой?",
+            "en": "B groups above limit?"
+          },
+          "expected": "0",
+          "feedback": {
+            "ru": "Проверьте вычисление b_bad_groups: sum(group_mae(candidate_b,g)>max_group_error for g in groups). Для этих данных результат 0.",
+            "en": "Review b_bad_groups: sum(group_mae(candidate_b,g)>max_group_error for g in groups). On these data the result is 0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "a-macro",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя MAE A по группам с равными весами?",
+            "en": "Equally weighted group MAE A?"
+          },
+          "expected": "1.0",
+          "feedback": {
+            "ru": "Проверьте вычисление a_macro: round(sum(group_mae(candidate_a,g) for g in groups)/len(groups),4). Для этих данных результат 1.0.",
+            "en": "Review a_macro: round(sum(group_mae(candidate_a,g) for g in groups)/len(groups),4). On these data the result is 1.0."
+          }
+        },
+        {
+          "id": "best-worst",
+          "kind": "text",
+          "prompt": {
+            "ru": "Модель с меньшей худшей групповой MAE? A/B",
+            "en": "Model with lower worst-group MAE? A/B"
+          },
+          "expected": "B",
+          "feedback": {
+            "ru": "Проверьте вычисление best_worst: \"A\" if a_worst_raw<b_worst_raw else \"B\". Для этих данных результат B.",
+            "en": "Review best_worst: \"A\" if a_worst_raw<b_worst_raw else \"B\". On these data the result is B."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Сравните micro/macro и худшую MAE моделей; укажите группы, где качество отличается, и выберите модель по заданному критерию. Предложите независимый тест на новых магазинах.",
+    "en": "Compare micro/macro and worst-group MAE. Identify groups with different performance, choose by the stated criterion, and propose independent validation on new stores."
+  },
+  "exercise": {
+    "id": "ml-engineer-group-generalization-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: group_count, a_overall, b_overall, a_worst, b_worst, b_bad_groups, a_macro, best_worst. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: group_count, a_overall, b_overall, a_worst, b_worst, b_bad_groups, a_macro, best_worst. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "group = ['A', 'A', 'A', 'B', 'B', 'C', 'C', 'C']\nactual = [4, 6, 8, 3, 9, 2, 5, 8]\ncandidate_a = [4, 7, 8, 5, 7, 3, 4, 8]\ncandidate_b = [5, 6, 8, 3, 9, 3, 3, 7]\nmax_group_error = 2\n\n# TODO: implement the requested computations.\ngroup_count = None  # Independent groups?\na_overall = None  # Overall MAE A?\nb_overall = None  # Overall MAE B?\na_worst = None  # Largest group MAE A?\nb_worst = None  # Largest group MAE B?\nb_bad_groups = None  # B groups above limit?\na_macro = None  # Equally weighted group MAE A?\nbest_worst = None  # Model with lower worst-group MAE? A/B\n",
+    "solution": "group = ['A', 'A', 'A', 'B', 'B', 'C', 'C', 'C']\nactual = [4, 6, 8, 3, 9, 2, 5, 8]\ncandidate_a = [4, 7, 8, 5, 7, 3, 4, 8]\ncandidate_b = [5, 6, 8, 3, 9, 3, 3, 7]\nmax_group_error = 2\ndef group_mae(p,g):\n d=[abs(a-b) for a,b,k in zip(actual,p,group) if k==g]\n return sum(d)/len(d)\ndef total_mae(p): return sum(abs(a-b) for a,b in zip(actual,p))/len(actual)\ngroups=sorted(set(group))\ngroup_count = len(groups)\na_overall = total_mae(candidate_a)\nb_overall = total_mae(candidate_b)\na_worst_raw = max(group_mae(candidate_a,g) for g in groups)\na_worst = round(a_worst_raw,4)\nb_worst_raw = max(group_mae(candidate_b,g) for g in groups)\nb_worst = round(b_worst_raw,4)\nb_bad_groups = sum(group_mae(candidate_b,g)>max_group_error for g in groups)\na_macro = round(sum(group_mae(candidate_a,g) for g in groups)/len(groups),4)\nbest_worst = \"A\" if a_worst_raw<b_worst_raw else \"B\"\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Число независимых групп?",
+          "en": "Independent groups?"
+        },
+        "expression": "abs(group_count - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Общая MAE A?",
+          "en": "Overall MAE A?"
+        },
+        "expression": "abs(a_overall - 0.875) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Общая MAE B?",
+          "en": "Overall MAE B?"
+        },
+        "expression": "abs(b_overall - 0.625) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Наибольшая групповая MAE A?",
+          "en": "Largest group MAE A?"
+        },
+        "expression": "abs(a_worst - 2.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Наибольшая групповая MAE B?",
+          "en": "Largest group MAE B?"
+        },
+        "expression": "abs(b_worst - 1.3333) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Групп B с MAE выше допустимой?",
+          "en": "B groups above limit?"
+        },
+        "expression": "abs(b_bad_groups - 0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Средняя MAE A по группам с равными весами?",
+          "en": "Equally weighted group MAE A?"
+        },
+        "expression": "abs(a_macro - 1.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Модель с меньшей худшей групповой MAE? A/B",
+          "en": "Model with lower worst-group MAE? A/B"
+        },
+        "expression": "best_worst == 'B'"
+      }
+    ]
+  }
+}

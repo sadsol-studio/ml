@@ -1,0 +1,307 @@
+{
+  "id": "mlsecops-engineer-data-authorization",
+  "role": "mlsecops-engineer",
+  "level": "foundation",
+  "title": {
+    "ru": "Приёмка набора данных",
+    "en": "Dataset authorization review"
+  },
+  "brief": {
+    "ru": "Проверьте учёт разрешённых источников, версии и число записей. Все источники условные, никаких внешних систем. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Review synthetic source authorization, dataset versions and record counts, with no external system access. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Проверьте учёт разрешённых источников, версии и число записей. Все источники условные, никаких внешних систем.\nReview synthetic source authorization, dataset versions and record counts, with no external system access.",
+      "localized": {
+        "ru": "Проверьте учёт разрешённых источников, версии и число записей. Все источники условные, никаких внешних систем. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Review synthetic source authorization, dataset versions and record counts, with no external system access. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: sources",
+        "en": "Input: sources"
+      },
+      "content": "sources = [('A', 40, 'approved', True), ('B', 35, 'approved', True), ('C', 15, 'withdrawn', True), ('D', 10, 'pending', False)]"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: expected_version",
+        "en": "Input: expected_version"
+      },
+      "content": "expected_version = 'V4'"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: delivered_version",
+        "en": "Input: delivered_version"
+      },
+      "content": "delivered_version = 'V4'"
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Каждая запись sources имеет поля (ID, число записей, статус разрешения, поставлен ли источник). Только approved является действующим разрешением. Считайте только поставленные источники (True); округляйте итоговые дроби до четырёх знаков.\nEach sources tuple contains (ID, record count, authorization status, delivered flag). Only approved is current authorization. Count delivered sources (True) only; round final decimals to four places.",
+      "localized": {
+        "ru": "Каждая запись sources имеет поля (ID, число записей, статус разрешения, поставлен ли источник). Только approved является действующим разрешением. Считайте только поставленные источники (True); округляйте итоговые дроби до четырёх знаков.",
+        "en": "Each sources tuple contains (ID, record count, authorization status, delivered flag). Only approved is current authorization. Count delivered sources (True) only; round final decimals to four places."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\ntotal_delivered: Delivered records?\nauthorized: Authorized delivered records?\nbad_count: Unauthorized delivered records?\nbad_sources: Number of unauthorized delivered sources?\nbad_id: ID of unauthorized source?\nbad_pct: Unauthorized percent?\nversion_match: Version status MATCH/MISMATCH?\ngate: Gate PASS only if no violation and version matches, otherwise HOLD?",
+      "localized": {
+        "ru": "Переменные результата:\ntotal_delivered: Записей поставлено?\nauthorized: Записей с действующим разрешением?\nbad_count: Записей без действующего разрешения?\nbad_sources: Число недопустимых поставленных источников?\nbad_id: ID недопустимого источника?\nbad_pct: Доля недопустимых записей в процентах?\nversion_match: Совпадает версия: MATCH/MISMATCH?\ngate: Код решения PASS, только если нет нарушений и версия совпадает; иначе HOLD?",
+        "en": "Result variables:\ntotal_delivered: Delivered records?\nauthorized: Authorized delivered records?\nbad_count: Unauthorized delivered records?\nbad_sources: Number of unauthorized delivered sources?\nbad_id: ID of unauthorized source?\nbad_pct: Unauthorized percent?\nversion_match: Version status MATCH/MISMATCH?\ngate: Gate PASS only if no violation and version matches, otherwise HOLD?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "total-delivered",
+          "kind": "number",
+          "prompt": {
+            "ru": "Записей поставлено?",
+            "en": "Delivered records?"
+          },
+          "expected": "90",
+          "feedback": {
+            "ru": "Проверьте вычисление total_delivered: sum(r[1] for r in delivered). Для этих данных результат 90.",
+            "en": "Review total_delivered: sum(r[1] for r in delivered). On these data the result is 90."
+          }
+        },
+        {
+          "id": "authorized",
+          "kind": "number",
+          "prompt": {
+            "ru": "Записей с действующим разрешением?",
+            "en": "Authorized delivered records?"
+          },
+          "expected": "75",
+          "feedback": {
+            "ru": "Проверьте вычисление authorized: sum(r[1] for r in valid). Для этих данных результат 75.",
+            "en": "Review authorized: sum(r[1] for r in valid). On these data the result is 75."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "bad-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Записей без действующего разрешения?",
+            "en": "Unauthorized delivered records?"
+          },
+          "expected": "15",
+          "feedback": {
+            "ru": "Проверьте вычисление bad_count: sum(r[1] for r in wrong). Для этих данных результат 15.",
+            "en": "Review bad_count: sum(r[1] for r in wrong). On these data the result is 15."
+          }
+        },
+        {
+          "id": "bad-sources",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число недопустимых поставленных источников?",
+            "en": "Number of unauthorized delivered sources?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление bad_sources: len(wrong). Для этих данных результат 1.",
+            "en": "Review bad_sources: len(wrong). On these data the result is 1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "bad-id",
+          "kind": "text",
+          "prompt": {
+            "ru": "ID недопустимого источника?",
+            "en": "ID of unauthorized source?"
+          },
+          "expected": "C",
+          "feedback": {
+            "ru": "Проверьте вычисление bad_id: wrong[0][0]. Для этих данных результат C.",
+            "en": "Review bad_id: wrong[0][0]. On these data the result is C."
+          }
+        },
+        {
+          "id": "bad-pct",
+          "kind": "number",
+          "prompt": {
+            "ru": "Доля недопустимых записей в процентах?",
+            "en": "Unauthorized percent?"
+          },
+          "expected": "16.6667",
+          "feedback": {
+            "ru": "Проверьте вычисление bad_pct: round(100*bad_count/total_delivered,4). Для этих данных результат 16.6667.",
+            "en": "Review bad_pct: round(100*bad_count/total_delivered,4). On these data the result is 16.6667."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "version-match",
+          "kind": "text",
+          "prompt": {
+            "ru": "Совпадает версия: MATCH/MISMATCH?",
+            "en": "Version status MATCH/MISMATCH?"
+          },
+          "expected": "MATCH",
+          "feedback": {
+            "ru": "Проверьте вычисление version_match: \"MATCH\" if expected_version==delivered_version else \"MISMATCH\". Для этих данных результат MATCH.",
+            "en": "Review version_match: \"MATCH\" if expected_version==delivered_version else \"MISMATCH\". On these data the result is MATCH."
+          }
+        },
+        {
+          "id": "gate",
+          "kind": "text",
+          "prompt": {
+            "ru": "Код решения PASS, только если нет нарушений и версия совпадает; иначе HOLD?",
+            "en": "Gate PASS only if no violation and version matches, otherwise HOLD?"
+          },
+          "expected": "HOLD",
+          "feedback": {
+            "ru": "Проверьте вычисление gate: \"PASS\" if not wrong and expected_version==delivered_version else \"HOLD\". Для этих данных результат HOLD.",
+            "en": "Review gate: \"PASS\" if not wrong and expected_version==delivered_version else \"HOLD\". On these data the result is HOLD."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Оформите реестр источников и число допустимых записей. Сопоставьте версию с требованиями, обоснуйте решение и критерии повторной приёмки обновлённого набора.",
+    "en": "Document source registry and authorized records. Compare version with requirements, justify decision and acceptance criteria for corrected data."
+  },
+  "exercise": {
+    "id": "mlsecops-engineer-data-authorization-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: total_delivered, authorized, bad_count, bad_sources, bad_id, bad_pct, version_match, gate. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: total_delivered, authorized, bad_count, bad_sources, bad_id, bad_pct, version_match, gate. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "sources = [('A', 40, 'approved', True), ('B', 35, 'approved', True), ('C', 15, 'withdrawn', True), ('D', 10, 'pending', False)]\nexpected_version = 'V4'\ndelivered_version = 'V4'\n\n# TODO: implement the requested computations.\ntotal_delivered = None  # Delivered records?\nauthorized = None  # Authorized delivered records?\nbad_count = None  # Unauthorized delivered records?\nbad_sources = None  # Number of unauthorized delivered sources?\nbad_id = None  # ID of unauthorized source?\nbad_pct = None  # Unauthorized percent?\nversion_match = None  # Version status MATCH/MISMATCH?\ngate = None  # Gate PASS only if no violation and version matches, otherwise HOLD?\n",
+    "solution": "sources = [('A', 40, 'approved', True), ('B', 35, 'approved', True), ('C', 15, 'withdrawn', True), ('D', 10, 'pending', False)]\nexpected_version = 'V4'\ndelivered_version = 'V4'\ndelivered=[r for r in sources if r[3]]\nvalid=[r for r in delivered if r[2]==\"approved\"]\nwrong=[r for r in delivered if r[2]!=\"approved\"]\ntotal_delivered = sum(r[1] for r in delivered)\nauthorized = sum(r[1] for r in valid)\nbad_count = sum(r[1] for r in wrong)\nbad_sources = len(wrong)\nbad_id = wrong[0][0]\nbad_pct = round(100*bad_count/total_delivered,4)\nversion_match = \"MATCH\" if expected_version==delivered_version else \"MISMATCH\"\ngate = \"PASS\" if not wrong and expected_version==delivered_version else \"HOLD\"\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Записей поставлено?",
+          "en": "Delivered records?"
+        },
+        "expression": "abs(total_delivered - 90) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Записей с действующим разрешением?",
+          "en": "Authorized delivered records?"
+        },
+        "expression": "abs(authorized - 75) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Записей без действующего разрешения?",
+          "en": "Unauthorized delivered records?"
+        },
+        "expression": "abs(bad_count - 15) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Число недопустимых поставленных источников?",
+          "en": "Number of unauthorized delivered sources?"
+        },
+        "expression": "abs(bad_sources - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "ID недопустимого источника?",
+          "en": "ID of unauthorized source?"
+        },
+        "expression": "bad_id == 'C'"
+      },
+      {
+        "label": {
+          "ru": "Доля недопустимых записей в процентах?",
+          "en": "Unauthorized percent?"
+        },
+        "expression": "abs(bad_pct - 16.6667) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Совпадает версия: MATCH/MISMATCH?",
+          "en": "Version status MATCH/MISMATCH?"
+        },
+        "expression": "version_match == 'MATCH'"
+      },
+      {
+        "label": {
+          "ru": "Код решения PASS, только если нет нарушений и версия совпадает; иначе HOLD?",
+          "en": "Gate PASS only if no violation and version matches, otherwise HOLD?"
+        },
+        "expression": "gate == 'HOLD'"
+      }
+    ]
+  }
+}

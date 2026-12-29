@@ -1,0 +1,84 @@
+{
+  "lessonId": "statistics-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Отчёт задержек и неопределённости",
+    "en": "Latency and uncertainty report"
+  },
+  "instructions": {
+    "ru": "Реализуйте latency_report(xs,replicates,seed) для n≥2 чисел, replicates>0. Верните n,minimum,maximum,mean,median,sample_variance,sd,se,normal_interval=(mean−1.96*se,mean+1.96*se), bootstrap_means (локальный Random(seed), n выборов с возвращением на повтор), bootstrap_interval по отсортированным значениям с индексами int(.025*(B−1)),int(.975*(B−1)). Сохраняйте исходный порядок xs.",
+    "en": "Implement latency_report(xs,replicates,seed) for n≥2 numbers, replicates>0. Return n,minimum,maximum,mean,median,sample_variance,sd,se,normal_interval=(mean−1.96*se,mean+1.96*se), bootstrap_means (local Random(seed), n draws with replacement per replicate), bootstrap_interval using sorted values at indices int(.025*(B−1)),int(.975*(B−1)). Preserve input order."
+  },
+  "exercise": {
+    "id": "statistics-practicum-final",
+    "title": {
+      "ru": "Отчёт задержек и неопределённости",
+      "en": "Latency and uncertainty report"
+    },
+    "description": {
+      "ru": "Реализуйте latency_report(xs,replicates,seed) для n≥2 чисел, replicates>0. Верните n,minimum,maximum,mean,median,sample_variance,sd,se,normal_interval=(mean−1.96*se,mean+1.96*se), bootstrap_means (локальный Random(seed), n выборов с возвращением на повтор), bootstrap_interval по отсортированным значениям с индексами int(.025*(B−1)),int(.975*(B−1)). Сохраняйте исходный порядок xs.",
+      "en": "Implement latency_report(xs,replicates,seed) for n≥2 numbers, replicates>0. Return n,minimum,maximum,mean,median,sample_variance,sd,se,normal_interval=(mean−1.96*se,mean+1.96*se), bootstrap_means (local Random(seed), n draws with replacement per replicate), bootstrap_interval using sorted values at indices int(.025*(B−1)),int(.975*(B−1)). Preserve input order."
+    },
+    "starter": "def latency_report(xs,replicates,seed):\n    return None",
+    "solution": "def latency_report(xs,replicates,seed):\n    import random\n    n=len(xs); mean=sum(xs)/n; s=sorted(xs)\n    med=s[n//2] if n%2 else (s[n//2-1]+s[n//2])/2\n    var=sum((x-mean)**2 for x in xs)/(n-1); sd=var**.5; se=sd/n**.5\n    r=random.Random(seed); bm=[sum(r.choice(xs) for _ in range(n))/n for _ in range(replicates)]\n    bs=sorted(bm)\n    return {\"n\":n,\"minimum\":min(xs),\"maximum\":max(xs),\"mean\":mean,\"median\":med,\n            \"sample_variance\":var,\"sd\":sd,\"se\":se,\"normal_interval\":(mean-1.96*se,mean+1.96*se),\n            \"bootstrap_means\":bm,\"bootstrap_interval\":(bs[int(.025*(replicates-1))],bs[int(.975*(replicates-1))])}",
+    "hint": {
+      "ru": "Сначала опишите исходную выборку, потом два метода интервала отдельно.",
+      "en": "Describe original sample, then compute two interval methods separately."
+    },
+    "explanation": {
+      "ru": "Bootstrap использует повторные выборки с возвращением; выборочная дисперсия делится на n−1.",
+      "en": "Bootstrap uses resampling with replacement; sample variance divides by n−1."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Серия A",
+          "en": "Sample A"
+        },
+        "expression": "(lambda r:r[\"n\"]==8 and r[\"mean\"]==r[\"median\"]==10 and r[\"sample_variance\"]==12/7 and r[\"minimum\"]==8 and r[\"maximum\"]==12)(latency_report([8,9,10,11,12,10,9,11],200,17))"
+      },
+      {
+        "label": {
+          "ru": "Выброс",
+          "en": "Outlier"
+        },
+        "expression": "(lambda r:r[\"mean\"]==12.5 and r[\"median\"]==10 and r[\"sample_variance\"]>12/7)(latency_report([8,9,10,11,12,10,9,31],200,17))"
+      },
+      {
+        "label": {
+          "ru": "Интервал",
+          "en": "Normal interval"
+        },
+        "expression": "(lambda r:abs(r[\"se\"]-(r[\"sample_variance\"]/r[\"n\"])**.5)<1e-12 and abs(r[\"normal_interval\"][0]-(r[\"mean\"]-1.96*r[\"se\"]))<1e-12)(latency_report([1,3,5],20,4))"
+      },
+      {
+        "label": {
+          "ru": "Bootstrap ключевой результат",
+          "en": "Bootstrap core result"
+        },
+        "expression": "(lambda r:len(r[\"bootstrap_means\"])==50 and r[\"bootstrap_interval\"]==(sorted(r[\"bootstrap_means\"])[1],sorted(r[\"bootstrap_means\"])[47]))(latency_report([1,2,9],50,5))"
+      },
+      {
+        "label": {
+          "ru": "Константа",
+          "en": "Constant"
+        },
+        "expression": "(lambda r:r[\"sample_variance\"]==0 and r[\"normal_interval\"]==r[\"bootstrap_interval\"]==(7,7) and r[\"bootstrap_means\"]==[7]*10)(latency_report([7,7,7],10,3))"
+      },
+      {
+        "label": {
+          "ru": "Воспроизводимость",
+          "en": "Reproducibility"
+        },
+        "expression": "latency_report([1,5,8],10,13)==latency_report([1,5,8],10,13)"
+      },
+      {
+        "label": {
+          "ru": "Не меняет выборку",
+          "en": "Input not mutated"
+        },
+        "expression": "(lambda xs:(latency_report(xs,10,2),xs)[1]==[5,1,4])([5,1,4])"
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "lessonId": "llm-rag-practicum",
+  "mode": "local",
+  "title": {
+    "ru": "Проверка итогового эксперимента",
+    "en": "Final experiment verification"
+  },
+  "instructions": {
+    "ru": "Выполните поиск и локальную генерацию SQuAD 2.0. Подготовьте пять собственных неподдержанных вопросов для каждой части, как в практикуме. Проверка использует исходные контексты только локально и экспортирует хеши названий, а не тексты.",
+    "en": "Run SQuAD 2.0 retrieval and local generation. Prepare five original unsupported questions per partition as specified. Verification uses contexts locally and exports title hashes, not source text."
+  },
+  "starter": "import hashlib, re, json, random, pandas as pd\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.metrics.pairwise import cosine_similarity\nrandom.seed(46)\ndf=pd.read_parquet(\"validation.parquet\")\ndf=df[df.answers.map(lambda a:len(a[\"text\"])>0)]\ntitles=list(dict.fromkeys(df.title));random.shuffle(titles)\nsplits=[df[df.title.isin(titles[:10])].sample(n=min(20,sum(df.title.isin(titles[:10]))),random_state=46),\n        df[df.title.isin(titles[10:20])].sample(n=min(20,sum(df.title.isin(titles[10:20]))),random_state=46)]\ndef cid(t):return hashlib.sha256(t.encode()).hexdigest()[:16]\ndocs={cid(t):t for frame in splits for t in frame.context}\nids=list(docs);vec=TfidfVectorizer().fit(list(docs.values()));D=vec.transform(list(docs.values()))\ndef words(x):return set(re.findall(r\"\\w+\",x.casefold()))\ndef retrieve(q,method):\n    scores=([len(words(q)&words(docs[i])) for i in ids] if method==\"overlap\"\n            else cosine_similarity(vec.transform([q]),D)[0].tolist())\n    return sorted(zip(ids,scores),key=lambda a:(-a[1],a[0]))\nfor name,frame in zip((\"development\",\"test\"),splits):\n    for method in (\"overlap\",\"tfidf\"):\n        print(name,method,sum(cid(r.context) in [i for i,s in retrieve(r.question,method)[:3]] for r in frame.itertuples())/len(frame))\n# Build unsupported.json with five independently reviewed original questions per split:\n# {\"development\":[\"...\"],\"test\":[\"...\"]}, no question text from source pasted.\nunsupported=json.load(open(\"unsupported.json\"))\nassert all(len(unsupported[k])==5 for k in (\"development\",\"test\"))\ndev=splits[0]\ndef norm(s):return \" \".join(s.casefold().split())\ndef margin(q):return retrieve(q,\"tfidf\")[0][1]\nthreshold=max([0,.05,.1,.2,.35],key=lambda t:sum(margin(q)>=t for q in dev.question)+sum(margin(q)<t for q in unsupported[\"development\"]))\n# Optional local text generation. Requires manually obtained model directory.\nimport torch\nfrom transformers import AutoTokenizer,AutoModelForCausalLM\ntok=AutoTokenizer.from_pretrained(\"model\",local_files_only=True)\nmodel=AutoModelForCausalLM.from_pretrained(\"model\",local_files_only=True).eval()\n@torch.no_grad()\ndef answer(q):\n    i,s=retrieve(q,\"tfidf\")[0]\n    if s<threshold:return \"\",i\n    passage=docs[i]\n    def prompt_for(text):\n        return \"Return only an exact quotation answering the question, or UNKNOWN.\"+chr(10)+\"Passage: \"+text+chr(10)+\"Question: \"+q+chr(10)+\"Answer:\"\n    # Bound the actual evidence first; always preserve the question.\n    while passage and len(tok.encode(prompt_for(passage)))>768:\n        passage=passage[:-100]\n    if not passage or len(tok.encode(prompt_for(passage)))>768:return \"\",i\n    x=tok(prompt_for(passage),return_tensors=\"pt\")[\"input_ids\"]\n    y=model.generate(x,max_new_tokens=24,do_sample=False,pad_token_id=tok.eos_token_id)\n    a=tok.decode(y[0,len(x[0]):],skip_special_tokens=True).strip().strip('\"')\n    return (a if norm(a)!=\"unknown\" and a and a in passage else \"\"),i\ntest=splits[1]\nresults=[]\nfor r in test.itertuples():\n    a,i=answer(r.question);results.append({\"id\":r.id,\"source\":i,\"answered\":bool(a),\"correct\":norm(a) in [norm(t) for t in r.answers[\"text\"]],\"source_matches\":bool(a) and i==cid(r.context),\"span_verified\":bool(a) and a in docs[i]})\nprint(\"exact match\",sum(r[\"correct\"] for r in results)/len(results))\nanswered=[r for r in results if r[\"answered\"]]\nprint(\"citation agreement\",sum(r[\"source_matches\"] for r in answered)/len(answered) if answered else \"no answers\", \"answered\",len(answered))\nprint(\"unsupported abstention\",sum(not answer(q)[0] for q in unsupported[\"test\"])/5)\npd.DataFrame(results).to_csv(\"rag-results.csv\",index=False)\n",
+  "validator": "\nimport hashlib\ndev,test=splits\ndef titles(frame):return sorted({hashlib.sha256(str(t).encode()).hexdigest() for t in frame.title})\nevidence={'dev_ids':titles(dev),'test_ids':titles(test)}\ntest_rows=list(test.itertuples())\nhits=[int(cid(r.context) in [i for i,s in retrieve(r.question,'tfidf')[:3]]) for r in test_rows]\nrecall=sum(hits)/len(hits)\nevidence['recall_gold']=[1]*len(hits);evidence['recall_hits']=hits\nown=[answer(q) for q in unsupported['test']]\nresults_verification={'n_test':len(test_rows),'exact_match':sum(bool(r['correct']) for r in results)/len(results),'recall_at3':recall,'unsupported_count':len(own),'unsupported_abstention':sum(not a for a,i in own)/len(own),'citation_span':all(not r['answered'] or r['span_verified'] for r in results),'results_count':len(results)}\nresults=results_verification\n",
+  "rules": [
+    {
+      "id": "title_split",
+      "label": {
+        "ru": "Статьи development и test не пересекаются",
+        "en": "Development and test articles do not overlap"
+      },
+      "kind": "disjoint",
+      "left": "dev_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "n_test",
+      "label": {
+        "ru": "Число размеченных вопросов",
+        "en": "Labeled question count"
+      },
+      "kind": "range",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "id": "exact_match",
+      "label": {
+        "ru": "Измеренный Exact Match",
+        "en": "Measured exact match"
+      },
+      "kind": "range",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "recall_at3",
+      "label": {
+        "ru": "Recall@3 пересчитан по документам",
+        "en": "Recall@3 recalculated from documents"
+      },
+      "kind": "accuracy",
+      "actual": "recall_gold",
+      "predicted": "recall_hits",
+      "metric": "recall_at3",
+      "tolerance": 1e-08
+    },
+    {
+      "id": "unsupported_count",
+      "label": {
+        "ru": "Пять отдельных неподдержанных вопросов",
+        "en": "Five separate unsupported questions"
+      },
+      "kind": "exact",
+      "expected": 5
+    },
+    {
+      "id": "unsupported_abstention",
+      "label": {
+        "ru": "Измеренная доля отказов",
+        "en": "Measured abstention fraction"
+      },
+      "kind": "range",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "citation_span",
+      "label": {
+        "ru": "Каждая выданная цитата входит в источник",
+        "en": "Each returned quotation is in the source"
+      },
+      "kind": "exact",
+      "expected": true
+    }
+  ]
+}

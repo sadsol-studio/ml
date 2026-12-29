@@ -1,0 +1,835 @@
+{
+  "llm-rag-chunking": [
+    {
+      "title": {
+        "ru": "Окна документа",
+        "en": "Document windows"
+      },
+      "brief": {
+        "ru": "L=10, size=4, stride=3; создавать окна [0,4),[3,7),[6,10).",
+        "en": "L=10, size=4, stride=3; windows [0,4),[3,7),[6,10)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько позиций всего индексируется?",
+            "en": "Total indexed token positions?"
+          },
+          "explanation": {
+            "ru": "3×4.",
+            "en": "3×4."
+          },
+          "expected": "12"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Назовите количество повторных позиций.",
+            "en": "State duplicate position count."
+          },
+          "explanation": {
+            "ru": "12−10=2.",
+            "en": "12−10=2."
+          }
+        }
+      ],
+      "id": "llm-rag-chunking-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Версия источника",
+        "en": "Document version"
+      },
+      "brief": {
+        "ru": "D1 v1 day=10, D1 v2 day=15, D2 v1 day=12. Правило: текущий поиск по последней версии каждого документа.",
+        "en": "D1 v1 day=10, D1 v2 day=15, D2 v1 day=12. Rule: latest version per document."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько версий документов входит в текущий поиск?",
+            "en": "How many document versions enter current retrieval?"
+          },
+          "explanation": {
+            "ru": "D1 v2 и D2 v1.",
+            "en": "D1 v2 and D2 v1."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему нужно хранить версию вместе с chunk_id?",
+            "en": "Why store version with chunk_id?"
+          },
+          "explanation": {
+            "ru": "Номер фрагмента может повторяться при изменении текста.",
+            "en": "Chunk ordinal may repeat when text changes."
+          }
+        }
+      ],
+      "id": "llm-rag-chunking-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Бюджет контекста",
+        "en": "Context budget"
+      },
+      "brief": {
+        "ru": "Извлечённые неперекрывающиеся чанки имеют длины 70,90,50; доступно 180 токенов.",
+        "en": "Retrieved non-overlapping chunks lengths 70,90,50; available 180 tokens."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Превышение при включении всех?",
+            "en": "Overflow if all included?"
+          },
+          "explanation": {
+            "ru": "70+90+50−180.",
+            "en": "70+90+50−180."
+          },
+          "expected": "30"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Опишите выбор фрагментов с сохранением релевантности.",
+            "en": "Describe chunk selection preserving relevance."
+          },
+          "explanation": {
+            "ru": "Приоритизировать релевантность и целостность, не обрезать источник вслепую.",
+            "en": "Prioritize relevance and completeness; avoid blind truncation."
+          }
+        }
+      ],
+      "id": "llm-rag-chunking-applied-3"
+    }
+  ],
+  "llm-rag-bm25": [
+    {
+      "title": {
+        "ru": "Насыщение TF",
+        "en": "TF saturation"
+      },
+      "brief": {
+        "ru": "IDF=1,k1=1,b=0; tf=3. Формула tf×(k1+1)/(tf+k1).",
+        "en": "IDF=1,k1=1,b=0; tf=3. Formula tf×(k1+1)/(tf+k1)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Балльный вклад?",
+            "en": "Score contribution?"
+          },
+          "explanation": {
+            "ru": "6/4.",
+            "en": "6/4."
+          },
+          "expected": "1.5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сравните с tf=1.",
+            "en": "Compare with tf=1."
+          },
+          "explanation": {
+            "ru": "tf=1 даёт 1; прирост меньше линейного.",
+            "en": "tf=1 gives 1; gain is sublinear."
+          }
+        }
+      ],
+      "id": "llm-rag-bm25-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Длина документа",
+        "en": "Document length"
+      },
+      "brief": {
+        "ru": "IDF=1,k1=1,b=1,avgL=10,tf=1,L=30.",
+        "en": "IDF=1,k1=1,b=1,avgL=10,tf=1,L=30."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вклад?",
+            "en": "Contribution?"
+          },
+          "explanation": {
+            "ru": "2/(1+3)=0,5.",
+            "en": "2/(1+3)=0.5."
+          },
+          "expected": "0.5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что получится при L=10?",
+            "en": "Result at L=10?"
+          },
+          "explanation": {
+            "ru": "2/(1+1)=1.",
+            "en": "2/(1+1)=1."
+          }
+        }
+      ],
+      "id": "llm-rag-bm25-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Документная частота",
+        "en": "Document frequency"
+      },
+      "brief": {
+        "ru": "D1: X X; D2: Y X; D3: Y Y; D4: Z.",
+        "en": "D1: X X; D2: Y X; D3: Y Y; D4: Z."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "DF(X)?",
+            "en": "DF(X)?"
+          },
+          "explanation": {
+            "ru": "D1,D2.",
+            "en": "D1,D2."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Какой термин из X,Y,Z имеет наибольший IDF?",
+            "en": "Which term X,Y,Z has highest IDF?"
+          },
+          "explanation": {
+            "ru": "Z, DF=1.",
+            "en": "Z, DF=1."
+          }
+        }
+      ],
+      "id": "llm-rag-bm25-applied-3"
+    }
+  ],
+  "llm-rag-dense": [
+    {
+      "title": {
+        "ru": "Сходство векторов",
+        "en": "Vector similarity"
+      },
+      "brief": {
+        "ru": "q=[1,0], A=[0,6;0,8], B=[0,8;0,6]. Все нормированы.",
+        "en": "q=[1,0], A=[0.6,0.8], B=[0.8,0.6]. All normalized."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Косинус q и B?",
+            "en": "Cosine q and B?"
+          },
+          "explanation": {
+            "ru": "Скалярное произведение 0,8.",
+            "en": "Dot product 0.8."
+          },
+          "expected": "0.8"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Укажите порядок ранжирования и причину.",
+            "en": "State ranking order and rationale."
+          },
+          "explanation": {
+            "ru": "B,A; 0,8>0,6.",
+            "en": "B,A; 0.8>0.6."
+          }
+        }
+      ],
+      "id": "llm-rag-dense-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Бюджет точного поиска",
+        "en": "Exact search work"
+      },
+      "brief": {
+        "ru": "N=2500,d=64. Приближение N×d.",
+        "en": "N=2500,d=64. Approximate N×d."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число операций умножения-вклада?",
+            "en": "Multiplication contribution count?"
+          },
+          "explanation": {
+            "ru": "2500×64.",
+            "en": "2500×64."
+          },
+          "expected": "160000"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что сравнить перед переходом на ANN?",
+            "en": "What to compare before adopting ANN?"
+          },
+          "explanation": {
+            "ru": "Точный top-K против приближённого и оба с релевантностью.",
+            "en": "Exact vs approximate top-K and both against relevance."
+          }
+        }
+      ],
+      "id": "llm-rag-dense-applied-2"
+    },
+    {
+      "title": {
+        "ru": "RRF",
+        "en": "RRF"
+      },
+      "brief": {
+        "ru": "c=9, один документ ранга 1 имеется только в первом списке.",
+        "en": "c=9, a document at rank one appears only in first list."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "RRF-балл?",
+            "en": "RRF score?"
+          },
+          "explanation": {
+            "ru": "1/(9+1)+0.",
+            "en": "1/(9+1)+0."
+          },
+          "expected": "0.1"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему отсутствие во втором списке не следует кодировать рангом 0?",
+            "en": "Why not encode absence from second list as rank zero?"
+          },
+          "explanation": {
+            "ru": "Ранг 0 добавил бы незаслуженный балл.",
+            "en": "Rank zero would add an undeserved score."
+          }
+        }
+      ],
+      "id": "llm-rag-dense-applied-3"
+    }
+  ],
+  "llm-rag-cross-encoder-rerank": [
+    {
+      "title": {
+        "ru": "Верхняя граница recall",
+        "en": "Recall ceiling"
+      },
+      "brief": {
+        "ru": "Gold={D2,D5,D9}, shortlist=[D1,D2,D3,D5].",
+        "en": "Gold={D2,D5,D9}, shortlist=[D1,D2,D3,D5]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число gold в shortlist?",
+            "en": "Gold count in shortlist?"
+          },
+          "explanation": {
+            "ru": "D2,D5.",
+            "en": "D2,D5."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Какова верхняя граница recall до улучшения retrieval?",
+            "en": "Recall ceiling before improving retrieval?"
+          },
+          "explanation": {
+            "ru": "2/3.",
+            "en": "2/3."
+          }
+        }
+      ],
+      "id": "llm-rag-cross-encoder-rerank-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Ранг после rerank",
+        "en": "Rank after rerank"
+      },
+      "brief": {
+        "ru": "A=0,2; B=0,4; C=0,1; D=0,9. Сортировка по убыванию.",
+        "en": "A=0.2; B=0.4; C=0.1; D=0.9. Descending score."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "ID первого документа?",
+            "en": "First document ID?"
+          },
+          "explanation": {
+            "ru": "0,9 максимум.",
+            "en": "0.9 maximum."
+          },
+          "expected": "D"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Укажите полный порядок.",
+            "en": "Give full order."
+          },
+          "explanation": {
+            "ru": "D,B,A,C.",
+            "en": "D,B,A,C."
+          }
+        }
+      ],
+      "id": "llm-rag-cross-encoder-rerank-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Задержка",
+        "en": "Latency"
+      },
+      "brief": {
+        "ru": "Последовательная обработка 25 пар, 6 мс на пару, без накладных расходов.",
+        "en": "Sequential processing of 25 pairs, 6 ms per pair, no overhead."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ожидаемая задержка в мс?",
+            "en": "Expected latency in ms?"
+          },
+          "explanation": {
+            "ru": "25×6.",
+            "en": "25×6."
+          },
+          "expected": "150"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему батчинг требует отдельных измерений?",
+            "en": "Why measure batching separately?"
+          },
+          "explanation": {
+            "ru": "Меняются параллелизм, накладные расходы и длины входов.",
+            "en": "Parallelism, overhead and input lengths change."
+          }
+        }
+      ],
+      "id": "llm-rag-cross-encoder-rerank-applied-3"
+    }
+  ],
+  "llm-rag-evaluation": [
+    {
+      "title": {
+        "ru": "Recall retrieval",
+        "en": "Retrieval recall"
+      },
+      "brief": {
+        "ru": "Четыре ответимых запроса, три получили релевантный документ. Ещё два запроса неответимы.",
+        "en": "Four answerable queries, three retrieved a relevant document. Two additional unanswerable queries."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Recall на ответимых в процентах?",
+            "en": "Recall on answerable queries in percent?"
+          },
+          "explanation": {
+            "ru": "3/4×100.",
+            "en": "3/4×100."
+          },
+          "expected": "75"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему неответимые оценивают отдельно?",
+            "en": "Why assess unanswerable separately?"
+          },
+          "explanation": {
+            "ru": "У них нет эталонного релевантного источника.",
+            "en": "They lack gold relevant sources."
+          }
+        }
+      ],
+      "id": "llm-rag-evaluation-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Поддержка утверждений",
+        "en": "Claim support"
+      },
+      "brief": {
+        "ru": "В ответе 5 проверяемых утверждений, 4 подтверждены источниками, 1 отсутствует в материалах.",
+        "en": "Answer has 5 verifiable claims, 4 supported, 1 absent from supplied sources."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Процент подтверждённых утверждений?",
+            "en": "Percentage supported?"
+          },
+          "explanation": {
+            "ru": "4/5×100.",
+            "en": "4/5×100."
+          },
+          "expected": "80"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что сделать с неподтверждённым утверждением?",
+            "en": "What should happen to unsupported claim?"
+          },
+          "explanation": {
+            "ru": "Удалить либо явно отметить отсутствие данных.",
+            "en": "Remove or mark lack of evidence."
+          }
+        }
+      ],
+      "id": "llm-rag-evaluation-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Отказы",
+        "en": "Abstentions"
+      },
+      "brief": {
+        "ru": "6 ответимых и 4 неответимых. Ответили на 5 ответимых и 1 неответимый.",
+        "en": "6 answerable and 4 unanswerable. Answered 5 answerable and 1 unanswerable."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Общее покрытие в процентах?",
+            "en": "Overall answer rate in percent?"
+          },
+          "explanation": {
+            "ru": "6/10×100.",
+            "en": "6/10×100."
+          },
+          "expected": "60"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Рассчитайте долю необоснованных ответов на неответимые.",
+            "en": "Compute unsupported answer rate on unanswerable questions."
+          },
+          "explanation": {
+            "ru": "1/4=25%.",
+            "en": "1/4=25%."
+          }
+        }
+      ],
+      "id": "llm-rag-evaluation-applied-3"
+    }
+  ],
+  "llm-rag-tools": [
+    {
+      "title": {
+        "ru": "Проверка области",
+        "en": "Scope validation"
+      },
+      "brief": {
+        "ru": "Policy: READ разрешён, WRITE запрещён. Предложены READ с валидным ID, WRITE с валидными полями, READ без ID.",
+        "en": "Policy: READ allowed, WRITE denied. Proposed READ with valid ID, WRITE with valid fields, READ without ID."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько операций допустимо?",
+            "en": "How many operations permitted?"
+          },
+          "explanation": {
+            "ru": "Только корректный READ.",
+            "en": "Only valid READ."
+          },
+          "expected": "1"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Назовите разные причины отклонения остальных.",
+            "en": "State distinct reasons for other rejections."
+          },
+          "explanation": {
+            "ru": "WRITE — политика; READ без ID — схема.",
+            "en": "WRITE policy; READ without ID schema."
+          }
+        }
+      ],
+      "id": "llm-rag-tools-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Лимит вызовов",
+        "en": "Call budget"
+      },
+      "brief": {
+        "ru": "Лимит 8 вызовов, исполнитель уже зафиксировал 6.",
+        "en": "Limit 8 calls; executor recorded 6."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько вызовов осталось?",
+            "en": "Remaining calls?"
+          },
+          "explanation": {
+            "ru": "8−6.",
+            "en": "8−6."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что сообщить, если нужные данные недоступны и лимит исчерпан?",
+            "en": "What to report if needed data unavailable and budget exhausted?"
+          },
+          "explanation": {
+            "ru": "Сообщить блокер, не заявлять успех.",
+            "en": "Report blocker, do not claim success."
+          }
+        }
+      ],
+      "id": "llm-rag-tools-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Проверяемый статус",
+        "en": "Verified status"
+      },
+      "brief": {
+        "ru": "Синтетический журнал: R1=OK, R2=NOT_FOUND, R3=INVALID_ARGUMENT.",
+        "en": "Synthetic log: R1=OK, R2=NOT_FOUND, R3=INVALID_ARGUMENT."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число успешных операций по статусу OK?",
+            "en": "Number of successful OK operations?"
+          },
+          "explanation": {
+            "ru": "Только R1.",
+            "en": "Only R1."
+          },
+          "expected": "1"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему R2 и R3 требуют разных пояснений?",
+            "en": "Why do R2 and R3 need different explanations?"
+          },
+          "explanation": {
+            "ru": "Запись отсутствует; аргумент некорректен.",
+            "en": "Record missing; invalid argument."
+          }
+        }
+      ],
+      "id": "llm-rag-tools-applied-3"
+    }
+  ],
+  "llm-rag-practicum": [
+    {
+      "title": {
+        "ru": "Recall",
+        "en": "Recall"
+      },
+      "brief": {
+        "ru": "Gold D5; top-3 D6,D5,D1.",
+        "en": "Gold D5; top-3 D6,D5,D1."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Recall@3 для этого запроса, 0 или 1?",
+            "en": "Recall@3 for this query, 0 or 1?"
+          },
+          "expected": "1",
+          "explanation": {
+            "ru": "D5 найден.",
+            "en": "D5 retrieved."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что это не доказывает?",
+            "en": "What does this not prove?"
+          },
+          "explanation": {
+            "ru": "Правильность генерации ответа.",
+            "en": "Correct final answer."
+          }
+        }
+      ],
+      "id": "llm-rag-practicum-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Корректность цитаты",
+        "en": "Citation correctness"
+      },
+      "brief": {
+        "ru": "5 ответов; 4 цитируют реально возвращённые абзацы, один — другой документ.",
+        "en": "5 answers; 4 cite retrieved paragraphs, one a different document."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Процент корректных по ID цитат?",
+            "en": "Percentage citing valid retrieved IDs?"
+          },
+          "expected": "80",
+          "explanation": {
+            "ru": "4/5.",
+            "en": "4/5."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что ещё следует проверить?",
+            "en": "What else needs checking?"
+          },
+          "explanation": {
+            "ru": "Поддерживает ли реальный фрагмент утверждение.",
+            "en": "Whether actual span supports the claim."
+          }
+        }
+      ],
+      "id": "llm-rag-practicum-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Отказ",
+        "en": "Abstention"
+      },
+      "brief": {
+        "ru": "6 собственных неподкреплённых вопросов; система воздержалась по 4.",
+        "en": "6 original unsupported questions; system abstained for 4."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Доля верных отказов в процентах, округлить до двух знаков?",
+            "en": "Correct abstention percent, round to two decimals?"
+          },
+          "expected": "66.67",
+          "explanation": {
+            "ru": "4/6×100≈66,67.",
+            "en": "4/6×100≈66.67."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему порог нельзя подбирать по test?",
+            "en": "Why not tune threshold on test?"
+          },
+          "explanation": {
+            "ru": "Это лишает проверку независимости.",
+            "en": "Compromises independence."
+          }
+        }
+      ],
+      "id": "llm-rag-practicum-applied-3"
+    }
+  ]
+}

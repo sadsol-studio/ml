@@ -1,0 +1,316 @@
+{
+  "id": "mlsecops-engineer-feature-contract",
+  "role": "mlsecops-engineer",
+  "level": "intermediate",
+  "title": {
+    "ru": "Контроль качества входных данных",
+    "en": "Input data contract"
+  },
+  "brief": {
+    "ru": "Проверьте синтетические входные строки на согласованную размерность, пропуски и границы значений. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Check synthetic inputs for agreed feature count, missingness and bounds. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Проверьте синтетические входные строки на согласованную размерность, пропуски и границы значений.\nCheck synthetic inputs for agreed feature count, missingness and bounds.",
+      "localized": {
+        "ru": "Проверьте синтетические входные строки на согласованную размерность, пропуски и границы значений. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Check synthetic inputs for agreed feature count, missingness and bounds. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: rows",
+        "en": "Input: rows"
+      },
+      "content": "rows = {'A': [1, 2], 'B': [1, None], 'C': [2, 9], 'D': [3, 4, 5], 'E': [0, 5], 'F': [-1, 1]}"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: expected_dim",
+        "en": "Input: expected_dim"
+      },
+      "content": "expected_dim = 2"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: lower",
+        "en": "Input: lower"
+      },
+      "content": "lower = 0"
+    },
+    {
+      "id": "A05",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: upper",
+        "en": "Input: upper"
+      },
+      "content": "upper = 5"
+    },
+    {
+      "id": "A06",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Допустимы ровно 2 значения, без None, в диапазоне [0,5]. Категории дефектов считаются раздельно.\nExactly 2 values, no None, and within [0,5]. Failure categories counted separately.",
+      "localized": {
+        "ru": "Допустимы ровно 2 значения, без None, в диапазоне [0,5]. Категории дефектов считаются раздельно.",
+        "en": "Exactly 2 values, no None, and within [0,5]. Failure categories counted separately."
+      }
+    },
+    {
+      "id": "A07",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nrow_count: Rows?\nwrong_dim: Wrong dimension rows?\nmissing_rows: Missing-value rows?\nrange_rows: Out-of-range rows?\nvalid_rows: Rows meeting all conditions?\nvalid_ids: Valid IDs comma separated in input order?\ninvalid_rows: Invalid rows?\nvalid_pct: Valid percent?",
+      "localized": {
+        "ru": "Переменные результата:\nrow_count: Число строк?\nwrong_dim: Строк с неверной размерностью?\nmissing_rows: Строк с пропуском?\nrange_rows: Строк со значением вне диапазона?\nvalid_rows: Строк удовлетворяет всем условиям?\nvalid_ids: ID допустимых через запятую в исходном порядке?\ninvalid_rows: Недопустимых строк?\nvalid_pct: Процент допустимых?",
+        "en": "Result variables:\nrow_count: Rows?\nwrong_dim: Wrong dimension rows?\nmissing_rows: Missing-value rows?\nrange_rows: Out-of-range rows?\nvalid_rows: Rows meeting all conditions?\nvalid_ids: Valid IDs comma separated in input order?\ninvalid_rows: Invalid rows?\nvalid_pct: Valid percent?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "row-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число строк?",
+            "en": "Rows?"
+          },
+          "expected": "6",
+          "feedback": {
+            "ru": "Проверьте вычисление row_count: len(rows). Для этих данных результат 6.",
+            "en": "Review row_count: len(rows). On these data the result is 6."
+          }
+        },
+        {
+          "id": "wrong-dim",
+          "kind": "number",
+          "prompt": {
+            "ru": "Строк с неверной размерностью?",
+            "en": "Wrong dimension rows?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление wrong_dim: sum(not length_ok(v) for v in rows.values()). Для этих данных результат 1.",
+            "en": "Review wrong_dim: sum(not length_ok(v) for v in rows.values()). On these data the result is 1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "missing-rows",
+          "kind": "number",
+          "prompt": {
+            "ru": "Строк с пропуском?",
+            "en": "Missing-value rows?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление missing_rows: sum(missing(v) for v in rows.values()). Для этих данных результат 1.",
+            "en": "Review missing_rows: sum(missing(v) for v in rows.values()). On these data the result is 1."
+          }
+        },
+        {
+          "id": "range-rows",
+          "kind": "number",
+          "prompt": {
+            "ru": "Строк со значением вне диапазона?",
+            "en": "Out-of-range rows?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление range_rows: sum(out_of_range(v) for v in rows.values()). Для этих данных результат 2.",
+            "en": "Review range_rows: sum(out_of_range(v) for v in rows.values()). On these data the result is 2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "valid-rows",
+          "kind": "number",
+          "prompt": {
+            "ru": "Строк удовлетворяет всем условиям?",
+            "en": "Rows meeting all conditions?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление valid_rows: len(valid). Для этих данных результат 2.",
+            "en": "Review valid_rows: len(valid). On these data the result is 2."
+          }
+        },
+        {
+          "id": "valid-ids",
+          "kind": "text",
+          "prompt": {
+            "ru": "ID допустимых через запятую в исходном порядке?",
+            "en": "Valid IDs comma separated in input order?"
+          },
+          "expected": "A,E",
+          "feedback": {
+            "ru": "Проверьте вычисление valid_ids: \",\".join(valid). Для этих данных результат A,E.",
+            "en": "Review valid_ids: \",\".join(valid). On these data the result is A,E."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "invalid-rows",
+          "kind": "number",
+          "prompt": {
+            "ru": "Недопустимых строк?",
+            "en": "Invalid rows?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление invalid_rows: len(rows)-len(valid). Для этих данных результат 4.",
+            "en": "Review invalid_rows: len(rows)-len(valid). On these data the result is 4."
+          }
+        },
+        {
+          "id": "valid-pct",
+          "kind": "number",
+          "prompt": {
+            "ru": "Процент допустимых?",
+            "en": "Valid percent?"
+          },
+          "expected": "33.3333",
+          "feedback": {
+            "ru": "Проверьте вычисление valid_pct: round(100*len(valid)/len(rows),4). Для этих данных результат 33.3333.",
+            "en": "Review valid_pct: round(100*len(valid)/len(rows),4). On these data the result is 33.3333."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Разделите несоответствия схемы, пропуски и диапазоны, покажите пересечение условий и допустимые записи. Составьте проверяемый контракт качества входов и правила обработки отклонений.",
+    "en": "Separate schema, missing-value and range failures, show intersections and acceptable rows. Construct a verifiable data contract and disposition rules."
+  },
+  "exercise": {
+    "id": "mlsecops-engineer-feature-contract-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: row_count, wrong_dim, missing_rows, range_rows, valid_rows, valid_ids, invalid_rows, valid_pct. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: row_count, wrong_dim, missing_rows, range_rows, valid_rows, valid_ids, invalid_rows, valid_pct. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "rows = {'A': [1, 2], 'B': [1, None], 'C': [2, 9], 'D': [3, 4, 5], 'E': [0, 5], 'F': [-1, 1]}\nexpected_dim = 2\nlower = 0\nupper = 5\n\n# TODO: implement the requested computations.\nrow_count = None  # Rows?\nwrong_dim = None  # Wrong dimension rows?\nmissing_rows = None  # Missing-value rows?\nrange_rows = None  # Out-of-range rows?\nvalid_rows = None  # Rows meeting all conditions?\nvalid_ids = None  # Valid IDs comma separated in input order?\ninvalid_rows = None  # Invalid rows?\nvalid_pct = None  # Valid percent?\n",
+    "solution": "rows = {'A': [1, 2], 'B': [1, None], 'C': [2, 9], 'D': [3, 4, 5], 'E': [0, 5], 'F': [-1, 1]}\nexpected_dim = 2\nlower = 0\nupper = 5\ndef length_ok(x):return len(x)==expected_dim\ndef missing(x):return any(v is None for v in x)\ndef out_of_range(x):return any(v is not None and not lower<=v<=upper for v in x)\nvalid=[k for k,v in rows.items() if length_ok(v) and not missing(v) and not out_of_range(v)]\nrow_count = len(rows)\nwrong_dim = sum(not length_ok(v) for v in rows.values())\nmissing_rows = sum(missing(v) for v in rows.values())\nrange_rows = sum(out_of_range(v) for v in rows.values())\nvalid_rows = len(valid)\nvalid_ids = \",\".join(valid)\ninvalid_rows = len(rows)-len(valid)\nvalid_pct = round(100*len(valid)/len(rows),4)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Число строк?",
+          "en": "Rows?"
+        },
+        "expression": "abs(row_count - 6) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Строк с неверной размерностью?",
+          "en": "Wrong dimension rows?"
+        },
+        "expression": "abs(wrong_dim - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Строк с пропуском?",
+          "en": "Missing-value rows?"
+        },
+        "expression": "abs(missing_rows - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Строк со значением вне диапазона?",
+          "en": "Out-of-range rows?"
+        },
+        "expression": "abs(range_rows - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Строк удовлетворяет всем условиям?",
+          "en": "Rows meeting all conditions?"
+        },
+        "expression": "abs(valid_rows - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "ID допустимых через запятую в исходном порядке?",
+          "en": "Valid IDs comma separated in input order?"
+        },
+        "expression": "valid_ids == 'A,E'"
+      },
+      {
+        "label": {
+          "ru": "Недопустимых строк?",
+          "en": "Invalid rows?"
+        },
+        "expression": "abs(invalid_rows - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Процент допустимых?",
+          "en": "Valid percent?"
+        },
+        "expression": "abs(valid_pct - 33.3333) < 0.0001"
+      }
+    ]
+  }
+}

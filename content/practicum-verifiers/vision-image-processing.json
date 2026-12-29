@@ -1,0 +1,84 @@
+{
+  "mode": "browser",
+  "title": {
+    "ru": "Воспроизводимая маска детали",
+    "en": "Repeatable part mask"
+  },
+  "instructions": {
+    "ru": "Для серого изображения реализуйте smooth2: среднее полного окна 2×2; threshold: 1 при значении ≥t; dilate: бинарный крест с нулём за границами; pipeline применяет операции именно в этом порядке и возвращает маску. iou измеряет совпадение масок, при пустом объединении возвращает 1. Проверьте сохранение входа, прямоугольные формы и пороговые значения.",
+    "en": "For grayscale image implement smooth2: mean full 2×2 window; threshold: 1 if value ≥t; dilate: binary cross with zero outside; pipeline applies precisely those operations and returns mask. iou compares masks, returning 1 for empty union. Preserve input, support rectangles and threshold ties."
+  },
+  "exercise": {
+    "id": "vision-image-processing-practicum-final",
+    "title": {
+      "ru": "Воспроизводимая маска детали",
+      "en": "Repeatable part mask"
+    },
+    "description": {
+      "ru": "Для серого изображения реализуйте smooth2: среднее полного окна 2×2; threshold: 1 при значении ≥t; dilate: бинарный крест с нулём за границами; pipeline применяет операции именно в этом порядке и возвращает маску. iou измеряет совпадение масок, при пустом объединении возвращает 1. Проверьте сохранение входа, прямоугольные формы и пороговые значения.",
+      "en": "For grayscale image implement smooth2: mean full 2×2 window; threshold: 1 if value ≥t; dilate: binary cross with zero outside; pipeline applies precisely those operations and returns mask. iou compares masks, returning 1 for empty union. Preserve input, support rectangles and threshold ties."
+    },
+    "starter": "def smooth2(im): return []\ndef threshold(m,t): return []\ndef dilate(m): return []\ndef pipeline(im,t): return []\ndef iou(a,b): return -1\n",
+    "hint": {
+      "ru": "После усреднения размер на единицу меньше; крест не включает диагонали.",
+      "en": "Smoothing shrinks each dimension by one; cross excludes diagonal neighbors."
+    },
+    "explanation": {
+      "ru": "Проверьте контракт всех частей, включая граничные случаи. Эталон реализует вычисления без подстановки ответов.",
+      "en": "Check the contract of every component, including boundary cases. Reference implements the calculations rather than hardcoding answers."
+    },
+    "solution": "def smooth2(im):\n return [[sum(im[y+i][x+j] for i in range(2) for j in range(2))/4 for x in range(len(im[0])-1)] for y in range(len(im)-1)]\ndef threshold(m,t):return [[int(v>=t) for v in r] for r in m]\ndef dilate(m):\n h,w=len(m),len(m[0])\n return [[max(m[y+i][x+j] for i,j in [(0,0),(1,0),(-1,0),(0,1),(0,-1)] if 0<=y+i<h and 0<=x+j<w) for x in range(w)] for y in range(h)]\ndef pipeline(im,t):return dilate(threshold(smooth2(im),t))\ndef iou(a,b):\n p=list(zip(sum(a,[]),sum(b,[]))); union=sum(bool(x or y) for x,y in p)\n return sum(bool(x and y) for x,y in p)/union if union else 1\n",
+    "checks": [
+      {
+        "label": {
+          "ru": "Усреднение прямоугольника",
+          "en": "Rectangle average"
+        },
+        "expression": "smooth2([[1,2,3],[3,4,5]])==[[2.5,3.5]]"
+      },
+      {
+        "label": {
+          "ru": "Граница порога",
+          "en": "Threshold tie"
+        },
+        "expression": "threshold([[1,2,3]],2)==[[0,1,1]]"
+      },
+      {
+        "label": {
+          "ru": "Крест без диагоналей",
+          "en": "Cross without diagonals"
+        },
+        "expression": "dilate([[0,0,0],[0,1,0],[0,0,0]])==[[0,1,0],[1,1,1],[0,1,0]]"
+      },
+      {
+        "label": {
+          "ru": "Один пиксель результата",
+          "en": "Single output pixel"
+        },
+        "expression": "pipeline([[2,2],[2,2]],2)==[[1]]"
+      },
+      {
+        "label": {
+          "ru": "Пустое объединение",
+          "en": "Empty union"
+        },
+        "expression": "iou([[0]],[[0]])==1"
+      },
+      {
+        "label": {
+          "ru": "Частичное совпадение",
+          "en": "Partial overlap"
+        },
+        "expression": "iou([[1,0,1]],[[1,1,0]])==1/3"
+      },
+      {
+        "label": {
+          "ru": "Два окна, полный pipeline",
+          "en": "Two windows, full pipeline"
+        },
+        "expression": "pipeline([[0,0,4],[0,0,4]],2)==[[1,1]]"
+      }
+    ]
+  },
+  "lessonId": "vision-image-processing-practicum"
+}

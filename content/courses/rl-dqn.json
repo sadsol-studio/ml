@@ -30,9 +30,19 @@
         "rl-dqn-double",
         "rl-dqn-evaluation"
       ]
+    },
+    {
+      "id": "rl-dqn-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "rl-dqn-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Deep Q-learning",
     "ru": "Глубокое Q-обучение"
@@ -111,7 +121,7 @@
   "lessons": [
     {
       "id": "rl-dqn-function",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Function approximation",
         "ru": "Аппроксимация функций"
@@ -197,6 +207,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Use three rows [[1,2,3],[4,5,6],[7,8,9]], actions [2,0,1]; compute gathered values. Locally instantiate a linear PyTorch network with three actions, gather selected Q with torch.gather and compare shape to Python. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Возьмите строки [[1,2,3],[4,5,6],[7,8,9]], actions [2,0,1]; выберите значения. Локально создайте Linear PyTorch с тремя действиями, torch.gather и сравните форму с Python. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-dqn-function-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Функциональная аппроксимация и выбор координаты действия",
+            "en": "Function approximation and action-coordinate selection"
+          },
+          "text": {
+            "ru": "**Общая модель вместо таблицы.** В табличном алгоритме каждому сочетанию состояния и действия соответствует независимое число. Если состояние содержит десять непрерывных измерений, даже грубое разбиение каждого измерения на десять интервалов даёт 10¹⁰ комбинаций. Это слишком много для плотной таблицы. Нейросеть с общими весами задаёт отображение из представления состояния в значения действий и может переносить информацию между похожими входами. Такое обобщение полезно, если признаки действительно отражают структуру среды, но не гарантирует правильной оценки непривычных состояний.\n\n**Пример линейной сети.** Пусть состояние представлено двумя числами x=(2,1), а модель имеет матрицу весов для трёх действий. Для A веса (1,0), смещение 0, для B (−1,3), смещение 1, для C (0,2), смещение −1. Вычисляем скалярные произведения: Q(A)=2, Q(B)=−2+3+1=2, Q(C)=2−1=1. Если выполнено действие B, обучающий target должен сравниваться с числом 2 в координате B, а не с максимумом всей строки или с каждым из трёх чисел одновременно. При target=5 остаток равен 3. Например, при квадрате ошибки градиент по смещению B будет направлен в сторону увеличения прогноза, а координаты A и C не имеют прямой составляющей ошибки этого примера. В глубокой сети общие скрытые слои всё же могут изменять все выходы после обновления.\n\n**Форма батча.** Если batch имеет четыре состояния размерности два, вход — матрица 4×2. Выход для трёх действий — матрица 4×3. Индексы выполненных действий имеют длину четыре, например [2,0,1,1]. Операция gather извлекает из каждой строки соответствующий элемент. Результат может иметь форму (4,) или (4,1), в зависимости от выбранного API; target должен быть приведён к той же форме. Не полагайтесь на неявное broadcasting: вычитание массива размеров (4,1) из (4,) способно создать матрицу 4×4, где каждое число сравнивается со всеми целями. В результате loss формально вычисляется, но уже не соответствует четырём отдельным переходам.\n\n**Признаки и масштабы.** Если первое измерение лежит в диапазоне 0–1, а второе 0–10000, большое второе значение может влиять на линейные комбинации и градиенты сильнее остальных. Нормирование, например деление на известный диапазон или стандартизация по обучающим данным, уменьшает эту проблему. Для оценки применяют те же параметры преобразования, что и при обучении; пересчёт среднего на тестовых эпизодах меняет смысл входов. Не используйте softmax на финальном Q-выходе, если не предусмотрено иное: Q могут быть отрицательными, положительными и выходить за единицу.\n\n**Проверка обобщения.** На конечной учебной среде можно сравнить нейронные значения с точными табличными. Отдельно оцените ошибки на состояниях, встречавшихся во время обучения, и отложенных начальных условиях. Низкая средняя ошибка обучающих переходов не доказывает правильной политики вне выборки. Проверяйте также выбор максимального допустимого действия, особенно если в разных состояниях доступны разные наборы действий.\n\nПри использовании маски допустимых действий отличайте отсутствие действия от нулевой ценности. Если допустимые оценки равны −3 и −5, а недопустимой координате назначено 0, обычный максимум ошибочно выберет именно её. Для argmax исключают недопустимые элементы из множества кандидатов или заменяют их на −∞ только в операции выбора. Сама модель и ошибка выбранного допустимого действия остаются конечными.",
+            "en": "**One shared model.** A tabular algorithm assigns an independent number to each state-action combination. If a state has ten continuous measurements, discretizing each into ten bins already produces 10¹⁰ combinations. A dense table becomes impractical. A network with shared parameters maps state representations to action values and can transfer knowledge across related inputs. Generalization helps when features reflect actual environment structure, but does not guarantee correct estimates for unfamiliar states.\n\n**Linear worked example.** Let x=(2,1), with three actions. A has weights (1,0), bias 0; B has (−1,3), bias 1; C has (0,2), bias −1. Values are Q(A)=2, Q(B)=−2+3+1=2, Q(C)=2−1=1. If B was the executed action, compare its value 2 with the target, not the maximum or all three outputs. With target 5, residual is 3. Under squared loss the B bias gradient pushes its prediction upward; A and C have no direct error term from this example. In a deep model, shared hidden layers may nonetheless change several outputs after the update.\n\n**Batch shapes.** Four states of dimension two give a 4×2 input. With three actions, output is 4×3. Executed-action indices might be [2,0,1,1]. A gather operation extracts the corresponding element of each row. It may return shape (4,) or (4,1), depending on the API; align target shape explicitly. Subtracting (4,1) from (4,) through unintended broadcasting can create a 4×4 matrix comparing every prediction with every target. The loss then still computes numerically but no longer represents four separate transitions.\n\n**Feature scales.** If one feature ranges from zero to one and another from zero to ten thousand, the larger magnitude can dominate linear combinations and gradients. Scaling by a known range or standardizing with training statistics reduces this issue. Apply the same fitted transformation during evaluation; recomputing it on test episodes changes input meaning. Unless a specific alternative is intended, do not apply softmax to final Q outputs because Q values may be negative or larger than one.\n\n**Checking generalization.** A small finite training environment permits comparison with exact tabular values. Report errors separately for observed training states and held-out starting conditions. Low prediction error on stored transitions does not establish an accurate policy outside collected data. Test maximization among allowed actions, especially when their availability differs by state.\n\nFor action masks, absence is not zero value. If legal actions have estimates −3 and −5 and an illegal coordinate is zeroed, argmax would incorrectly select it. Exclude illegal actions from candidate maximization while keeping the selected training prediction finite."
           }
         }
       ],
@@ -312,7 +334,7 @@
     },
     {
       "id": "rl-dqn-replay",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Experience replay",
         "ru": "Буфер опыта"
@@ -400,6 +422,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Create 8 synthetic transition tuples with IDs 0..7, append to capacity 5, verify remaining IDs 3..7. Sample three using fixed random seed; print state,action,reward,next,done for each. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Создайте 8 синтетических переходов с ID 0..7, добавьте при ёмкости 5, проверьте ID 3..7. Выберите три с seed; распечатайте state,action,reward,next,done. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-dqn-replay-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Буфер как распределение данных, а не новая среда",
+            "en": "Replay as a data distribution, not a new environment"
+          },
+          "text": {
+            "ru": "**Зачем перемешивать переходы.** Последовательные состояния среды часто похожи. Если обучать сеть на коротких непрерывных отрезках, градиенты будут зависеть от локального участка траектории и могут временно смещать модель к нему. Replay хранит переходы из разных моментов и позволяет составлять мини-батчи случайным образом. Это уменьшает временную корреляцию между соседними образцами, но не делает исходные наблюдения полностью независимыми. Все записи получены одним или несколькими агентами, имеющими собственные ограничения покрытия.\n\n**Состояние буфера во времени.** Пусть ёмкость равна четырём, поступают записи T1,T2,T3,T4,T5,T6. После заполнения при добавлении T5 вытесняется T1, после T6 вытесняется T2. В буфере остаются T3,T4,T5,T6. При равномерном выборе одной записи каждая имеет вероятность 1/4. При выборе батча из двух записей без возвращения вероятность, что конкретная запись вошла в батч, составляет 2/4=0,5. Вызов генератора случайных индексов с возвращением позволяет выбрать один индекс дважды, а выбор без возвращения запрещает повтор в пределах батча. Это разные распределения. Перед обучением убедитесь, что размер заполненной части буфера достаточен для выбранной схемы выборки. Не выбирайте неинициализированные ячейки кольцевого массива после запуска.\n\n**Состав и вес данных.** Если в буфере 100 переходов, 90 из обычных состояний и 10 из редких, то в равномерном батче размера 20 ожидается два редких. Это среднее по возможным батчам; конкретный набор может содержать иное число. Prioritized replay меняет вероятности выборки согласно приоритету, например величине абсолютного TD error. При этом распределение обновлений отличается от равномерного. Для поправки на такое смещение иногда используют веса важности, зависящие от вероятностей выборки. Без поправки модель может непропорционально реагировать на часто выбираемые записи. Не смешивайте вероятность посещения среды с вероятностью повторной выборки записи: первая относится к поведению, вторая — к алгоритму обучения.\n\n**Память и типы данных.** Если состояния имеют форму (100,) и хранятся float32, каждое текущее и следующее состояние занимает 400 байт, вместе 800. Для 50000 переходов только эти два поля требуют 40 миллионов байт, около 38,1 MiB, без учёта наград, действий и флагов. Сохранение дополнительных копий и служебные структуры могут заметно увеличить реальное потребление памяти. При хранении изображений возможно компактное исходное представление uint8 с преобразованием при обучении; важно соблюдать единое масштабирование входов. Храните копии данных, если среда переиспользует одну изменяемую область памяти.\n\n**Проверка протокола.** Отдельно тестируйте добавление, вытеснение, выборку и терминальные признаки. При фиксированном seed выборка воспроизводима только при одинаковом порядке вызовов генератора и составе буфера. Записывайте число уникальных взаимодействий и число градиентных шагов: многократное использование одной записи не равно добавлению нового перехода. Это важно для сравнения эффективности разных алгоритмов.\n\nВ off-policy обучении доля старых и новых переходов зависит от ёмкости и темпа сбора данных. Если доступно только сто последних переходов, они могут отражать уже изменившуюся стратегию поведения; большой буфер дольше сохраняет ранние действия. Это влияет на разнообразие состояний и актуальность данных. В эксперименте с фиксированной ёмкостью записывайте возраст выборки, например среднее число вставок после добавления выбранной записи. Возраст помогает понять, связано ли изменение результата с устаревшим опытом или с текущим режимом оптимизации.",
+            "en": "**Why mix transitions.** Consecutive observations often resemble each other. Training on short uninterrupted segments creates correlated gradients and can temporarily bias the network toward a local trajectory segment. Replay keeps transitions from different times and randomly assembles mini-batches to reduce local temporal correlation. It does not make the original observations completely independent: a limited set of behavior policies generated them, with their own coverage constraints.\n\n**Buffer contents over time.** Suppose capacity is four and records T1 through T6 arrive. T5 evicts T1; T6 evicts T2. The retained records are T3,T4,T5,T6. A uniform single draw selects each with probability 1/4. In a two-record sample without replacement, the probability of including a particular record is 2/4=0.5. Sampling with replacement instead allows the same index twice. These are distinct schemes. Check that the number of stored records suffices for the intended batch size, and avoid selecting uninitialized positions of a ring buffer.\n\n**Data composition and weights.** If 90 of 100 records concern ordinary states and ten concern rare states, a uniformly drawn batch of size twenty contains two rare records in expectation. Actual batches vary. Prioritized replay changes sampling probabilities using a priority such as absolute TD error. This changes the distribution of updates relative to uniform replay. Importance weights based on sampling probabilities may correct part of that bias. Without compensation, the model can react disproportionately to frequently sampled records. Distinguish environment visitation probabilities from replay selection probabilities; the former belong to behavior and the latter to the update procedure.\n\n**Memory and representation.** With float32 states of shape (100,), a current and successor state use 400 bytes each, or 800 together. For fifty thousand transitions, those fields occupy forty million bytes, roughly 38.1 MiB, excluding rewards, actions, flags, and overhead. Additional array copies can increase real memory use. Images may be stored compactly as uint8 and transformed during training, with consistent scaling. Store copies if the environment reuses mutable memory.\n\n**Protocol checks.** Test insertion, eviction, sampling, and termination flags separately. A fixed seed gives reproducible samples only with identical call order and buffer contents. Record distinct environment interactions and gradient steps independently: reusing one transition is not collecting another. This distinction is essential for comparisons of sample efficiency and update schedules.\n\nReplay capacity and collection rate determine the age distribution of sampled transitions. A small buffer tracks recent behavior; a large buffer retains earlier choices. Report sample age or insertion distance when stale experience may explain a change in learning outcomes."
           }
         }
       ],
@@ -515,7 +549,7 @@
     },
     {
       "id": "rl-dqn-target",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Targets and terminal masks",
         "ru": "Цели и терминальные маски"
@@ -603,6 +637,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Compute targets for three transitions: continue r=.2,next=[1,3], terminal r=1,next=[] and continue r=−1,next=[0,2], gamma=.9. In local PyTorch write detached target computation and verify no target gradient. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Посчитайте цели трёх переходов: continue r=.2,next=[1,3], terminal r=1,next=[] и continue r=−1,next=[0,2], gamma=.9. Локально PyTorch detached target, проверьте отсутствие градиента target. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-dqn-target-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Стабильность целей, копирование параметров и маски",
+            "en": "Target stability, parameter copying, and masks"
+          },
+          "text": {
+            "ru": "**Почему две сети.** При табличном TD оценка будущего меняется после каждого обновления, но отдельные ячейки изменяются локально. В нейронной модели общие параметры могут менять одновременно прогноз текущего действия и множество будущих прогнозов. Если использовать обе стороны формулы как одновременно оптимизируемую функцию, цель становится подвижной. В DQN обычно вводят target network с параметрами θ⁻, которая обновляется медленнее online network θ. Целевое значение рассчитывают как r+γm·max_a Q_{θ⁻}(s',a), где m=0 для истинного терминала и m=1 для продолжающегося перехода. При вычислении loss целевая величина не является частью графа оптимизации online параметров.\n\n**Жёсткое и мягкое обновление.** Жёсткое копирование означает θ⁻←θ после каждых K согласованных событий, например градиентных обновлений. Счётчик важно определить явно: K шагов среды и K оптимизационных шагов различаются, если выполняется несколько обновлений на один переход. Между копированиями target параметры неизменны. Мягкое обновление использует θ⁻←(1−τ)θ⁻+τθ. При τ=0,1, старом параметре цели 2 и online параметре 5 получаем 2,3. Если online остаётся 5, следующее мягкое обновление даёт 2,57. Такая схема сглаживает изменения, но сама по себе не гарантирует сходимости DQN.\n\n**Расчёт батча.** Пусть три перехода имеют награды [2,−1,4], максимальные будущие target Q [6,8,5], γ=0,5. Первый — обычный, второй завершился терминально, третий усечён внешним лимитом в продолжающейся задаче. Маска [1,0,1]. Цели равны [2+3,−1,4+2,5]=[5,−1,6,5]. Если ошибочно объединить terminated и truncated, последняя цель станет 4. Это не просто изменение масштаба loss: алгоритм будет оптимизировать другую постановку, в которой граница сбора считается концом задачи. Для корректного bootstrapping после усечения сохраните последнее наблюдение исходного перехода, а не начальное наблюдение автоматически сброшенной среды.\n\n**Отделение графа.** В реализации часто используют no_grad или detach для целевого прогноза. Это не освобождает от контроля target параметров: если они случайно включены в оптимизатор другого loss, могут обновляться независимо от схемы синхронизации. Проверьте перечень параметров оптимизатора, состояние двух сетей до и после одного шага и момент копирования. При использовании слоёв с накопительными статистиками также определите, в каком режиме вычисляются цели, чтобы не изменять их скрыто во время прохода.\n\n**Диагностика.** Проверьте пример, где online и target выдают разные значения, а также истинный terminal с большой следующей Q. Положительное большое значение будущего не должно менять terminal target. Выводите r, m, максимальное допустимое Q и итоговую цель по каждой строке. Отдельно следите за корректным выбором batch dimensions: значение m применяется к соответствующему переходу, а не ко всему батчу. Такие проверки особенно полезны до обучения глубоких моделей, где ошибка может проявиться только после множества обновлений.\n\n**Актуальность цели и диагностика.** После жёсткого копирования target на одном и том же сохранённом батче могут измениться цели даже при неизменных наградах. Измерение loss непосредственно до и после копирования позволит увидеть этот скачок. Если копирование случается слишком часто относительно изменений online сети, цель слабо отстаёт. Если слишком редко, online сеть подстраивается к устаревшим оценкам будущего. Настройка частоты синхронизации — компромисс, проверяемый на одинаковых оценочных сценариях. Не выбирайте частоту только по плавности графика loss.",
+            "en": "**Why two networks.** Tabular TD changes individual entries, while shared neural parameters can change predictions for both current and successor states after one update. Optimizing against a simultaneously moving target is unstable. DQN commonly uses a separate lagged target network with parameters θ⁻ and an online network θ. Its target is r+γm·max_a Q_{θ⁻}(s',a), where m=0 for true termination and m=1 for continuation. The target is detached from the online optimization graph.\n\n**Hard and soft updates.** Hard synchronization copies θ into θ⁻ every K agreed events, such as optimizer steps. Define the counter explicitly: K environment steps differ from K optimization steps when several updates follow one transition. Between copies, target parameters remain fixed. Soft update uses θ⁻←(1−τ)θ⁻+τθ. With τ=0.1, old target parameter 2 and online parameter 5, the result is 2.3. If online remains 5, another update produces 2.57. Smoothing does not itself guarantee convergence.\n\n**Batch calculation.** Three transitions have rewards [2,−1,4], maximum successor target Q values [6,8,5], and γ=0.5. The first continues, the second truly terminates, the third is truncated externally in a continuing task. Mask [1,0,1] gives targets [5,−1,6.5]. Incorrectly combining terminated and truncated would make the third target 4. That changes the problem's objective, not merely loss magnitude, by treating data-collection boundaries as task endings. Keep the last actual observation rather than a new automatic reset state when bootstrapping after truncation.\n\n**Graph separation.** Implementations often use no_grad or detach for target predictions. Still inspect the parameter lists: a target parameter accidentally included in another optimizer may change independently of synchronization. Check both parameter sets before and after an optimization step and the exact copying event. If layers maintain running statistics, specify the mode of target computation so hidden state is not updated during inference unexpectedly.\n\n**Diagnostics.** Test differing online and target outputs and a terminal transition with large successor values. That future estimate must have no effect on a true terminal target. Print r, mask, maximum allowed successor action value, and target for each row. Verify the batch dimensions so each mask applies to its own transition. These tests are particularly valuable before expensive deep training where a mistake may take many updates to become apparent.\n\nAfter hard synchronization, targets on a fixed stored batch may change despite identical rewards. Measuring loss before and after copying isolates that effect. Copying very frequently weakens the lag; very infrequent copying can leave future estimates stale. Compare schedules using consistent policy evaluation."
           }
         }
       ],
@@ -718,7 +764,7 @@
     },
     {
       "id": "rl-dqn-loss",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Huber loss",
         "ru": "Потери Huber"
@@ -806,6 +852,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Compute Huber and half-squared losses for residuals [−4,−1,0,.5,4] with delta=1. Draw curve/slope; identify why one outlier dominates MSE but less strongly Huber. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Посчитайте Huber и половину квадрата для [−4,−1,0,.5,4] с delta=1. Нарисуйте кривую/наклон; объясните влияние выброса на MSE и Huber. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-dqn-loss-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Квадратичная и Huber-потери: остаток, производная и снижение шума",
+            "en": "Squared and Huber losses: residuals, derivatives, and robustness"
+          },
+          "text": {
+            "ru": "**Оценка ошибки по отдельному переходу.** При обучении DQN сначала вычисляют прогноз q для фактически выбранного действия и целевое значение y, отделённое от градиентного графа. Можно определить остаток e=q−y. Знак показывает направление расхождения, а модуль — величину ошибки. Если q=7, y=3, остаток равен +4: для уменьшения ошибки необходимо опустить прогноз. Если q=2,y=5, остаток −3: прогноз нужно поднять. При задании e=y−q значения симметричной функции потерь совпадут, но формулу производной по q следует вычислять с учётом изменённого знака.\n\n**Квадратичная потеря.** Определим L(e)=e²/2. Деление на два удобно, потому что производная dL/dq=e. Другие библиотеки могут использовать e², тогда производная равна 2e. Оба варианта имеют одинаковый минимум, но различный масштаб градиента. При e=0,5 полуквадрат даёт 0,125 и производную 0,5; при e=10 потеря 50, производная 10. Крупные остатки получают непропорционально высокий вес в суммарном loss. Это может быть полезно, если большой остаток отражает важное несоответствие, но в обучении по RL-целям редкие результаты сильно меняют величину цели и могут нарушать устойчивость обновления.\n\n**Huber при δ=1.** Функция Huber равна e²/2 при |e|≤δ и δ(|e|−δ/2) иначе. Для e=0,5, δ=1 потеря равна 0,125, производная 0,5. Для e=10 loss равен 9,5, производная 1. Для e=−3 loss равен 2,5, производная −1. В точке e=1 обе формулы дают 0,5 и одинаковую производную 1, поэтому функция непрерывна и имеет непрерывную первую производную. Порог определяет, какой диапазон ошибок обрабатывается квадратично. Чем выше δ, тем больше остатков попадает в квадратичную область. Задавая δ, учитывайте масштаб наград и Q; порог один не означает одинаковое поведение для всех задач.\n\n**Усреднение по батчу.** Три предсказания [3,5,2] и цели [2,8,2] дают остатки [1,−3,0]. При δ=1 Huber потери [0,5;2,5;0], сумма 3, среднее 1. Если использовать sum вместо mean, в простейшем случае градиент по всем параметрам умножится на три. Размер батча тогда непосредственно влияет на масштаб обновления. Взвешенные примеры, например при prioritized replay, требуют явной формулы нормирования: деление на размер батча и деление на сумму весов могут давать различные масштабы. Укажите соглашение, чтобы сравнивать эксперименты.\n\n**Loss и реальные результаты.** Средний TD loss не является той же величиной, что средний возврат в среде. Смена target network, распределения replay или масштаба наград меняет цели и loss даже при неизменном качестве поведения. Малая ошибка на одних и тех же переходах может означать успешное подстраивание к ним, а не улучшение на других состояниях. Поэтому логируйте loss как диагностическую метрику вместе с возвратом фиксированной политики и покрытием данных.\n\n**Проверка градиента.** Для маленького вектора остатков вручную рассчитайте значения и производную. Сравните два соседних прогноза q±h, где h мал, оценивая производную через (L(q+h)−L(q−h))/(2h). Это помогает проверить знаки и нормировку. Не позволяйте градиенту обновлять target вместе с прогнозом. Если ошибка равна нулю, производная также должна быть нулевой.\n\n**Различия библиотечных соглашений.** Часто встречается Smooth L1 loss, похожая на Huber, но при пороге β она равна e²/(2β) в квадратичной части и |e|−β/2 вне её. При β=1 совпадает с Huber при δ=1. При других порогах функции отличаются масштабным множителем, поэтому одинаковое числовое обозначение порога не всегда означает совпадение градиентов. Например, при e=1 и пороге 2 Huber равна 0,5, а Smooth L1 — 0,25. Сверяйте математическое определение выбранной функции, а не только её название. Это особенно существенно при сравнении различных библиотек и переносе гиперпараметров. При сравнении градиентов сохраняйте неизменными размер батча, веса образцов и соглашение об усреднении.",
+            "en": "**Per-transition error.** DQN compares prediction q of the executed action with detached target y. Define residual e=q−y. Its sign indicates the direction of error; its magnitude shows the discrepancy. With q=7 and y=3, e=4, so prediction should decrease. With q=2 and y=5, e=−3, so it should increase. Defining e=y−q yields the same symmetric loss values, but differentiation with respect to q must respect the opposite sign.\n\n**Squared error.** Define L(e)=e²/2 for convenience because dL/dq=e. Some libraries use e² instead, with derivative 2e. The minimizer is identical, but the gradient scale differs. At e=0.5, half-squared loss is 0.125 and derivative 0.5. At e=10, loss is 50 and derivative 10. Large residuals dominate the total loss disproportionately. This can be appropriate for meaningful large errors, but in RL rare stochastic targets may produce unstable updates if their influence is excessive.\n\n**Huber at δ=1.** The Huber function is e²/2 for |e|≤δ and δ(|e|−δ/2) otherwise. At e=0.5 and δ=1, loss is 0.125, derivative 0.5. At e=10, loss is 9.5, derivative 1. At e=−3, loss is 2.5, derivative −1. Both branches agree at e=1, returning loss 0.5 and derivative 1. It is continuous with a continuous first derivative. Larger δ includes a wider quadratic region. Its meaning depends on reward and Q scales; a universal threshold of one does not guarantee identical behavior across tasks.\n\n**Batch reduction.** Predictions [3,5,2] and targets [2,8,2] yield residuals [1,−3,0]. At δ=1, Huber losses are [0.5,2.5,0], summing to 3 with mean 1. Replacing mean with sum triples gradients in this simple batch. Batch size then directly affects update magnitude. Weighted samples, such as in prioritized replay, need an explicit reduction convention: dividing by batch size and weight sum may differ. Record which convention is used when comparing experiments. Huber limits residual influence but is not identical to clipping the full network gradient, whose size also depends on the parameter Jacobian.\n\n**Loss and actual performance.** Mean TD loss is not the same quantity as environment return. Changes in target network, replay distribution, or reward scale alter targets and loss even with unchanged behavior quality. A small error on repeatedly used transitions may indicate fitting those examples rather than improved decisions elsewhere. Log loss as a training diagnostic alongside fixed-policy return and data coverage.\n\n**Gradient checking.** Manually compute loss and derivatives for a short vector of residuals. Compare nearby predictions q±h and approximate the derivative by (L(q+h)−L(q−h))/(2h) for small h. This helps verify signs and reduction factors. Target gradients should not be part of online learning. When error is zero, its derivative should also be zero. Test errors on both sides of the Huber threshold rather than only a single easy value.\n\n**Library conventions.** Smooth L1 resembles Huber but, at threshold β, equals e²/(2β) inside and |e|−β/2 outside. At β=1 it agrees with Huber at δ=1. At other thresholds a scale factor differs. With e=1 and threshold two, Huber returns 0.5 while Smooth L1 returns 0.25. Verify the actual mathematical definition before transferring hyperparameters between libraries. Keep batch size, sample weights, and reduction convention fixed when comparing gradients."
           }
         }
       ],
@@ -921,7 +979,7 @@
     },
     {
       "id": "rl-dqn-double",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Double DQN",
         "ru": "Double DQN"
@@ -1029,6 +1087,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: For online [2,9,3], target [8,1,4], reward 0,gamma=.9 compute normal DQN and Double DQN backup; repeat with identical vectors and check equality. Explain why the choice must use the online vector. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: При online [2,9,3], target [8,1,4], reward 0,gamma=.9 посчитайте DQN/Double DQN; повторите при одинаковых векторах и проверьте совпадение. Объясните выбор online. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-dqn-double-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Смещение максимума и раздельные операции выбора и оценки",
+            "en": "Maximization bias and separate selection and evaluation"
+          },
+          "text": {
+            "ru": "**Почему шум меняет максимум.** Приближённые Q могут иметь положительные или отрицательные ошибки. Если вычислять максимум таких оценок, чаще будет выбран элемент с благоприятной ошибкой. Не требуется, чтобы каждая отдельная оценка была систематически завышена. Рассмотрим три действия с истинной ценностью 4. В одном случае прогнозы [5,3,4] дают максимум 5, хотя среднее по действиям равно 4. В другом наборе [3,5,4] максимум снова 5. Даже чередование знаков по координатам не устраняет эффект максимума. Это связано с процедурой выбора, а не с конкретной архитектурой сети.\n\n**Развёрнутый пример вычисления Double DQN.** Пусть для одного следующего состояния online Q=[2,7,4], target Q=[5,3,6]. Обычный DQN использует max target=6. При r=1, γ=0,8 цель равна 5,8. Double DQN сначала находит online argmax: индекс 1 при нумерации с нуля. Затем берёт значение target в том же индексе, равное 3. Новая цель 1+0,8·3=3,4. Если у текущего выполненного действия Q=4, остаток target−Q равен +1,8 для обычного DQN и −0,6 для Double DQN. В данном примере направление обновления различно. Это не доказывает, что меньшее значение обязательно ближе к истинному: истинная ценность пока неизвестна. Double DQN уменьшает связь между максимизацией шумной оценки и оцениванием выбранного действия тем же источником.\n\n**Обработка батча и допустимых действий.** Для следующего состояния в каждой строке батча отдельно получить online argmax по оси действий. Например, если online матрица [[4,2],[1,6]], индексы [0,1]. Target матрица [[3,9],[5,2]] даёт future значения [3,2] при gather. Если вместо этих индексов взять глобальный argmax всей матрицы, получим только один индекс для разных состояний. Если максимизировать target построчно, получим [9,5], что реализует обычный DQN. При недоступных действиях используйте согласованную маску в выборе online argmax, чтобы не выбрать действие, невозможное в следующем состоянии. Терминальный флаг по-прежнему обнуляет вклад будущего.\n\n**Связь двух сетей и предел эффекта.** В практическом Double DQN online и target обычно связаны копированием, а не являются полностью независимыми. При частой синхронизации оценки могут стать почти одинаковыми, и эффект разделения ослабевает. Если online и target argmax совпадают, формулы дают одинаковый результат для данной строки. Если не совпадают, Double DQN может дать меньшую цель относительно обычного DQN. Лишь по уменьшению цели нельзя сделать вывод о точности всей политики. Сравнивайте показатели на одинаковом числе взаимодействий, с одинаковыми начальным распределением и правилами оценки.\n\n**Проверка.** В тесте намеренно выберите два разных порядка оценок online и target. Запишите индексы выбора и извлечённые числа; на втором примере установите совпадающие максимумы. Наконец, добавьте истинный terminal с любыми будущими значениями и убедитесь, что целевая награда не зависит от них. Такие маленькие примеры отделяют проблему вычисления цели от проблем оптимизации и данных.\n\nВ многодействийной среде число допустимых альтернатив может различаться в зависимости от состояния. Поэтому сравнение абсолютного смещения для разных состояний требует учитывать состав кандидатов и степень неопределённости их оценок. Две сети используют одинаковые идентификаторы действий: перестановка координат только в target превращает выбор и оценку в несовместимые операции.",
+            "en": "**Why noise affects maxima.** Approximate Q values can have positive and negative errors. Maximizing them favors elements with positive noise. Individual estimates need not be systematically high. Suppose three actions all have true value 4. Predictions [5,3,4] average to 4 but have maximum 5. A rearranged prediction [3,5,4] still has maximum 5. Alternating signs across coordinates does not eliminate this effect; it follows from selection rather than a specific neural architecture.\n\n**Worked Double DQN target.** For one next state, online Q=[2,7,4] and target Q=[5,3,6]. Ordinary DQN takes target maximum 6, yielding 1+0.8·6=5.8 for reward 1 and γ=0.8. Double DQN selects online argmax index one, using zero-based indexing, then gathers target value at that index, 3. Its target is 1+0.8·3=3.4. If the current executed action predicts Q=4, target-minus-prediction residual is +1.8 for DQN and −0.6 for Double DQN. Update directions differ here. This does not prove that the smaller estimate is necessarily closer to ground truth, which remains unknown. The method reduces the coupling between maximizing a noisy estimate and evaluating the selected action with that same estimate.\n\n**Batches and action eligibility.** Compute online argmax along the action dimension separately in every next-state row. For online matrix [[4,2],[1,6]], indices are [0,1]. With target matrix [[3,9],[5,2]], gathered successor values are [3,2]. A global argmax would produce one index across distinct states. Row-wise target maxima instead produce [9,5], implementing ordinary DQN. If actions are unavailable, apply the appropriate action mask when selecting online argmax so it cannot pick an invalid action. True termination still eliminates future value.\n\n**Network dependence and limitations.** Online and target networks are generally related by copying rather than fully independent estimation. Frequent synchronization may make them highly similar and reduce the benefit of separate selection and evaluation. When both argmax choices agree, both target formulas agree for that row. When they disagree, Double DQN may yield a lower target than ordinary DQN. A lower target alone does not establish better policy accuracy. Compare performance using matched interaction budgets, starting distributions, and evaluation procedures.\n\n**Tests.** Construct a toy example with different online and target orderings. Record choice indices and gathered values. Then use matching maxima, followed by a terminal transition with arbitrary successor predictions. Terminal target must not depend on them. Such small tests separate target-computation mistakes from optimizer and data problems.\n\nAction ordering must be aligned between networks. Permuting only target coordinates makes a selected index refer to the wrong action."
           }
         }
       ],
@@ -1144,7 +1214,7 @@
     },
     {
       "id": "rl-dqn-evaluation",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Training and evaluation protocol",
         "ru": "Протокол обучения и оценки"
@@ -1271,6 +1341,18 @@
           "language": "python",
           "runtime": "local",
           "code": "import numpy as np\nfrom collections import deque\ndef step(s,a):\n    ns=int(np.clip(s+(1 if a else -1),0,4))\n    return ns,1.0 if ns==4 else -.05,ns==4\ndef forward(s,p):\n    h=np.maximum(0,np.eye(5)[s]@p[0]+p[1])\n    return h@p[2]+p[3],h\ndef train(seed):\n    rng=np.random.default_rng(seed)\n    p=[rng.normal(0,.2,(5,16)),np.zeros(16),rng.normal(0,.2,(16,2)),np.zeros(2)]\n    target=[a.copy() for a in p]; replay=deque(maxlen=1000)\n    outcomes=[]; updates=0\n    for ep in range(160):\n        s=2; found=False\n        for t in range(20):\n            q,_=forward(s,p)\n            a=int(rng.integers(2)) if rng.random()<max(.05,1-ep/100) else int(q.argmax())\n            ns,r,done=step(s,a);replay.append((s,a,r,ns,done))\n            if len(replay)>=32:\n                batch=[replay[i] for i in rng.choice(len(replay),32,replace=False)]\n                S,A,R,N,D=map(np.array,zip(*batch))\n                Q,H=forward(S,p);Qn,_=forward(N,target)\n                y=R+.95*(~D)*Qn.max(axis=1)\n                d=np.zeros_like(Q);d[np.arange(len(A)),A]=np.clip(Q[np.arange(len(A)),A]-y,-1,1)/len(A)\n                dH=(d@p[2].T)*(H>0)\n                grads=[np.eye(5)[S].T@dH,dH.sum(0),H.T@d,d.sum(0)]\n                for param,g in zip(p,grads):param-=.06*g\n                updates+=1\n                if updates%40==0: target=[a.copy() for a in p]\n            s=ns\n            if done:found=True;break\n        outcomes.append(found)\n    return p,sum(outcomes[-30:])/30\ndef evaluate(p=None):\n    rng=np.random.default_rng(99); successes=0\n    for _ in range(50):\n        s=2\n        for t in range(20):\n            a=int(rng.integers(2)) if p is None else int(forward(s,p)[0].argmax())\n            s,r,done=step(s,a)\n            if done:successes+=1;break\n    return successes/50\nprint(\"random success\",evaluate())\nfor seed in [1,2,3]:\n    p,learning=train(seed)\n    print(seed,\"last 30 training success\",round(learning,3),\"greedy success\",evaluate(p))\n    assert all(np.isfinite(a).all() for a in p)"
+        },
+        {
+          "id": "rl-dqn-evaluation-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Честное сравнение экспериментов, статистика и воспроизводимость",
+            "en": "Fair experimental comparison, statistics and reproducibility"
+          },
+          "text": {
+            "ru": "**Разделите тренировку и измерение.** Во время обучения агент выбирает действия, обновляет replay, оптимизирует параметры и может менять ε. Наблюдаемые возвраты в таком процессе принадлежат последовательно изменяющимся политикам. Они полезны для диагностики хода обучения, но не дают чистой оценки фиксированного checkpoint. Для оценивания сохраните параметры, состояние необходимых преобразований входа и правила выбора действия. Запускайте новые эпизоды с заранее определённым распределением начальных условий. Не изменяйте веса, буфер или другие обучаемые параметры на evaluation данных.\n\n**Выбор метрики.** Средний возврат вычисляют как сумму эпизодических возвратов, делённую на число эпизодов. Успех — отдельный бинарный критерий, например достижение цели в установленном числе шагов. В игрушечной среде три эпизода дали возвраты 5, 3 и −2 с успехами 1,1,0. Средний возврат равен (5+3−2)/3=2, доля успеха 2/3. Другой агент может получить возвраты 2,2,2 и три успеха, если правила награды позволяют; то же среднее не говорит о равном качестве по целевому критерию. Поэтому перед экспериментом определяют основную метрику и дополнительные показатели, такие как доля усечённых эпизодов, число шагов и разброс. Не меняйте основную метрику после просмотра результатов только потому, что другая показывает более выгодный результат.\n\n**Разброс и оценки по seed.** Пусть три независимых повторения обучения дали средние оценочные возвраты 12, 8 и 10. Общее среднее равно 10. Выборочная дисперсия между повторениями рассчитывается как ((12−10)²+(8−10)²+(10−10)²)/(3−1)=4; выборочное стандартное отклонение равно 2. Указывать только лучший запуск 12 некорректно. При небольшом числе запусков доверительный интервал будет широким, а большое число оценочных эпизодов внутри одного обучающего seed не заменяет независимые повторения обучения. Различайте вариативность поведения одного checkpoint и вариативность между обученными моделями. Для честного парного сравнения можно использовать одинаковые оценочные сценарии для всех методов при условии, что они не используются для выбора гиперпараметров.\n\n**Сопоставимость бюджетов.** Сеть с большим числом градиентных шагов может улучшать результат при том же числе собранных переходов, но требовать больше вычислений. Например, два агента получили по 10000 взаимодействий, первый выполнял одно обновление на каждое, второй — четыре. Их объём среды одинаков, число оптимизаций составляет 10000 и 40000. В отчёте полезно показывать обе величины, а также суммарное время и аппаратные условия, если сравнивается производительность. Иначе улучшение, вызванное дополнительными вычислениями, легко выдать за лучшую эффективность алгоритма.\n\n**Выбор checkpoint и контроль утечки.** При выборе лучшего checkpoint на validation seed сохраните отдельный набор тестовых эпизодов для финальной оценки. Если многократно смотреть результаты на одном тестовом наборе и изменять настройки, этот набор фактически становится частью валидации. Даже при локальной учебной среде такая утечка искажает итог. Записывайте версию кода, параметры среды, семена генераторов, частоту синхронизации target, размер replay и критерий остановки. В результате запуск можно повторить, а расхождение объяснить изменением конкретной переменной, а не догадками.\n\n**Проверка отчёта.** Покажите кривые возврата по числу переходов, отдельные значения финальных запусков и правила исключения неполных прогонов. Не удаляйте неудачный seed только потому, что он ухудшает среднюю метрику. Причина исключения должна быть заранее определена или прозрачно описана, например подтверждённая поломка среды.\n\nПомимо среднего по seed полезно задать критерий эффективности по взаимодействиям. Например, измерять число переходов до первого прохождения установленного порога на validation оценке; если порог не достигнут в рамках бюджета, не подставлять произвольное большое число как фактическое время достижения. Отдельно указать долю запусков, достигших порога, и распределение времени среди успешных. Это сохраняет информацию о незавершённых экспериментах и позволяет отличить быстрый редкий успех от устойчивого достижения цели.",
+            "en": "**Separate training from measurement.** While training, the agent acts, updates replay, optimizes parameters and may change ε. Returns gathered during this process come from changing policies. They are useful diagnostics but do not provide a clean evaluation of one fixed checkpoint. Retain its parameters, feature transformations, and action-selection rules. Run new episodes under a prespecified starting distribution. Do not change model weights, replay, or other fitted quantities using evaluation episodes.\n\n**Metric selection.** Average return is the sum of episode returns divided by episode count. Success is a separate indicator, such as reaching a goal before a specified step limit. Three fictional episodes have returns 5, 3, −2 and successes 1,1,0. Average return is 2 and success rate 2/3. Another agent may have returns 2,2,2 and three successes under suitable rewards; their means agree but goal success differs. Prespecify the primary metric and additional indicators, such as truncation rate, step count and variability. Do not change the primary criterion after seeing which metric makes a method look better.\n\n**Variability and seeds.** Three independent training runs yield evaluation means 12, 8 and 10. Their overall mean is 10. Sample variance across runs is ((12−10)²+(8−10)²+(10−10)²)/(3−1)=4; sample standard deviation is 2. Reporting only the best run's 12 is misleading. With few runs, uncertainty is substantial. Many evaluation episodes from one trained seed do not replace independent learning repetitions. Distinguish variability of one checkpoint's behavior from variability across trained models. Matched evaluation scenarios can support paired comparisons if they are not used to tune final parameters.\n\n**Budget comparisons.** More gradient steps may improve a model for the same number of interactions while costing extra computation. Two agents each gather ten thousand transitions; one performs one update per transition and the other performs four. Environment interaction counts match, but optimizer step counts are ten and forty thousand. Report both, along with runtime and hardware context when comparing computational efficiency. Otherwise an improvement from extra computation may be falsely attributed to algorithmic sample efficiency.\n\n**Checkpoint selection and leakage.** Choose checkpoints using validation scenarios, then retain separate test episodes for final evaluation. Repeatedly looking at test results while adjusting configuration effectively turns test data into validation data. Even a local teaching environment is affected. Record code revision, environment parameters, random seeds, target synchronization schedule, replay size and stopping criteria. This facilitates replication and lets differences be explained by explicit variables.\n\n**Reporting.** Show learning curves against transitions, individual final-run results, and predetermined rules for incomplete runs. Do not remove an unfavorable seed solely because it lowers the average. The reason for exclusion must be established in advance or transparently documented, such as a confirmed environment malfunction. A final score without its protocol is insufficient evidence for meaningful comparison.\n\nSample efficiency may also be measured by interactions needed to reach a prespecified validation threshold. Runs not reaching it within budget should be reported as such rather than assigned an invented time-to-success. Show the fraction reaching the threshold and times among successful runs, distinguishing rare fast successes from reliable performance."
+          }
         }
       ],
       "exercise": {
@@ -1382,6 +1464,163 @@
           }
         ]
       }
+    },
+    {
+      "id": "rl-dqn-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: батч DQN и Double DQN",
+        "en": "Practicum: DQN and Double DQN batch"
+      },
+      "summary": {
+        "ru": "Соберите целевые значения и оцените loss при различающихся сетях.",
+        "en": "Construct targets and loss for differing networks."
+      },
+      "prerequisites": [
+        "rl-dqn-evaluation"
+      ],
+      "blocks": [
+        {
+          "id": "rl-dqn-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "План практической работы",
+            "en": "Practicum workflow"
+          },
+          "text": {
+            "ru": "В этом практикуме нейросеть заменена готовыми таблицами выходов, чтобы проверить вычисления независимо от процесса обучения. Каждая строка соответствует одному переходу. Для будущего состояния есть online Q и target Q, для текущего состояния — предсказанные значения действий. Награды и terminal признаки относятся к строкам, а индексы действий отсчитываются с нуля. Перечитайте rl-dqn-target, rl-dqn-double и rl-dqn-loss. Обычный DQN использует максимальное значение target для следующего состояния; Double DQN берёт индекс максимума online и значение target по этому индексу. Истинный terminal обнуляет будущий вклад независимо от размеров Q.\n\nСначала вручную рассчитайте два примера, где порядки действий в online и target отличаются. Запишите число, выбранный индекс и целевое значение обоих алгоритмов. Отдельно проверьте terminal с пустыми списками будущих значений. Не заменяйте завершение эпизода внешним лимитом сбора: для продолжающейся учебной среды при усечении следующий наблюдаемый state остаётся валидным. Затем соберите Huber loss по текущим выполненным действиям. Суммировать ошибки всех выходных координат нельзя: наблюдаемый переход даёт цель для выполненного действия. Сравните вычисление на одном элементе и на двух, чтобы проверять reduction mean.\n\nВ локальном блокноте дополните тесты тремя строками с разными индексами и отрицательными Q. Получите таблицу DQN target, Double target, gather и loss. Если время позволяет, подключите эти функции к игрушечной линии, сравнив baseline табличного агента и маленькую сеть на одинаковом числе переходов для трёх seed. Сохраните конфигурацию, число обновлений, средний return и неудачные эпизоды; отдельно объясните, почему меньший training loss не гарантирует лучшего поведения. Используйте готовые списки чисел для базовых проверок.",
+            "en": "This practicum uses supplied network-output tables, allowing numerical checks independently of training. Each row describes one transition. Online and target Q concern the successor state; current predictions describe action values before transition. Rewards and terminal flags align with rows, and action indices are zero-based. Review rl-dqn-target, rl-dqn-double and rl-dqn-loss. Ordinary DQN maximizes target network values, whereas Double DQN selects the online maximizer and evaluates that index using target values. True termination removes future contributions regardless of Q magnitudes.\n\nFirst compute two cases where online and target action order differs. Record the maximizing index and both targets. Include a terminal row with empty successor vectors. External collection limits differ from termination: in a continuing educational environment, the final actual successor stays valid after truncation. Next compute Huber loss using current executed-action values. Comparing every output coordinate would be incorrect because its transition supplies a target only for the performed action. Check one- and two-example batches to validate mean reduction.\n\nIn a local notebook add three rows with different action indices and negative Q predictions. Produce a table of DQN target, Double target, gathered prediction and loss. If extending the exercise, connect these computations to the toy line, comparing the tabular baseline and a small network over matched interaction budgets and three seeds. Save configuration, updates, mean returns and failed episodes. Explain why smaller training loss alone does not establish better behavior. Supplied numeric arrays suffice for fundamental verification."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "rl-dqn-practicum-exercise",
+        "title": {
+          "ru": "Целевая арифметика",
+          "en": "Target arithmetic"
+        },
+        "description": {
+          "ru": "targets(r,online,target,terminal,gamma) возвращает (DQN,Double DQN) для одного перехода, до 4 знаков. При равенстве online берётся первый индекс.",
+          "en": "targets(r,online,target,terminal,gamma) returns (DQN,Double DQN) for one transition to 4 decimals. Online ties use first index."
+        },
+        "starter": "def targets(r,online,target,terminal,gamma):\n    pass\n",
+        "solution": "def targets(r,online,target,terminal,gamma):\n    if terminal:return r,r\n    i=max(range(len(online)),key=online.__getitem__)\n    return round(r+gamma*max(target),4),round(r+gamma*target[i],4)\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "targets(1,[2,5],[6,3],False,.5)==(4,2.5)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "targets(4,[],[],True,.9)==(4,4)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "targets(-1,[2,2],[1,4],False,.5)==(1,-.5)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "targets(0,[-2,-1],[-4,-3],False,.5)==(-1.5,-1.5)"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "rl-dqn-practicum-transfer",
+        "title": {
+          "ru": "Gather и Huber",
+          "en": "Gather and Huber"
+        },
+        "description": {
+          "ru": "batch_loss(q,actions,targets,delta) возвращает средний Huber loss по выбранным координатам, до 4 знаков. delta>0; остаток prediction−target.",
+          "en": "batch_loss(q,actions,targets,delta) returns mean Huber loss of selected coordinates to 4 decimals. delta>0; residual prediction−target."
+        },
+        "starter": "def batch_loss(q,actions,targets,delta):\n    pass\n",
+        "solution": "def batch_loss(q,actions,targets,delta):\n    vals=[]\n    for row,a,y in zip(q,actions,targets):\n        e=abs(row[a]-y)\n        vals.append(.5*e*e if e<=delta else delta*(e-.5*delta))\n    return round(sum(vals)/len(vals),4)\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "batch_loss([[2,8],[5,1]],[0,1],[1,4],1)==1.5"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "batch_loss([[2]],[0],[2],1)==0"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "batch_loss([[0]],[0],[3],2)==4"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "batch_loss([[3,1]],[1],[1.5],1)==.125"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Какая сеть выбирает индекс Double DQN?",
+          "en": "Which network selects the Double DQN action index?"
+        },
+        "choices": [
+          {
+            "ru": "Online",
+            "en": "Online"
+          },
+          {
+            "ru": "Target",
+            "en": "Target"
+          },
+          {
+            "ru": "Обе одновременно",
+            "en": "Both simultaneously"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Target оценивает индекс online.",
+          "en": "Target evaluates the online index."
+        }
+      }
     }
   ],
   "project": {
@@ -1396,24 +1635,36 @@
     },
     "steps": [
       {
-        "en": "Enumerate exact transitions and test terminal masking.",
-        "ru": "Переберите точные переходы и проверьте терминальную маску."
+        "ru": "Постройте линию и эталон V для 0…3: [0,729;0,81;0,9;1] при γ=0,9; V(4)=0. Проверьте переходы на границе, terminal и truncation.",
+        "en": "Build line and reference V for 0…3: [0.729,0.81,0.9,1] at γ=0.9; V(4)=0. Test boundary transitions, termination and truncation."
       },
       {
-        "en": "Train with replay, target network and epsilon-greedy exploration.",
-        "ru": "Обучите с replay, target-сетью и epsilon-greedy."
+        "ru": "Реализуйте one-hot, MLP 5→32→2, replay capacity 2000, batch 32, warmup 100 взаимодействий. Храните фактический successor и два флага, проверяйте FIFO и копирование.",
+        "en": "Implement one-hot features, MLP 5→32→2, replay capacity 2000, batch 32, warmup 100 interactions. Store actual successor and both flags; test FIFO and copying."
       },
       {
-        "en": "Report learned Q values, returns and differences across seeds.",
-        "ru": "Представьте выученные Q, возвраты и различия между seed."
+        "ru": "Напишите численные тесты gather, target terminal и continuing, Huber loss и absence of target gradients; сначала переобучите фиксированный minibatch и проверьте уменьшение ошибки, не считая это итоговым качеством.",
+        "en": "Write numerical tests for gather, terminal/continuing targets, Huber loss and absence of target gradients; first overfit a fixed minibatch and check error reduction without interpreting it as final policy quality."
       },
       {
-        "en": "Use five one-hot state inputs, two actions, terminal 4 with reward 1. Write tests for replay capacity, gather shapes, and terminal target; verify that target parameters have no gradient. First overfit a minibatch of known transitions.",
-        "ru": "Используйте 5 one-hot входов, 2 действия, terminal 4 с наградой 1. Напишите тесты ёмкости replay, gather форм и terminal target; проверьте отсутствие градиента target. Сначала переобучите мини-батч известных переходов."
+        "ru": "Обучите DQN локально (CPU или Colab) с Adam lr=0,001, ε от 1 до 0,1 в первых 5000 переходов, hard target каждые 200 optimizer шагов; один update на переход после warmup.",
+        "en": "Train DQN locally (CPU or Colab), Adam lr=0.001, ε decay from 1 to 0.1 over first 5000 transitions, hard target every 200 optimizer steps; one update per transition after warmup."
       },
       {
-        "en": "Collect trajectories with epsilon-greedy actions, cap episodes at 30 steps, train under equal interaction budgets across seeds. Compare greedy actions to exact line values [.729,.81,.9,1], and report average return, success rate and interaction count.",
-        "ru": "Собирайте траектории epsilon-greedy, лимит 30 шагов, одинаковый бюджет взаимодействий по seed. Сравните greedy с точными ценностями линии [.729,.81,.9,1], сообщите средний возврат, долю успеха и число взаимодействий."
+        "ru": "Замените только вычисление next target для Double DQN, оставьте другие настройки. Дополнительно обучите табличный Q-learning при том же бюджете и расписании ε; random baseline не обучается.",
+        "en": "Change only successor target computation for Double DQN; keep other settings. Also train tabular Q-learning with the same budget and ε schedule; random baseline needs no training."
+      },
+      {
+        "ru": "Запишите для каждого seed средний возврат, loss, число переходов и optimizer шагов; на отложенной валидации выберите checkpoint, тестовые старты не используйте для настройки.",
+        "en": "Log returns, loss, interactions and optimizer steps per seed; select checkpoint on separate validation, do not tune on test starts."
+      },
+      {
+        "ru": "Проведите frozen greedy evaluation каждого checkpoint и oracle/random при старте 2 и новых 0,1,3; вычислите MAE Q по нетерминальным состояниям, success и cap. Отчитайте проигрыш, если DQN не лучше таблицы.",
+        "en": "Perform frozen greedy evaluation of each checkpoint and oracle/random at start 2 and held-out 0,1,3; calculate nonterminal Q MAE, success and cap. Report if DQN does not beat the table."
+      },
+      {
+        "ru": "Сохраните параметры, код запуска, CSV и рисунки; выполните встроенный dqn_loss как независимый контроль формулы. Объясните изменения целей при синхронизации и различие качества политики с train loss.",
+        "en": "Save configuration, run code, CSV and plots; complete embedded dqn_loss as independent formula checkpoint. Explain target changes at sync and distinction between policy quality and training loss."
       }
     ],
     "exercise": {
@@ -1462,20 +1713,23 @@
     },
     "brief": {
       "data": {
-        "ru": "Используйте линию из 5 состояний, старт 2, цель 4, действия влево/вправо и лимит 20 шагов. Сравните случайную, табличную и DQN политики при seed 1,2,3.",
-        "en": "Use a five-state line, start 2, goal 4, left/right, max 20 steps; compare random, tabular and DQN at seeds 1,2,3."
+        "ru": "Детерминированная линия 0…4, старт 2, цель 4, left/right, границы остаются на месте; награда 1 при входе в цель, иначе 0; γ=0,9, внешний cap=30. One-hot 5 входов, 2 выхода; seed 1,2,3 и одинаковый бюджет 10000 переходов. Удерживаемые старты 0,1,3.",
+        "en": "Deterministic line 0…4, start 2, goal 4, left/right, clipped boundaries; reward 1 at goal entry otherwise 0; γ=0.9, external cap=30. Five one-hot inputs, two outputs; seeds 1,2,3 and matched budget 10000 transitions. Held-out starts 0,1,3."
       },
       "deliverables": {
-        "ru": "Replay buffer, online/target networks, цикл обучения с Huber loss, синхронизация target, графики возврата и success rate, тест жадной политики.",
-        "en": "Replay buffer, online/target networks, Huber training loop, target sync, return/success plots and greedy policy test."
+        "ru": "Симулятор, таблица oracle, replay, online/target MLP, тесты target/gather, сравнение DQN/Double DQN/табличного Q-learning и random; CSV обучения, графики, checkpoints и отчёт frozen evaluation.",
+        "en": "Simulator, oracle table, replay, online/target MLP, target/gather tests, DQN/Double DQN/tabular Q-learning and random comparisons; train CSV, plots, checkpoints and frozen evaluation report."
       },
       "criteria": {
-        "ru": "Target detached, done не bootstrap, реальные переходы сохраняются в replay. Оцените каждый seed, сравните с оптимальной таблицей, не скрывайте неудачные эпизоды.",
-        "en": "Detached targets, no terminal bootstrap, real replay transitions; evaluate every seed against optimal table; include failures."
+        "ru": "Разные terminal/truncation, replay хранит копии, target detached, gather формы совпадают; Double DQN выбирает online и оценивает target. Равные бюджеты, eval без обучения и exploration, ≥100 эпизодов на старт и seed; все seed и неудачи показаны.",
+        "en": "Separate terminal/truncation, replay copies transitions, detached targets, aligned gather shapes; Double DQN selects online and evaluates target. Matched budgets, evaluation without training or exploration, ≥100 episodes per start and seed; report every seed and failure."
       },
       "lessons": [
-        "rl-dqn-evaluation",
-        "rl-dqn-double"
+        "rl-dqn-function",
+        "rl-dqn-replay",
+        "rl-dqn-target",
+        "rl-dqn-double",
+        "rl-dqn-evaluation"
       ]
     }
   }

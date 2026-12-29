@@ -1,0 +1,300 @@
+{
+  "id": "ai-researcher-paired-interval",
+  "role": "ai-researcher",
+  "level": "advanced",
+  "title": {
+    "ru": "Неопределённость эффекта",
+    "en": "Uncertainty of paired effect"
+  },
+  "brief": {
+    "ru": "Оцените среднюю парную разницу качества, стандартную ошибку и приближённый доверительный интервал. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Estimate average paired quality difference, standard error and approximate confidence interval. Round fractional answers to four decimal places."
+  },
+  "minutes": 100,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Оцените среднюю парную разницу качества, стандартную ошибку и приближённый доверительный интервал.\nEstimate average paired quality difference, standard error and approximate confidence interval.",
+      "localized": {
+        "ru": "Оцените среднюю парную разницу качества, стандартную ошибку и приближённый доверительный интервал. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Estimate average paired quality difference, standard error and approximate confidence interval. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: delta",
+        "en": "Input: delta"
+      },
+      "content": "delta = [0.04, -0.01, 0.03, 0.04, 0.01, 0.02]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          0.04,
+          -0.01,
+          0.03,
+          0.04,
+          0.01,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Приближённый 95% интервал нормального приближения: среднее ±1,96·SE. Это учебный расчёт, не строгий вывод для n=6. SD выборочное, n−1.\nApproximate 95% normal interval: mean ± 1.96·SE. This is an exercise, not a rigorous inference for n=6. Sample SD uses n−1.",
+      "localized": {
+        "ru": "Приближённый 95% интервал нормального приближения: среднее ±1,96·SE. Это учебный расчёт, не строгий вывод для n=6. SD выборочное, n−1.",
+        "en": "Approximate 95% normal interval: mean ± 1.96·SE. This is an exercise, not a rigorous inference for n=6. Sample SD uses n−1."
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nn: Number of paired differences?\nmean_effect: Mean effect?\nsample_std: Sample SD?\nstd_error: SE?\nlow: Approximate lower bound?\nhigh: Approximate upper bound?\nwins: Positive differences?\ndecision: Does approximate interval include 0? INCLUDE/EXCLUDE",
+      "localized": {
+        "ru": "Переменные результата:\nn: Размер выборки разниц?\nmean_effect: Средний эффект?\nsample_std: Выборочное std?\nstd_error: SE?\nlow: Нижняя приближённая граница?\nhigh: Верхняя приближённая граница?\nwins: Число положительных разниц?\ndecision: Включает ли приближённый интервал 0? INCLUDE/EXCLUDE",
+        "en": "Result variables:\nn: Number of paired differences?\nmean_effect: Mean effect?\nsample_std: Sample SD?\nstd_error: SE?\nlow: Approximate lower bound?\nhigh: Approximate upper bound?\nwins: Positive differences?\ndecision: Does approximate interval include 0? INCLUDE/EXCLUDE"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "n",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размер выборки разниц?",
+            "en": "Number of paired differences?"
+          },
+          "expected": "6",
+          "feedback": {
+            "ru": "Проверьте вычисление n: len(delta). Для этих данных результат 6.",
+            "en": "Review n: len(delta). On these data the result is 6."
+          }
+        },
+        {
+          "id": "mean-effect",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средний эффект?",
+            "en": "Mean effect?"
+          },
+          "expected": "0.0217",
+          "feedback": {
+            "ru": "Проверьте вычисление mean_effect: round(mu,4). Для этих данных результат 0.0217.",
+            "en": "Review mean_effect: round(mu,4). On these data the result is 0.0217."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "sample-std",
+          "kind": "number",
+          "prompt": {
+            "ru": "Выборочное std?",
+            "en": "Sample SD?"
+          },
+          "expected": "0.0194",
+          "feedback": {
+            "ru": "Проверьте вычисление sample_std: round(sd,4). Для этих данных результат 0.0194.",
+            "en": "Review sample_std: round(sd,4). On these data the result is 0.0194."
+          }
+        },
+        {
+          "id": "std-error",
+          "kind": "number",
+          "prompt": {
+            "ru": "SE?",
+            "en": "SE?"
+          },
+          "expected": "0.0079",
+          "feedback": {
+            "ru": "Проверьте вычисление std_error: round(se,4). Для этих данных результат 0.0079.",
+            "en": "Review std_error: round(se,4). On these data the result is 0.0079."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "low",
+          "kind": "number",
+          "prompt": {
+            "ru": "Нижняя приближённая граница?",
+            "en": "Approximate lower bound?"
+          },
+          "expected": "0.0061",
+          "feedback": {
+            "ru": "Проверьте вычисление low: round(lo,4). Для этих данных результат 0.0061.",
+            "en": "Review low: round(lo,4). On these data the result is 0.0061."
+          }
+        },
+        {
+          "id": "high",
+          "kind": "number",
+          "prompt": {
+            "ru": "Верхняя приближённая граница?",
+            "en": "Approximate upper bound?"
+          },
+          "expected": "0.0372",
+          "feedback": {
+            "ru": "Проверьте вычисление high: round(hi,4). Для этих данных результат 0.0372.",
+            "en": "Review high: round(hi,4). On these data the result is 0.0372."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "wins",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число положительных разниц?",
+            "en": "Positive differences?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление wins: sum(x>0 for x in delta). Для этих данных результат 5.",
+            "en": "Review wins: sum(x>0 for x in delta). On these data the result is 5."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Включает ли приближённый интервал 0? INCLUDE/EXCLUDE",
+            "en": "Does approximate interval include 0? INCLUDE/EXCLUDE"
+          },
+          "expected": "EXCLUDE",
+          "feedback": {
+            "ru": "Проверьте вычисление decision: \"INCLUDE\" if lo<=0<=hi else \"EXCLUDE\". Для этих данных результат EXCLUDE.",
+            "en": "Review decision: \"INCLUDE\" if lo<=0<=hi else \"EXCLUDE\". On these data the result is EXCLUDE."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Запишите дисперсию и стандартную ошибку, интервал и ограничения малого объёма. Предложите подход к более строгой оценке и дополнительным независимым повторениям.",
+    "en": "Report dispersion, standard error and interval with small-sample limits. Propose more rigorous estimation and independent replicates."
+  },
+  "exercise": {
+    "id": "ai-researcher-paired-interval-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: n, mean_effect, sample_std, std_error, low, high, wins, decision. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: n, mean_effect, sample_std, std_error, low, high, wins, decision. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "delta = [0.04, -0.01, 0.03, 0.04, 0.01, 0.02]\n\n# TODO: implement the requested computations.\nn = None  # Number of paired differences?\nmean_effect = None  # Mean effect?\nsample_std = None  # Sample SD?\nstd_error = None  # SE?\nlow = None  # Approximate lower bound?\nhigh = None  # Approximate upper bound?\nwins = None  # Positive differences?\ndecision = None  # Does approximate interval include 0? INCLUDE/EXCLUDE\n",
+    "solution": "delta = [0.04, -0.01, 0.03, 0.04, 0.01, 0.02]\nimport math,statistics as st\nmu=st.mean(delta);sd=st.stdev(delta);se=sd/math.sqrt(len(delta));lo=mu-1.96*se;hi=mu+1.96*se\nn = len(delta)\nmean_effect = round(mu,4)\nsample_std = round(sd,4)\nstd_error = round(se,4)\nlow = round(lo,4)\nhigh = round(hi,4)\nwins = sum(x>0 for x in delta)\ndecision = \"INCLUDE\" if lo<=0<=hi else \"EXCLUDE\"\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Размер выборки разниц?",
+          "en": "Number of paired differences?"
+        },
+        "expression": "abs(n - 6) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Средний эффект?",
+          "en": "Mean effect?"
+        },
+        "expression": "abs(mean_effect - 0.0217) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Выборочное std?",
+          "en": "Sample SD?"
+        },
+        "expression": "abs(sample_std - 0.0194) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "SE?",
+          "en": "SE?"
+        },
+        "expression": "abs(std_error - 0.0079) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Нижняя приближённая граница?",
+          "en": "Approximate lower bound?"
+        },
+        "expression": "abs(low - 0.0061) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Верхняя приближённая граница?",
+          "en": "Approximate upper bound?"
+        },
+        "expression": "abs(high - 0.0372) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Число положительных разниц?",
+          "en": "Positive differences?"
+        },
+        "expression": "abs(wins - 5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Включает ли приближённый интервал 0? INCLUDE/EXCLUDE",
+          "en": "Does approximate interval include 0? INCLUDE/EXCLUDE"
+        },
+        "expression": "decision == 'EXCLUDE'"
+      }
+    ]
+  }
+}

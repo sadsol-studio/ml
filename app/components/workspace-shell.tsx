@@ -12,6 +12,7 @@ export const pages = {
   practice: ["Practice", "Практика", Code],
   review: ["Review", "Повторение", Clock],
   projects: ["Projects", "Проекты", FolderOpen],
+  "career-labs": ["Career labs", "Лаборатории", Flask],
   laboratory: ["Local AI lab", "AI-лаборатория", Flask],
   contribute: ["Contribute", "Внести вклад", GitPullRequest],
   settings: ["Settings", "Настройки", GearSix],

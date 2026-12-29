@@ -1,0 +1,77 @@
+{
+  "lessonId": "calculus-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Отчёт интегрирования и градиентной проверки",
+    "en": "Quadrature and derivative verification report"
+  },
+  "instructions": {
+    "ru": "Реализуйте rate_report(rate,primitive,a,b,grids,points,steps). rate — скорость, primitive — известная первообразная; a≤b, grids — положительные целые числа n, points — внутренние точки и steps — положительные h. Возвращает exact, baseline (rate(a)*(b−a)), quadrature: список (n,estimate,absolute_error) по методу трапеций, sensitivity: список (x,h,estimate,absolute_error) в порядке points затем steps. Центральная разность берётся от primitive; сравните с rate(x).",
+    "en": "Implement rate_report(rate,primitive,a,b,grids,points,steps). rate is arrival-rate function, primitive known antiderivative; a≤b, grids positive integer n, points interior points and steps positive h. Return exact, baseline (rate(a)*(b−a)), quadrature list of (n,estimate,absolute_error) using trapezoids, sensitivity list of (x,h,estimate,absolute_error) in points-then-steps order. Central difference applies to primitive and is compared to rate(x)."
+  },
+  "exercise": {
+    "id": "calculus-practicum-final",
+    "title": {
+      "ru": "Отчёт интегрирования и градиентной проверки",
+      "en": "Quadrature and derivative verification report"
+    },
+    "description": {
+      "ru": "Реализуйте rate_report(rate,primitive,a,b,grids,points,steps). rate — скорость, primitive — известная первообразная; a≤b, grids — положительные целые числа n, points — внутренние точки и steps — положительные h. Возвращает exact, baseline (rate(a)*(b−a)), quadrature: список (n,estimate,absolute_error) по методу трапеций, sensitivity: список (x,h,estimate,absolute_error) в порядке points затем steps. Центральная разность берётся от primitive; сравните с rate(x).",
+      "en": "Implement rate_report(rate,primitive,a,b,grids,points,steps). rate is arrival-rate function, primitive known antiderivative; a≤b, grids positive integer n, points interior points and steps positive h. Return exact, baseline (rate(a)*(b−a)), quadrature list of (n,estimate,absolute_error) using trapezoids, sensitivity list of (x,h,estimate,absolute_error) in points-then-steps order. Central difference applies to primitive and is compared to rate(x)."
+    },
+    "starter": "def rate_report(rate,primitive,a,b,grids,points,steps):\n    return None",
+    "solution": "def rate_report(rate,primitive,a,b,grids,points,steps):\n    exact=primitive(b)-primitive(a)\n    quadrature=[]\n    for n in grids:\n        h=(b-a)/n\n        val=h*sum((rate(a+i*h)+rate(a+(i+1)*h))/2 for i in range(n))\n        quadrature.append((n,val,abs(val-exact)))\n    sensitivity=[]\n    for x in points:\n        for h in steps:\n            v=(primitive(x+h)-primitive(x-h))/(2*h)\n            sensitivity.append((x,h,v,abs(v-rate(x))))\n    return {\"exact\":exact,\"baseline\":rate(a)*(b-a),\"quadrature\":quadrature,\"sensitivity\":sensitivity}",
+    "hint": {
+      "ru": "Сначала точный интеграл, затем отдельно два эксперимента.",
+      "en": "Find exact integral first, then run the two experiments separately."
+    },
+    "explanation": {
+      "ru": "Абсолютная ошибка численных методов сравнивается с независимой аналитической формулой.",
+      "en": "Absolute numerical errors are compared to independent analytic formulas."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Точный интеграл",
+          "en": "Exact integral"
+        },
+        "expression": "(lambda r:r[\"exact\"]==21 and r[\"baseline\"]==3 and r[\"quadrature\"][0]==(3,22,1))(rate_report(lambda t:2*t*t+1,lambda t:2*t**3/3+t,0,3,[3,6],[1,2],[.1,.01]))"
+      },
+      {
+        "label": {
+          "ru": "Сходимость",
+          "en": "Convergence"
+        },
+        "expression": "(lambda r:0<r[\"quadrature\"][2][2]<r[\"quadrature\"][1][2]<r[\"quadrature\"][0][2] and r[\"sensitivity\"][1][3]<r[\"sensitivity\"][0][3])(rate_report(lambda t:2*t*t+1,lambda t:2*t**3/3+t,0,3,[3,6,12],[1],[.1,.01]))"
+      },
+      {
+        "label": {
+          "ru": "Константа",
+          "en": "Constant rate"
+        },
+        "expression": "rate_report(lambda t:4,lambda t:4*t,0,5,[1,5],[2],[.5])=={\"exact\":20,\"baseline\":20,\"quadrature\":[(1,20,0),(5,20,0)],\"sensitivity\":[(2,.5,4,0)]}"
+      },
+      {
+        "label": {
+          "ru": "Нулевая длина",
+          "en": "Zero width"
+        },
+        "expression": "rate_report(lambda t:t,lambda t:t*t/2,2,2,[4],[],[])[\"quadrature\"]==[(4,0,0)]"
+      },
+      {
+        "label": {
+          "ru": "Порядок результатов",
+          "en": "Output ordering"
+        },
+        "expression": "[v[:2] for v in rate_report(lambda t:t,lambda t:t*t/2,0,3,[2],[1,2],[.5,.25])[\"sensitivity\"]]==[(1,.5),(1,.25),(2,.5),(2,.25)]"
+      },
+      {
+        "label": {
+          "ru": "Линейный сигнал",
+          "en": "Linear rate"
+        },
+        "expression": "abs(rate_report(lambda t:3*t+2,lambda t:1.5*t*t+2*t,0,2,[2],[],[])[\"quadrature\"][0][2])<1e-12"
+      }
+    ]
+  }
+}

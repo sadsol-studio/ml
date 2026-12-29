@@ -1,0 +1,716 @@
+{
+  "nlp-classical-tokenization": [
+    {
+      "title": {
+        "ru": "Сверка токенов",
+        "en": "Reconcile tokens"
+      },
+      "brief": {
+        "ru": "Текст «Сад сад! ДОМ». Правило: casefold, максимальные последовательности букв, пунктуация пропускается.",
+        "en": "Text “Tree tree! HOME”. Rule: casefold, maximal alphabetic runs, skip punctuation."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число токенов?",
+            "en": "Number of tokens?"
+          },
+          "explanation": {
+            "ru": "сад,сад,дом.",
+            "en": "tree,tree,home."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Объясните различие списка токенов и множества.",
+            "en": "Explain the difference between token list and set."
+          },
+          "explanation": {
+            "ru": "Повторы и порядок остаются в списке.",
+            "en": "List retains repetition and order."
+          }
+        }
+      ],
+      "id": "nlp-classical-tokenization-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Словарь",
+        "en": "Vocabulary"
+      },
+      "brief": {
+        "ru": "Train: «а б а», test: «а в б». Словарь а=0, б=1, UNK=2.",
+        "en": "Train “a b a”, test “a c b”. Vocabulary a=0, b=1, UNK=2."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите последовательность ID через запятую без пробелов.",
+            "en": "Enter IDs comma-separated without spaces."
+          },
+          "explanation": {
+            "ru": "Новый токен заменяется UNK.",
+            "en": "Unknown token maps to UNK."
+          },
+          "expected": "0,2,1"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему нельзя добавить новый токен в словарь по test?",
+            "en": "Why not add a new token using test?"
+          },
+          "explanation": {
+            "ru": "Это меняет обученное отображение.",
+            "en": "It changes the fitted mapping."
+          }
+        }
+      ],
+      "id": "nlp-classical-tokenization-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Размер строки",
+        "en": "String length"
+      },
+      "brief": {
+        "ru": "Исходная строка «аб» содержит 2 кириллические буквы, каждая кодируется двумя байтами UTF-8.",
+        "en": "Source “аб” has two Cyrillic letters, each encoded by two UTF-8 bytes."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число байтов?",
+            "en": "Number of bytes?"
+          },
+          "explanation": {
+            "ru": "2×2.",
+            "en": "2×2."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Объясните, в каких единицах надо хранить границу подсветки.",
+            "en": "Explain why highlight offset units need specification."
+          },
+          "explanation": {
+            "ru": "Байты и кодовые точки дают разные координаты.",
+            "en": "Bytes and code points yield different coordinates."
+          }
+        }
+      ],
+      "id": "nlp-classical-tokenization-applied-3"
+    }
+  ],
+  "nlp-classical-ngrams": [
+    {
+      "title": {
+        "ru": "Количество окон",
+        "en": "Counting windows"
+      },
+      "brief": {
+        "ru": "Токены A B A A B. Используйте все соседние биграммы.",
+        "en": "Tokens A B A A B. Include all adjacent bigrams."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько биграммных вхождений?",
+            "en": "Number of bigram occurrences?"
+          },
+          "explanation": {
+            "ru": "AB,BA,AA,AB.",
+            "en": "AB,BA,AA,AB."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Перечислите разные биграммы и частоты.",
+            "en": "List distinct bigrams and frequencies."
+          },
+          "explanation": {
+            "ru": "AB=2, BA=1, AA=1.",
+            "en": "AB=2, BA=1, AA=1."
+          }
+        }
+      ],
+      "id": "nlp-classical-ngrams-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Разреженное представление",
+        "en": "Sparse representation"
+      },
+      "brief": {
+        "ru": "Словарь A,B,C,D. Документ B B D. Используйте счётчики.",
+        "en": "Vocabulary A,B,C,D. Document B B D. Use counts."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число ненулевых координат?",
+            "en": "Number of nonzero coordinates?"
+          },
+          "explanation": {
+            "ru": "B=2,D=1.",
+            "en": "B=2,D=1."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Запишите пары индекс–значение, индексы с нуля.",
+            "en": "Write zero-indexed index-value pairs."
+          },
+          "explanation": {
+            "ru": "(1,2),(3,1).",
+            "en": "(1,2),(3,1)."
+          }
+        }
+      ],
+      "id": "nlp-classical-ngrams-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Сравнение линейных признаков",
+        "en": "Compare linear features"
+      },
+      "brief": {
+        "ru": "Документ A A B, веса A=2,B=-1. Смещение 0.",
+        "en": "Document A A B, weights A=2,B=-1. Bias 0."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Балл по счётчикам?",
+            "en": "Count-based score?"
+          },
+          "explanation": {
+            "ru": "2×2−1.",
+            "en": "2×2−1."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Вычислите и сравните бинарный балл.",
+            "en": "Compute and compare binary score."
+          },
+          "explanation": {
+            "ru": "2−1=1, повтор A не учитывается.",
+            "en": "2−1=1, repeated A ignored."
+          }
+        }
+      ],
+      "id": "nlp-classical-ngrams-applied-3"
+    }
+  ],
+  "nlp-classical-tfidf": [
+    {
+      "title": {
+        "ru": "Частота документа",
+        "en": "Document frequency"
+      },
+      "brief": {
+        "ru": "D1: A A B; D2: A C; D3: C C C.",
+        "en": "D1: A A B; D2: A C; D3: C C C."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "DF(C)?",
+            "en": "DF(C)?"
+          },
+          "explanation": {
+            "ru": "C есть в D2,D3.",
+            "en": "C appears in D2,D3."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Объясните, почему счётчик вхождений C не равен DF.",
+            "en": "Explain why C occurrence count differs from DF."
+          },
+          "explanation": {
+            "ru": "4 вхождения, 2 документа.",
+            "en": "4 occurrences, 2 documents."
+          }
+        }
+      ],
+      "id": "nlp-classical-tfidf-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Косинус",
+        "en": "Cosine"
+      },
+      "brief": {
+        "ru": "Два вектора [3,4] и [0,5].",
+        "en": "Two vectors [3,4] and [0,5]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Косинусное сходство?",
+            "en": "Cosine similarity?"
+          },
+          "explanation": {
+            "ru": "20/(5×5).",
+            "en": "20/(5×5)."
+          },
+          "expected": "0.8"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что будет при удвоении первого вектора?",
+            "en": "What happens if the first vector doubles?"
+          },
+          "explanation": {
+            "ru": "Сходство неизменно: обе величины масштабируются одинаково.",
+            "en": "Similarity unchanged: numerator and norm scale equally."
+          }
+        }
+      ],
+      "id": "nlp-classical-tfidf-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Вес редкого термина",
+        "en": "Rare term weight"
+      },
+      "brief": {
+        "ru": "N=5. DF(A)=5, DF(B)=2. Формула IDF=1+ln((N+1)/(DF+1)).",
+        "en": "N=5. DF(A)=5, DF(B)=2. Formula IDF=1+ln((N+1)/(DF+1))."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какой термин имеет больший IDF? Введите A или B.",
+            "en": "Which term has larger IDF? Enter A or B."
+          },
+          "explanation": {
+            "ru": "1+ln2 против 1.",
+            "en": "1+ln2 versus 1."
+          },
+          "expected": "B"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Объясните, почему высокий IDF ещё не означает релевантность.",
+            "en": "Explain why high IDF does not imply relevance."
+          },
+          "explanation": {
+            "ru": "Редкость может обозначать шум, а не смысл.",
+            "en": "Rarity may be noise rather than meaning."
+          }
+        }
+      ],
+      "id": "nlp-classical-tfidf-applied-3"
+    }
+  ],
+  "nlp-classical-classification": [
+    {
+      "title": {
+        "ru": "Сглаживание",
+        "en": "Smoothing"
+      },
+      "brief": {
+        "ru": "В классе A токены x=4,y=0,z=2, α=1, V=3.",
+        "en": "Class A tokens x=4,y=0,z=2, α=1, V=3."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Знаменатель P(y|A)?",
+            "en": "Denominator of P(y|A)?"
+          },
+          "explanation": {
+            "ru": "6+3.",
+            "en": "6+3."
+          },
+          "expected": "9"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Вычислите вероятность ранее неизвестного y.",
+            "en": "Compute probability of unseen y."
+          },
+          "explanation": {
+            "ru": "1/9.",
+            "en": "1/9."
+          }
+        }
+      ],
+      "id": "nlp-classical-classification-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Априорное решение",
+        "en": "Prior decision"
+      },
+      "brief": {
+        "ru": "Train: класс A — 3 документа, B — 7 документов. Тестовый текст пуст после токенизации.",
+        "en": "Train: class A 3 documents, B 7 documents. Test text empty after tokenization."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какой класс выберет Байес при эмпирических prior?",
+            "en": "Which class does Bayes select with empirical priors?"
+          },
+          "explanation": {
+            "ru": "0,7 > 0,3.",
+            "en": "0.7 > 0.3."
+          },
+          "expected": "B"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Опишите ограничение такого решения.",
+            "en": "Describe limitation of this result."
+          },
+          "explanation": {
+            "ru": "Вход не даёт признаков; решение только по prior.",
+            "en": "Input provides no features; decision uses only prior."
+          }
+        }
+      ],
+      "id": "nlp-classical-classification-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Логистический балл",
+        "en": "Logistic score"
+      },
+      "brief": {
+        "ru": "b=-1, w=(2,-1), x=(2,1). Порог вероятности 0,5.",
+        "en": "b=-1, w=(2,-1), x=(2,1). Probability threshold 0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Каков линейный балл z?",
+            "en": "What is linear score z?"
+          },
+          "explanation": {
+            "ru": "-1+4-1.",
+            "en": "-1+4-1."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему решение положительное, даже без точного вычисления экспоненты?",
+            "en": "Why is the decision positive without exact exponential evaluation?"
+          },
+          "explanation": {
+            "ru": "При z>0 сигмоида больше 0,5.",
+            "en": "For z>0 sigmoid >0.5."
+          }
+        }
+      ],
+      "id": "nlp-classical-classification-applied-3"
+    }
+  ],
+  "nlp-classical-evaluation": [
+    {
+      "title": {
+        "ru": "Точные границы",
+        "en": "Exact spans"
+      },
+      "brief": {
+        "ru": "Эталон: PERSON [0,1), LOC [2,4). Pred: PERSON [0,1), LOC [2,3).",
+        "en": "Gold: PERSON [0,1), LOC [2,4). Pred: PERSON [0,1), LOC [2,3)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число FP по точным границам?",
+            "en": "FP count under exact spans?"
+          },
+          "explanation": {
+            "ru": "LOC [2,3) не совпадает.",
+            "en": "LOC [2,3) does not match."
+          },
+          "expected": "1"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Укажите TP и FN, объясните причину.",
+            "en": "State TP and FN with rationale."
+          },
+          "explanation": {
+            "ru": "TP=1, FN=1, одна сущность не найдена целиком.",
+            "en": "TP=1, FN=1; one entity not fully found."
+          }
+        }
+      ],
+      "id": "nlp-classical-evaluation-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Микро F1",
+        "en": "Micro F1"
+      },
+      "brief": {
+        "ru": "Класс A: TP=3,FP=1,FN=1; класс B: TP=1,FP=1,FN=3.",
+        "en": "Class A: TP=3,FP=1,FN=1; class B: TP=1,FP=1,FN=3."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Micro F1 до 2 знаков после запятой?",
+            "en": "Micro F1 rounded to 2 decimals?"
+          },
+          "explanation": {
+            "ru": "8/(8+2+4)=0,5714.",
+            "en": "8/(8+2+4)=0.5714."
+          },
+          "expected": "0.57"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Назовите, почему микроусреднение не заменяет метрики классов.",
+            "en": "Why does micro averaging not replace per-class metrics?"
+          },
+          "explanation": {
+            "ru": "Скрывает индивидуальные различия и редкие классы.",
+            "en": "Hides individual differences and rare classes."
+          }
+        }
+      ],
+      "id": "nlp-classical-evaluation-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Границы BIO",
+        "en": "BIO boundaries"
+      },
+      "brief": {
+        "ru": "Метки O B-ORG I-ORG O B-LOC. Индексы 0–4.",
+        "en": "Tags O B-ORG I-ORG O B-LOC. Indexes 0–4."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число сущностей?",
+            "en": "Number of entities?"
+          },
+          "explanation": {
+            "ru": "ORG и LOC.",
+            "en": "ORG and LOC."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Запишите типы и полуинтервалы обеих сущностей.",
+            "en": "Write both types and half-open intervals."
+          },
+          "explanation": {
+            "ru": "ORG [1,3), LOC [4,5).",
+            "en": "ORG [1,3), LOC [4,5)."
+          }
+        }
+      ],
+      "id": "nlp-classical-evaluation-applied-3"
+    }
+  ],
+  "nlp-classical-practicum": [
+    {
+      "title": {
+        "ru": "Дубли между split",
+        "en": "Split duplicates"
+      },
+      "brief": {
+        "ru": "Нормализованные train строки A,B,C, dev D,E, test C,F,E,G. Удалите test-дубли с train и dev.",
+        "en": "Normalized train A,B,C; dev D,E; test C,F,E,G. Remove test duplicates with train/dev."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число оставшихся test?",
+            "en": "Remaining test size?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "F,G.",
+            "en": "F,G."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему удаляют только из последней выборки?",
+            "en": "Why remove from final split?"
+          },
+          "explanation": {
+            "ru": "Сохраняют фиксированные train/dev и независимость test.",
+            "en": "Preserve frozen train/dev and test independence."
+          }
+        }
+      ],
+      "id": "nlp-classical-practicum-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Матрица ошибок",
+        "en": "Confusion matrix"
+      },
+      "brief": {
+        "ru": "gold [0,1,0,1,1], predicted [0,0,0,1,1]. Положительный класс 1.",
+        "en": "gold [0,1,0,1,1], predicted [0,0,0,1,1]. Positive class 1."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "FN?",
+            "en": "FN?"
+          },
+          "expected": "1",
+          "explanation": {
+            "ru": "Вторая запись 1→0.",
+            "en": "Second record 1→0."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Вычислите recall класса 1.",
+            "en": "Compute class 1 recall."
+          },
+          "explanation": {
+            "ru": "2/3.",
+            "en": "2/3."
+          }
+        }
+      ],
+      "id": "nlp-classical-practicum-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Выбор по dev",
+        "en": "Development selection"
+      },
+      "brief": {
+        "ru": "Unigram dev=.72, bigram dev=.69. Test ещё не открыт.",
+        "en": "Unigram dev=.72, bigram dev=.69. Test not opened."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Выберите ID unigram или bigram по правилу max macro-F1.",
+            "en": "Select unigram or bigram by max macro-F1."
+          },
+          "expected": "unigram",
+          "explanation": {
+            "ru": "0,72 выше.",
+            "en": "0.72 higher."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему нельзя пересмотреть выбор по test?",
+            "en": "Why not revise selection using test?"
+          },
+          "explanation": {
+            "ru": "Test перестал бы быть независимым контролем.",
+            "en": "Test would no longer be independent."
+          }
+        }
+      ],
+      "id": "nlp-classical-practicum-applied-3"
+    }
+  ]
+}

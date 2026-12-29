@@ -1,0 +1,103 @@
+{
+  "mode": "local",
+  "title": {
+    "ru": "Сравните Linear и MLP, восстановите веса",
+    "en": "Compare Linear and MLP, reload weights"
+  },
+  "instructions": {
+    "ru": "На CPU с PyTorch реализуйте make_model(kind) для linear и двухслойного MLP 1→8→1, а также fit(model,x,y) на 40 эпохах Adam (lr=.05, batch=12), predict(model,x) в eval/no_grad и restore(model,kind), возвращающий новый экземпляр с сохранённым state_dict через io.BytesIO. Валидатор формирует фиксированную выборку 80 точек (60/20) и сам запускает оба подхода, сверяет реально вычисленные MSE, число параметров, независимое восстановление и неизменность прогноза. Не подгоняйте метрики под числа. Сопоставьте модели по validation; не утверждайте превосходства MLP на линейной задаче.",
+    "en": "On CPU with PyTorch, implement make_model(kind) for linear and two-layer MLP 1→8→1, fit(model,x,y) using 40 epochs of Adam (lr=.05, batch=12), predict(model,x) in eval/no_grad and restore(model,kind), returning a fresh instance loaded from an in-memory state_dict via io.BytesIO. Validator creates a fixed 80-point dataset (60/20), actually trains both models, verifies computed MSE, parameter counts, independent reload and unchanged predictions. Do not tune numbers to thresholds. Compare validation; do not claim MLP superiority on linear data."
+  },
+  "starter": "import io, torch\nfrom torch import nn\nfrom torch.utils.data import DataLoader, TensorDataset\ndef make_model(kind):\n    # TODO: choose architecture\n    raise NotImplementedError\ndef fit(model,x,y):\n    # TODO: Adam, batch loader, train/zero_grad/backward/step\n    raise NotImplementedError\ndef predict(model,x):\n    # TODO: eval and no_grad\n    raise NotImplementedError\ndef restore(model,kind):\n    # TODO: state_dict roundtrip in BytesIO\n    raise NotImplementedError\n",
+  "validator": "torch.manual_seed(12)\nx=torch.linspace(-2,2,80).reshape(-1,1)\ny=2*x+.3+.05*torch.randn_like(x)\nids=torch.randperm(80,generator=torch.Generator().manual_seed(45));tr,va=ids[:60],ids[60:]\nbaseline=float(((y[va]-y[tr].mean())**2).mean())\npreds={}; errors={}; counts={}; distinct=True\nfor kind in ('linear','mlp'):\n    torch.manual_seed(13)\n    model=make_model(kind); fit(model,x[tr],y[tr])\n    p=predict(model,x[va]).detach().reshape(-1)\n    q=restore(model,kind)\n    distinct=distinct and q is not model and all(a.data_ptr()!=b.data_ptr() for a,b in zip(model.parameters(),q.parameters()))\n    p2=predict(q,x[va]).detach().reshape(-1)\n    counts[kind]=sum(a.numel() for a in model.parameters())\n    errors[kind]=float((p-p2).abs().max())\n    preds[kind]=p.tolist()\nactual=y[va].reshape(-1).tolist()\nmse=lambda p:sum((a-b)**2 for a,b in zip(actual,p))/len(actual)\nresults={'linear_mse':mse(preds['linear']),'mlp_mse':mse(preds['mlp']),'linear_params':counts['linear'],'mlp_params':counts['mlp'],'reload_error':max(errors.values()),'fresh_models':distinct,'baseline_mse':baseline}\nevidence={'train_ids':tr.tolist(),'val_ids':va.tolist(),'actual':actual,'linear_prediction':preds['linear'],'mlp_prediction':preds['mlp']}\n",
+  "rules": [
+    {
+      "id": "linear_mse",
+      "label": {
+        "ru": "Linear MSE ниже 0.05",
+        "en": "Linear MSE below 0.05"
+      },
+      "kind": "range",
+      "min": 0,
+      "max": 0.05
+    },
+    {
+      "id": "mlp_mse",
+      "label": {
+        "ru": "MLP MSE ниже 0.1",
+        "en": "MLP MSE below 0.1"
+      },
+      "kind": "range",
+      "min": 0,
+      "max": 0.1
+    },
+    {
+      "id": "linear_params",
+      "label": {
+        "ru": "2 параметра Linear",
+        "en": "2 Linear parameters"
+      },
+      "kind": "exact",
+      "expected": 2
+    },
+    {
+      "id": "mlp_params",
+      "label": {
+        "ru": "25 параметров MLP",
+        "en": "25 MLP parameters"
+      },
+      "kind": "exact",
+      "expected": 25
+    },
+    {
+      "id": "reload_error",
+      "label": {
+        "ru": "Восстановление прогнозов",
+        "en": "Prediction reload"
+      },
+      "kind": "range",
+      "min": 0,
+      "max": 1e-06
+    },
+    {
+      "id": "fresh_models",
+      "label": {
+        "ru": "Независимые экземпляры",
+        "en": "Independent instances"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "split",
+      "label": {
+        "ru": "Разделение данных",
+        "en": "Disjoint split"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "val_ids"
+    },
+    {
+      "id": "metric_check",
+      "label": {
+        "ru": "MSE MLP из прогнозов",
+        "en": "MLP MSE from predictions"
+      },
+      "kind": "mse",
+      "actual": "actual",
+      "predicted": "mlp_prediction",
+      "metric": "mlp_mse",
+      "tolerance": 1e-06
+    }
+  ],
+  "lessonId": "pytorch-practice-practicum",
+  "csv": {
+    "idColumn": "id",
+    "actualColumn": "actual",
+    "predictedColumn": "prediction",
+    "metric": "mse",
+    "ruleId": "mlp_mse",
+    "minRows": 20
+  }
+}

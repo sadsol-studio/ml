@@ -1,0 +1,835 @@
+{
+  "nlp-transformers-attention": [
+    {
+      "title": {
+        "ru": "Два значения",
+        "en": "Two values"
+      },
+      "brief": {
+        "ru": "Логиты одинаковы; v1=[2,6],v2=[4,0].",
+        "en": "Equal logits; v1=[2,6],v2=[4,0]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Первая координата выхода?",
+            "en": "First output coordinate?"
+          },
+          "explanation": {
+            "ru": "0,5×2+0,5×4.",
+            "en": "0.5×2+0.5×4."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Выведите вторую координату и сумму весов.",
+            "en": "Derive second coordinate and weight sum."
+          },
+          "explanation": {
+            "ru": "3; сумма 1.",
+            "en": "3; sum 1."
+          }
+        }
+      ],
+      "id": "nlp-transformers-attention-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Форма cross-attention",
+        "en": "Cross-attention shape"
+      },
+      "brief": {
+        "ru": "Q: 3×4, K: 5×4, V: 5×2.",
+        "en": "Q: 3×4, K: 5×4, V: 5×2."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число элементов QKᵀ?",
+            "en": "Number of QKᵀ elements?"
+          },
+          "explanation": {
+            "ru": "3×5.",
+            "en": "3×5."
+          },
+          "expected": "15"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Укажите форму итоговой матрицы.",
+            "en": "State final matrix shape."
+          },
+          "explanation": {
+            "ru": "3×2, строка для каждого запроса.",
+            "en": "3×2, one row per query."
+          }
+        }
+      ],
+      "id": "nlp-transformers-attention-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Удвоение контекста",
+        "en": "Doubling context"
+      },
+      "brief": {
+        "ru": "L=12, затем L=24, полное self-attention.",
+        "en": "L=12 then L=24, full self-attention."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Во сколько раз возрастает число баллов?",
+            "en": "Score count multiplier?"
+          },
+          "explanation": {
+            "ru": "576/144=4.",
+            "en": "576/144=4."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему число параметров проекций не обязательно меняется?",
+            "en": "Why need projection parameter count not change?"
+          },
+          "explanation": {
+            "ru": "Ширина представления та же.",
+            "en": "Representation width remains fixed."
+          }
+        }
+      ],
+      "id": "nlp-transformers-attention-applied-3"
+    }
+  ],
+  "nlp-transformers-masking": [
+    {
+      "title": {
+        "ru": "Треугольная маска",
+        "en": "Triangular mask"
+      },
+      "brief": {
+        "ru": "Длина L=5; разрешаем j≤i, индексы 0–4.",
+        "en": "Length L=5; allow j≤i, indexes 0–4."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число допустимых пар?",
+            "en": "Number of permitted pairs?"
+          },
+          "explanation": {
+            "ru": "1+2+3+4+5.",
+            "en": "1+2+3+4+5."
+          },
+          "expected": "15"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сколько запрещённых пар?",
+            "en": "How many forbidden pairs?"
+          },
+          "explanation": {
+            "ru": "25−15=10.",
+            "en": "25−15=10."
+          }
+        }
+      ],
+      "id": "nlp-transformers-masking-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Слияние масок",
+        "en": "Combine masks"
+      },
+      "brief": {
+        "ru": "Длина после PAD 4, фактическая длина 2. Запрос i=1. Causal: j≤i.",
+        "en": "Padded length 4, actual length 2. Query i=1. Causal: j≤i."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько ключей допустимо?",
+            "en": "How many keys allowed?"
+          },
+          "explanation": {
+            "ru": "j=0,1.",
+            "en": "j=0,1."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Объясните, почему PAD исключается.",
+            "en": "Explain why PAD is excluded."
+          },
+          "explanation": {
+            "ru": "Дополнение не является исходным токеном.",
+            "en": "Padding is not a source token."
+          }
+        }
+      ],
+      "id": "nlp-transformers-masking-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Маскированный softmax",
+        "en": "Masked softmax"
+      },
+      "brief": {
+        "ru": "Логиты [0,0,0,0], ключ 3 запрещён. Индексы 0–3.",
+        "en": "Logits [0,0,0,0], key 3 forbidden. Indexes 0–3."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вес запрещённого ключа?",
+            "en": "Forbidden key weight?"
+          },
+          "explanation": {
+            "ru": "После маски экспонента равна 0.",
+            "en": "After masking exponential equals zero."
+          },
+          "expected": "0"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Запишите три допустимых веса.",
+            "en": "Write three allowed weights."
+          },
+          "explanation": {
+            "ru": "Каждый 1/3.",
+            "en": "Each 1/3."
+          }
+        }
+      ],
+      "id": "nlp-transformers-masking-applied-3"
+    }
+  ],
+  "nlp-transformers-positions": [
+    {
+      "title": {
+        "ru": "Позиционные векторы",
+        "en": "Position vectors"
+      },
+      "brief": {
+        "ru": "e=[2,3], p0=[1,0], p1=[0,4].",
+        "en": "e=[2,3], p0=[1,0], p1=[0,4]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вторая координата для позиции 1?",
+            "en": "Second coordinate at position 1?"
+          },
+          "explanation": {
+            "ru": "3+4.",
+            "en": "3+4."
+          },
+          "expected": "7"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Запишите оба входных вектора.",
+            "en": "Write both input vectors."
+          },
+          "explanation": {
+            "ru": "[3,3] и [2,7].",
+            "en": "[3,3] and [2,7]."
+          }
+        }
+      ],
+      "id": "nlp-transformers-positions-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Размер головы",
+        "en": "Head dimension"
+      },
+      "brief": {
+        "ru": "d_model=24, 6 голов равной ширины.",
+        "en": "d_model=24, 6 equal-width heads."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размерность каждой головы?",
+            "en": "Dimension of each head?"
+          },
+          "explanation": {
+            "ru": "24/6.",
+            "en": "24/6."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "При L=10 укажите формы одной головы и результата объединения.",
+            "en": "For L=10 give a head output shape and concatenated shape."
+          },
+          "explanation": {
+            "ru": "10×4 и 10×24.",
+            "en": "10×4 and 10×24."
+          }
+        }
+      ],
+      "id": "nlp-transformers-positions-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Поворот",
+        "en": "Rotation"
+      },
+      "brief": {
+        "ru": "Вектор [3,4] поворачивается на 90° против часовой стрелки.",
+        "en": "Vector [3,4] rotates 90° counterclockwise."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Норма после поворота?",
+            "en": "Norm after rotation?"
+          },
+          "explanation": {
+            "ru": "Норма сохраняется.",
+            "en": "Rotation preserves norm."
+          },
+          "expected": "5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Вычислите новые координаты.",
+            "en": "Compute new coordinates."
+          },
+          "explanation": {
+            "ru": "[-4,3].",
+            "en": "[-4,3]."
+          }
+        }
+      ],
+      "id": "nlp-transformers-positions-applied-3"
+    }
+  ],
+  "nlp-transformers-blocks": [
+    {
+      "title": {
+        "ru": "Остаточная связь",
+        "en": "Residual addition"
+      },
+      "brief": {
+        "ru": "x=[2,-1], F(x)=[1,3].",
+        "en": "x=[2,-1], F(x)=[1,3]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вторая координата x+F(x)?",
+            "en": "Second coordinate x+F(x)?"
+          },
+          "explanation": {
+            "ru": "-1+3.",
+            "en": "-1+3."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что произойдёт при F(x)=0?",
+            "en": "What happens for F(x)=0?"
+          },
+          "explanation": {
+            "ru": "Останется x.",
+            "en": "x remains unchanged."
+          }
+        }
+      ],
+      "id": "nlp-transformers-blocks-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Параметры MLP",
+        "en": "MLP parameters"
+      },
+      "brief": {
+        "ru": "d_model=6, ширина 12, два affine-слоя со смещениями.",
+        "en": "d_model=6, inner width 12, two affine layers with biases."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число параметров?",
+            "en": "Parameter count?"
+          },
+          "explanation": {
+            "ru": "6×12+12+12×6+6.",
+            "en": "6×12+12+12×6+6."
+          },
+          "expected": "162"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Объясните роль нелинейной активации.",
+            "en": "Explain the role of nonlinear activation."
+          },
+          "explanation": {
+            "ru": "Без неё два affine-перехода эквивалентны одному.",
+            "en": "Without it two affine maps equal one."
+          }
+        }
+      ],
+      "id": "nlp-transformers-blocks-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Нормализация",
+        "en": "Normalization"
+      },
+      "brief": {
+        "ru": "x=[2,2,8], вычисляется среднее по признакам.",
+        "en": "x=[2,2,8], calculate feature mean."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее?",
+            "en": "Mean?"
+          },
+          "explanation": {
+            "ru": "12/3.",
+            "en": "12/3."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Назовите отклонения от среднего и дисперсию.",
+            "en": "Give centered values and variance."
+          },
+          "explanation": {
+            "ru": "[-2,-2,4], дисперсия 8.",
+            "en": "[-2,-2,4], variance 8."
+          }
+        }
+      ],
+      "id": "nlp-transformers-blocks-applied-3"
+    }
+  ],
+  "nlp-transformers-families": [
+    {
+      "title": {
+        "ru": "Генеративная вероятность",
+        "en": "Generative likelihood"
+      },
+      "brief": {
+        "ru": "P(X|BOS)=0,4; P(Y|BOS,X)=0,5; P(EOS|BOS,X,Y)=0,5.",
+        "en": "P(X|BOS)=0.4; P(Y|BOS,X)=0.5; P(EOS|BOS,X,Y)=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вероятность X Y EOS?",
+            "en": "Probability of X Y EOS?"
+          },
+          "explanation": {
+            "ru": "0,4×0,5×0,5.",
+            "en": "0.4×0.5×0.5."
+          },
+          "expected": "0.1"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему условные множители вычисляются по разным префиксам?",
+            "en": "Why are conditional factors computed from different prefixes?"
+          },
+          "explanation": {
+            "ru": "Каждый шаг получает предыдущие токены.",
+            "en": "Each step observes previous tokens."
+          }
+        }
+      ],
+      "id": "nlp-transformers-families-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Cross-attention",
+        "en": "Cross-attention"
+      },
+      "brief": {
+        "ru": "Encoder: 6 токенов; decoder: 4 запроса. Полный источник доступен.",
+        "en": "Encoder: 6 tokens; decoder: 4 queries. Full source available."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Количество баллов cross-attention за голову?",
+            "en": "Cross-attention score count per head?"
+          },
+          "explanation": {
+            "ru": "6×4.",
+            "en": "6×4."
+          },
+          "expected": "24"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Укажите количество допустимых causal self-attention пар decoder.",
+            "en": "Give number of decoder causal self-attention pairs."
+          },
+          "explanation": {
+            "ru": "1+2+3+4=10.",
+            "en": "1+2+3+4=10."
+          }
+        }
+      ],
+      "id": "nlp-transformers-families-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Маскированная цель",
+        "en": "Masked target"
+      },
+      "brief": {
+        "ru": "Вход [A,MASK,B,MASK,C], только MASK входит в MLM loss.",
+        "en": "Input [A,MASK,B,MASK,C], only MASK positions enter MLM loss."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Количество целей?",
+            "en": "Number of targets?"
+          },
+          "explanation": {
+            "ru": "Две скрытые позиции.",
+            "en": "Two masked positions."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему B может быть доступен при предсказании первого MASK?",
+            "en": "Why may B be visible when predicting first MASK?"
+          },
+          "explanation": {
+            "ru": "Двунаправленный encoder и отдельная постановка MLM.",
+            "en": "Bidirectional encoder and MLM objective."
+          }
+        }
+      ],
+      "id": "nlp-transformers-families-applied-3"
+    }
+  ],
+  "nlp-transformers-hf-practice": [
+    {
+      "title": {
+        "ru": "Паддинг батча",
+        "en": "Batch padding"
+      },
+      "brief": {
+        "ru": "ID: [6], [3,4,5]. PAD=0, справа до длины 3.",
+        "en": "IDs [6], [3,4,5]. PAD=0 on right to length 3."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма всех элементов attention_mask?",
+            "en": "Sum of attention_mask entries?"
+          },
+          "explanation": {
+            "ru": "Один плюс три реальных токена.",
+            "en": "One plus three real tokens."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Запишите input_ids и маски.",
+            "en": "Write input_ids and masks."
+          },
+          "explanation": {
+            "ru": "[[6,0,0],[3,4,5]], [[1,0,0],[1,1,1]].",
+            "en": "[[6,0,0],[3,4,5]], [[1,0,0],[1,1,1]]."
+          }
+        }
+      ],
+      "id": "nlp-transformers-hf-practice-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Размер выходов",
+        "en": "Output shapes"
+      },
+      "brief": {
+        "ru": "Batch=3, sequence=7, hidden=8, vocab=12.",
+        "en": "Batch=3, sequence=7, hidden=8, vocab=12."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число значений LM logits?",
+            "en": "Number of LM logit values?"
+          },
+          "explanation": {
+            "ru": "3×7×12.",
+            "en": "3×7×12."
+          },
+          "expected": "252"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сравните форму LM logits и last_hidden_state.",
+            "en": "Compare shapes of LM logits and last_hidden_state."
+          },
+          "explanation": {
+            "ru": "[3,7,12] и [3,7,8].",
+            "en": "[3,7,12] and [3,7,8]."
+          }
+        }
+      ],
+      "id": "nlp-transformers-hf-practice-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Вероятности классов",
+        "en": "Class probabilities"
+      },
+      "brief": {
+        "ru": "Logits [ln2,ln2,0], порядок классов A,B,C.",
+        "en": "Logits [ln2,ln2,0], class order A,B,C."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вероятность C?",
+            "en": "Probability of C?"
+          },
+          "explanation": {
+            "ru": "1/(2+2+1).",
+            "en": "1/(2+2+1)."
+          },
+          "expected": "0.2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Как избежать недетерминированного решения между A и B?",
+            "en": "How can ties between A and B be resolved deterministically?"
+          },
+          "explanation": {
+            "ru": "Задать и документировать правило, например меньший ID.",
+            "en": "Define and document a rule such as lower ID."
+          }
+        }
+      ],
+      "id": "nlp-transformers-hf-practice-applied-3"
+    }
+  ],
+  "nlp-transformers-practicum": [
+    {
+      "title": {
+        "ru": "Форма",
+        "en": "Shape"
+      },
+      "brief": {
+        "ru": "Batch=2, L=5, hidden=8. Mean pooling по непустой маске.",
+        "en": "Batch=2, L=5, hidden=8. Masked mean pooling."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число значений pooled batch?",
+            "en": "Pooled value count?"
+          },
+          "expected": "16",
+          "explanation": {
+            "ru": "2×8.",
+            "en": "2×8."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Какую форму имеет результат?",
+            "en": "Output shape?"
+          },
+          "explanation": {
+            "ru": "[2,8].",
+            "en": "[2,8]."
+          }
+        }
+      ],
+      "id": "nlp-transformers-practicum-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Маска encoder",
+        "en": "Encoder mask"
+      },
+      "brief": {
+        "ru": "Длина 4, реальные токены 3, без causal. Строки PAD-запросов отключены.",
+        "en": "Length 4, real tokens 3, noncausal. Disable PAD query rows."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Допустимых пар?",
+            "en": "Allowed pairs?"
+          },
+          "expected": "9",
+          "explanation": {
+            "ru": "3×3.",
+            "en": "3×3."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сравните с causal.",
+            "en": "Compare causal."
+          },
+          "explanation": {
+            "ru": "1+2+3=6.",
+            "en": "1+2+3=6."
+          }
+        }
+      ],
+      "id": "nlp-transformers-practicum-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Вес головы",
+        "en": "Head size"
+      },
+      "brief": {
+        "ru": "Frozen encoder width=16, бинарная logistic regression с одним логитом и bias.",
+        "en": "Frozen encoder width=16, binary logistic regression with single logit and bias."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Обучаемых параметров?",
+            "en": "Trainable parameters?"
+          },
+          "expected": "17",
+          "explanation": {
+            "ru": "16+1.",
+            "en": "16+1."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему сюда не входят encoder weights?",
+            "en": "Why exclude encoder weights?"
+          },
+          "explanation": {
+            "ru": "Они заморожены.",
+            "en": "They are frozen."
+          }
+        }
+      ],
+      "id": "nlp-transformers-practicum-applied-3"
+    }
+  ]
+}

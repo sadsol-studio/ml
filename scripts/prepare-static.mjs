@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readdir, readFile, stat, rename, unlink, utimes } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, writeFile, stat, rename, unlink, utimes } from "node:fs/promises";
 import { createReadStream, createWriteStream } from "node:fs";
 import { resolve, join, extname } from "node:path";
 import { pipeline } from "node:stream/promises";
@@ -26,8 +26,35 @@ for (const name of files) {
 }
 console.log(`Prepared ${files.length} pinned Pyodide files in ${destination}`);
 
+// The public sitemap is generated from actual prerendered files, never from
+// guessed URLs. Private review builds can use their own noindex policy.
+const seoOrigin = new URL(process.env.SADSOL_PUBLIC_ORIGIN ?? "https://ml.sadsol.ru");
+if (seoOrigin.protocol !== "https:" || seoOrigin.pathname !== "/" || seoOrigin.username || seoOrigin.password || seoOrigin.search || seoOrigin.hash) throw new Error("Expected a public HTTPS origin");
+const publicPaths = new Set();
+async function publicPages(directory, path) {
+  for (const entry of await readdir(directory, {withFileTypes:true})) {
+    if (entry.isDirectory()) await publicPages(join(directory,entry.name),path+"/"+entry.name);
+    else if (entry.name==="index.html") publicPaths.add(path);
+  }
+}
+for (const lang of ["ru","en"]) {
+  for (const section of ["home","courses","projects"]) {
+    const directory=join(client,lang,section);
+    if ((await stat(directory).catch(()=>null))?.isDirectory()) await publicPages(directory,`/${lang}/${section}`);
+  }
+}
+if (publicPaths.size===0) throw Error("No public prerendered pages in sitemap");
+const escapeXml = value => value.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll('"',"&quot;");
+const locations = [...publicPaths].sort().map(path => {
+  const links=["ru","en"].map(lang=>`/${lang}${path.slice(3)}`).filter(alt=>publicPaths.has(alt));
+  return `  <url><loc>${escapeXml(seoOrigin.origin+path)}</loc>${links.map(alt=>`<xhtml:link rel="alternate" hreflang="${alt.slice(1,3)}" href="${escapeXml(seoOrigin.origin+alt)}"/>`).join("")}</url>`;
+});
+await writeFile(join(client,"sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${locations.join("\n")}\n</urlset>\n`);
+await writeFile(join(client,"robots.txt"),["User-agent: *","Allow: /","Disallow: /api/",...["ru","en"].flatMap(lang=>["account","profile","settings","onboarding"].map(route=>`Disallow: /${lang}/${route}`)),`Sitemap: ${seoOrigin.origin}/sitemap.xml`,""].join("\n"));
+console.log(`Prepared robots.txt and sitemap.xml for ${publicPaths.size} public pages.`);
+
 if (args.includes("--gzip")) {
-  const types = new Set([".html", ".data", ".css", ".js", ".mjs", ".json", ".svg", ".csv", ".webmanifest", ".txt", ".wasm"]);
+  const types = new Set([".html", ".data", ".css", ".js", ".mjs", ".json", ".svg", ".csv", ".webmanifest", ".txt", ".xml", ".wasm"]);
   let count = 0, savings = 0;
   async function visit(dir) {
     for (const entry of await readdir(dir, { withFileTypes: true })) {

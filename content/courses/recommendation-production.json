@@ -19,9 +19,19 @@
         "recommendation-production-online-experiment",
         "recommendation-production-serving"
       ]
+    },
+    {
+      "id": "recommendation-production-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "recommendation-production-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Ranking and production recommendations",
     "ru": "Ранжирование и production-рекомендации"
@@ -50,7 +60,7 @@
   "lessons": [
     {
       "id": "recommendation-production-pipeline",
-      "minutes": 60,
+      "minutes": 120,
       "title": {
         "en": "Multi-stage ranking",
         "ru": "Многоступенчатое ранжирование"
@@ -142,6 +152,18 @@
           "author": "TensorFlow",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=ZkwJo5HRjiQ"
+        },
+        {
+          "id": "recommendation-production-pipeline-production-in-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор инженерного решения",
+            "en": "Engineering walkthrough"
+          },
+          "text": {
+            "ru": "### Почему одного ранжирования недостаточно\n\nПредставьте магазин с двумя миллионами товаров. Модель может оценивать тонкое соответствие между пользователем и товаром, но выполнять миллионы таких вычислений при каждом открытии страницы слишком дорого. Поэтому сначала дешёвые модели извлекают относительно небольшой набор правдоподобных кандидатов. Затем более затратная модель сравнивает только эти объекты. Такой архитектурный компромисс снижает стоимость, но переносит часть ответственности за конечное качество на поиск. Если подходящий товар отсутствует в наборе кандидатов, последующие этапы не смогут его вернуть. Поэтому качество retrieval следует оценивать отдельно от качества ranker, используя одинаковую выборку запросов.\n\nДопустим, в контрольной выборке есть десять актуальных релевантных товаров, из которых поиск вернул восемь. Recall@100 равен 0,8, если список имеет не более ста элементов. Фильтр исключает два из найденных потому, что их больше нельзя приобрести. Здесь необходимо определить знаменатель: если только восемь товаров были доступны на момент запроса, релевантность для доступного каталога отличается от релевантности исходной разметки. Сравнивать системы нужно по одной согласованной процедуре, а не делить число успешных результатов на число оставшихся кандидатов. Иначе система с агрессивным фильтром может искусственно повысить показатель.\n\n### Как проектировать границы этапов\n\nПусть источники поиска A и B возвращают соответственно [12, 17, 24] и [17, 31, 42]. После объединения уникальные идентификаторы образуют набор [12, 17, 24, 31, 42]. Идентификатор 17 не должен занимать две позиции в ответе. Для каждого объекта сохраняют признаки происхождения кандидата, например попадание из нескольких источников. Этот признак можно использовать в ранжировании. Простое сложение оценок разных источников нежелательно: оценка близости эмбеддингов и вероятность клика имеют разные значения. Если объединение выбирает максимум без нормировки, результат будет зависеть от произвольного масштаба.\n\nРазрешённость объекта следует проверять независимо от его оценки. Система должна однозначно определять, можно ли показать карточку в нужной стране, есть ли товар в наличии и соответствуют ли ограничения настройкам пользователя. Нельзя считать товар доступным только потому, что соответствующее поле отсутствует. После ранжирования полезно выполнить быструю повторную проверку, поскольку состояние каталога могло измениться. Если после неё осталось недостаточно объектов, предусмотрите разрешённый резервный источник или честно верните короткий список. Выдумывать элементы, которых нет в каталоге, нельзя.\n\n### Измерения и диагностика\n\nЗаписывайте число кандидатов до и после каждого этапа, размер пересечения с разметкой, долю запросов без результата и время обработки. Общее время включает транспорт, получение признаков, поиск, ранжирование и подготовку ответа. Для последовательных операций на одном запросе их длительности складываются; для параллельных учитывают наиболее медленный путь и накладные расходы. При этом сумма отдельно рассчитанных p95 не обязательно равна p95 полного запроса: медленные случаи разных этапов могут происходить на разных пользователях.\n\nПроверяйте наборы запросов по категориям, новым пользователям и языкам. Среднее может скрывать полное отсутствие кандидатов для редкой категории. Если улучшение ranker не изменило общий результат, сравните recall поиска и отфильтрованные позиции. Сохраняйте версии индекса, модели и правил для воспроизводимости эксперимента. В тесте сначала заморозьте каталог и актуальность признаков, затем меняйте только один этап. Сопоставляйте результат с простой базовой стратегией и заранее определённым бюджетом задержки. Такой эксперимент помогает понять, какой компонент следует улучшать, вместо бездумного усложнения всей модели.",
+            "en": "### Why ranking alone is insufficient\n\nImagine a shop with two million products. A model may estimate subtle compatibility between a person and an item, but executing millions of those calculations on every page view is expensive. Cheap models retrieve a relatively small set of plausible candidates first. A richer model then compares only those items. This architecture reduces cost, but transfers responsibility for final quality to candidate retrieval. If a suitable item is absent from the candidate set, later stages cannot recover it. Measure retrieval quality separately from ranker quality, on the same evaluation queries.\n\nSuppose the evaluation set contains ten relevant current products, eight of which retrieval returns. Recall@100 is 0.8 if the list contains at most one hundred entries. A filter removes two retrieved items because they can no longer be purchased. Define the denominator carefully: if only eight products were available at request time, relevance for the eligible catalog differs from the original annotations. Compare systems under the same agreed evaluation procedure rather than dividing successful results by the number of remaining candidates. Otherwise an aggressively filtering system can artificially inflate its result.\n\n### Designing stage boundaries\n\nLet retrieval sources A and B return [12, 17, 24] and [17, 31, 42]. Their unique union is [12, 17, 24, 31, 42]. Item 17 must not occupy two positions in the response. Preserve candidate provenance features, such as whether several sources found an item; a ranker can use this information. Simply adding scores from different sources is undesirable because embedding similarity and click probability have different meanings. Picking the maximum without normalization makes the result depend on arbitrary scales.\n\nCheck item eligibility independently of its score. The system must unambiguously decide whether a product may appear in the intended country, is in stock, and satisfies user settings. Missing eligibility metadata is not evidence that an item is available. A fast final check after ranking is useful because catalog state may have changed. If too few items remain, use an eligible fallback source or return a shorter list. Never invent catalog entries.\n\n### Measurement and diagnosis\n\nRecord candidate counts before and after each stage, intersection size with relevance judgments, the fraction of requests without results, and processing time. Total time includes transportation, feature fetching, retrieval, ranking and response preparation. Durations for sequential operations on the same request add together; for parallel operations account for the longest path and overhead. However, adding separately computed p95 values will not necessarily give end-to-end p95, because the slowest observations at each stage may belong to different requests.\n\nInspect query segments by category, new users and languages. A mean may conceal a complete lack of candidates for a rare category. If improving the ranker did not change the overall result, compare retrieval recall and filtered positions. Record index, model, and rule versions to reproduce the experiment. Freeze the catalog and feature freshness in an offline test, then change one stage at a time. Compare results against a simple baseline and a predefined latency budget. This experiment identifies the component worth improving instead of blindly making every model more complicated."
+          }
         }
       ],
       "exercise": {
@@ -249,7 +271,7 @@
     },
     {
       "id": "recommendation-production-objectives",
-      "minutes": 60,
+      "minutes": 120,
       "title": {
         "en": "Multi-objective scoring",
         "ru": "Многоцелевой скоринг"
@@ -343,6 +365,18 @@
           "author": "TensorFlow",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=8CPI5_Ivmj4"
+        },
+        {
+          "id": "recommendation-production-objectives-production-in-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор инженерного решения",
+            "en": "Engineering walkthrough"
+          },
+          "text": {
+            "ru": "### Отличайте прогноз от цели принятия решения\n\nЗадача классификации может состоять в оценивании вероятности клика. Однако клик является наблюдаемым действием, а не обязательно признаком удовлетворённости. Пользователь может нажать на громкий заголовок и сразу уйти. Поэтому модель оценки вероятности клика и правило выбора рекомендаций выполняют разные функции. Модель учится прогнозировать результат на данных, а правило ранжирования решает, какие результаты считать полезными, учитывая требования продукта. При построении правила важно явно назвать основные цели, измеримые показатели и ограничения.\n\nПусть A имеет прогноз клика 0,8 и вероятность успешного завершения задачи 0,3, а B — 0,6 и 0,7. Если обе вероятности калиброваны на сопоставимой популяции, то оценка S = 0,4 P(click) + 0,6 P(success) даёт для A 0,50, для B 0,66. Первым окажется B. Не путайте P(success) с P(success|click): если вторая модель оценивает условную вероятность успешного завершения после клика, вероятность успеха для показанного объекта равна произведению P(click) P(success|click) при соответствующем определении событий. Подмена условной величины безусловной может сильно изменить порядок.\n\n### Масштаб, стоимость и ограничения\n\nСложить прогноз вероятности покупки от 0 до 1 с ценой товара в рублях нельзя без осмысленного преобразования. В таком случае стоимость может полностью подавить любой сигнал релевантности. Один вариант — использовать ожидаемую величину полезности в общих единицах. Например, если вероятность успешного бронирования равна 0,1, ожидаемая полезность каждого бронирования равна 8 условным единицам, а стоимость показа 0,2, ожидаемая чистая полезность равна 0,6. Для разных типов рекомендации сравнивайте единицы и определения. Другой вариант состоит в нормировке признаков на заранее выбранных обучающих данных и задании явных весов. Замораживайте параметры нормировки для проверочной выборки; нормировка каждого запроса отдельно способна изменить поведение под влиянием случайного состава кандидатов.\n\nУ цели могут быть строгие границы, которыми нельзя жертвовать ради высокого среднего. Например, показывать недоступные карточки запрещено, а задержка ответа ограничена. Тогда сначала применяется проверка допустимости, а затем вычисляется оценка. Правило может выбирать лучшую оценку при ограничении на число объектов одной категории. Мягкий штраф за однообразие лишь снижает оценку и не даёт математической гарантии соблюдения лимита. Выбор между строгим ограничением и штрафом зависит от смысла требования.\n\n### Оценка компромиссов\n\nНе подбирайте вектор весов по единственной контрольной выборке до получения красивого числа. Разделите данные для разработки, настройки и финальной оценки. Для нескольких разумных вариантов весов посчитайте отдельные метрики и выявите решения, одновременно улучшающие разные показатели. Если один вариант не хуже другого по всем выбранным метрикам и лучше хотя бы по одной, второй вариант доминируется. В остальных случаях необходим компромисс. График нескольких вариантов помогает увидеть, сколько основной метрики приходится отдать за улучшение разнообразия или задержки.\n\nКонтролируйте качество каждой вероятностной модели с помощью калибровочной диаграммы или Brier score, и оценивайте разные категории отдельно. У редких событий и маленьких групп оценки неопределённы. Проверяйте поведение при отсутствующем признаке, изменении шкалы и одинаковых оценках. Заранее определите устойчивый способ разрешать равенство, например по уникальному ID, и фиксируйте версию весов. Когда наблюдения меняются со временем, периодически пересчитывайте калибровку на подходящих данных, но не переобучайте оценку на событиях из будущего. Так вы отделяете реальное изменение пользовательской полезности от случайного сдвига шкалы. Для инженерного отчёта запишите диапазон каждого входного показателя и покажите на двух объектах, как изменение веса меняет решение. Это воспроизводимый способ обнаружить ошибку масштаба до эксперимента с пользователями.",
+            "en": "### Separate predictions from decision objectives\n\nA classification problem may estimate click probability. A click is an observable action, not necessarily an indicator of satisfaction. A person may click a sensational headline and immediately leave. Therefore a click-probability model and a recommendation decision rule have different responsibilities. The model learns to predict outcomes from data; the decision rule identifies which outcomes are useful while respecting product requirements. Explicitly define the primary objectives, measurable outcomes and constraints before designing it.\n\nSuppose A has predicted click probability 0.8 and probability of task success 0.3, and B has 0.6 and 0.7. If both probabilities are calibrated on a comparable population, S = 0.4 P(click) + 0.6 P(success) gives A 0.50 and B 0.66. B ranks first. Do not confuse P(success) with P(success|click): if the second model estimates success after a click, probability of success for an item that was shown is P(click) P(success|click), given the corresponding event definitions. Substituting a conditional probability for an unconditional probability can change rankings substantially.\n\n### Scale, cost and constraints\n\nAdding predicted purchase probability between zero and one to a product price in rubles is meaningless without an appropriate transformation. Price could overwhelm every relevance signal. One solution is expected utility in common units. If booking success probability is 0.1, each success contributes eight utility units, and displaying the item costs 0.2, expected net utility is 0.6. Compare units and definitions across recommendation types. Another approach normalizes features on predefined training data and uses explicit weights. Freeze normalization parameters on evaluation data: normalizing each request separately can let arbitrary candidate composition affect decisions.\n\nSome requirements are strict and must not be sacrificed for impressive average metrics. For example, ineligible items must not appear and response latency is limited. Check eligibility first, then compute the score. A rule can select high scores under a per-category item limit. A soft diversity penalty reduces scores but provides no mathematical guarantee of satisfying a limit. Decide whether a requirement is strict or a preference according to what it actually means.\n\n### Evaluating tradeoffs\n\nDo not tune a weight vector repeatedly on one final holdout to obtain a nice number. Separate development, tuning and final evaluation data. Compute separate metrics for reasonable weight configurations and identify settings that jointly improve the objectives. If one configuration is no worse on every selected metric and improves at least one, it dominates the other. Otherwise a tradeoff is necessary. A plot of several configurations reveals how much primary outcome must be traded for diversity or lower latency.\n\nCheck each probabilistic model using a reliability diagram or Brier score and evaluate subgroups. Rare events and small groups produce uncertain estimates. Check behavior under missing features, changes in scale and tied scores. Define a stable tie-breaking rule, perhaps using unique item ID, and record the weight version. When observations change over time, periodically recalibrate on suitable data, without training on outcomes from the future. That separates changes in actual user utility from arbitrary shifts in score scale."
+          }
         }
       ],
       "exercise": {
@@ -461,7 +495,7 @@
     },
     {
       "id": "recommendation-production-diversity",
-      "minutes": 60,
+      "minutes": 120,
       "title": {
         "en": "Diversity and cold-start safeguards",
         "ru": "Разнообразие и холодный старт"
@@ -559,6 +593,18 @@
           "author": "TensorFlow",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=8CPI5_Ivmj4"
+        },
+        {
+          "id": "recommendation-production-diversity-production-in-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор инженерного решения",
+            "en": "Engineering walkthrough"
+          },
+          "text": {
+            "ru": "### Почему разнообразие не равно случайности\n\nРекомендательный список должен быть полезным целиком, а не только в каждой отдельной позиции. Если первые шесть карточек показывают практически один и тот же товар в разных цветах, прогнозы кликов могут быть высокими, но человеку трудно узнать об альтернативных вариантах. Разнообразие позволяет охватить несколько возможных намерений, особенно если запрос неоднозначен. При этом случайный список не становится хорошим автоматически. У него может быть большое число категорий, но мало подходящих объектов. Поэтому измеряем разнообразие одновременно с релевантностью, доступностью и полезностью.\n\nПростейшее правило ограничивает число объектов одной категории. Пусть ранжированный список [A1,A2,A3,B1,C1], где буква определяет категорию. Для первых трёх позиций и максимума два объекта каждой категории получаем A1,A2,B1. Если подходящих других категорий нет, нужно заранее решить: сократить список или ослабить только мягкое предпочтение. Нельзя ослаблять строгое ограничение доступности. Проверяйте, что исходный порядок внутри категорий сохраняет полезные результаты, а каждый ID появляется не более одного раза. Если два объекта имеют одинаковую оценку, применяйте устойчивый tie-break.\n\n### Жадное переранжирование\n\nMMR, maximal marginal relevance, выбирает за один шаг объект, максимизирующий λ·rel(i) − (1−λ)·max similarity(i,j) среди уже выбранных j. Если список ещё пуст, штраф за сходство равен нулю. Здесь rel и similarity должны иметь сопоставимые шкалы. Допустим, первый объект выбран. B имеет релевантность 0,8 и сходство с первым объектом 0,9, C — релевантность 0,65 и сходство 0,2. При λ=0,7 оценка B равна 0,56−0,27=0,29, оценка C равна 0,455−0,06=0,395. Следующим станет C. При λ=1 правило совпадает с ранжированием по релевантности. Поскольку максимальное сходство пересчитывается с каждым добавлением, нельзя один раз вычислить штраф и отсортировать весь список. Жадный алгоритм ищет хороший последовательный выбор, но не гарантирует глобальный оптимум произвольной задачи отбора.\n\n### Холодный старт и оценивание\n\nДля нового пользователя отсутствует история взаимодействий. Базовая стратегия может показать популярные и доступные позиции по языку и контексту запроса. Можно попросить выбрать несколько интересов, но предоставьте полезный вариант без принудительного сбора лишних сведений. У нового товара нет статистики кликов, однако известны описание, категория и свойства. Контентный retrieval использует их, а затем наблюдения помогают уточнить модель. Не приравнивайте отсутствие истории к отрицательной обратной связи. Сначала убедитесь, что система вообще давала объекту возможность быть показанным.\n\nОтдельно измеряйте качество на новых пользователях, новых товарах и привычных пользователях. Исторические логи не содержат достоверных меток предпочтений для объектов, которые человек не видел. Поэтому offline-оценка по таким логам ограничена политикой прошлой системы. Сравнивайте простые базовые правила, контентный поиск и смешанный вариант в одном временном разбиении. Не используйте будущее взаимодействие при построении признаков. Для оценки разнообразия можно вычислить число уникальных категорий в top-k, среднее попарное расстояние и охват каталога между запросами. Охват всей аудитории не равен разнообразию отдельного списка: система может выдавать каждому человеку одну категорию, но разные категории разным людям. Проверяйте оба уровня. Анализируйте ошибки, когда улучшение охвата снижает качество подходящих результатов, и выбирайте коэффициент на проверочной выборке.",
+            "en": "### Diversity is not randomness\n\nA recommendation list should be useful as a whole, not only at each position. If six top cards display nearly the same product in different colors, predicted click rates could be high while the person struggles to discover alternatives. Diversity covers possible intentions, especially for ambiguous requests. A random list is not automatically useful: it may contain many categories but few relevant items. Measure diversity alongside relevance, eligibility, and outcomes.\n\nThe simplest rule limits items in each category. Given the ranked list [A1,A2,A3,B1,C1], with letters indicating categories, selecting three with at most two per category yields A1,A2,B1. If no other suitable categories exist, decide beforehand whether to return a shorter list or relax only a soft preference. Never relax a strict eligibility requirement. Check order within categories and ensure no identifier appears twice. Tie scores should have stable tie-breaking.\n\n### Greedy reranking\n\nMMR, maximal marginal relevance, chooses an item maximizing λ·rel(i) − (1−λ)·max similarity(i,j) over previously selected j. The penalty is zero when the list is empty. Relevance and similarity must have compatible scales. Suppose one item is selected. B has relevance 0.8 and similarity 0.9 to it; C has relevance 0.65 and similarity 0.2. With λ=0.7, B scores 0.56−0.27=0.29, and C scores 0.455−0.06=0.395. C is next. At λ=1 the method reduces to relevance ordering. Maximum similarity must be recomputed after each addition, so it is not enough to calculate penalties once and sort the full list. Greedy choice finds a useful sequential selection, but does not guarantee a global optimum for an arbitrary subset selection problem.\n\n### Cold start and evaluation\n\nNew users have no history. A baseline can show popular eligible items by language and request context. Asking people to select interests is possible, but provide a useful default without forced collection of unnecessary information. A new item has no click history but has a description, category and properties. Content retrieval can use those attributes, and later observations may improve a model. Missing history must not be interpreted as negative feedback. First verify whether the system gave that item an opportunity to appear.\n\nEvaluate new users, new items and returning users separately. Historical logs do not contain trustworthy preference labels for items a person never saw. Thus offline evaluation on logs is constrained by past policies. Compare a simple baseline, content search, and a hybrid under the same temporal split. Do not use future interactions to construct features. Diversity can be measured by unique categories in top-k, mean pairwise distance and catalog coverage across requests. Overall catalog coverage does not equal diversity within an individual list: each user may receive only one category, while different users receive different categories. Check both levels. Inspect errors when improved coverage lowers relevance and choose the weighting on validation data."
+          }
         }
       ],
       "exercise": {
@@ -666,7 +712,7 @@
     },
     {
       "id": "recommendation-production-online-experiment",
-      "minutes": 65,
+      "minutes": 125,
       "title": {
         "en": "Online experiments and guardrails",
         "ru": "Онлайн-эксперименты и защитные метрики"
@@ -760,6 +806,18 @@
           "author": "Full Stack Deep Learning",
           "language": "en",
           "source": "https://fullstackdeeplearning.com/course/2022/lecture-3-troubleshooting-and-testing/"
+        },
+        {
+          "id": "recommendation-production-online-experiment-production-in-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор инженерного решения",
+            "en": "Engineering walkthrough"
+          },
+          "text": {
+            "ru": "### От наблюдений к причинному эффекту\n\nЕсли мы сопоставим пользователей, которым уже показывали разные рекомендации, группы могут отличаться не только алгоритмом. Например, у одного варианта более опытные пользователи, а у второго больше новичков. Наблюдаемая разница в конверсии не означает, что именно алгоритм её вызвал. В контролируемом эксперименте случайное распределение помогает сделать группы сопоставимыми по скрытым и наблюдаемым факторам в среднем. Важно определить единицу назначения варианта: пользователь, устройство или сессия. Если один человек неоднократно открывает приложение, постоянное распределение по пользователю предотвращает смешивание вариантов в его опыте.\n\nЗадача экспериментатора — заранее определить критерий успеха, практическую минимальную разницу, допустимые риски, правила включения и длительность. Пусть первичная метрика равна доле пользователей, совершивших нужное действие за семь дней с первого назначения. Тогда число действий одного пользователя не должно несколько раз увеличивать числитель. Пользователи, не вернувшиеся в приложение, не исключаются только потому, что результат не наступил. Иначе выборка становится зависимой от поведения после назначения. Определение знаменателя зависит от конкретной метрики, но оно должно быть одинаковым для обеих групп и зафиксировано до просмотра эффекта.\n\n### Размер эффекта и неопределённость\n\nДля независимых пользователей стандартная ошибка разности долей приближённо равна sqrt(p_A(1−p_A)/n_A + p_B(1−p_B)/n_B). Например, A: 200 из 1000, B: 230 из 1000. Разность равна 0,03, то есть три процентных пункта. Ошибка порядка sqrt(0,16/1000 + 0,1771/1000)=0,01836. Приближённый 95%-й интервал равен 0,03 ± 1,96×0,01836, то есть примерно [−0,006; 0,066]. Ноль входит в этот интервал, поэтому недостаточно данных для уверенного вывода о положительной разнице по обычной процедуре. Само наблюдение полезно, но нужно отделять величину эффекта от неопределённости.\n\nПри маленьких выборках или редком событии нормальное приближение может быть неточным. При повторных измерениях внутри пользователя предположение независимости нарушается. Тогда используйте подходящую процедуру, например агрегирование на единицу рандомизации и bootstrap по пользователям. Не рассматривайте каждый показ как независимого человека. Для планирования мощности задают базовую частоту, желаемый эффект, уровень ошибки первого рода и мощность до запуска. Увеличение размера выборки не исправит систематическую ошибку, если назначение варианта или регистрация событий нарушены.\n\n### Контроль запуска\n\nПеред сравнением результатов проверьте распределение назначений, качество событий, долю пропущенных данных и соответствие версий модели. Если ожидается распределение 50/50, а одна группа внезапно почти вдвое больше другой, результаты нужно изучить на предмет ошибки маршрутизации, а не выбирать победителя. Защитные метрики могут включать ошибки приложения, задержку, число недоступных рекомендаций и отказы. Если рост основной метрики сопровождается недопустимым ростом ошибок, эксперимент не следует раскатывать на всех пользователей. Правило остановки по безопасности задают до запуска.\n\nНе останавливайте обычный фиксированный эксперимент при первом удобном p-value. Повторные проверки повышают риск ложного срабатывания, если процедура их не учитывает. Для последовательных решений используют заранее спроектированный последовательный анализ. Наконец, документируйте исходный вопрос, длительность, исключения, размеры групп, эффект с интервалом, защитные метрики и решение. При существенных изменениях контекста повторите эксперимент, а не переносите прошлый результат на всех будущих пользователей. При расчёте эффекта обязательно укажите период наблюдения и определение целевого действия. Проверьте, что группы сопоставляются на одинаковом временном горизонте. Если данные о поздних исходах ещё не поступили, дождитесь завершения окна и только затем сравнивайте итоговые доли. Для задержанных событий ранний подсчёт может сместиться даже при корректном случайном назначении.",
+            "en": "### From observation to causal effect\n\nIf we compare users already receiving different recommendation algorithms, groups may differ in more than the algorithm. One variant may have experienced users while another has more newcomers. An observed conversion difference does not mean the algorithm caused it. In a controlled experiment random assignment helps balance hidden and observed factors on average. Define the assignment unit: user, device, or session. If one person opens an application repeatedly, stable assignment by user avoids mixing variants within that person's experience.\n\nPredefine success, the minimum practically meaningful difference, acceptable risks, inclusion rules and duration. Suppose the primary metric is the fraction of users performing a target action within seven days of assignment. Multiple actions by one person cannot increase the numerator multiple times. Users who do not return should not be excluded merely because the outcome did not occur; selection then depends on post-assignment behavior. Metric-specific denominators may differ, but they must be consistent across groups and fixed before inspecting effects.\n\n### Effect size and uncertainty\n\nFor independent users, standard error of a difference between proportions is approximately sqrt(p_A(1−p_A)/n_A + p_B(1−p_B)/n_B). Example: A has 200 of 1000 successes, and B has 230 of 1000. Difference is 0.03, or three percentage points. Standard error is approximately sqrt(0.16/1000 + 0.1771/1000)=0.01836. An approximate 95% interval is 0.03 ± 1.96×0.01836, about [−0.006, 0.066]. It contains zero, so evidence is insufficient for a confident positive difference using the ordinary procedure. The observation remains useful, but effect size and uncertainty are separate.\n\nFor small samples or rare events the normal approximation may be inaccurate. Repeated observations of one user violate independence. Use a suitable method, for example aggregation at the randomization unit and bootstrap over users. Do not treat every impression as an independent person. Power planning specifies baseline rate, desired effect, type-I error probability and power before starting. Larger samples cannot repair systematic errors in assignment or event logging.\n\n### Release controls\n\nBefore comparing results check assignment counts, event quality, missing data and model versions. If planned assignment is 50/50 but one group is suddenly nearly twice the size of the other, investigate routing rather than choose a winner. Guardrails may include application error rate, latency, unavailable recommendations and abandonment. If primary metric improves at the cost of unacceptable error growth, do not roll the experiment out to everyone. Predefine safety stopping rules.\n\nDo not stop an ordinary fixed-horizon experiment at the first favorable p-value. Repeated inspections increase false-positive risk when unaccounted for. Sequential decisions require a prespecified sequential analysis approach. Document the original question, duration, exclusions, group sizes, effect and interval, guardrails and release decision. When context changes substantially, repeat the experiment instead of assuming the old result generalizes to every future user."
+          }
         }
       ],
       "exercise": {
@@ -871,7 +929,7 @@
     },
     {
       "id": "recommendation-production-serving",
-      "minutes": 60,
+      "minutes": 120,
       "title": {
         "en": "Serving, freshness and monitoring",
         "ru": "Serving, актуальность и мониторинг"
@@ -984,6 +1042,18 @@
           "runtime": "local",
           "language": "python",
           "code": "from collections import Counter\nfrom time import perf_counter\ncatalog={i:{\"category\":i%4,\"available\":i%9!=0,\"quality\":(i%7)/7} for i in range(1,81)}\nversion=\"synthetic-v1\";popular=list(range(1,81))\ndef recommend(seen,candidates,k,cap):\n    seen=set(seen);pool=list(dict.fromkeys(candidates+popular))\n    eligible=[i for i in pool if i in catalog and catalog[i][\"available\"] and i not in seen]\n    ranked=sorted(eligible,key=lambda i:(-(2*(i in candidates)+catalog[i][\"quality\"]),i))\n    out=[];counts=Counter()\n    for i in ranked:\n        c=catalog[i][\"category\"]\n        if counts[c]<cap:out.append(i);counts[c]+=1\n        if len(out)==k:break\n    return out\nrequests=[([u+1],[],u+10) if u%5==0 else ([u+1],[u+10,u+14,u+18,u+10],u+10) for u in range(20)]\ndef evaluate(rows,cap):\n    times=[];hits=[]\n    for seen,candidates,target in rows:\n        start=perf_counter();out=recommend(seen,candidates,5,cap);times.append(1000*(perf_counter()-start))\n        assert len(out)==len(set(out)) and not(set(out)&set(seen))\n        assert all(catalog[i][\"available\"] for i in out)\n        assert all(v<=cap for v in Counter(catalog[i][\"category\"] for i in out).values())\n        hits.append(target in out)\n    return sum(hits)/len(hits),sorted(times)[min(len(times)-1,int(.95*len(times)))]\noptions={cap:evaluate(requests[:10],cap)[0] for cap in [1,2,5]};best=max(options,key=options.get)\nprint(version,\"validation\",options,\"selected\",best)\nprint(\"test hit@5, approximate p95 ms\",evaluate(requests[10:],best))\n"
+        },
+        {
+          "id": "recommendation-production-serving-production-in-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор инженерного решения",
+            "en": "Engineering walkthrough"
+          },
+          "text": {
+            "ru": "### Почему рекомендательная система не заканчивается моделью\n\nРаботающий сервис получает запрос, собирает разрешённые признаки, ищет кандидатов, ранжирует их и возвращает результат. Модель в памяти — лишь один из компонентов. Каталог может обновляться каждые минуты, признаки пользователя — после новых взаимодействий, а индекс векторного поиска — по расписанию. Эти части изменяются с разной скоростью. Если версия модели ожидает признаки одной схемы, а сервис случайно подставляет другую, числа не обязательно становятся ошибкой выполнения: прогноз может выглядеть правдоподобно и при этом быть бессмысленным. Проверяйте схемы и идентификаторы версий до начала обслуживания запросов.\n\nПредставьте две версии модели: v1 строит вектор с размерностью 128, v2 также строит 128-мерный вектор, но обученный на другом наборе данных. Совпадение размерности не делает координатные системы совместимыми. Для retrieval пользовательский и объектный энкодеры должны принадлежать совместимому обученному пространству. При обновлении сначала подготовьте согласованный индекс v2, проверьте качество на фиксированном запросе и только затем переключите ссылку на комплект артефактов. Храните предыдущий комплект до завершения проверки. Откат одной модели при сохранении несовместимого индекса не является корректным откатом.\n\n### Актуальность и кеширование\n\nВозраст записи равен now − updated_at в согласованных единицах. Если now=1000 секунд, а updated_at=850, возраст составляет 150 секунд. При пределе 120 запись устарела. У отрицательного возраста нет разумного смысла в такой проверке: он может указывать на рассинхронизацию часов или ошибку данных и требует отдельного статуса. Обрабатывайте отсутствующее время явно. TTL кеша — время, в течение которого хранится результат, но не гарантия актуальности исходных признаков. Если кеш заполнен уже устаревшими данными, даже только что записанный результат непригоден. Храните происхождение данных и время их обновления вместе с кешированной записью.\n\nВыбирайте ключ кеша так, чтобы совпадали контекст и версия модели. Общие представления товаров можно переиспользовать, но персональные рекомендации нельзя случайно выдавать другому пользователю из-за слишком простого ключа. Минимизируйте хранение идентификаторов и проверяйте права доступа к данным. Ограничивайте время ожидания каждого внешнего вызова, учитывайте полный deadline. Если закончился бюджет обращения к поиску, используйте небольшой разрешённый набор базовых рекомендаций. Такой fallback должен выполнять те же обязательные правила доступности. При отсутствии безопасного запасного источника верните пустой список и корректный статус.\n\n### Что измерять после выпуска\n\nРазделите технические и продуктовые показатели. Технические: доля ошибок, p50/p95/p99 задержки, объём запросов, число тайм-аутов, процент fallback. Данные: возраст признаков, пропуски, покрытие каталога, совпадение версий. Качество: метрики релевантности и пользовательские исходы с учётом задержанных результатов. Рост fallback может не увеличить число HTTP-ошибок, поэтому одного показателя успешных ответов недостаточно. Считайте долю от всех подходящих запросов, а не только успешно обработанных.\n\nСначала выпускайте новую версию на ограниченной выборке и сравнивайте её с предыдущей по заранее заданным критериям. Если релевантность растёт, но резервный механизм включается чаще допустимого, выясните причину. Проведите учения по восстановлению версии, например переключение на согласованный предыдущий комплект при нарушении порога задержки. После переключения подтвердите версии, возраст признаков и доступность объектов. Записи об инциденте должны содержать последовательность событий, агрегированные измерения и действия, а не персональную историю пользователя. Это позволяет надежно диагностировать систему без избыточного сбора данных.",
+            "en": "### A recommendation system is more than its model\n\nA service receives a request, fetches permissible features, retrieves candidates, ranks them and returns results. The model in memory is one component. Catalog state may change by the minute, user features after interactions, and vector indexes on a scheduled basis. These components change at different speeds. If a model expects one feature schema but the service supplies another, it may not raise an execution error: output can look plausible but be meaningless. Check schemas and version identifiers before serving traffic.\n\nImagine version v1 generates a 128-dimensional embedding, and v2 also produces 128 dimensions but is trained on different data. Matching dimensions does not ensure compatible coordinate systems. For retrieval, customer and item encoders must belong to a compatible learned space. For an upgrade, prepare the corresponding v2 index, check fixed evaluation queries, then switch a pointer to the compatible artifact set. Keep the previous set until the release is evaluated. Rolling back only a model while retaining an incompatible index is not a correct rollback.\n\n### Freshness and caching\n\nRecord age is now − updated_at in consistent units. If now=1000 seconds and updated_at=850, age is 150 seconds. With a maximum of 120 it is stale. Negative age is not meaningful: it may indicate clock skew or invalid data and requires its own status. Handle missing timestamps explicitly. Cache TTL is how long a result remains cached, not a guarantee of freshness of underlying features. If a cache was filled with stale data, even a newly stored result is unsuitable. Preserve data provenance and update timestamps with cached records.\n\nChoose cache keys including context and model versions. Shared item representations can be reused, but personal recommendations must not leak to another user through an overly simplistic key. Minimize identifier storage and check access privileges. Bound each external call's waiting time within the end-to-end deadline. When retrieval exceeds its time budget, use a small eligible baseline set. A fallback must honor the same mandatory eligibility rules. If there is no safe fallback source, return an empty list with an appropriate status.\n\n### Monitoring after release\n\nSeparate technical and product metrics. Technical: error rate, p50/p95/p99 latency, request volume, timeouts, fallback fraction. Data quality: feature age, missing values, catalog coverage, version compatibility. Quality: relevance metrics and user outcomes, accounting for delayed measurements. Increased fallback may not increase HTTP errors, so response success rate alone is insufficient. Measure fractions over all appropriate requests, not only successful ones.\n\nInitially expose a new version to limited traffic and compare it against the previous one according to prespecified criteria. If relevance improves but fallback becomes more common than allowed, investigate the cause. Rehearse restoration, such as switching to a compatible previous artifact set after a latency threshold violation. After switching, verify artifact versions, freshness and item eligibility. Incident records should contain timelines, aggregate measurements and actions, not a person's history. This enables reliable diagnostics without excessive collection."
+          }
         }
       ],
       "exercise": {
@@ -1088,6 +1158,159 @@
           }
         ]
       }
+    },
+    {
+      "id": "recommendation-production-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: контракт выдачи и fallback",
+        "en": "Practicum: serving contract and fallback"
+      },
+      "summary": {
+        "ru": "Реализуйте фильтрацию, лимит категории и метрики доступности.",
+        "en": "Implement filtering, category cap and eligibility metrics."
+      },
+      "prerequisites": [
+        "recommendation-production-serving"
+      ],
+      "blocks": [
+        {
+          "id": "recommendation-production-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "План практической работы",
+            "en": "Practicum workflow"
+          },
+          "text": {
+            "ru": "В первой задаче обслуживается один локальный вымышленный запрос. Каталог задаёт для каждого ID категорию, score и флаг доступности. Retrieval и fallback передаются двумя списками кандидатов. Сначала обработайте retrieval: уберите неизвестные ID, дубли, недоступные и уже виденные объекты. Оставшиеся отсортируйте по убыванию score и затем по ID. Наполняйте выдачу до k, пропуская кандидата, если лимит его категории уже исчерпан. Если мест меньше k, обработайте fallback по тем же правилам, никогда не возвращая ID повторно. Больше k элементов недопустимо; пустая выдача разрешена, если ограничения нельзя удовлетворить. Это контракт локальной функции, а не развёртывание реального сервиса.\n\nВо второй задаче вычислите долю пустых запросов, число уникальных выданных объектов и recall по каждому запросу, где есть релевантное множество. Пустой знаменатель пропускается из macro recall и отдельно учитывается. Уникальные попадания учитывайте через множества. Не измеряйте итоговый recall относительно retrieval, если вам задан полный eligible эталон: эти величины отвечают на разные вопросы. Перечитайте уроки production pipeline и serving.\n\nЛокально составьте вымышленный каталог из десяти элементов, среди которых ties, недоступные и повторные кандидаты. Протестируйте случаи пустого retrieval, исчерпанного cap, отсутствующего fallback и неизвестного ID. Сформируйте 20 запросов с фиксированными правилами фильтрации; сравните базовый retrieval со скором final и включённым fallback по coverage, empty rate и recall. Сохраните trace удалений и конечный список каждого запроса, затем измерьте время вычислений на локальном повторении фиксированных запросов. В отчёте объясните несовпадение candidate recall и final recall, а также влияние cap. Никаких запросов к внешним системам или реальным пользователям не нужно.",
+            "en": "The first exercise serves one local fictional request. The catalog defines item category, score and availability. Retrieval and fallback are supplied candidate lists. Process retrieval first: remove unknown IDs, duplicates, unavailable and seen items. Sort remaining candidates by descending score then ID. Fill up to k, skipping an item if its category cap is already reached. If fewer than k fit, process fallback under the same rules, never repeating IDs. Do not exceed k; an empty result is valid when constraints cannot be satisfied. This is a local function contract, not deployment of a real service.\n\nThe second exercise calculates empty-request rate, count of unique displayed items and recall per query with nonempty relevance. Exclude zero-denominator queries from macro recall and report them separately. Count unique hits using sets. Do not measure final recall against retrieval candidates when the supplied reference includes all eligible positives: the two quantities answer different questions. Review the production pipeline and serving lessons.\n\nLocally prepare a ten-item fictional catalog with ties, unavailable items and duplicate candidates. Test empty retrieval, exhausted category cap, insufficient fallback and unknown ID. Construct twenty queries under fixed filtering rules; compare retrieval-only baseline with final ranking and fallback using coverage, empty rate and recall. Save rejection traces and final lists, then measure local computation time over repeated fixed queries. Explain discrepancies between candidate and final recall and the cap tradeoff. No external systems or real-user requests are required. Include failures in the final table instead of discarding difficult queries."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "recommendation-production-practicum-exercise",
+        "title": {
+          "ru": "Доступная выдача",
+          "en": "Eligible serving"
+        },
+        "description": {
+          "ru": "serve(items,candidates,fallback,seen,k,cap) возвращает ID. items[id]=(category,score,available); retrieval затем fallback; в каждом списке sort по −score,ID; исключить unknown,seen,unavailable,дубликаты; cap на категорию.",
+          "en": "serve(items,candidates,fallback,seen,k,cap) returns IDs. items[id]=(category,score,available); retrieval before fallback, each sorted by −score,ID; exclude unknown,seen,unavailable,duplicates; category cap."
+        },
+        "starter": "def serve(items,candidates,fallback,seen,k,cap):\n    pass\n",
+        "solution": "def serve(items,candidates,fallback,seen,k,cap):\n    out=[];counts={}\n    for group in (candidates,fallback):\n        good={i for i in group if i in items and i not in seen and items[i][2]}\n        for i in sorted(good,key=lambda x:(-items[x][1],x)):\n            cat=items[i][0]\n            if i not in out and counts.get(cat,0)<cap and len(out)<k:\n                out.append(i);counts[cat]=counts.get(cat,0)+1\n    return out\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "serve({\"A\":(\"x\",5,True),\"B\":(\"x\",4,True),\"C\":(\"y\",3,True)},[\"A\",\"A\",\"B\"],[\"C\"],[],3,1)==[\"A\",\"C\"]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "serve({\"A\":(\"x\",3,False),\"B\":(\"x\",2,True)},[\"A\"],[\"B\"],[],1,1)==[\"B\"]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "serve({\"B\":(\"x\",2,True),\"A\":(\"y\",2,True)},[\"B\",\"A\"],[],[],2,1)==[\"A\",\"B\"]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "serve({\"A\":(\"x\",2,True)},[\"A\",\"Z\"],[\"A\"],[\"A\"],3,2)==[]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "recommendation-production-practicum-transfer",
+        "title": {
+          "ru": "Сводка запросов",
+          "en": "Query summary"
+        },
+        "description": {
+          "ru": "report(rows,refs) получает пары списков выдачи и eligible релевантности по запросам; возвращает (empty_rate, уникальных выданных ID, macro_recall или None, пустых эталонов). Доли до 4 знаков, rows непустой.",
+          "en": "report(rows,refs) accepts output and eligible relevance lists for each request; returns (empty_rate, unique displayed IDs, macro_recall or None, empty-reference count). Ratios to 4 decimals, rows nonempty."
+        },
+        "starter": "def report(rows,refs):\n    pass\n",
+        "solution": "def report(rows,refs):\n    ids=set();rates=[]\n    for row,ref in zip(rows,refs):\n        ids.update(row)\n        if ref:rates.append(len(set(row)&set(ref))/len(set(ref)))\n    return round(sum(not x for x in rows)/len(rows),4),len(ids),round(sum(rates)/len(rates),4) if rates else None,sum(not x for x in refs)\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "report([[\"A\"],[]],[[\"A\",\"B\"],[\"C\"]])==(.5,1,.25,0)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "report([[\"A\"],[\"B\"]],[[],[]])==(0,2,None,2)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "report([[\"A\",\"B\"],[\"A\"]],[[\"B\"],[]])==(0,2,1,1)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "report([[]],[[\"A\"]])==(1,0,0,0)"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Должен ли fallback соблюдать те же ограничения доступности?",
+          "en": "Must fallback obey the same eligibility restrictions?"
+        },
+        "choices": [
+          {
+            "ru": "Да",
+            "en": "Yes"
+          },
+          {
+            "ru": "Нет, иначе меньше k",
+            "en": "No, otherwise fewer than k"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Неполная выдача предпочтительнее нарушения контракта.",
+          "en": "A shorter output is preferable to violating the contract."
+        }
+      }
     }
   ],
   "project": {
@@ -1102,20 +1325,36 @@
     },
     "steps": [
       {
-        "en": "Use a fictional catalog with category, availability, score and quality fields.",
-        "ru": "Используйте вымышленный каталог с категорией, доступностью, оценкой и качеством."
+        "ru": "Сформируйте catalog и 100 запросов с явно указанным временем, ID истории и эталонной релевантностью. Разделите по времени 40 validation/60 test, не удаляйте неудобные пустые или cold запросы.",
+        "en": "Build catalog and 100 queries with timestamps, seen IDs and reference relevance. Chronological 40 validation/60 test split; retain empty and cold cases."
       },
       {
-        "en": "Compose the three ranking stages and write tests for duplicate IDs, unavailable items and empty retrieval.",
-        "ru": "Соедините три этапа и напишите тесты дублей, недоступных объектов и пустого retrieval."
+        "ru": "Опишите контракт serve(query,catalog_version,k): входные кандидаты retrieval top20, результат top5, score выше лучше, ties по ID. Укажите допустимость повторного просмотра и максимальное число объектов одной категории (cap=2).",
+        "en": "Specify serve(query,catalog_version,k): retrieval top20, result top5, higher score better, ties by ID. State seen-item policy and category cap two."
       },
       {
-        "en": "Benchmark on synthetic requests, define offline metrics and a proposed A/B design with guardrails; do not deploy or collect real user data.",
-        "ru": "Замерьте скорость на учебных запросах, задайте офлайн-метрики и проект A/B с защитными метриками; не развёртывайте и не собирайте реальные данные."
+        "ru": "Реализуйте retrieval→dedup→availability/date/seen filter→sort→category rerank. При недостатке кандидатов добавьте popularity fallback, применяя те же ограничения; если меньше k доступных — возвращайте меньше, не дублируйте.",
+        "en": "Implement retrieval→dedup→availability/date/seen filter→sort→category rerank. Backfill from popularity fallback with identical constraints; if fewer than k feasible items, return fewer instead of duplicating."
       },
       {
-        "en": "Run the offline simulation; report catalog version, invariants, test hits and measurement environment.",
-        "ru": "Запустите офлайн-имитацию; отчитайте версию каталога, проверенные инварианты, тестовые попадания и среду замера."
+        "ru": "Сделайте минимум восемь unit tests: дубли, unavailable, future available_from, история, ties, переполненная категория, пустой retrieval, недостаток fallback. Выполните встроенный serve как независимую контрольную реализацию.",
+        "en": "Write at least eight unit tests: duplicates, unavailable, future availability, seen history, ties, category overflow, empty retrieval, insufficient fallback. Complete embedded serve as independent checkpoint."
+      },
+      {
+        "ru": "На validation выберите единственную настройку retrieval depth или cap (зафиксируйте кандидатов выбора). После фиксации вычислите на test: retrieval recall, final Recall@5, coverage, empty/fallback rates, среднее число выдаваемых ID. Для нулевого eligible relevance отчитайте отдельную долю.",
+        "en": "On validation choose one retrieval-depth or cap setting, recording candidates tried. Freeze and evaluate test: retrieval recall, final Recall@5, coverage, empty/fallback rates, mean returned count. Report zero-eligible-relevance fraction separately."
+      },
+      {
+        "ru": "Сохраните trace для всех тестовых запросов: catalog version, вход, отсеянные ID с причинами, кандидаты, финальная выдача. Проверьте, что ranker не добавляет объект без разрешённого источника кандидатов.",
+        "en": "Save traces for all test queries: catalog version, inputs, removed IDs with reasons, candidates and final output. Check that ranker never adds an item outside permitted candidate sources."
+      },
+      {
+        "ru": "На локальном компьютере выполните одинаковый workload 1000 повторений 100 запросов; запишите perf_counter, median/p95 времени, размер каталога и среду. Сравните с простым popularity pipeline; не проводите сетевых тестов.",
+        "en": "Run matched local workload of 1000 repetitions across 100 queries; record perf_counter, median/p95 timing, catalog size and environment. Compare simple popularity pipeline; do not run network tests."
+      },
+      {
+        "ru": "Подготовьте проект будущего A/B с единицей рандомизации «пользователь», основным KPI и guardrails (пустая выдача, нарушения доступности, latency), затем офлайн-имитацию на вымышленных данных. Укажите критерии остановки и что это не действующие пользовательские результаты.",
+        "en": "Draft future A/B design with user-level randomization, primary KPI and guardrails (empty results, eligibility violations, latency), then offline simulation on fictional data. Specify stopping criteria and that no real user results were obtained."
       }
     ],
     "exercise": {
@@ -1164,16 +1403,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Создайте 10–50 вымышленных объектов с availability, релевантностью и оценкой ранжирования; подготовьте случаи пустого запроса, недоступности и равных score.",
-        "en": "Create 10–50 fictional items with availability, relevance and ranking scores; include empty query, unavailable items and ties."
+        "ru": "Вымышленный каталог 40 объектов: ID, category, available, score, relevance, version, available_from. Сформируйте 100 запросов с датами, историей и типом (обычный, cold, пустой, недоступные, ties, дубль ID); зафиксируйте validation/test split и seed. Никаких реальных пользователей, развёртывания или сетевого нагрузочного теста.",
+        "en": "Fictional catalog of 40 items: ID, category, available, score, relevance, version, available_from. Construct 100 dated queries with history and type (ordinary, cold, empty, unavailable, ties, duplicate ID); fixed validation/test split and seed. No real users, deployment or network load testing."
       },
       "deliverables": {
-        "ru": "Детерминированное retrieval→filter→rank→rerank, fallback, top-k, измеренное время на фиксированном workload, журнал версий и таблица recall/coverage.",
-        "en": "Deterministic retrieval→filter→rank→rerank, fallback, top-k, measured fixed-workload runtime, version log and recall/coverage table."
+        "ru": "Локальная функция retrieve→filter→rank→rerank+fallback, unit tests, CSV traces каждого этапа, метрики Recall@K/coverage/empty/fallback, latency на локальном фиксированном workload, версия каталога, проект офлайн A/B-симуляции и guardrails.",
+        "en": "Local retrieve→filter→rank→rerank+fallback function, unit tests, per-stage CSV traces, Recall@K/coverage/empty/fallback metrics, latency on fixed local workload, catalog version, offline A/B simulation design and guardrails."
       },
       "criteria": {
-        "ru": "Недоступные объекты никогда не выдаются, нет дубликатов, равные scores решаются детерминированно; знаменатель recall фиксирован по фактически доступным релевантным.",
-        "en": "Unavailable items never returned, no duplicates, deterministic ties; fixed recall denominator for truly available relevant items."
+        "ru": "Always: уникальные доступные ID, исключение просмотренного по фиксированному правилу, deterministic tie-by-ID, cap категории не нарушается, fallback соблюдает те же фильтры. Измерения локальные; test не настраивает pipeline; retrieval recall и final recall отдельно; прогноз эксперимента не выдаётся за реальные результаты.",
+        "en": "Always unique eligible IDs, consistent seen exclusion, deterministic tie-by-ID, category cap upheld, fallback obeys same filters. Local measurement only; no tuning on test; retrieval and final recall separate; simulated experiment not presented as real outcomes."
       },
       "lessons": [
         "recommendation-production-serving",

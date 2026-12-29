@@ -1,0 +1,77 @@
+{
+  "lessonId": "audio-speech-recognition-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Корпусная оценка ASR",
+    "en": "Corpus ASR evaluation"
+  },
+  "instructions": {
+    "ru": "Реализуйте evaluate(rows), список (id, эталон токенов, путь CTC, baseline токены). Blank — символ _. Collapse до удаления blank. Для гипотезы и baseline считайте минимальное число правок (вставка/удаление/замена=1). Верните (dict ID→(гипотеза, число правок, baseline правки), corpus WER, baseline WER, число пустых эталонов); WER до 4 знаков, None при пустой суммарной длине.",
+    "en": "Implement evaluate(rows), each (id, reference tokens, CTC path, baseline tokens). Blank is _. Collapse before removing blank. For hypothesis and baseline use minimum edit count (insert/delete/substitute cost 1). Return (dict ID→(hypothesis, edits, baseline edits), corpus WER, baseline WER, empty reference count); WER rounded to 4 places, None for zero total length."
+  },
+  "exercise": {
+    "id": "audio-speech-recognition-practicum-final",
+    "title": {
+      "ru": "Корпусная оценка ASR",
+      "en": "Corpus ASR evaluation"
+    },
+    "description": {
+      "ru": "Реализуйте evaluate(rows), список (id, эталон токенов, путь CTC, baseline токены). Blank — символ _. Collapse до удаления blank. Для гипотезы и baseline считайте минимальное число правок (вставка/удаление/замена=1). Верните (dict ID→(гипотеза, число правок, baseline правки), corpus WER, baseline WER, число пустых эталонов); WER до 4 знаков, None при пустой суммарной длине.",
+      "en": "Implement evaluate(rows), each (id, reference tokens, CTC path, baseline tokens). Blank is _. Collapse before removing blank. For hypothesis and baseline use minimum edit count (insert/delete/substitute cost 1). Return (dict ID→(hypothesis, edits, baseline edits), corpus WER, baseline WER, empty reference count); WER rounded to 4 places, None for zero total length."
+    },
+    "starter": "def evaluate(rows):\n    return None\n",
+    "solution": "def evaluate(rows):\n    def edit(x,y):\n        p=list(range(len(y)+1))\n        for a in x:\n            q=[p[0]+1]\n            for j,b in enumerate(y,1):\n                q.append(min(p[j]+1,q[-1]+1,p[j-1]+(a!=b)))\n            p=q\n        return p[-1]\n    details={}; total=herr=berr=empty=0\n    for k,ref,path,base in rows:\n        h=[x for i,x in enumerate(path) if (i==0 or x!=path[i-1]) and x!='_']\n        a,b=edit(ref,h),edit(ref,base)\n        details[k]=(h,a,b)\n        total+=len(ref); herr+=a; berr+=b; empty+=not ref\n    return details, round(herr/total,4) if total else None, round(berr/total,4) if total else None, empty\n",
+    "checks": [
+      {
+        "label": {
+          "ru": "CTC и корпусный WER",
+          "en": "CTC and corpus WER"
+        },
+        "expression": "evaluate([('a',['A','A'],['A','_','A'],[]),('b',['C'],['B'],['C'])])==({'a':(['A','A'],0,2),'b':(['B'],1,0)},.3333,.6667,0)"
+      },
+      {
+        "label": {
+          "ru": "Пустой эталон и вставка",
+          "en": "Empty reference and insertion"
+        },
+        "expression": "evaluate([('a',[],['A'],[]),('b',['B'],['B'],[])])[1:]==(.5+.5,1.0,1)"
+      },
+      {
+        "label": {
+          "ru": "Только пустые эталоны",
+          "en": "Only empty references"
+        },
+        "expression": "evaluate([('e',[],['_'],[])])[1:]==(None,None,1)"
+      },
+      {
+        "label": {
+          "ru": "Повторы до blank",
+          "en": "Repeat then blank"
+        },
+        "expression": "evaluate([('x',['A'],['_','A','A','_'],['A'])])[0]['x']==(['A'],0,0)"
+      },
+      {
+        "label": {
+          "ru": "Удаления",
+          "en": "Deletions"
+        },
+        "expression": "evaluate([('x',['A','B'],[],['A'])])[0]['x']==([],2,1)"
+      },
+      {
+        "label": {
+          "ru": "Пустой корпус",
+          "en": "Empty corpus"
+        },
+        "expression": "evaluate([])==({},None,None,0)"
+      }
+    ],
+    "hint": {
+      "ru": "Используйте DP по префиксам для двух независимых гипотез; складывайте ошибки, а не средние WER фраз.",
+      "en": "Use prefix DP for two independent hypotheses; sum edits rather than per-utterance WERs."
+    },
+    "explanation": {
+      "ru": "Отчёт раздельно оценивает CTC, правки, baseline и краевые случаи пустых эталонов.",
+      "en": "Report separately evaluates CTC, edits, baseline, and empty reference boundaries."
+    }
+  }
+}

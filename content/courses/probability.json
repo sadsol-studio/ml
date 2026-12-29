@@ -23,9 +23,19 @@
         "probability-distribution-families",
         "probability-sampling"
       ]
+    },
+    {
+      "id": "probability-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "probability-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Probability for ML",
     "ru": "Теория вероятностей для ML"
@@ -54,7 +64,7 @@
   "lessons": [
     {
       "id": "probability-counting",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Counting outcomes and proportions",
         "ru": "Подсчёт исходов и доли"
@@ -131,6 +141,18 @@
           }
         },
         {
+          "id": "probability-counting-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Различение порядков и запрета повторения",
+            "en": "Order and sampling without replacement"
+          },
+          "text": {
+            "ru": "Перед подсчётом полезно выписать форму результата и ответить на два вопроса: важен ли порядок выбора и можно ли выбрать один объект несколько раз? Для выбора k объектов из n различных с учётом порядка и без повторения количество исходов равно n(n−1)...(n−k+1)=n!/(n−k)!. При выборе без учёта порядка каждое множество из k объектов учитывается k! раз в списке упорядоченных вариантов. Поэтому число сочетаний равно n!/(k!(n−k)!). Когда порядок важен и повторения разрешены, вариантов n^k, поскольку на каждой позиции доступен весь набор.\n\nРассмотрим подбор трёх записей из пяти A,B,C,D,E. Для упорядоченного расписания из трёх разных записей есть 5·4·3=60 вариантов. Если нужен только состав группы, A,B,C и C,B,A считаются одним выбором. Каждая тройка может быть упорядочена 3!=6 способами, поэтому групп 60/6=10. Если же каждое из трёх обращений независимо выбирает одну из пяти записей с возвращением, вариантов 5³=125. Среди них ровно 60 не имеют повторов; при равномерном независимом выборе вероятность отсутствия повторов равна 60/125=0,48.\n\nВыбор без возвращения создаёт зависимость даже при одинаковой вероятности каждого отдельного объекта на первой позиции. В примере вероятность того, что A будет первой, равна 1/5, а вероятность A на второй позиции при условии, что A уже первая, равна нулю. При возвращении она была бы 1/5. В задаче о случайных наборах данных нужно явно выбрать модель выборки: bootstrap, например, использует возвращение.\n\nФормула отношения числа благоприятных исходов к общему числу применима только при равновероятности простых исходов. Если генератор выбирает отдельные записи с различными вероятностями, количество вариантов остаётся тем же, но вероятность заданного свойства нельзя получить только делением этих количеств. Не смешивайте комбинаторный подсчёт с вероятностной моделью. Для малых пространств можно проверить формулы явным перечислением и отсортировать результаты, чтобы обнаружить случайно учтённые дубли.",
+            "en": "Before counting, write the outcome format and answer two questions: does selection order matter, and may an object be selected repeatedly? For ordered selection of k distinct objects among n without replacement, there are n(n−1)...(n−k+1)=n!/(n−k)! outcomes. Without order each k-element group appears k! times among ordered arrangements. Dividing gives combinations n!/(k!(n−k)!). When order matters and repeats are allowed, n^k outcomes exist because each position can use the complete set.\n\nConsider three records from five A,B,C,D,E. An ordered schedule of three different records has 5·4·3=60 possibilities. If only group membership matters, A,B,C and C,B,A are the same selection. Each triple has 3!=6 orders, so there are 60/6=10 groups. If three independent draws instead select from all five records with replacement, there are 5³=125 outcomes. Exactly 60 contain no repeat; under uniform independent sampling probability of no repeat is 60/125=0.48.\n\nSampling without replacement creates dependence even when each candidate has equal first-position probability. A appears first with probability 1/5; conditional probability of A appearing second given A already first is zero. With replacement it would remain 1/5. For random dataset sampling explicitly choose the model: bootstrap, for example, uses replacement.\n\nDividing favorable outcome count by total count works only when elementary outcomes are equally likely. If a generator selects records with different probabilities, the count of outcomes remains unchanged but event probability cannot be obtained purely from those counts. Do not confuse a combinatorial enumeration with the probability model. For small spaces verify formulas by explicit enumeration and sort outcomes to detect duplicate counting."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -163,14 +185,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nFocus on counting the complete sample space and distinguishing ordered outcomes from choices of positions. Draw the 6×6 dice table before writing the dice-probability function, then count binary sequences with the given number of successes.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВыделите подсчёт всего пространства исходов и отличие упорядоченных исходов от выбора позиций. Нарисуйте таблицу костей 6×6 перед функцией вероятности суммы, затем посчитайте двоичные последовательности с заданным числом успехов.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -297,7 +311,7 @@
     },
     {
       "id": "probability-events",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Events and sample spaces",
         "ru": "События и пространство исходов"
@@ -388,6 +402,18 @@
           }
         },
         {
+          "id": "probability-events-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "События как множества и разбиение пространства",
+            "en": "Events as sets and space partitions"
+          },
+          "text": {
+            "ru": "Случайный эксперимент задаёт множество результатов Ω и правило назначения вероятностей. Событие A — подмножество Ω. Его дополнение Aᶜ содержит ровно те исходы, которые не принадлежат A. Пересечение A∩B включает исходы, удовлетворяющие обоим условиям, а объединение A∪B — хотя бы одному. Пустое событие имеет вероятность ноль, всё пространство — единицу. При подсчёте объединения вероятность пересечения вычитают один раз: P(A∪B)=P(A)+P(B)−P(A∩B).\n\nПусть среди ста учебных наблюдений 40 имеют признак A, 30 имеют признак B, а 12 одновременно оба. Для случайного равномерного выбора одной записи найдём четыре непересекающиеся категории: только A — 28, только B — 18, оба — 12, ни одного — 42. Их сумма равна ста, поэтому вероятности образуют разбиение пространства. Вероятность A∪B равна (28+18+12)/100=0,58. Вероятность ровно одного признака равна (28+18)/100=0,46, а вероятность отсутствия обоих — 0,42. Такой подход помогает обнаружить ошибки: если одна категория стала отрицательной, исходные счётчики несовместимы.\n\nВ задачах оценки классификаторов похожие множества строят по истинной метке и предсказанию. Например, A — объекты с истинным классом 1, B — объекты, которые модель отнесла к классу 1. Пересечение соответствует истинно положительным случаям. B\\A — ложно положительные, A\\B — ложно отрицательные, дополнение объединения — истинно отрицательные. Доли от всех объектов дают вероятности соответствующих событий в эмпирическом распределении. Если часть объектов не размечена, их нельзя автоматически относить к отрицательному классу: для оценки пересечения нужны оба исходных условия.\n\nНесовместимые события и независимые события — разные свойства. Если два положительно вероятных события несовместимы, их пересечение пусто. Независимость означала бы P(A∩B)=P(A)P(B)>0, что противоречит пустому пересечению. Например, при одном броске кубика результаты 1 и 2 несовместимы, но они не независимы: знание результата 1 исключает 2. Не используйте умножение вероятностей произвольно. Вместо этого сначала определите пространственную структуру, затем примените нужное правило. При условии, что вероятность хотя бы одного события известна, можно восстановить пересечение; например, если P(A)=0,4, P(B)=0,3, P(A∪B)=0,58, то P(A∩B)=0,12. Проверяйте, что пересечение не больше каждой из вероятностей, а объединение не больше единицы. Если событие A включает B целиком, пересечение равно B, а объединение равно A. Например, среди наблюдений с температурой выше 30 градусов все удовлетворяют условию выше 20. Вероятность события B не увеличивается при дополнительном требовании A. Такой случай полезно отдельно проверять при чтении фильтров: более строгое условие не может дать больше объектов, чем более широкое.",
+            "en": "A random experiment defines an outcome space Ω and an assignment of probabilities. Event A is a subset of Ω. Its complement Aᶜ contains exactly the outcomes outside A. Intersection A∩B includes outcomes satisfying both conditions, union A∪B those satisfying at least one. The empty event has probability zero and the entire space has probability one. When counting a union subtract the overlap once: P(A∪B)=P(A)+P(B)−P(A∩B).\n\nSuppose 100 training observations include 40 with property A, 30 with property B, and 12 with both. Select one record uniformly. Four disjoint categories are: only A — 28, only B — 18, both — 12, neither — 42. Their total is 100, so the probabilities partition the outcome space. P(A∪B)=(28+18+12)/100=0.58. Probability of exactly one property is (28+18)/100=0.46; neither is 0.42. This approach catches errors: a negative category would mean incompatible original counts.\n\nRelated sets appear in classifier evaluation. Let A be objects with true class 1 and B objects predicted as class 1. Their intersection represents true positives. B minus A gives false positives, A minus B false negatives, and the complement of their union true negatives. Fractions of all records represent event probabilities in the empirical distribution. Unlabeled objects cannot automatically be counted as negative: calculating intersections requires both conditions.\n\nMutual exclusivity is different from independence. Two mutually exclusive positive-probability events have empty intersection. Independence would imply P(A∩B)=P(A)P(B)>0, contradicting that emptiness. For one die roll, outcomes 1 and 2 are mutually exclusive, not independent: observing 1 excludes 2. Do not multiply probabilities indiscriminately. First determine the event structure, then apply the appropriate rule. When union probability is known, overlap can be recovered: if P(A)=0.4, P(B)=0.3, P(A∪B)=0.58 then P(A∩B)=0.12. Verify that intersection probability does not exceed either individual probability and the union does not exceed one. If A contains B, intersection equals B and union equals A. For example all temperatures above 30 also exceed 20. The additional broader condition cannot increase the narrower event count. This checks data filters."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -420,14 +446,6 @@
           "title": {
             "en": "University reference and further study",
             "ru": "Университетский источник для углубления"
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -543,7 +561,7 @@
     },
     {
       "id": "probability-conditional",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Conditional probability and independence",
         "ru": "Условная вероятность и независимость"
@@ -634,6 +652,18 @@
           }
         },
         {
+          "id": "probability-conditional-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Таблица условных вероятностей и направление условия",
+            "en": "Conditional tables and conditioning direction"
+          },
+          "text": {
+            "ru": "Условная вероятность P(A|B) отвечает на вопрос: какая доля наблюдений внутри B относится к A? При P(B)>0 формула равна P(A∩B)/P(B). Вертикальная черта читается «при условии», поэтому события по разные стороны имеют разные роли. Числитель один и тот же для P(A|B) и P(B|A), но знаменатели различаются. Это ключевой источник ошибок при интерпретации прогнозов.\n\nРассмотрим синтетический набор из 200 наблюдений. 60 имеют класс Y=1; модель отнесла к классу 1 восемьдесят наблюдений, из них 48 действительно имеют этот класс. Таблица состоит из четырёх категорий: истинно положительные 48, ложно отрицательные 12, ложно положительные 32, истинно отрицательные 108. Вероятность правильного положительного прогноза при условии предсказанного положительного равна 48/80=0,6. Вероятность положительного предсказания при условии истинного положительного равна 48/60=0,8. В классификации первое отношение называется precision, а второе recall. Они не обязаны совпадать. Если система сообщает recall 80%, это не означает, что 80% положительных предсказаний достоверны. Для отрицательных предсказаний можно аналогично вычислять долю правильных отрицаний: 108/(108+12)=0,9.\n\nСовместную вероятность можно восстановить умножением условной на вероятность условия: P(A∩B)=P(A|B)P(B). Для приведённых данных P(Ŷ=1)=80/200=0,4; P(Y=1|Ŷ=1)=0,6; совместная вероятность 0,4·0,6=0,24 соответствует 48 из 200. Это правило распространяется на цепочки событий: P(A,B,C)=P(A)P(B|A)P(C|A,B), если соответствующие условия имеют положительную вероятность. При независимости некоторые условные вероятности упрощаются до маргинальных, но независимость требует обоснования.\n\nВ реальной аналитике оценка условной вероятности может быть нестабильной, когда группа условий мала. Если в маленькой подгруппе обнаружен один правильный результат из одного, эмпирическая precision равна единице, но очень неопределённа как характеристика будущих данных. Всегда указывайте объём группы и общий набор, а при необходимости оцените интервал неопределённости. Если знаменатель ноль, условная доля по данной выборке не вычисляется. Не заменяйте её механически нулём или единицей; явно обозначьте отсутствие наблюдений. В задачах сравнения двух моделей фиксируйте один и тот же набор и определения классов, поскольку разные пороги дают разные условные группы. Это позволит сравнить не только выбранную метрику, но и количество соответствующих решений. По той же таблице можно проверить точность Accuracy=(TP+TN)/N. В данном примере это (48+108)/200=0,78. Точность использует все наблюдения, поэтому при несбалансированном классе может быть высокой даже при низком recall меньшинства. Отсюда следует, что одна метрика не заменяет остальные. Для отчёта сохраняйте также исходные TP, FP, FN и TN.",
+            "en": "Conditional probability P(A|B) asks what fraction of outcomes inside B belongs to A. If P(B)>0, it equals P(A∩B)/P(B). The conditioning bar assigns different roles to events. P(A|B) and P(B|A) share the numerator but have different denominators. Confusing them leads to major interpretation errors.\n\nConsider 200 synthetic observations. Sixty have true class Y=1; the model labels eighty positive, of which 48 truly belong to the class. Four categories are true positives 48, false negatives 12, false positives 32, true negatives 108. Probability of actual positive given predicted positive is 48/80=0.6. Probability of predicted positive given actual positive is 48/60=0.8. Classification calls these precision and recall respectively. They need not match. A reported recall of 80% does not mean 80% of positive predictions are correct. For predicted negatives the analogous true-negative fraction is 108/(108+12)=0.9.\n\nJoint probability is recovered by multiplying the conditional probability by probability of the condition: P(A∩B)=P(A|B)P(B). For these data P(Ŷ=1)=80/200=0.4, P(Y=1|Ŷ=1)=0.6; their product 0.24 corresponds to 48 out of 200. This rule extends to event chains: P(A,B,C)=P(A)P(B|A)P(C|A,B) when conditioning events have positive probability. Independence may simplify some conditional factors to marginals, but must be established.\n\nConditional probability estimates can be unstable in small groups. With one correct prediction out of one subgroup example, empirical precision is one but highly uncertain as a future-data property. Report the conditioning group size and overall dataset, and estimate uncertainty when appropriate. A zero denominator means the conditional fraction cannot be calculated from the sample. Do not mechanically substitute zero or one; explicitly identify absence of observations. Comparing models requires a consistent dataset and class definitions because distinct thresholds change conditioning groups. This allows comparing not only the chosen metric but also the number of corresponding decisions. From the same table accuracy uses (TP+TN)/N = (48+108)/200=0.78. It includes all observations and may be high despite low minority recall. Retain original TP, FP, FN and TN."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -666,14 +696,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nHere concentrate on restriction to B and normalization by P(B); Bayes is the topic of the next lesson using this same university recording. Compute the mobile-group purchase probability by dividing by the size of the group, then implement conditional rates for all groups.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nЗдесь сосредоточьтесь на ограничении событием B и нормировке по P(B); Байес — тема следующего урока, использующего ту же университетскую запись. Найдите вероятность покупки в мобильной группе делением на объём группы, затем реализуйте условные частоты всех групп.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -789,7 +811,7 @@
     },
     {
       "id": "probability-bayes",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Bayes rule and base rates",
         "ru": "Формула Байеса и базовые частоты"
@@ -880,6 +902,18 @@
           }
         },
         {
+          "id": "probability-bayes-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Полная вероятность, априорные шансы и обновление",
+            "en": "Total probability, prior odds and updating"
+          },
+          "text": {
+            "ru": "Формула Байеса переворачивает направление условия, используя дополнительную информацию о частоте событий. Пусть H — класс интереса, E — наблюдаемый сигнал. Заранее известная вероятность P(H) называется априорной. Вероятность P(E|H) описывает частоту сигнала при наличии класса, а P(E|¬H) — частоту сигнала в остальных случаях. Полная вероятность сигнала равна P(E)=P(E|H)P(H)+P(E|¬H)P(¬H). После наблюдения E вероятность класса P(H|E)=P(E|H)P(H)/P(E).\n\nРассмотрим учебную сортировку деталей. В партии 1000 изделий 100 имеют дефект, 900 исправны. Условно установленный индикатор подаёт сигнал для 80% дефектных изделий и 10% исправных. Из дефектных ожидается 80 сигналов, из исправных 90. Всего сигналов 170, доля дефектных среди них 80/170≈0,4706. Хотя чувствительность индикатора 80%, после сигнала вероятность дефекта лишь около 47%. Изменим долю дефектов в партии: теперь из 1000 изделий 500 дефектны, 500 исправны, при тех же условных вероятностях. Ожидаем 400 истинных и 50 ложных сигналов; вероятность дефекта после сигнала 400/450≈0,8889. Одна и та же характеристика индикатора даёт разные выводы при разных априорных вероятностях. Этот эффект важен для переноса классификаторов между популяциями.\n\nМожно выражать обновление через шансы: odds(H)=P(H)/(1−P(H)). Отношение правдоподобий положительного сигнала LR=P(E|H)/P(E|¬H). Если P(E|¬H)>0, апостериорные шансы равны априорным, умноженным на LR. Для первого примера prior odds=1/9, LR=0,8/0,1=8; posterior odds=8/9, а вероятность получается (8/9)/(1+8/9)=8/17. Шансы — не вероятность: они могут быть больше единицы. Для отрицательного наблюдения необходимо использовать LR отрицательного сигнала, а не брать обратное от положительного отношения без отдельного расчёта.\n\nЕсли наблюдать два сигнала, формула Байеса применяется к совместному правдоподобию. Умножение отдельных правдоподобий допустимо при условной независимости сигналов внутри каждого класса. Когда оба индикатора основаны на одном измерении, такое предположение может завысить уверенность: мы дважды учтём практически одинаковую информацию. Поэтому обучающий пример с заданными вероятностями не гарантирует их применимости к реальным устройствам. В отчёте фиксируйте источник априорной частоты, условные частоты и правила оценки. Отдельно проверяйте, насколько они актуальны для популяции, в которой принимается решение, и как изменяется вывод при разумных альтернативных значениях. Высокая вероятность класса после сигнала также не определяет действие автоматически: оно зависит от стоимости ошибок и выбранного порога. Для задач с несколькими взаимоисключающими классами полную вероятность сигнала вычисляют суммированием по всем классам, а не только по двум. Сумма всех апостериорных вероятностей обязана равняться единице. Если она заметно отличается, проверьте знаменатель и нормировку исходных частот. Это полезный способ арифметической проверки вычислений даже при большом числе классов.",
+            "en": "Bayes' rule reverses conditioning using prior event frequency. Let H be a class of interest and E an observed signal. P(H), known beforehand, is the prior. P(E|H) describes signal frequency given the class, while P(E|not H) describes frequency otherwise. Total signal probability is P(E)=P(E|H)P(H)+P(E|not H)P(not H). After observing E the class probability becomes P(H|E)=P(E|H)P(H)/P(E).\n\nConsider a training parts-sorting example. Among 1000 items, 100 are defective and 900 intact. A hypothetical indicator signals for 80% of defective parts and 10% of intact parts. Expect 80 signals among defective and 90 among intact, 170 total. Defect probability among positive signals is 80/170≈0.4706. Although sensitivity is 80%, posterior defect probability is about 47%. Change the defect fraction: among 1000 parts now 500 defective, 500 intact, with unchanged conditional rates. Expect 400 true and 50 false signals, so posterior defect probability 400/450≈0.8889. The same indicator yields different conclusions with different priors. This matters when transferring classifiers across populations.\n\nWe can also update odds: odds(H)=P(H)/(1−P(H)). Positive signal likelihood ratio LR=P(E|H)/P(E|not H). If P(E|not H)>0, posterior odds equal prior odds times LR. In the first example prior odds=1/9 and LR=0.8/0.1=8; posterior odds=8/9, converted to probability (8/9)/(1+8/9)=8/17. Odds are not probabilities and may exceed one. For negative observations use negative-signal likelihood ratio rather than simply inverting the positive ratio without calculation.\n\nWith two signals Bayes' rule requires joint likelihood. Multiplying separate likelihoods is justified if signals are conditionally independent within each class. When indicators derive from the same measurement, that assumption may overstate certainty by counting nearly identical information twice. Therefore hypothetical supplied probabilities need not apply to real devices. Report sources of prior rates and conditional rates along with estimation rules. Check whether they apply to the intended population and how the conclusion changes under reasonable alternative values. A high posterior alone does not determine an action: decision costs and thresholds matter. For mutually exclusive multiclass settings sum total signal probability over all classes. Posterior probabilities must sum to one; verify denominator and normalization if they do not."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -892,14 +926,6 @@
           "title": {
             "en": "University reference and further study",
             "ru": "Университетский источник для углубления"
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         },
         {
@@ -1035,7 +1061,7 @@
     },
     {
       "id": "probability-random",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Random variables and distributions",
         "ru": "Случайные величины и распределения"
@@ -1126,6 +1152,18 @@
           }
         },
         {
+          "id": "probability-random-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Распределение преобразованной величины и функция распределения",
+            "en": "Transformed variable distribution and CDF"
+          },
+          "text": {
+            "ru": "Случайная величина связывает исход эксперимента с числом. Разные исходы могут иметь одинаковое числовое значение. Чтобы получить распределение новой величины Z=g(X), соберите все значения X, которые дают одно и то же Z, и сложите соответствующие вероятности. Вероятность отдельного результата не меняется при переименовании, пока отображение взаимно однозначно; при объединении исходов вероятности складываются. Не путайте преобразование случайной величины с произвольным преобразованием её вероятностей.\n\nРассмотрим X с тремя значениями −1,0,2 и вероятностями 0,25;0,5;0,25. Величина Z=X² принимает 1,0,4 с такими же вероятностями для соответствующих исходов. Если изменить X на симметричные значения −1,0,1, вероятности Z=1 объединяют вероятности обоих ненулевых исходов: 0,25+0,25=0,5. Вероятность Z=0 равна 0,5. Изменение числа возможных значений не нарушает нормировку: сумма остаётся единицей. Эта операция позволяет получать распределения ошибок и абсолютных отклонений, когда положительный и отрицательный знак объединяются.\n\nФункция распределения F_X(t)=P(X≤t) задаёт вероятность попадания в промежуток до t. Для исходного X=(-1,0,2) F_X(−2)=0, F_X(−1)=0,25, F_X(0)=0,75, F_X(1)=0,75, F_X(2)=1. График ступенчатый: высота скачка в точке равна массе вероятности этой точки. Событие a<X≤b имеет вероятность F_X(b)−F_X(a). Например, P(−1<X≤2)=1−0,25=0,75. В формуле граница слева исключается, поэтому подстановка для другого интервала без изменения границ может дать неверный ответ. Для непрерывных распределений точечная вероятность равна нулю и включительность границ не влияет; для дискретных влияет.\n\nКвантиль определяется с помощью функции распределения. Например, нижняя медиана — наименьшее значение, для которого F_X(x)≥0,5. Для исходного примера это ноль. Медиана характеризует расположение вероятностной массы, но не обязана совпадать со средним. При моделировании данных сначала уточняйте, относится ли функция к теоретическому распределению или эмпирическим частотам конечной выборки. У эмпирической функции каждый наблюдаемый объект имеет вес 1/N, одинаковые значения образуют объединённые скачки. Будущие наблюдения могут выходить за границы уже увиденных значений, поэтому эмпирическая максимальная точка не всегда является верхней границей генерального распределения. Подчеркнём, что число, возвращаемое кодом, ещё не определяет распределение: например, одна формула g(X) при разных распределениях X задаёт разные веса своих исходов. Чтобы описать новую величину, нужны и формула, и закон исходных данных. При проверке таблицы распределения контролируйте неотрицательность всех масс и их сумму — единицу.",
+            "en": "A random variable maps experimental outcomes to numbers. Different outcomes may have the same numerical value. To get a transformed variable Z=g(X), collect all X values mapping to the same Z and sum their probabilities. Individual outcome probabilities remain unchanged under one-to-one relabeling; merged outcomes have combined probability. Do not confuse transformation of a random variable with arbitrary transformations of its probabilities.\n\nLet X take −1,0,2 with probabilities 0.25,0.5,0.25. Z=X² takes 1,0,4 with corresponding probabilities. If X instead takes symmetric values −1,0,1, probability of Z=1 merges both nonzero outcomes: 0.25+0.25=0.5. Probability of Z=0 is 0.5. Changing the number of outcomes preserves normalization: total is still one. Such transformations produce error and absolute-deviation distributions, merging positive and negative signs.\n\nCumulative distribution function F_X(t)=P(X≤t) gives probability up to t. For original X=(-1,0,2), F_X(−2)=0, F_X(−1)=0.25, F_X(0)=0.75, F_X(1)=0.75, F_X(2)=1. The graph is stepwise, with jump height equal to point probability mass. Event a<X≤b has probability F_X(b)−F_X(a). For instance P(−1<X≤2)=1−0.25=0.75. The left endpoint is excluded; reusing the formula for a different interval without adjusting boundaries may be wrong. For continuous distributions point mass is zero and endpoint inclusion has no effect, but discrete cases differ.\n\nQuantiles are defined using CDFs. For example, the lower median is the smallest value with F_X(x)≥0.5. In this example it is zero. Median describes probability mass location but need not equal mean. When modeling data first determine whether a function is theoretical or empirical from finite sample frequencies. Empirical CDF gives every observed object weight 1/N, merging identical values into larger jumps. Future observations may lie beyond existing observations; an empirical maximum need not be the population upper bound. A numerical transform needs both its formula and source distribution. Check nonnegative transformed masses and total mass one."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1138,14 +1176,6 @@
           "title": {
             "en": "University reference and further study",
             "ru": "Университетский источник для углубления"
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         },
         {
@@ -1281,7 +1311,7 @@
     },
     {
       "id": "probability-expectation",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Expectation, variance and covariance",
         "ru": "Ожидание, дисперсия и ковариация"
@@ -1372,6 +1402,18 @@
           }
         },
         {
+          "id": "probability-expectation-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Линейность ожидания, дисперсия суммы и зависимость",
+            "en": "Linearity of expectation, sum variance and dependence"
+          },
+          "text": {
+            "ru": "Математическое ожидание E[X] — взвешенное среднее по распределению случайной величины. Оно не обязано совпадать с одним из возможных результатов. Для числа дефектов с возможными значениями 0 и 1 и вероятностями отказа 0,1 ожидаемое число равно 0,1: это среднее по большим сериям, а не дробный дефект в одном наблюдении. Линейность ожидания означает E[aX+bY+c]=aE[X]+bE[Y]+c, независимо от зависимости X и Y. Поэтому при суммировании случайных расходов не нужно знать все совместные вероятности, если интересует только ожидаемая сумма.\n\nДисперсия, напротив, зависит от совместного распределения. Для двух величин Var(X+Y)=Var(X)+Var(Y)+2Cov(X,Y). При независимости ковариация равна нулю, но нулевая ковариация не обязательно означает независимость. Кроме того Var(aX+b)=a²Var(X): смещение b меняет среднее, но не разброс относительно среднего; умножение на a меняет стандартное отклонение в |a| раз.\n\nРассмотрим два дискретных сигнала X и Y, каждый равновероятно принимает 0 или 2. В каждом случае среднее равно 1, E[X²]=2, Var(X)=1. Если X и Y независимы, сумма S=X+Y принимает 0,2,4 с вероятностями 1/4,1/2,1/4; среднее 2, дисперсия 2. Если Y=X, сумма принимает 0 либо 4 с вероятностями 1/2,1/2; среднее по-прежнему 2, но дисперсия 4. Если Y=2−X, сумма всегда 2, дисперсия ноль. Совпадение маргинальных распределений X,Y не определяет дисперсию суммы. В задачах ансамблирования положительная корреляция ошибок уменьшает выгоду от усреднения; независимость или небольшая ковариация может снизить разброс.\n\nДля среднего n независимых одинаково распределённых величин с конечной дисперсией σ² получаем Var(X̄)=σ²/n, стандартное отклонение среднего σ/sqrt(n). Это не означает, что дисперсия самих наблюдений уменьшается, когда больше объектов собирают в выборку. Разброс отдельных измерений остаётся тем же, сужается распределение их среднего. Если наблюдения зависимы, формула может не выполняться. При расчётах для ML учитывайте, какие данные объединяются: повторные измерения одного объекта могут быть сильнее связаны, чем измерения независимых объектов. Указывайте, используете ли дисперсию генерального распределения, эмпирическую дисперсию или оценку неизвестной дисперсии с поправкой на число степеней свободы. В статистической практике стандартное отклонение используют потому, что оно выражается в тех же единицах, что наблюдение. Дисперсия температуры измеряется в квадратных градусах, а стандартное отклонение в градусах. При переводе метров в сантиметры дисперсия умножается на 10000, стандартное отклонение на 100. Это математическое изменение масштаба, а не подтверждение увеличения реальной нестабильности устройства. При сопоставлении отчётов сначала приведите измерения к одинаковым единицам.",
+            "en": "Expectation E[X] is a probability-weighted average. It need not be a possible individual outcome. A defect count taking 0 or 1 with defect probability 0.1 has expectation 0.1: an average over repeated experiments, not a fractional defect in one item. Linearity means E[aX+bY+c]=aE[X]+bE[Y]+c regardless of dependence. Thus expected total cost requires no complete joint probability table if only mean total is requested.\n\nVariance depends on the joint distribution. Var(X+Y)=Var(X)+Var(Y)+2Cov(X,Y). Under independence covariance is zero, although zero covariance need not imply independence. Also Var(aX+b)=a²Var(X): shift b changes mean but not variation around it; scaling by a multiplies standard deviation by |a|.\n\nConsider two discrete signals X and Y, each taking 0 or 2 with equal probability. Each has mean 1, E[X²]=2, and variance 1. If independent, S=X+Y takes 0,2,4 with probabilities 1/4,1/2,1/4; mean 2, variance 2. If Y=X, sum takes 0 or 4 with probabilities 1/2 each; mean remains 2 but variance is 4. If Y=2−X, sum is always 2, variance zero. Identical marginal distributions do not determine sum variance. In model ensembles positive error covariance reduces benefits of averaging; independence or low covariance can reduce variation.\n\nFor the mean of n independent identically distributed variables with finite variance σ², Var(X̄)=σ²/n and its standard deviation is σ/sqrt(n). This does not mean individual observation variance shrinks when more objects are collected. Individual spread stays fixed while the distribution of their mean narrows. With dependent observations this formula may fail. In ML, identify which measurements are combined: repeated measurements of one object may be more connected than independent objects. State whether variance is a population quantity, empirical variance, or an estimate of unknown population variance adjusted for degrees of freedom. Standard deviation shares units with observations, whereas variance has squared units. Temperature variance is measured in squared degrees, standard deviation in degrees. Converting meters to centimeters multiplies variance by 10,000 and standard deviation by 100. This is a unit conversion rather than evidence of worsened physical stability. Compare estimates in common units."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1416,14 +1458,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nUse the first recording to form weighted sums from probability tables and the second to understand the covariance discussion. Compute expectation and variance for values [0,4] with weights [.25,.75]; then center two variables and calculate weighted covariance.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВ первой записи выделите взвешенные суммы по вероятностным таблицам, во второй — обсуждение ковариации. Найдите ожидание и дисперсию [0,4] с весами [.25,.75]; затем центрируйте две величины и вычислите взвешенную ковариацию.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1539,7 +1573,7 @@
     },
     {
       "id": "probability-continuous",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Continuous distributions, PDF and CDF",
         "ru": "Непрерывные распределения, PDF и CDF"
@@ -1630,6 +1664,18 @@
           }
         },
         {
+          "id": "probability-continuous-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Плотность, площадь и преобразование шкалы",
+            "en": "Density, area and scale transformation"
+          },
+          "text": {
+            "ru": "Плотность непрерывной величины может быть больше единицы, потому что вероятность — это интеграл плотности по интервалу, а не значение самой функции. Пусть X равномерно распределена от нуля до 0,25. Её плотность на интервале равна 1/0,25=4, а вне интервала ноль. Вероятность X попасть в диапазон [0,1;0,2] равна ширине 0,1, умноженной на высоту 4, то есть 0,4. В точности одного значения вероятность ноль: ширина интервала равна нулю. Если измерительный прибор округляет величину, например до десятых, событие «показание 0,2» уже соответствует целому интервалу настоящих значений и может иметь положительную вероятность.\n\nПри переходе к другим единицам плотность меняется так, чтобы вероятность интервалов сохранялась. Пусть Y=100X выражает те же значения в сантиметрах вместо метров. Y равномерна от 0 до 25, плотность равна 1/25=0,04. Интервал X от 0,1 до 0,2 соответствует Y от 10 до 20, и вероятность равна (20−10)·0,04=0,4. Изменение высоты плотности не означает изменения вероятности того же физического события. При линейном преобразовании Y=aX+b с ненулевым a абсолютная величина масштаба определяет пересчёт плотности: f_Y(y)=f_X((y−b)/a)/|a|.\n\nФункция распределения для равномерной величины на [0,25] увеличивается линейно: при t внутри диапазона F_Y(t)=t/25; вне области принимает ноль слева и единицу справа. Медиана равна 12,5. Для оценки вероятности Y>20 используем 1−F_Y(20)=1−0,8=0,2. При сравнении плотностей двух моделей обязательно фиксируйте единицы и форму исходного интервала. Высокая узкая плотность может иметь ту же площадь, что и низкая широкая; их нельзя сравнивать как вероятности единичной точки. На графике полезно выделить область интегрирования, а не только высоту линии.",
+            "en": "A continuous density may exceed one because probability is the integral over an interval rather than its height. Let X be uniform from zero to 0.25. Its density on the interval is 1/0.25=4 and zero outside. Probability of X∈[0.1,0.2] equals width 0.1 times height 4, or 0.4. Probability of exactly one value is zero because interval width is zero. If an instrument rounds to tenths, a displayed value of 0.2 corresponds to a whole interval of underlying values and may have positive probability.\n\nChanging units transforms densities while preserving interval probabilities. Let Y=100X represent the same values in centimeters rather than meters. Y is uniform from 0 to 25 with density 1/25=0.04. X from 0.1 to 0.2 corresponds to Y from 10 to 20, probability (20−10)·0.04=0.4. Changed density height does not imply changed probability of the same physical event. For linear transform Y=aX+b with nonzero a, absolute scale converts density: f_Y(y)=f_X((y−b)/a)/|a|.\n\nThe CDF of a uniform variable on [0,25] increases linearly: for t inside the interval F_Y(t)=t/25; outside it is zero to the left and one to the right. Median equals 12.5. For Y>20 use 1−F_Y(20)=1−0.8=0.2. When comparing model densities record units and source interval. A high narrow density can have the same area as a lower wide one; they are not point probabilities. Highlight the integration region rather than only line height on a plot."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1662,14 +1708,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nFocus on probability density, area over an interval and the cumulative distribution. Sketch the uniform density and its CDF, then invert the exponential CDF in the primary task. The independent task checks clipped interval probability under uniform sampling.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВыделите плотность вероятности, площадь по интервалу и функцию распределения. Нарисуйте равномерную плотность и CDF, затем обратите экспоненциальную CDF в основном задании. Самостоятельное задание проверяет вероятность обрезанного интервала равномерного закона.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1792,7 +1830,7 @@
     },
     {
       "id": "probability-distribution-families",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Normal and Poisson models",
         "ru": "Нормальная и пуассоновская модели"
@@ -1883,6 +1921,18 @@
           }
         },
         {
+          "id": "probability-distribution-families-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Выбор распределения по механизму наблюдений",
+            "en": "Choosing distributions by observation mechanism"
+          },
+          "text": {
+            "ru": "Распределение выбирают не только по сходству графика с известной кривой, но и по смыслу случайного эксперимента. Бернулли подходит, когда отдельное наблюдение имеет два исхода. Биномиальное распределение описывает число успехов среди фиксированного числа независимых одинаковых испытаний, с постоянной вероятностью успеха p. Пуассоновское распределение часто моделирует количество событий за фиксированный интервал при подходящем механизме независимого возникновения и постоянной интенсивности. Нормальное распределение применяют как модель непрерывных величин, когда предпосылки и масштаб измерений соответствуют симметричной кривой; оно допускает отрицательные значения, поэтому не всегда подходит для счётчиков и положительных длительностей.\n\nРассмотрим контроль партии из пяти независимых изделий. Вероятность дефекта каждого p=0,2. Число дефектов D имеет биномиальное распределение: P(D=k)=C(5,k)0,2^k·0,8^(5−k). Вероятность ни одного дефекта равна 0,8^5=0,32768. Вероятность ровно одного равна 5·0,2·0,8^4=0,4096. Вероятность хотя бы одного равна 1−0,32768=0,67232. Среднее np=1, дисперсия np(1−p)=0,8. Если изделия изготовлены подряд при меняющемся состоянии оборудования, независимость может нарушаться; биномиальные вычисления остаются корректными для указанной модели, но не обязаны совпадать с эмпирической частотой реальной партии.\n\nПуассоновская модель с λ=1 для того же ожидаемого количества событий допускает любое неотрицательное целое число, а биномиальная для пяти испытаний не допускает больше пяти. Их приближение становится удобнее при большом n и малом p, но равенство средних не делает распределения идентичными. При выборе проверяйте диапазон возможных исходов, характер дисперсии и зависимости во времени. Если модель недостаточна, фиксируйте это как ограничение, а не изменяйте исходные данные для получения ожидаемой формы. Для практического моделирования полезно сравнивать распределение предсказаний с отложенными наблюдениями по частотам отдельных категорий и хвостовым вероятностям.",
+            "en": "Choose a distribution by the experiment's mechanism rather than only visual curve resemblance. Bernoulli fits a single two-outcome observation. Binomial models success counts in a fixed number of independent homogeneous trials with constant success probability p. Poisson often models event counts in a fixed interval under an appropriate independent occurrence and constant rate mechanism. Normal models continuous quantities when assumptions and measurement scale fit a symmetric curve; it includes negative values, so may not fit counts or strictly positive durations.\n\nConsider inspection of five independent products, each defective with p=0.2. Defect count D is binomial: P(D=k)=C(5,k)0.2^k·0.8^(5−k). P(no defect)=0.8^5=0.32768. P(exactly one)=5·0.2·0.8^4=0.4096. P(at least one)=1−0.32768=0.67232. Mean np=1 and variance np(1−p)=0.8. If products are manufactured consecutively under varying equipment conditions, independence may fail; calculations remain correct for the specified model but do not necessarily match the actual batch frequencies.\n\nA Poisson model with λ=1 assumes the same expected count but allows any nonnegative integer, whereas the five-trial binomial cannot exceed five. Approximation can be convenient with large n and small p, but equal means do not make distributions identical. Check permitted outcomes, variability, and time dependence when selecting a model. If a model is inadequate, record the limitation rather than alter observations to force expected shape. Comparing predicted distributions against held-out category frequencies and tail probabilities is useful in practice."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1932,14 +1982,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nRevisit the normal distribution discussion in the first recording; use the second for the count model behind Poisson probabilities. Distinguish a continuous CDF from an integer PMF. Calculate a z-score and Poisson masses, then solve the separate Gaussian interval task.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВернитесь к обсуждению нормального закона в первой записи; во второй выделите счётную модель для вероятностей Пуассона. Различайте непрерывную CDF и массу целого исхода. Вычислите z-оценку и массы Пуассона, затем решите отдельную задачу гауссовского интервала.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -2073,7 +2115,7 @@
     },
     {
       "id": "probability-sampling",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Law of large numbers and simulation",
         "ru": "Закон больших чисел и моделирование"
@@ -2164,6 +2206,18 @@
           }
         },
         {
+          "id": "probability-sampling-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Оценка Монте-Карло и воспроизводимость",
+            "en": "Monte Carlo estimation and reproducibility"
+          },
+          "text": {
+            "ru": "Монте-Карло — способ приближённо вычислять величины через серию случайных экспериментов. Если нас интересует вероятность события A, можно генерировать независимые исходы заданной модели и присваивать каждому индикатор 1, когда A произошло, иначе 0. Среднее этих индикаторов является эмпирической оценкой вероятности. При независимых одинаковых испытаниях его математическое ожидание равно настоящей вероятности p, а дисперсия равна p(1−p)/N. Поэтому увеличение N уменьшает типичную ошибку как 1/sqrt(N), а не как 1/N.\n\nПредставим учебный эксперимент с равномерными точками в единичном квадрате. Событие A — обе координаты меньше 0,5. Площадь соответствующего квадрата равна 0,25, поэтому теоретическая вероятность равна 0,25. Если в 1000 испытаниях событие произошло 260 раз, оценка p̂=0,26. Разница с истиной 0,01. Теоретическое стандартное отклонение оценки при p=0,25 равно sqrt(0,25·0,75/1000)≈0,0137. Такое расхождение вполне совместимо со случайной вариацией; один запуск не свидетельствует об ошибке генератора. При 4000 независимых испытаниях стандартное отклонение примерно вдвое меньше, поскольку корень из четырёх равен двум.\n\nПсевдослучайный генератор детерминирован внутренним состоянием и начальным seed. При одинаковом генераторе, параметрах, последовательности обращений и версии реализации одинаковый seed помогает воспроизвести конкретную серию. Это не означает, что один seed делает вывод статистически надёжным; полезно повторить эксперимент с независимыми сериями или оценить неопределённость. При сравнении алгоритмов можно использовать одну и ту же исходную выборку случайных задач, чтобы уменьшить вариацию разницы; затем проверяйте на других наборах.\n\nВажно отделять ошибку выборочного моделирования от ошибки самой модели. Если распределение, из которого генерируются исходы, не описывает интересующий реальный процесс, увеличение числа испытаний не устранит это несоответствие. Оно лишь точнее вычислит характеристику принятой модели. Документируйте генератор, seed, объём выборки, правило подсчёта и предпосылки; при оценке редких событий дополнительно проверяйте, хватает ли наблюдений, чтобы заметить их с требуемой точностью. Если в серии из ста испытаний ни одно редкое событие не произошло, эмпирическая вероятность равна нулю, но это не доказывает невозможность события. Даже при истинной вероятности 0,01 такой исход имеет вероятность 0,99^100≈0,366. Для оценки малых вероятностей выбор объёма моделирования особенно важен. Отмечайте число событий, а не только округлённое значение частоты.",
+            "en": "Monte Carlo approximates quantities through repeated random experiments. To estimate event A probability, generate independent outcomes from the stated model and mark indicator 1 when A occurs, otherwise 0. The indicator mean estimates probability. Under independent identical trials its expectation is true p and variance p(1−p)/N. Increasing N therefore reduces typical error as 1/sqrt(N), not 1/N.\n\nConsider training points uniform in the unit square. Event A means both coordinates are below 0.5. Corresponding square area equals 0.25, giving theoretical probability 0.25. If A occurs 260 times in 1000 trials, p̂=0.26. Difference from truth is 0.01. Theoretical standard deviation at p=0.25 is sqrt(0.25·0.75/1000)≈0.0137. That discrepancy is consistent with random variation; one run does not demonstrate a generator error. At 4000 independent trials standard deviation is roughly halved since sqrt(4)=2.\n\nA pseudorandom generator is deterministic given internal state and initial seed. With identical generator, parameters, call sequence, and implementation version, identical seed helps reproduce a particular run. A single seed does not establish statistical reliability; repeat using independent sequences or estimate uncertainty. When comparing algorithms it can be helpful to reuse an initial random task sample to reduce variability of the difference, then verify on other samples.\n\nDistinguish simulation sampling error from model error. If the outcome-generating distribution does not represent the intended real process, increasing simulation count cannot fix that mismatch. It only computes the assumed model's behavior more accurately. Document generator, seed, sample size, counting rule, and assumptions; for rare events check whether observations suffice to detect them at required precision. Zero events in 100 simulated trials does not prove impossibility: at true p=0.01, this occurs with probability 0.99^100≈0.366. Report counts alongside rounded estimates."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -2176,14 +2230,6 @@
           "title": {
             "en": "University reference and further study",
             "ru": "Университетский источник для углубления"
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         },
         {
@@ -2316,6 +2362,169 @@
           }
         ]
       }
+    },
+    {
+      "id": "probability-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: запас мощности по вероятности отказов",
+        "en": "Practicum: capacity reserve under random failures"
+      },
+      "summary": {
+        "ru": "Сравните точное распределение и независимую симуляцию.",
+        "en": "Compare an exact distribution and independent simulation."
+      },
+      "prerequisites": [
+        "probability-sampling"
+      ],
+      "blocks": [
+        {
+          "id": "probability-practicum-guide-1",
+          "type": "theory",
+          "heading": {
+            "ru": "Событие и модель",
+            "en": "Event and model"
+          },
+          "text": {
+            "ru": "Рассмотрим учебный сервис с четырьмя независимыми резервными экземплярами. За один контрольный интервал каждый недоступен с вероятностью p=0,1. Случайная величина K — число недоступных, а не вероятность. Система выдерживает не более одного отказа; нежелательное событие K≥2. Из уроков о подсчёте исходов, распределениях и ожидании вспомните биномиальную вероятность: P(K=k)=C(n,k)p^k(1−p)^(n−k). Для n=4 вычислите вручную P(K=0)=0,9⁴=0,6561, P(K=1)=4×0,1×0,9³=0,2916. Следовательно P(K≥2)=1−0,6561−0,2916=0,0523. Это условная учебная модель, не измерение реального сервиса. Повторите симуляцию с другим seed и сравните частоты. Не меняйте теоретический риск после просмотра симуляций: формула задаётся предположениями модели, а не подбором результата.",
+            "en": "Consider a synthetic service with four independent redundant instances. During one observation interval each is unavailable with probability p=0.1. Random variable K is the number unavailable, not a probability. The system tolerates at most one failure; the undesired event is K≥2. Recall counting, distributions and expectation: P(K=k)=C(n,k)p^k(1−p)^(n−k). For n=4 calculate P(K=0)=0.9⁴=0.6561 and P(K=1)=4×0.1×0.9³=0.2916. Thus P(K≥2)=1−0.6561−0.2916=0.0523. This is a synthetic conditional model, not a measured service. Repeat simulation with another seed and compare frequencies. Do not change theoretical risk after seeing simulations: the formula follows modeling assumptions rather than fitting a desired result."
+          }
+        },
+        {
+          "id": "probability-practicum-guide-2",
+          "type": "theory",
+          "heading": {
+            "ru": "Точный расчёт и симуляция",
+            "en": "Exact calculation and simulation"
+          },
+          "text": {
+            "ru": "Напишите функцию вероятностного распределения для k=0…n через math.comb(n,k), проверьте сумму, найдите ожидаемое K как ΣkP(K=k). Сравните с np, для четырёх экземпляров это 0,4. Для независимой проверки напишите симуляцию: random.Random(19), 20000 интервалов; для каждого интервала выполните четыре независимых сравнения random()<p, сложите индикаторы. Посчитайте частоту K≥2 и среднее K. Сохраните исходный seed, размер выборки и таблицу точных и эмпирических частот. Отличие теории от симуляции ожидаемо: эмпирические частоты случайно колеблются.",
+            "en": "Write a probability distribution function for k=0…n using math.comb(n,k), verify the sum and compute expected K as ΣkP(K=k). Compare with np, which is 0.4 for four instances. Independently simulate with random.Random(19), 20,000 intervals; perform four independent comparisons random()<p per interval and sum indicators. Count frequency of K≥2 and mean K. Save seed, sample size and table of exact versus empirical frequencies. Simulation-to-theory differences are expected because sample frequencies fluctuate."
+          }
+        },
+        {
+          "id": "probability-practicum-guide-3",
+          "type": "theory",
+          "heading": {
+            "ru": "Выбор и диагностика",
+            "en": "Decision and diagnostics"
+          },
+          "text": {
+            "ru": "Сравните варианты системы при пороге допустимых отказов один и два. Точный риск второго варианта P(K≥3) получается суммой хвоста с k=3. Нарисуйте столбики P(K=k), рядом укажите частоты симуляции. Проверьте n=0, p=0 и p=1; вероятность всегда между нулём и единицей. Для независимых отказов p=1 означает K=n; если в реальности есть общая причина отказов, предположение независимости нарушено, и расчёт рисков уже может быть неверным. Напишите, какой из вариантов лучше по риску при данных константах и какие дополнительные данные необходимы перед реальным внедрением.",
+            "en": "Compare designs tolerating one versus two failures. Exact risk of the second is tail P(K≥3). Plot bars for P(K=k) alongside simulation frequencies. Test n=0, p=0 and p=1; probabilities always lie between zero and one. Under independent failures p=1 means K=n; if real instances share a common cause of failure, independence breaks and these risks may be incorrect. Explain which design has lower risk under the constants and which additional evidence would be needed before deployment."
+          }
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Распределение",
+          "en": "Distribution"
+        },
+        "description": {
+          "ru": "Верните список P(K=k) для k=0…n, n≥0, p∈[0,1].",
+          "en": "Return list of P(K=k) for k=0…n, n≥0, p∈[0,1]."
+        },
+        "starter": "def distribution(n,p):\n    return None",
+        "solution": "def distribution(n,p):\n    from math import comb\n    return [comb(n,k)*p**k*(1-p)**(n-k) for k in range(n+1)]",
+        "hint": {
+          "ru": "Посчитайте число способов и вероятность каждого.",
+          "en": "Count configurations and probability of each."
+        },
+        "explanation": {
+          "ru": "Сумма по всем k равна единице.",
+          "en": "Sum across every k equals one."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "abs(sum(distribution(4,.1))-1)<1e-12"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "distribution(3,0)==[1,0,0,0]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "distribution(2,1)==[0,0,1]"
+          }
+        ],
+        "id": "probability-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Моделирование риска",
+          "en": "Risk simulation"
+        },
+        "description": {
+          "ru": "Верните частоту хотя бы limit отказов за trials>0 интервалов, используя локальный Random(seed).",
+          "en": "Return frequency of at least limit failures across trials>0 intervals using local Random(seed)."
+        },
+        "starter": "def risk(n,p,limit,trials,seed):\n    return None",
+        "solution": "def risk(n,p,limit,trials,seed):\n    import random\n    r=random.Random(seed)\n    hits=sum(sum(r.random()<p for _ in range(n))>=limit for _ in range(trials))\n    return hits/trials",
+        "hint": {
+          "ru": "Каждый повтор содержит n независимых сравнений.",
+          "en": "Each repetition contains n independent comparisons."
+        },
+        "explanation": {
+          "ru": "Среднее индикатора оценивает вероятность.",
+          "en": "Mean indicator estimates probability."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "risk(4,0,2,100,1)==0"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "risk(4,1,2,100,1)==1"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "abs(risk(4,.1,2,20000,19)-.0523)<.01"
+          }
+        ],
+        "id": "probability-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Допустимо ли применять независимую модель к общему отказу питания?",
+          "en": "Can an independent model cover a shared power failure as-is?"
+        },
+        "choices": [
+          {
+            "ru": "Нет, общая причина связывает события.",
+            "en": "No, the common cause creates dependence."
+          },
+          {
+            "ru": "Да, всегда.",
+            "en": "Yes, always."
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Модель требует проверки независимости.",
+          "en": "Independence assumption needs verification."
+        }
+      }
     }
   ],
   "project": {
@@ -2330,16 +2539,36 @@
     },
     "steps": [
       {
-        "en": "Set prevalence, sensitivity and false-positive rate.",
-        "ru": "Задайте распространённость, чувствительность и долю ложных срабатываний."
+        "ru": "Определите событие D=«дефект», A=«тревога». На 10000 изделий p=0,01 даёт в среднем 100 дефектных и 9900 исправных. Зафиксируйте цены FN=20, FP=1.",
+        "en": "Define D=defect, A=alert. For 10,000 items p=0.01 gives 100 defective and 9900 sound items in expectation. Set FN cost 20, FP cost 1."
       },
       {
-        "en": "Compute posterior and all four joint probabilities.",
-        "ru": "Вычислите апостериорную и четыре совместных вероятности."
+        "ru": "Для политики A: TPR=0,9, FPR=0,05 вручную найдите TP=90,FN=10,FP=495,TN=9405. Сложите их и вычислите долю дефекта среди всех тревог.",
+        "en": "For policy A: TPR=0.9, FPR=0.05, manually compute TP=90,FN=10,FP=495,TN=9405. Sum counts and find defect share among all alerts."
       },
       {
-        "en": "Compare expected costs at different thresholds.",
-        "ru": "Сравните ожидаемые затраты при разных порогах."
+        "ru": "Реализуйте outcomes(p,t,f), возвращающую p*t,(1−p)*f,(1−p)*(1−f),p*(1−t) в явном порядке TP,FP,TN,FN. Проверьте сумму.",
+        "en": "Implement outcomes(p,t,f) returning p*t,(1−p)*f,(1−p)*(1−f),p*(1−t) in explicit TP,FP,TN,FN order. Verify their sum."
+      },
+      {
+        "ru": "Вычислите posterior=TP/(TP+FP), accuracy=TP+TN и ожидаемую стоимость через функции. Сравните обе политики и baseline без тревог (t=f=0); при отсутствии тревог posterior не определена.",
+        "en": "Compute posterior=TP/(TP+FP), accuracy=TP+TN and expected cost using functions. Compare both policies and the no-alert baseline (t=f=0); posterior is undefined with no alerts."
+      },
+      {
+        "ru": "Для проверки методом Монте-Карло используйте random.Random(42): для каждого из 100000 объектов сгенерируйте дефект через random()<p, затем тревогу через random()<t при дефекте, иначе random()<f. Посчитайте не вероятности из формул, а реальные исходы симуляции.",
+        "en": "For a Monte Carlo cross-check use random.Random(42): for 100,000 items generate defect by random()<p, then alert by random()<t if defective, otherwise random()<f. Count actual simulated outcomes rather than formula probabilities."
+      },
+      {
+        "ru": "Составьте таблицу ожидаемых и смоделированных долей исходов, precision, accuracy и стоимости каждой политики. Отдельно покажите столбики стоимости двух политик и baseline (или таблицу).",
+        "en": "Tabulate expected and simulated outcome shares, precision, accuracy and costs per policy. Separately plot cost bars for both policies and baseline (or show a table)."
+      },
+      {
+        "ru": "Проверьте идеальную систему (t=1,f=0), случай без тревог и p=0. Условные вероятности вычисляйте только при ненулевом знаменателе; не трактуйте отсутствие тревог как идеальную точность.",
+        "en": "Test a perfect detector (t=1,f=0), no-alert case and p=0. Compute conditional probabilities only for nonzero denominator; do not interpret no alerts as perfect precision."
+      },
+      {
+        "ru": "Сделайте выбор исходя из стоимости. Укажите, что политика B имеет более высокую accuracy, но A при заданных ценах немного дешевле; конечная симуляция может поменять порядок из-за случайности.",
+        "en": "Choose according to cost. Note that policy B has higher accuracy while A is slightly cheaper at the stated prices; finite simulation may reverse the ordering by chance."
       }
     ],
     "exercise": {
@@ -2381,21 +2610,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Смоделируйте 10000 изделий при распространённости дефекта 1%; сравните (TPR,FPR)=(0.9,0.05) и (0.7,0.01), цена FN=20, FP=1.",
-        "en": "Model 10,000 items with 1% defect prevalence; compare TPR/FPR pairs (0.9,0.05) and (0.7,0.01), FN cost 20 and FP cost 1."
+        "ru": "10000 изделий, p=0,01; политика A (t=0,9,f=0,05), B (t=0,7,f=0,01); FN=20, FP=1; 100000 повторов с seed=42 для независимой проверки.",
+        "en": "10,000 items, p=0.01; policy A (t=0.9,f=0.05), B (t=0.7,f=0.01); FN=20, FP=1; 100,000 draws at seed=42 for independent verification."
       },
       "deliverables": {
-        "ru": "Таблица ожидаемых TP, FP, TN, FN, вероятности дефекта при тревоге и ожидаемой стоимости на изделие для обеих политик.",
-        "en": "Table of expected TP, FP, TN, FN, probability of defect given alarm, and expected cost per item for both policies."
+        "ru": "Ручная таблица, функции outcomes/posterior/cost, код воспроизводимой симуляции, таблица ожидаемых и наблюдаемых исходов и стоимости, тесты границ.",
+        "en": "Manual table, outcomes/posterior/cost functions, reproducible simulation, expected versus observed outcomes and cost table, boundary tests."
       },
       "criteria": {
-        "ru": "Все совместные вероятности суммируются в единицу; условная вероятность использует знаменатель всех тревог. Вывод объясняет, почему высокая accuracy сама по себе недостаточна.",
-        "en": "Joint probabilities sum to one; condition on all alerts. Explain why high accuracy alone is insufficient."
+        "ru": "A: TP=90,FP=495,TN=9405,FN=10,cost=0,0695; B: TP=70,FP=99,TN=9801,FN=30,cost=0,0699; baseline cost=0,2. Для 100000 повторов сравните каждую наблюдаемую долю с теорией с допуском 0,01; объясните вариацию.",
+        "en": "A: TP=90,FP=495,TN=9405,FN=10,cost=0.0695; B: TP=70,FP=99,TN=9801,FN=30,cost=0.0699; baseline cost=0.2. For 100,000 draws compare each observed share with theory within 0.01; explain variation."
       },
       "lessons": [
-        "probability-sampling",
-        "probability-random",
-        "probability-expectation"
+        "probability-conditional",
+        "probability-bayes",
+        "probability-expectation",
+        "probability-sampling"
       ]
     }
   }

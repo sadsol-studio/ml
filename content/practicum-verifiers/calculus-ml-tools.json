@@ -1,0 +1,84 @@
+{
+  "lessonId": "calculus-ml-tools-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Устойчивый отчёт классификации и gradient check",
+    "en": "Stable classification report and gradient check"
+  },
+  "instructions": {
+    "ru": "Реализуйте softmax_report(z,y,h,eta) для непустых логитов z, верного индекса y, h>0, eta≥0. Верните probabilities, loss (через устойчивый log-sum-exp), gradient по логитам, numerical_gradient (центральные разности по каждой координате), max_error, updated_logits после одного одновременного шага и updated_loss, uniform_loss=ln(K). Обрабатывайте очень большие конечные логиты; не изменяйте входной список.",
+    "en": "Implement softmax_report(z,y,h,eta) for nonempty logits z, valid target y, h>0, eta≥0. Return probabilities, loss (stable log-sum-exp), gradient w.r.t. logits, numerical_gradient (central differences for each coordinate), max_error, updated_logits after one simultaneous update and updated_loss, uniform_loss=ln(K). Handle very large finite logits; preserve input list."
+  },
+  "exercise": {
+    "id": "calculus-ml-tools-practicum-final",
+    "title": {
+      "ru": "Устойчивый отчёт классификации и gradient check",
+      "en": "Stable classification report and gradient check"
+    },
+    "description": {
+      "ru": "Реализуйте softmax_report(z,y,h,eta) для непустых логитов z, верного индекса y, h>0, eta≥0. Верните probabilities, loss (через устойчивый log-sum-exp), gradient по логитам, numerical_gradient (центральные разности по каждой координате), max_error, updated_logits после одного одновременного шага и updated_loss, uniform_loss=ln(K). Обрабатывайте очень большие конечные логиты; не изменяйте входной список.",
+      "en": "Implement softmax_report(z,y,h,eta) for nonempty logits z, valid target y, h>0, eta≥0. Return probabilities, loss (stable log-sum-exp), gradient w.r.t. logits, numerical_gradient (central differences for each coordinate), max_error, updated_logits after one simultaneous update and updated_loss, uniform_loss=ln(K). Handle very large finite logits; preserve input list."
+    },
+    "starter": "def softmax_report(z,y,h,eta):\n    return None",
+    "solution": "def softmax_report(z,y,h,eta):\n    from math import exp,log\n    def probs(v):\n        m=max(v); a=[exp(q-m) for q in v]; s=sum(a)\n        return [q/s for q in a]\n    def loss(v):\n        m=max(v)\n        return (m-v[y])+log(sum(exp(q-m) for q in v))\n    p=probs(z); g=[q-(i==y) for i,q in enumerate(p)]; numerical=[]\n    for i in range(len(z)):\n        left=list(z); right=list(z); left[i]-=h;right[i]+=h\n        numerical.append((loss(right)-loss(left))/(2*h))\n    updated=[q-eta*d for q,d in zip(z,g)]\n    return {\"probabilities\":p,\"loss\":loss(z),\"gradient\":g,\"numerical_gradient\":numerical,\n            \"max_error\":max(abs(a-b) for a,b in zip(g,numerical)),\n            \"updated_logits\":updated,\"updated_loss\":loss(updated),\"uniform_loss\":log(len(z))}",
+    "hint": {
+      "ru": "Вычитайте максимум; потерю оценивайте без вычисления log(нулевой вероятности).",
+      "en": "Subtract maximum; compute loss without taking log of a zero probability."
+    },
+    "explanation": {
+      "ru": "Проверка по каждой координате независимо подтверждает формулу p−one-hot; шаг обновляет все логиты из старого состояния.",
+      "en": "Coordinate-wise derivative checks independently validate p−one-hot; the update uses all old logits."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Равномерная модель",
+          "en": "Uniform model"
+        },
+        "expression": "(lambda r:r[\"probabilities\"]==[1/3]*3 and abs(r[\"loss\"]-r[\"uniform_loss\"])<1e-12 and abs(r[\"gradient\"][1]+2/3)<1e-12)(softmax_report([0,0,0],1,.0001,.1))"
+      },
+      {
+        "label": {
+          "ru": "Градиент",
+          "en": "Gradient"
+        },
+        "expression": "(lambda r:r[\"max_error\"]<1e-6 and abs(sum(r[\"gradient\"]))<1e-12 and len(r[\"numerical_gradient\"])==3)(softmax_report([2,1,0],0,.00001,.1))"
+      },
+      {
+        "label": {
+          "ru": "Сдвиг и большие логиты",
+          "en": "Shift and large logits"
+        },
+        "expression": "(lambda r,s:all(abs(a-b)<1e-10 for a,b in zip(r[\"probabilities\"],s[\"probabilities\"])) and abs(r[\"loss\"]-s[\"loss\"])<1e-10)(softmax_report([1000,999,998],2,.001,.1),softmax_report([2,1,0],2,.001,.1))"
+      },
+      {
+        "label": {
+          "ru": "Крайне малый целевой класс",
+          "en": "Extremely unlikely target"
+        },
+        "expression": "softmax_report([1000,-1000],1,.001,.1)[\"loss\"]==2000"
+      },
+      {
+        "label": {
+          "ru": "Спуск",
+          "en": "Descent"
+        },
+        "expression": "(lambda r:r[\"updated_loss\"]<r[\"loss\"] and all(abs(a-b)<1e-12 for a,b in zip(r[\"updated_logits\"],[2-.1*r[\"gradient\"][0],1-.1*r[\"gradient\"][1],-.1*r[\"gradient\"][2]])))(softmax_report([2,1,0],1,.001,.1))"
+      },
+      {
+        "label": {
+          "ru": "Нулевой шаг",
+          "en": "Zero step"
+        },
+        "expression": "softmax_report([3,-1],0,.001,0)[\"updated_logits\"]==[3,-1]"
+      },
+      {
+        "label": {
+          "ru": "Вход сохранён",
+          "en": "Input preserved"
+        },
+        "expression": "(lambda z:(softmax_report(z,0,.001,.1),z)[1]==[9,3,-2])([9,3,-2])"
+      }
+    ]
+  }
+}

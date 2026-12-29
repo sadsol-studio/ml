@@ -1,0 +1,914 @@
+{
+  "vision-transformers-patches": [
+    {
+      "id": "vision-transformers-patches-applied-1",
+      "title": {
+        "ru": "Число визуальных токенов",
+        "en": "Visual token count"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: высота: 256; ширина: 192; сторона патча: 16. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: (a / c) × (b / c). Допустимое значение: не более 220, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: height: 256; width: 192; patch side: 16. Keep the stated units and order of inputs (a, b, …). Formula: (a / c) × (b / c). The acceptable result is at most 220, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "192",
+          "explanation": {
+            "ru": "Подстановка [256, 192, 16] даёт 192.",
+            "en": "Substituting [256, 192, 16] gives 192."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 192; условие: не более 220. Код PASS.",
+            "en": "Result 192; threshold at most 220. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. При целочисленной разбивке изображение покрывается сеткой: высота, делённая на P, определяет число строк, ширина, делённая на P, — столбцов. Их произведение даёт число токенов изображения без class token или дополнительных токенов. Расчёт верен для отсутствия перекрытия и размеров, кратных P. При некратном размере один вариант — явно дополнять границы и обозначать дополнительные элементы; другой — обрезать, рискуя потерять часть изображения. Вход большой стороны при неизменном размере патча повышает длину последовательности. Для оценки стоимости нужно учитывать число голов внимания и batch, а не только токены одного кадра. Уменьшение P при фиксированном разрешении увеличивает число патчей квадратично.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. For an integral tiling, height divided by P yields grid rows, width divided by P gives columns. Their product counts image tokens without a class token or extras. This is valid for nonoverlapping patches and dimensions divisible by P. For nondivisible dimensions, explicitly pad boundaries and mark additional positions, or crop at the cost of discarding image content. Larger inputs at fixed patch size increase sequence length. Cost assessment also needs head count and batch, not just tokens for one image. Smaller P with fixed resolution increases the patch count quadratically."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-transformers-patches-applied-2",
+      "title": {
+        "ru": "Размер проекции патча",
+        "en": "Patch projection size"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: сторона патча P: 16; каналы C: 3; размерность D: 128. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a² × b × c. Допустимое значение: не более 100000, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: patch side P: 16; channels C: 3; dimension D: 128. Keep the stated units and order of inputs (a, b, …). Formula: a² × b × c. The acceptable result is at most 100000, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "98304",
+          "explanation": {
+            "ru": "Подстановка [16, 3, 128] даёт 98304.",
+            "en": "Substituting [16, 3, 128] gives 98304."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 98304; условие: не более 100000. Код PASS.",
+            "en": "Result 98304; threshold at most 100000. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Каждый патч разворачивается в P²C скалярных компонент, линейная карта использует D столбцов, поэтому количество весов равно произведению длины входа и выхода. Это количество параметров не умножается на число патчей: карта разделяется между всеми позициями. Если слой имеет bias, дополнительно появляется D параметров; здесь рассматриваются только веса. Значение не включает позиционные эмбеддинги или последующие блоки. Например, перестановка каналов оставляет форму неизменной, но меняет смысл каждого координатного веса, поэтому параметры подготовки RGB нужно сохранить вместе с моделью. В реальном тесте проверьте не только размер матрицы, но и соответствие порядку flatten.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Each patch flattens to P²C scalars and a linear map has D columns, so weight count is the input-output product. Do not multiply parameter count by patch count: the map is shared across positions. If the layer has bias, add D parameters; here only weights are counted. Position embeddings and subsequent blocks are excluded. Channel reordering preserves shape but changes meaning of each weight coordinate, so preserve RGB preparation with the model. Real validation should verify flatten order in addition to matrix shape."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-transformers-patches-applied-3",
+      "title": {
+        "ru": "Память последовательности",
+        "en": "Token sequence memory"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: число токенов: 256; размерность эмбеддинга: 512; байт на элемент: 4. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b × …. Допустимое значение: не более 500000, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: token count: 256; embedding size: 512; bytes per element: 4. Keep the stated units and order of inputs (a, b, …). Formula: a × b × …. The acceptable result is at most 500000, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "524288",
+          "explanation": {
+            "ru": "Подстановка [256, 512, 4] даёт 524288.",
+            "en": "Substituting [256, 512, 4] gives 524288."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 524288; условие: не более 500000. Код REVIEW.",
+            "en": "Result 524288; threshold at most 500000. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Размер плотной последовательности равен числу токенов, умноженному на координаты и байты на координату. Здесь единица результата — байты, а не MiB; batch равен одному. При нескольких изображениях умножьте на их число, если все хранятся одновременно. Именно эта оценка описывает одну активацию входа блока, но не веса, градиенты, результаты Q/K/V и матрицу внимания. В mixed precision часть активаций может иметь двухбайтовый формат, часть — четырёхбайтовый. Сравнивать варианты по размеру только входной последовательности недостаточно: например, меньшее D может снизить размер токенов, а меньший P одновременно увеличить длину и расходы внимания.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Dense sequence size equals tokens times coordinates times bytes per coordinate. Here units are bytes rather than MiB and batch is one. Multiple simultaneously retained images multiply storage. This describes one block-input activation, excluding weights, gradients, Q/K/V outputs and attention matrix. In mixed precision some activations may use two-byte format and others four-byte. Comparing input storage alone is insufficient: smaller D can lower sequence storage while smaller P increases sequence length and attention costs."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-transformers-attention": [
+    {
+      "id": "vision-transformers-attention-applied-1",
+      "title": {
+        "ru": "Скалярное произведение",
+        "en": "Query-key dot product"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: q1: 4; k1: 2; q2: 3; k2: 5. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b + c × d. Допустимое значение: не более 20, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: q1: 4; k1: 2; q2: 3; k2: 5. Keep the stated units and order of inputs (a, b, …). Formula: a × b + c × d. The acceptable result is at most 20, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "23",
+          "explanation": {
+            "ru": "Подстановка [4, 2, 3, 5] даёт 23.",
+            "en": "Substituting [4, 2, 3, 5] gives 23."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 23; условие: не более 20. Код REVIEW.",
+            "en": "Result 23; threshold at most 20. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Для двумерных запроса и ключа суммируются произведения соответствующих координат. Перемена порядка одной из координат может радикально изменить результат даже при одинаковой евклидовой норме векторов. Dot product не является косинусом: он зависит также от длин векторов. Для фиксированного запроса разные ключи получают свои логиты, которые затем проходят нормализацию по позиции. Один вычисленный логит ещё не даёт значение веса, поскольку softmax зависит от всех ключей. Числа здесь учебные, без вывода о реальном внимании модели к конкретному объекту. При вычислении на батче проверяют, что последнее измерение представляет именно размерность ключа, а не позиции.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. For two-dimensional query and key sum matching coordinate products. Permuting coordinates of one vector can change result even with unchanged Euclidean norms. Dot product is not cosine: vector lengths matter too. For a fixed query each key gets a logit then normalization operates across key positions. One logit alone does not determine its weight because softmax depends on all keys. These synthetic numbers do not establish a real model’s attention to an object. In batch computation check that the final dimension represents key width rather than positions."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-transformers-attention-applied-2",
+      "title": {
+        "ru": "Масштабирование логита",
+        "en": "Scaled attention logit"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: исходный dot product: 30; размерность ключа: 36. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / sqrt(b). Допустимое значение: не более 4, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: raw dot product: 30; key dimension: 36. Keep the stated units and order of inputs (a, b, …). Formula: a / sqrt(b). The acceptable result is at most 4, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "5",
+          "explanation": {
+            "ru": "Подстановка [30, 36] даёт 5.",
+            "en": "Substituting [30, 36] gives 5."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 5; условие: не более 4. Код REVIEW.",
+            "en": "Result 5; threshold at most 4. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Если координаты запроса и ключа имеют приблизительно центрированные независимые значения с постоянной дисперсией, дисперсия суммы произведений растёт вместе с размерностью. Деление на квадратный корень размерности стабилизирует масштаб при сравнении разных d_k. Это не универсальная статистическая гарантия, поскольку реальные координаты коррелированы и зависят от обученных параметров. Размерность ключа должна быть строго положительной. Само масштабирование не ограничивает логит диапазоном [0,1], и отрицательные значения допустимы. Нормализация softmax выполняется после него; численно устойчивый softmax вычитает максимум логитов перед экспонентой, что не меняет математический результат.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. If query and key coordinates are approximately centered and independent with constant variance, variance of summed products grows with dimensionality. Dividing by square root stabilizes scale across d_k. This is not a universal statistical guarantee because trained coordinates are correlated. Key dimension must be positive. Scaling does not constrain logits to [0,1], and negatives are permitted. Softmax follows; numerically stable softmax subtracts maximum logit before exponentiation without changing the mathematical result."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-transformers-attention-applied-3",
+      "title": {
+        "ru": "Взвешенное представление",
+        "en": "Attention output coordinate"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: вес позиции 1: 0.2; координата V1: 5; вес позиции 2: 0.8; координата V2: 12. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b + c × d. Допустимое значение: не более 10, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: weight position 1: 0.2; V1 coordinate: 5; weight position 2: 0.8; V2 coordinate: 12. Keep the stated units and order of inputs (a, b, …). Formula: a × b + c × d. The acceptable result is at most 10, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "10.6",
+          "explanation": {
+            "ru": "Подстановка [0.2, 5, 0.8, 12] даёт 10.6.",
+            "en": "Substituting [0.2, 5, 0.8, 12] gives 10.6."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 10.6; условие: не более 10. Код REVIEW.",
+            "en": "Result 10.6; threshold at most 10. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Значения V не обязаны совпадать с ключами K: они получены отдельной проекцией. Каждая выходная координата является суммой значений соответствующей координаты по всем допустимым позициям, умноженной на веса. Если веса неотрицательны и нормализованы, итог одной координаты лежит между минимальным и максимальным значением. Здесь веса уже вычислены; не применяйте softmax к ним повторно. Для проверки реализации удобно использовать два коротких искусственных токена и заранее посчитать ожидаемый выход, затем сравнить с тензорной операцией. Это проверяет агрегацию, но не качество классификации.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. V values need not equal K keys because they come from another projection. Each output coordinate sums that coordinate over permitted positions weighted by attention. With nonnegative normalized weights the coordinate lies between minimum and maximum values. Here weights are already computed; applying softmax again is incorrect. Test an implementation with two short synthetic tokens and hand-compute expected output, then compare tensor operation results. That validates aggregation but not classification quality."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-transformers-position": [
+    {
+      "id": "vision-transformers-position-applied-1",
+      "title": {
+        "ru": "Число параметров абсолютной позиции",
+        "en": "Absolute position parameter count"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: позиции сетки включая специальные: 257; размерность: 256. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b × …. Допустимое значение: не более 70000, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: grid positions including special: 257; embedding width: 256. Keep the stated units and order of inputs (a, b, …). Formula: a × b × …. The acceptable result is at most 70000, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "65792",
+          "explanation": {
+            "ru": "Подстановка [257, 256] даёт 65792.",
+            "en": "Substituting [257, 256] gives 65792."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 65792; условие: не более 70000. Код PASS.",
+            "en": "Result 65792; threshold at most 70000. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. При обучаемой таблице абсолютных позиций каждая позиция получает D координат. Число строк должно учитывать дополнительные токены, если они получают позиционные векторы. Относительные схемы устроены иначе: параметры могут индексироваться смещением, а не каждой абсолютной координатой. Из вычисления нельзя заключать, что большая таблица улучшает распознавание; она имеет больше параметров и может требовать адаптации к новому разрешению. Например, изображение после изменения размера имеет новую сетку, но позиционные координаты не следует брать из старой таблицы обрезанием без проверки геометрии. В работе проверяют совместимость размера и порядок строк.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. A learned absolute position table stores D coordinates per position. Row count must include special tokens if they receive positional vectors. Relative schemes differ: parameters may be indexed by offsets rather than absolute coordinates. More table parameters do not establish higher recognition quality and may require new-resolution adaptation. For a resized image, do not simply crop the old position table without checking geometry. Validate grid shape and row order."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-transformers-position-applied-2",
+      "title": {
+        "ru": "Объединение координат patch tokens",
+        "en": "Mean pooling coordinate"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: координата патча A: 3; координата патча B: 4; координата патча C: 11. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: сумма значений / количество. Допустимое значение: не более 5, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: patch A coordinate: 3; patch B coordinate: 4; patch C coordinate: 11. Keep the stated units and order of inputs (a, b, …). Formula: sum of values / count. The acceptable result is at most 5, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "6",
+          "explanation": {
+            "ru": "Подстановка [3, 4, 11] даёт 6.",
+            "en": "Substituting [3, 4, 11] gives 6."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 6; условие: не более 5. Код REVIEW.",
+            "en": "Result 6; threshold at most 5. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Pooling по оси последовательности вычисляет среднее каждой координаты отдельно. У результата остаётся размерность D, независимо от числа патчей. Если перепутать оси, получится по одному числу на патч вместо итогового вектора. Для padded последовательности необходимо исключить невалидные позиции: их нулевые значения всё равно меняют знаменатель. Среднее не обязано быть нормировано как вектор единичной длины; для косинусного сравнения нормировку применяют отдельно. На разных входах количество допустимых патчей может отличаться, поэтому храните маску вместе с представлением.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Pooling over sequence computes each coordinate mean separately. Output remains D-dimensional regardless of patch count. Reducing the wrong axis produces one number per patch instead of an image-level vector. In padded sequences omit invalid positions: even their zero values change denominator. Mean vector need not have unit norm; normalize separately for cosine comparison. Valid patch counts can vary between inputs, so keep the mask with the representation."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-transformers-position-applied-3",
+      "title": {
+        "ru": "Расстояние относительных координат",
+        "en": "Relative position distance"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: строка A: 2; столбец A: 1; строка B: 5; столбец B: 5. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: sqrt((a − c)² + (b − d)²). Допустимое значение: не более 4, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: row A: 2; column A: 1; row B: 5; column B: 5. Keep the stated units and order of inputs (a, b, …). Formula: sqrt((a − c)² + (b − d)²). The acceptable result is at most 4, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "5",
+          "explanation": {
+            "ru": "Подстановка [2, 1, 5, 5] даёт 5.",
+            "en": "Substituting [2, 1, 5, 5] gives 5."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 5; условие: не более 4. Код REVIEW.",
+            "en": "Result 5; threshold at most 4. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Евклидово расстояние сетки характеризует длину смещения между двумя позициями в единицах патча. Оно игнорирует направление: смещения влево и вправо той же длины совпадают по величине. Многие относительные позиционные схемы сохраняют отдельно вертикальную и горизонтальную составляющие, поэтому число расстояния не заменяет их индекс. При неквадратных патчах физическая длина по осям также может отличаться. В этом примере квадратные патчи одинаковой стороны, индексы нулевые. Для локального внимания расстояние может использоваться как часть фиксированного критерия, но оно не описывает визуальную связанность объектов само по себе.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Euclidean grid distance describes displacement length in patch units and ignores direction: left and right offsets with equal length coincide. Many relative position schemes preserve vertical and horizontal components separately, so distance cannot replace an offset index. With non-square patches physical lengths along axes can differ. Here patches are square with equal side and indices are zero-based. Distance can support a local attention criterion but does not independently describe semantic object relationships."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-transformers-contrastive": [
+    {
+      "id": "vision-transformers-contrastive-applied-1",
+      "title": {
+        "ru": "Косинус эмбеддингов",
+        "en": "Embedding cosine similarity"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: вектор A x: 2; вектор A y: 1; вектор B x: 1; вектор B y: 2. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: (a × c + b × d) / sqrt((a² + b²) × (c² + d²)). Допустимое значение: не менее 0.9, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: vector A x: 2; vector A y: 1; vector B x: 1; vector B y: 2. Keep the stated units and order of inputs (a, b, …). Formula: (a × c + b × d) / sqrt((a² + b²) × (c² + d²)). The acceptable result is at least 0.9, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.8",
+          "explanation": {
+            "ru": "Подстановка [2, 1, 1, 2] даёт 0.8.",
+            "en": "Substituting [2, 1, 1, 2] gives 0.8."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.8; условие: не менее 0.9. Код REVIEW.",
+            "en": "Result 0.8; threshold at least 0.9. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Косинус измеряет угол между ненулевыми векторами, нормируя скалярное произведение на произведение длин. Значение находится от −1 до 1; нулевой вектор делает операцию неопределённой. Умножение вектора на положительную константу не меняет косинус. Один высокий коэффициент описывает пару, но не вероятность её истинности: калибровка требует отдельной выборки. Для поиска ближайших представлений сравнивают запрос со всем допустимым набором и убеждаются, что векторы построены совместимыми моделями. Размерность и нормировка должны совпадать. При смене энкодера прежние эмбеддинги могут оказаться несопоставимыми.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Cosine measures an angle between nonzero vectors by normalizing dot product by product of lengths. Range is −1 to 1; a zero vector makes it undefined. Positive rescaling does not alter cosine. A high coefficient describes one pair, not its probability of being correct; calibration needs separate data. For nearest-neighbor retrieval compare against the allowed corpus and ensure compatible encoders. Dimension and normalization must match. Changing encoder may invalidate prior embeddings."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-transformers-contrastive-applied-2",
+      "title": {
+        "ru": "Масштаб температуры",
+        "en": "Temperature-scaled similarity"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: cosine: 0.8; температура: 0.1. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / b. Допустимое значение: не более 6, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: cosine: 0.8; temperature: 0.1. Keep the stated units and order of inputs (a, b, …). Formula: a / b. The acceptable result is at most 6, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "8",
+          "explanation": {
+            "ru": "Подстановка [0.8, 0.1] даёт 8.",
+            "en": "Substituting [0.8, 0.1] gives 8."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 8; условие: не более 6. Код REVIEW.",
+            "en": "Result 8; threshold at most 6. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Температура должна быть положительной. Деление сходства на меньшее число увеличивает модуль логитов и делает softmax контрастнее, что влияет на градиенты. Но это не повышает само геометрическое сходство векторов: при фиксированных эмбеддингах оно не меняется. Большой логит нельзя воспринимать как вероятность; необходимо знать все конкурирующие пары. Крайне малые температуры требуют устойчивого численного вычисления функции потерь, а качество проверяют на отложенной выборке. Если в batch есть семантически близкие отрицательные пары, усиление их отталкивания может ухудшить представление.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Temperature must be positive. Dividing by a smaller value increases logit magnitude and sharpens softmax, affecting gradients. It does not change geometric cosine of fixed embeddings. A large logit is not probability; competing pairs are required. Very small temperatures need stable loss computation, and quality must be checked on held-out examples. If a batch contains semantically similar false-negative pairs, increasing repulsion may harm representation."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-transformers-contrastive-applied-3",
+      "title": {
+        "ru": "Охват корректных пар",
+        "en": "Verified pair coverage"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: сверенные положительные пары: 195; положительные пары в выборке: 200. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: 100 × a / b. Допустимое значение: не менее 98, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: verified positive pairs: 195; positive pairs in sample: 200. Keep the stated units and order of inputs (a, b, …). Formula: 100 × a / b. The acceptable result is at least 98, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "97.5",
+          "explanation": {
+            "ru": "Подстановка [195, 200] даёт 97.5.",
+            "en": "Substituting [195, 200] gives 97.5."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 97.5; условие: не менее 98. Код REVIEW.",
+            "en": "Result 97.5; threshold at least 98. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Парная разметка проверяется на соответствие цели. Например, для классификации пород животных допустимое изменение фона может сохранить класс, но для распознавания сцены тот же приём может уничтожить важный сигнал. Не каждая аугментация сохраняет смысл, а одинаковая метка файла не доказывает корректность описания. Подсчёт проверенных пар требует уникальных идентификаторов, чтобы не удваивать один и тот же объект. Высокий процент говорит о полноте выбранной проверки, но сама проверка должна выявлять содержательные ошибки. Отдельно сохраняйте независимые данные для оценки retrieval.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Pair labeling must match task purpose. For animal breed classification a background change may preserve class, while scene recognition could lose useful information. Not every augmentation preserves meaning, and a filename label does not prove caption correctness. Count verified pairs with distinct IDs to avoid duplicates. A high percentage reports coverage of the selected checks, but checks must catch meaningful defects. Keep independent data for retrieval evaluation."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-transformers-cost": [
+    {
+      "id": "vision-transformers-cost-applied-1",
+      "title": {
+        "ru": "Число пар плотного внимания",
+        "en": "Dense attention pair count"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: число токенов: 256. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a². Допустимое значение: не более 60000, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: token count: 256. Keep the stated units and order of inputs (a, b, …). Formula: a². The acceptable result is at most 60000, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "65536",
+          "explanation": {
+            "ru": "Подстановка [256] даёт 65536.",
+            "en": "Substituting [256] gives 65536."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 65536; условие: не более 60000. Код REVIEW.",
+            "en": "Result 65536; threshold at most 60000. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. При N токенах на каждую позицию запроса приходится N позиций ключа, поэтому число пар равно N² для одной головы и одного изображения. Это количество элементов логитов, а не число операций всей модели. Чтобы оценить все головы и batch, умножают на соответствующие числа; умножение на размерность ключа приблизит стоимость скалярных произведений. При causal mask половина связей может быть запрещена, однако конкретная реализация не обязана экономить вычисления на маскированных позициях. В Vision Transformer стандартное внимание двунаправленное и обрабатывает всю видимую картинку, если задача не задаёт другое ограничение.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. N tokens give N key positions per query, so pair count equals N² for one head and image. This counts logits, not operations across the whole model. Multiply by heads and batch for all matrices; multiply by key width for approximate dot-product work. With a causal mask about half the links may be forbidden, but implementation need not skip masked computation. Standard ViT attention is bidirectional over visible image unless another task-specific constraint is defined."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-transformers-cost-applied-2",
+      "title": {
+        "ru": "Стоимость локальных окон",
+        "en": "Window attention pair count"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: число токенов: 256; ключи на токен: 64. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b × …. Допустимое значение: не более 15000, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: token count: 256; keys per token: 64. Keep the stated units and order of inputs (a, b, …). Formula: a × b × …. The acceptable result is at most 15000, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "16384",
+          "explanation": {
+            "ru": "Подстановка [256, 64] даёт 16384.",
+            "en": "Substituting [256, 64] gives 16384."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 16384; условие: не более 15000. Код REVIEW.",
+            "en": "Result 16384; threshold at most 15000. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Если каждый запрос рассматривает M доступных ключей, число пар приблизительно N×M. Для одинаковых неперекрывающихся квадратных окон это точный простой подсчёт; границы и неодинаковые окна дают исключения. Shifted windows меняют разбиение между слоями и постепенно передают информацию через прежние границы, однако не эквивалентны одному полному attention. При оценке качества проверяйте объекты, проходящие через границы окон, и отношения дальних участков. Снижение числа пар само по себе не говорит об ускорении: перегруппировка токенов и дополнительные операции тоже стоят ресурсов.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. If each query considers M permitted keys, pair count is approximately N×M. For equal nonoverlapping windows it is exact under simple counting; borders and unequal windows differ. Shifted windows change partition across layers and gradually transmit information across old borders, but are not equivalent to one global attention layer. Evaluate objects crossing window borders and long-range relationships. Fewer pairs alone do not establish speedup: token regrouping and other overhead consume resources."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-transformers-cost-applied-3",
+      "title": {
+        "ru": "Ускорение измеренного блока",
+        "en": "Measured block speedup"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: время базового блока мс: 72; время изменённого блока мс: 48. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / b. Допустимое значение: не менее 1.6, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: baseline block ms: 72; modified block ms: 48. Keep the stated units and order of inputs (a, b, …). Formula: a / b. The acceptable result is at least 1.6, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "1.5",
+          "explanation": {
+            "ru": "Подстановка [72, 48] даёт 1.5.",
+            "en": "Substituting [72, 48] gives 1.5."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 1.5; условие: не менее 1.6. Код REVIEW.",
+            "en": "Result 1.5; threshold at least 1.6. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Отношение длительностей корректно сравнивает одну работу при одинаковом типе данных, устройстве, размере входа и режиме batching. Прогрев и синхронизация устройства должны быть одинаковыми. Изменение разрешения может менять число объектов, видимых модели, поэтому контролируйте качество отдельно. Не путайте ускорение блока со скоростью всей системы: обработка изображения, передача тензоров и остальные слои могут доминировать. Для окончательного сравнения повторите измерения и зафиксируйте разброс, а также пиковую память.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Runtime ratio compares the same work only under matching dtype, device, input size and batching. Warm-up and synchronization must match. Resolution changes may affect visible objects, so review quality independently. Block speedup is not complete system speedup: preprocessing, tensor transfer and remaining layers may dominate. Repeat measurements and record distribution and peak memory for final comparison."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-transformers-practicum": [
+    {
+      "title": {
+        "ru": "Число патчей",
+        "en": "Patch count"
+      },
+      "brief": {
+        "ru": "Изображение 32×32, p=8, RGB.",
+        "en": "Image 32×32,p=8,RGB."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Патчей?",
+            "en": "Patches?"
+          },
+          "expected": "16",
+          "explanation": {
+            "ru": "4·4=16.",
+            "en": "4·4=16."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Скалярных признаков одного патча?",
+            "en": "Features per patch?"
+          },
+          "expected": "192",
+          "explanation": {
+            "ru": "8·8·3=192.",
+            "en": "8·8·3=192."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-transformers-practicum-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Параметры проектора",
+        "en": "Projector parameters"
+      },
+      "brief": {
+        "ru": "Патч 4×4 grayscale, Linear(16,32) с bias.",
+        "en": "4×4 grayscale patch, Linear(16,32) with bias."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Весов?",
+            "en": "Weights?"
+          },
+          "expected": "512",
+          "explanation": {
+            "ru": "16·32=512.",
+            "en": "16·32=512."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Всего?",
+            "en": "Total?"
+          },
+          "expected": "544",
+          "explanation": {
+            "ru": "512+32=544.",
+            "en": "512+32=544."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-transformers-practicum-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Attention размер",
+        "en": "Attention size"
+      },
+      "brief": {
+        "ru": "B=2,H=4,N=16, float32 score matrix.",
+        "en": "B=2,H=4,N=16,float32 scores."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Скалярных scores?",
+            "en": "Score scalars?"
+          },
+          "expected": "2048",
+          "explanation": {
+            "ru": "2·4·16²=2048.",
+            "en": "2·4·16²=2048."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Байт raw storage?",
+            "en": "Raw storage bytes?"
+          },
+          "expected": "8192",
+          "explanation": {
+            "ru": "2048·4=8192.",
+            "en": "2048·4=8192."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-transformers-practicum-applied-3"
+    }
+  ]
+}

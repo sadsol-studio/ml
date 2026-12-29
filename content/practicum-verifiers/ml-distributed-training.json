@@ -1,0 +1,77 @@
+{
+  "lessonId": "ml-distributed-training-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Итоговая сверка синхронизации и восстановления",
+    "en": "Integrated synchronization and restore review"
+  },
+  "instructions": {
+    "ru": "Реализуйте review(workers,manifest,failure_step). workers=(count,mean_grad) непустые, count>0, одинаковая размерность. manifest=(step,component,verified), step≤failure_step, без противоречий. Полный шаг содержит verified=True для model,optimizer,scheduler,sampler. Верните {\"gradient\":[…],\"checkpoint\":максимальный полный шаг или None,\"repeated_steps\":failure_step−checkpoint или None,\"gate\":\"RESTORE\"/\"HOLD\"}. RESTORE только при полном checkpoint. Расчёт градиента учитывает фактическое число примеров. Никаких GPU или сети.",
+    "en": "Implement review(workers,manifest,failure_step). Nonempty workers=(count,mean_grad), positive counts and equal widths. manifest=(step,component,verified), step≤failure_step, no conflicts. Complete step contains verified=True for model,optimizer,scheduler,sampler. Return {\"gradient\":[…],\"checkpoint\":max complete step or None,\"repeated_steps\":failure_step−checkpoint or None,\"gate\":\"RESTORE\"/\"HOLD\"}. RESTORE only with complete checkpoint. Gradient weighted by actual examples. No GPU or network."
+  },
+  "exercise": {
+    "id": "ml-distributed-training-practicum-final",
+    "title": {
+      "ru": "Итоговая сверка синхронизации и восстановления",
+      "en": "Integrated synchronization and restore review"
+    },
+    "description": {
+      "ru": "Реализуйте review(workers,manifest,failure_step). workers=(count,mean_grad) непустые, count>0, одинаковая размерность. manifest=(step,component,verified), step≤failure_step, без противоречий. Полный шаг содержит verified=True для model,optimizer,scheduler,sampler. Верните {\"gradient\":[…],\"checkpoint\":максимальный полный шаг или None,\"repeated_steps\":failure_step−checkpoint или None,\"gate\":\"RESTORE\"/\"HOLD\"}. RESTORE только при полном checkpoint. Расчёт градиента учитывает фактическое число примеров. Никаких GPU или сети.",
+      "en": "Implement review(workers,manifest,failure_step). Nonempty workers=(count,mean_grad), positive counts and equal widths. manifest=(step,component,verified), step≤failure_step, no conflicts. Complete step contains verified=True for model,optimizer,scheduler,sampler. Return {\"gradient\":[…],\"checkpoint\":max complete step or None,\"repeated_steps\":failure_step−checkpoint or None,\"gate\":\"RESTORE\"/\"HOLD\"}. RESTORE only with complete checkpoint. Gradient weighted by actual examples. No GPU or network."
+    },
+    "starter": "def review(workers,manifest,failure_step):\n    return None",
+    "solution": "def review(workers,manifest,failure_step):\n    total=sum(n for n,g in workers)\n    gradient=[sum(n*g[j] for n,g in workers)/total for j in range(len(workers[0][1]))]\n    required={\"model\",\"optimizer\",\"scheduler\",\"sampler\"}\n    groups={}\n    for step,name,ok in manifest:\n        if ok is True:groups.setdefault(step,set()).add(name)\n    good=[step for step,names in groups.items() if required<=names]\n    checkpoint=max(good) if good else None\n    return {\"gradient\":gradient,\"checkpoint\":checkpoint,\"repeated_steps\":failure_step-checkpoint if checkpoint is not None else None,\"gate\":\"RESTORE\" if checkpoint is not None else \"HOLD\"}",
+    "hint": {
+      "ru": "Взвесьте градиенты count; группируйте компоненты по одному step.",
+      "en": "Weight gradients by count; group components at one step."
+    },
+    "explanation": {
+      "ru": "Проверка не смешивает этапы или значения разных реплик.",
+      "en": "Do not mix steps or worker contribution weights."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Полный checkpoint и разные батчи",
+          "en": "Complete checkpoint and uneven batches"
+        },
+        "expression": "review([(3,[2,4]),(1,[6,0])],[(30,c,True) for c in [\"model\",\"optimizer\",\"scheduler\",\"sampler\"]],40)=={\"gradient\":[3,3],\"checkpoint\":30,\"repeated_steps\":10,\"gate\":\"RESTORE\"}"
+      },
+      {
+        "label": {
+          "ru": "Неполный новый шаг",
+          "en": "Incomplete latest step"
+        },
+        "expression": "(lambda r:r[\"checkpoint\"]==30 and r[\"repeated_steps\"]==15)(review([(1,[2])],[(30,c,True) for c in [\"model\",\"optimizer\",\"scheduler\",\"sampler\"]]+[(40,\"model\",True)],45))"
+      },
+      {
+        "label": {
+          "ru": "Запрещено объединять шаги",
+          "en": "Do not combine steps"
+        },
+        "expression": "review([(1,[1])],[(1,\"model\",True),(1,\"optimizer\",True),(2,\"scheduler\",True),(2,\"sampler\",True)],3)[\"gate\"]==\"HOLD\""
+      },
+      {
+        "label": {
+          "ru": "Нулевой шаг допустим",
+          "en": "Step zero valid"
+        },
+        "expression": "review([(1,[0])],[(0,c,True) for c in [\"model\",\"optimizer\",\"scheduler\",\"sampler\"]],5)[\"repeated_steps\"]==5"
+      },
+      {
+        "label": {
+          "ru": "Дубли не дополняют компонент",
+          "en": "Duplicate does not fill gap"
+        },
+        "expression": "review([(1,[0])],[(1,c,True) for c in [\"model\",\"model\",\"optimizer\",\"scheduler\"]],5)[\"checkpoint\"] is None"
+      },
+      {
+        "label": {
+          "ru": "Градиент по знакам",
+          "en": "Signed gradients"
+        },
+        "expression": "review([(2,[-1,2]),(2,[1,0])],[],5)[\"gradient\"]==[0,1]"
+      }
+    ]
+  }
+}

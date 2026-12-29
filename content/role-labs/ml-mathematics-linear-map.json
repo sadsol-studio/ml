@@ -1,0 +1,337 @@
+{
+  "id": "ml-mathematics-linear-map",
+  "role": "ml-mathematics",
+  "level": "foundation",
+  "title": {
+    "ru": "Линейное преобразование",
+    "en": "Linear map"
+  },
+  "brief": {
+    "ru": "Вычислите матрично-векторное произведение двух выходных признаков и проверьте размерности. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compute a matrix-vector product and verify dimensions. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Вычислите матрично-векторное произведение двух выходных признаков и проверьте размерности.\nCompute a matrix-vector product and verify dimensions.",
+      "localized": {
+        "ru": "Вычислите матрично-векторное произведение двух выходных признаков и проверьте размерности. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compute a matrix-vector product and verify dimensions. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: W",
+        "en": "Input: W"
+      },
+      "content": "W = [[1, 2, 0], [-1, 1, 3]]",
+      "preview": {
+        "kind": "matrix",
+        "values": [
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            -1,
+            1,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: x",
+        "en": "Input: x"
+      },
+      "content": "x = [2, 1, 4]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          2,
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: b",
+        "en": "Input: b"
+      },
+      "content": "b = [1, -2]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          1,
+          -2
+        ]
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Используйте только предоставленные входы, округляйте итоговые дроби до 4 знаков после запятой.\nUse supplied inputs only; round final decimals to four places.",
+      "localized": {
+        "ru": "Используйте только предоставленные входы, округляйте итоговые дроби до 4 знаков после запятой.",
+        "en": "Use supplied inputs only; round final decimals to four places."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\ninput_dim: Input dimension?\noutput_dim: Output dimension?\nparameter_count: Number of W weights?\nz1: First Wx component?\nz2: Second Wx component?\ny1: First Wx+b component?\ny2: Second Wx+b component?\nnorm_sq: Squared norm of y?",
+      "localized": {
+        "ru": "Переменные результата:\ninput_dim: Размерность входа?\noutput_dim: Размерность выхода?\nparameter_count: Весов W?\nz1: Первый компонент Wx?\nz2: Второй компонент Wx?\ny1: Первый компонент Wx+b?\ny2: Второй компонент Wx+b?\nnorm_sq: Квадрат нормы результата y?",
+        "en": "Result variables:\ninput_dim: Input dimension?\noutput_dim: Output dimension?\nparameter_count: Number of W weights?\nz1: First Wx component?\nz2: Second Wx component?\ny1: First Wx+b component?\ny2: Second Wx+b component?\nnorm_sq: Squared norm of y?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "input-dim",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размерность входа?",
+            "en": "Input dimension?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление input_dim: len(x). Для этих данных результат 3.",
+            "en": "Review input_dim: len(x). On these data the result is 3."
+          }
+        },
+        {
+          "id": "output-dim",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размерность выхода?",
+            "en": "Output dimension?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление output_dim: len(W). Для этих данных результат 2.",
+            "en": "Review output_dim: len(W). On these data the result is 2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "parameter-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Весов W?",
+            "en": "Number of W weights?"
+          },
+          "expected": "6",
+          "feedback": {
+            "ru": "Проверьте вычисление parameter_count: sum(len(r) for r in W). Для этих данных результат 6.",
+            "en": "Review parameter_count: sum(len(r) for r in W). On these data the result is 6."
+          }
+        },
+        {
+          "id": "z1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Первый компонент Wx?",
+            "en": "First Wx component?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление z1: z[0]. Для этих данных результат 4.",
+            "en": "Review z1: z[0]. On these data the result is 4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "z2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Второй компонент Wx?",
+            "en": "Second Wx component?"
+          },
+          "expected": "11",
+          "feedback": {
+            "ru": "Проверьте вычисление z2: z[1]. Для этих данных результат 11.",
+            "en": "Review z2: z[1]. On these data the result is 11."
+          }
+        },
+        {
+          "id": "y1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Первый компонент Wx+b?",
+            "en": "First Wx+b component?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление y1: y[0]. Для этих данных результат 5.",
+            "en": "Review y1: y[0]. On these data the result is 5."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "y2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Второй компонент Wx+b?",
+            "en": "Second Wx+b component?"
+          },
+          "expected": "9",
+          "feedback": {
+            "ru": "Проверьте вычисление y2: y[1]. Для этих данных результат 9.",
+            "en": "Review y2: y[1]. On these data the result is 9."
+          }
+        },
+        {
+          "id": "norm-sq",
+          "kind": "number",
+          "prompt": {
+            "ru": "Квадрат нормы результата y?",
+            "en": "Squared norm of y?"
+          },
+          "expected": "106",
+          "feedback": {
+            "ru": "Проверьте вычисление norm_sq: sum(v*v for v in y). Для этих данных результат 106.",
+            "en": "Review norm_sq: sum(v*v for v in y). On these data the result is 106."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Запишите размерности, промежуточные произведения, bias и норму. Объясните роль строк матрицы, затем проверьте нулевой вход.",
+    "en": "Report dimensions, intermediate products, bias and norm. Explain role of matrix rows and verify zero input."
+  },
+  "exercise": {
+    "id": "ml-mathematics-linear-map-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: input_dim, output_dim, parameter_count, z1, z2, y1, y2, norm_sq. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: input_dim, output_dim, parameter_count, z1, z2, y1, y2, norm_sq. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "W = [[1, 2, 0], [-1, 1, 3]]\nx = [2, 1, 4]\nb = [1, -2]\n\n# TODO: implement the requested computations.\ninput_dim = None  # Input dimension?\noutput_dim = None  # Output dimension?\nparameter_count = None  # Number of W weights?\nz1 = None  # First Wx component?\nz2 = None  # Second Wx component?\ny1 = None  # First Wx+b component?\ny2 = None  # Second Wx+b component?\nnorm_sq = None  # Squared norm of y?\n",
+    "solution": "W = [[1, 2, 0], [-1, 1, 3]]\nx = [2, 1, 4]\nb = [1, -2]\ndef dot(a,b):return sum(x*y for x,y in zip(a,b))\nz=[dot(row,x) for row in W];y=[v+c for v,c in zip(z,b)]\ninput_dim = len(x)\noutput_dim = len(W)\nparameter_count = sum(len(r) for r in W)\nz1 = z[0]\nz2 = z[1]\ny1 = y[0]\ny2 = y[1]\nnorm_sq = sum(v*v for v in y)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Размерность входа?",
+          "en": "Input dimension?"
+        },
+        "expression": "abs(input_dim - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Размерность выхода?",
+          "en": "Output dimension?"
+        },
+        "expression": "abs(output_dim - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Весов W?",
+          "en": "Number of W weights?"
+        },
+        "expression": "abs(parameter_count - 6) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Первый компонент Wx?",
+          "en": "First Wx component?"
+        },
+        "expression": "abs(z1 - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Второй компонент Wx?",
+          "en": "Second Wx component?"
+        },
+        "expression": "abs(z2 - 11) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Первый компонент Wx+b?",
+          "en": "First Wx+b component?"
+        },
+        "expression": "abs(y1 - 5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Второй компонент Wx+b?",
+          "en": "Second Wx+b component?"
+        },
+        "expression": "abs(y2 - 9) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Квадрат нормы результата y?",
+          "en": "Squared norm of y?"
+        },
+        "expression": "abs(norm_sq - 106) < 0.0001"
+      }
+    ]
+  }
+}

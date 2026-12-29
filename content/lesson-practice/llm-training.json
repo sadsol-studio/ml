@@ -1,0 +1,1073 @@
+{
+  "llm-training-data": [
+    {
+      "title": {
+        "ru": "Сходство документов",
+        "en": "Document similarity"
+      },
+      "brief": {
+        "ru": "A={ab,bc,cd,ef}, B={ab,cd,xy}.",
+        "en": "A={ab,bc,cd,ef}, B={ab,cd,xy}."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размер объединения?",
+            "en": "Union size?"
+          },
+          "explanation": {
+            "ru": "4+3−2.",
+            "en": "4+3−2."
+          },
+          "expected": "5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Рассчитайте Жаккар.",
+            "en": "Calculate Jaccard."
+          },
+          "explanation": {
+            "ru": "2/5=0,4.",
+            "en": "2/5=0.4."
+          }
+        }
+      ],
+      "id": "llm-training-data-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Доли токенов",
+        "en": "Token shares"
+      },
+      "brief": {
+        "ru": "A: 50 документов по 20 токенов, B: 10 по 200.",
+        "en": "A: 50 documents with 20 tokens, B: 10 with 200."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Количество токенов B?",
+            "en": "Token count in B?"
+          },
+          "explanation": {
+            "ru": "10×200.",
+            "en": "10×200."
+          },
+          "expected": "2000"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сравните долю A по документам и токенам.",
+            "en": "Compare A document and token shares."
+          },
+          "explanation": {
+            "ru": "50/60≈83,3%, 1000/3000≈33,3%.",
+            "en": "50/60≈83.3%, 1000/3000≈33.3%."
+          }
+        }
+      ],
+      "id": "llm-training-data-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Групповое разбиение",
+        "en": "Group-based split"
+      },
+      "brief": {
+        "ru": "D1,D2 — дубли группы G1; D3,D4 — G2; D5 — G3.",
+        "en": "D1,D2 duplicates group G1; D3,D4 G2; D5 G3."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько независимых групп нужно распределить?",
+            "en": "How many independent groups to assign?"
+          },
+          "explanation": {
+            "ru": "G1,G2,G3.",
+            "en": "G1,G2,G3."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Объясните, почему нельзя поместить D1 в train, D2 в test.",
+            "en": "Explain why D1 and D2 cannot be split across train/test."
+          },
+          "explanation": {
+            "ru": "Дубли нарушают независимость оценки.",
+            "en": "Duplicates compromise evaluation independence."
+          }
+        }
+      ],
+      "id": "llm-training-data-applied-3"
+    }
+  ],
+  "llm-training-dataset-experiment": [
+    {
+      "title": {
+        "ru": "Дедупликация",
+        "en": "Deduplication"
+      },
+      "brief": {
+        "ru": "A:x, B:x, C:пусто, D:y, E:z. Удалить пустые, оставить первый ID дубля.",
+        "en": "A:x, B:x, C:empty, D:y, E:z. Remove empty, retain first duplicate ID."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько записей остаётся?",
+            "en": "How many records remain?"
+          },
+          "explanation": {
+            "ru": "A,D,E.",
+            "en": "A,D,E."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Назовите причины исключения B и C.",
+            "en": "State exclusion causes for B and C."
+          },
+          "explanation": {
+            "ru": "B дубликат, C пустой.",
+            "en": "B duplicate, C empty."
+          }
+        }
+      ],
+      "id": "llm-training-dataset-experiment-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Разбиение сегментов",
+        "en": "Segment expansion"
+      },
+      "brief": {
+        "ru": "Запись R1 с меткой 2 превращается в 3 сегмента, R2 с меткой 0 — в 2.",
+        "en": "Record R1 label 2 becomes 3 segments; R2 label 0 becomes 2."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число строк меток после map?",
+            "en": "Label rows after map?"
+          },
+          "explanation": {
+            "ru": "3+2.",
+            "en": "3+2."
+          },
+          "expected": "5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Какие метки должны быть у сегментов R1?",
+            "en": "Which labels must R1 segments retain?"
+          },
+          "explanation": {
+            "ru": "2,2,2; с отдельными segment ID.",
+            "en": "2,2,2 with unique segment IDs."
+          }
+        }
+      ],
+      "id": "llm-training-dataset-experiment-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Временная граница",
+        "en": "Time boundary"
+      },
+      "brief": {
+        "ru": "Даты 10,15,20,21,23. Train: day≤20; test: day>20.",
+        "en": "Dates 10,15,20,21,23. Train day≤20; test day>20."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько test записей?",
+            "en": "Count of test records?"
+          },
+          "explanation": {
+            "ru": "21,23.",
+            "en": "21,23."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему статистики будущего нельзя включать в очистку train?",
+            "en": "Why exclude future statistics from training cleaning?"
+          },
+          "explanation": {
+            "ru": "Это нарушает независимость временной оценки.",
+            "en": "That compromises temporal evaluation independence."
+          }
+        }
+      ],
+      "id": "llm-training-dataset-experiment-applied-3"
+    }
+  ],
+  "llm-training-scaling": [
+    {
+      "title": {
+        "ru": "FLOP-оценка",
+        "en": "FLOP estimate"
+      },
+      "brief": {
+        "ru": "N=2 млн, D=5 млн. Используйте C≈6ND.",
+        "en": "N=2 million, D=5 million. Use C≈6ND."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "C в триллионах FLOP (10^12)?",
+            "en": "C in trillion FLOP (10^12)?"
+          },
+          "explanation": {
+            "ru": "6×2×5=60.",
+            "en": "6×2×5=60."
+          },
+          "expected": "60"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему это приближение, а не точный таймер?",
+            "en": "Why is this an estimate rather than exact timing?"
+          },
+          "explanation": {
+            "ru": "Операции, железо и коммуникация различаются.",
+            "en": "Operations, hardware and communication differ."
+          }
+        }
+      ],
+      "id": "llm-training-scaling-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Обновление и токены",
+        "en": "Updates and tokens"
+      },
+      "brief": {
+        "ru": "Микро-батч 180 реальных целей, accumulation 3, 200 обновлений.",
+        "en": "Microbatch has 180 valid targets, accumulation 3, 200 updates."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Обработано целей?",
+            "en": "Target count?"
+          },
+          "explanation": {
+            "ru": "180×3×200.",
+            "en": "180×3×200."
+          },
+          "expected": "108000"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Как число целей меняется при увеличении accumulation до 6 и уменьшении обновлений до 100?",
+            "en": "How changes with accumulation 6 and 100 updates?"
+          },
+          "explanation": {
+            "ru": "Остаётся таким же при равном размере микро-батча.",
+            "en": "Unchanged at equal microbatch size."
+          }
+        }
+      ],
+      "id": "llm-training-scaling-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Эпохи",
+        "en": "Epochs"
+      },
+      "brief": {
+        "ru": "Набор содержит 400000 токенов, обработано 1,2 млн полными проходами.",
+        "en": "Dataset contains 400000 tokens, processed 1.2 million in full passes."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число эпох?",
+            "en": "Epoch count?"
+          },
+          "explanation": {
+            "ru": "1200000/400000.",
+            "en": "1200000/400000."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему три эпохи не дают три независимых корпуса?",
+            "en": "Why do three epochs not produce independent corpora?"
+          },
+          "explanation": {
+            "ru": "Одни и те же данные повторяются.",
+            "en": "Same data repeats."
+          }
+        }
+      ],
+      "id": "llm-training-scaling-applied-3"
+    }
+  ],
+  "llm-training-moe": [
+    {
+      "title": {
+        "ru": "Активные параметры",
+        "en": "Active parameters"
+      },
+      "brief": {
+        "ru": "E=6 экспертов по 3 млн, общих 2 млн, top-2. Маршрутизатор игнорируем.",
+        "en": "E=6 experts of 3 million each, shared 2 million, top-2. Ignore router."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Активных параметров на токен, в млн?",
+            "en": "Active parameters per token, millions?"
+          },
+          "explanation": {
+            "ru": "2×3+2.",
+            "en": "2×3+2."
+          },
+          "expected": "8"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сколько всего параметров хранится?",
+            "en": "How many parameters total?"
+          },
+          "explanation": {
+            "ru": "6×3+2=20 млн.",
+            "en": "6×3+2=20 million."
+          }
+        }
+      ],
+      "id": "llm-training-moe-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Избыток ёмкости",
+        "en": "Capacity overflow"
+      },
+      "brief": {
+        "ru": "Top-1, назначения [6,2,2], ёмкость 4 на эксперта.",
+        "en": "Top-1 assignments [6,2,2]; capacity 4 per expert."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько назначений превышает ёмкость?",
+            "en": "How many assignments exceed capacity?"
+          },
+          "explanation": {
+            "ru": "6−4.",
+            "en": "6−4."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему нужно отдельно описать политику избытка?",
+            "en": "Why specify overflow policy separately?"
+          },
+          "explanation": {
+            "ru": "Она определяет последующее вычисление и качество.",
+            "en": "It determines later computation and quality."
+          }
+        }
+      ],
+      "id": "llm-training-moe-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Объединение выходов",
+        "en": "Combine expert outputs"
+      },
+      "brief": {
+        "ru": "Веса 0,6 и 0,4, векторы [2,1],[0,4].",
+        "en": "Weights 0.6 and 0.4, vectors [2,1],[0,4]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вторая координата смеси?",
+            "en": "Second mixture coordinate?"
+          },
+          "explanation": {
+            "ru": "0,6×1+0,4×4.",
+            "en": "0.6×1+0.4×4."
+          },
+          "expected": "2.2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Вычислите первую координату.",
+            "en": "Compute first coordinate."
+          },
+          "explanation": {
+            "ru": "1,2.",
+            "en": "1.2."
+          }
+        }
+      ],
+      "id": "llm-training-moe-applied-3"
+    }
+  ],
+  "llm-training-distributed": [
+    {
+      "title": {
+        "ru": "Глобальное усреднение",
+        "en": "Global averaging"
+      },
+      "brief": {
+        "ru": "Устройство A: суммы градиентов 12 по 3 целям, B: 8 по 1.",
+        "en": "Device A gradient sum 12 over 3 targets; B sum 8 over 1."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Глобальный средний градиент?",
+            "en": "Global mean gradient?"
+          },
+          "explanation": {
+            "ru": "(12+8)/(3+1).",
+            "en": "(12+8)/(3+1)."
+          },
+          "expected": "5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сравните со средним локальных средних.",
+            "en": "Compare with mean of local means."
+          },
+          "explanation": {
+            "ru": "(4+8)/2=6, неверно для токенного среднего.",
+            "en": "(4+8)/2=6, wrong for token average."
+          }
+        }
+      ],
+      "id": "llm-training-distributed-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Глобальный batch",
+        "en": "Global batch"
+      },
+      "brief": {
+        "ru": "4 устройства, микро-батч 2 последовательности, accumulation 3.",
+        "en": "4 devices, microbatch 2 sequences, accumulation 3."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Глобальное число последовательностей за обновление?",
+            "en": "Global sequences per update?"
+          },
+          "explanation": {
+            "ru": "4×2×3.",
+            "en": "4×2×3."
+          },
+          "expected": "24"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что изменится при двух устройствах и accumulation 6?",
+            "en": "What changes with two devices and accumulation 6?"
+          },
+          "explanation": {
+            "ru": "Количество останется 24, коммуникация/время могут отличаться.",
+            "en": "Remains 24; communication/time may differ."
+          }
+        }
+      ],
+      "id": "llm-training-distributed-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Резервная копия",
+        "en": "Checkpoint"
+      },
+      "brief": {
+        "ru": "В checkpoint записано 40 файлов частей весов, требуется 42.",
+        "en": "Checkpoint contains 40 weight shard files; 42 required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько частей отсутствует?",
+            "en": "How many shards missing?"
+          },
+          "explanation": {
+            "ru": "42−40.",
+            "en": "42−40."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Какие другие состояния нужны для точного продолжения?",
+            "en": "What other states are needed for accurate resumption?"
+          },
+          "explanation": {
+            "ru": "Оптимизатор, scheduler, шаг, RNG, загрузчик при необходимости.",
+            "en": "Optimizer, scheduler, step, RNG, loader if needed."
+          }
+        }
+      ],
+      "id": "llm-training-distributed-applied-3"
+    }
+  ],
+  "llm-training-sft": [
+    {
+      "title": {
+        "ru": "Параметры LoRA",
+        "en": "LoRA parameters"
+      },
+      "brief": {
+        "ru": "W: 80×40, rank=5.",
+        "en": "W: 80×40, rank=5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число параметров адаптера?",
+            "en": "Adapter parameter count?"
+          },
+          "explanation": {
+            "ru": "5×(80+40).",
+            "en": "5×(80+40)."
+          },
+          "expected": "600"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сравните с числом параметров W.",
+            "en": "Compare to W parameters."
+          },
+          "explanation": {
+            "ru": "W=3200, адаптер меньше.",
+            "en": "W=3200, adapter smaller."
+          }
+        }
+      ],
+      "id": "llm-training-sft-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Answer-only loss",
+        "en": "Answer-only loss"
+      },
+      "brief": {
+        "ru": "Loss по двум целевым токенам 0,4 и 1,2. Остальные три позиции исключены.",
+        "en": "Two target losses 0.4 and 1.2. Three other positions excluded."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя потеря?",
+            "en": "Mean loss?"
+          },
+          "explanation": {
+            "ru": "1,6/2.",
+            "en": "1.6/2."
+          },
+          "expected": "0.8"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Как повлияет ошибочное деление на 5?",
+            "en": "Effect of incorrectly dividing by 5?"
+          },
+          "explanation": {
+            "ru": "0,32 — искусственное уменьшение метрики.",
+            "en": "0.32 — artificial metric reduction."
+          }
+        }
+      ],
+      "id": "llm-training-sft-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Размеры поправки",
+        "en": "Update shapes"
+      },
+      "brief": {
+        "ru": "W: 12×20, rank=3, ΔW=BA.",
+        "en": "W: 12×20, rank=3, ΔW=BA."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько элементов в A?",
+            "en": "Elements in A?"
+          },
+          "explanation": {
+            "ru": "3×20.",
+            "en": "3×20."
+          },
+          "expected": "60"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Назовите форму B и ΔW.",
+            "en": "State shapes of B and ΔW."
+          },
+          "explanation": {
+            "ru": "B 12×3, ΔW 12×20.",
+            "en": "B 12×3, ΔW 12×20."
+          }
+        }
+      ],
+      "id": "llm-training-sft-applied-3"
+    }
+  ],
+  "llm-training-peft-practice": [
+    {
+      "title": {
+        "ru": "Условные параметры",
+        "en": "Trainable parameters"
+      },
+      "brief": {
+        "ru": "Три матрицы 20×20, LoRA rank=2 на каждой. Все базовые заморожены.",
+        "en": "Three matrices 20×20, rank-two LoRA on each. All base frozen."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число обучаемых параметров?",
+            "en": "Trainable parameter count?"
+          },
+          "explanation": {
+            "ru": "3×2×40.",
+            "en": "3×2×40."
+          },
+          "expected": "240"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сколько всего параметров в данном фрагменте?",
+            "en": "Total parameter count for fragment?"
+          },
+          "explanation": {
+            "ru": "1200+240=1440.",
+            "en": "1200+240=1440."
+          }
+        }
+      ],
+      "id": "llm-training-peft-practice-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Поправка матрицы",
+        "en": "Matrix update"
+      },
+      "brief": {
+        "ru": "A=[2,1], B=[[3],[0]], scaling=1.",
+        "en": "A=[2,1], B=[[3],[0]], scaling=1."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "ΔW[0,0]?",
+            "en": "ΔW[0,0]?"
+          },
+          "explanation": {
+            "ru": "3×2.",
+            "en": "3×2."
+          },
+          "expected": "6"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Запишите полную ΔW.",
+            "en": "Write full ΔW."
+          },
+          "explanation": {
+            "ru": "[[6,3],[0,0]].",
+            "en": "[[6,3],[0,0]]."
+          }
+        }
+      ],
+      "id": "llm-training-peft-practice-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Сопоставимая оценка",
+        "en": "Comparable evaluation"
+      },
+      "brief": {
+        "ru": "На одинаковых 40 контрольных примерах база решила 24, адаптер 30.",
+        "en": "On the same 40 evaluation cases base solves 24, adapter 30."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Прирост точности в процентных пунктах?",
+            "en": "Accuracy improvement in percentage points?"
+          },
+          "explanation": {
+            "ru": "30/40−24/40=0,15.",
+            "en": "30/40−24/40=0.15."
+          },
+          "expected": "15"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Какие дополнительные доказательства нужны для общего вывода?",
+            "en": "What additional evidence is needed for a broader conclusion?"
+          },
+          "explanation": {
+            "ru": "Разнообразные независимые задачи и анализ индивидуальных регрессий.",
+            "en": "Diverse held-out tasks and analysis of individual regressions."
+          }
+        }
+      ],
+      "id": "llm-training-peft-practice-applied-3"
+    }
+  ],
+  "llm-training-preference": [
+    {
+      "title": {
+        "ru": "Разность reward",
+        "en": "Reward difference"
+      },
+      "brief": {
+        "ru": "r(chosen)=3, r(rejected)=1. Добавим 4 обоим баллам.",
+        "en": "r(chosen)=3, r(rejected)=1. Add 4 to both scores."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Разность после сдвига?",
+            "en": "Difference after shift?"
+          },
+          "explanation": {
+            "ru": "(3+4)−(1+4).",
+            "en": "(3+4)−(1+4)."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему pairwise loss не изменился?",
+            "en": "Why is pairwise loss unchanged?"
+          },
+          "explanation": {
+            "ru": "Аргумент sigmoid — разность, константа сократилась.",
+            "en": "Sigmoid input is difference; constant cancels."
+          }
+        }
+      ],
+      "id": "llm-training-preference-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Аргумент DPO",
+        "en": "DPO argument"
+      },
+      "brief": {
+        "ru": "δ_train=1,5, δ_ref=0,5, β=2.",
+        "en": "δ_train=1.5, δ_ref=0.5, β=2."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Аргумент β(δ_train−δ_ref)?",
+            "en": "Argument β(δ_train−δ_ref)?"
+          },
+          "explanation": {
+            "ru": "2×(1,5−0,5).",
+            "en": "2×(1.5−0.5)."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что происходит с потерей при отрицательном аргументе?",
+            "en": "What happens to loss for a negative argument?"
+          },
+          "explanation": {
+            "ru": "−ln sigmoid возрастает при уменьшении аргумента.",
+            "en": "−ln sigmoid increases as argument decreases."
+          }
+        }
+      ],
+      "id": "llm-training-preference-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Независимая оценка",
+        "en": "Independent evaluation"
+      },
+      "brief": {
+        "ru": "30 контрольных ответов, 18 правильных до обучения и 21 после.",
+        "en": "30 evaluation responses, 18 correct before training and 21 after."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Изменение точности в процентных пунктах?",
+            "en": "Accuracy change in percentage points?"
+          },
+          "explanation": {
+            "ru": "(21−18)/30×100.",
+            "en": "(21−18)/30×100."
+          },
+          "expected": "10"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему это не эквивалентно улучшению reward?",
+            "en": "Why is this not equivalent to reward improvement?"
+          },
+          "explanation": {
+            "ru": "Проверяемая правильность и относительные предпочтения — разные метрики.",
+            "en": "Verifiable correctness and relative preferences are separate metrics."
+          }
+        }
+      ],
+      "id": "llm-training-preference-applied-3"
+    }
+  ],
+  "llm-training-practicum": [
+    {
+      "title": {
+        "ru": "Маска ответа",
+        "en": "Answer mask"
+      },
+      "brief": {
+        "ru": "Инструкция 7 токенов, ответ 3, EOS 1, PAD 2.",
+        "en": "Instruction 7 tokens, answer 3, EOS 1, PAD 2."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число целей answer-only loss?",
+            "en": "Answer-only target count?"
+          },
+          "expected": "4",
+          "explanation": {
+            "ru": "3+1 EOS.",
+            "en": "3+1 EOS."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему инструкция видна при mask=-100?",
+            "en": "Why instruction visible despite labels=-100?"
+          },
+          "explanation": {
+            "ru": "Маска loss не маскирует attention.",
+            "en": "Loss mask does not mask attention."
+          }
+        }
+      ],
+      "id": "llm-training-practicum-applied-1"
+    },
+    {
+      "title": {
+        "ru": "LoRA",
+        "en": "LoRA"
+      },
+      "brief": {
+        "ru": "W=16×32, rank=4; два одинаковых адаптера.",
+        "en": "W=16×32, rank 4; two equal adapters."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Всего обучаемых параметров?",
+            "en": "Trainable parameter count?"
+          },
+          "expected": "384",
+          "explanation": {
+            "ru": "2×4×(16+32).",
+            "en": "2×4×(16+32)."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сравните с полным fine-tuning двух матриц.",
+            "en": "Compare with full fine-tuning of two matrices."
+          },
+          "explanation": {
+            "ru": "1024 базовых весов.",
+            "en": "1024 base weights."
+          }
+        }
+      ],
+      "id": "llm-training-practicum-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Exact match",
+        "en": "Exact match"
+      },
+      "brief": {
+        "ru": "10 ответов test: baseline 4 точных, адаптер 6.",
+        "en": "10 test answers: baseline 4 exact, adapter 6."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Прирост в процентных пунктах?",
+            "en": "Gain in percentage points?"
+          },
+          "expected": "20",
+          "explanation": {
+            "ru": "(6−4)/10×100.",
+            "en": "(6−4)/10×100."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему этого недостаточно для общего утверждения?",
+            "en": "Why insufficient for broad claim?"
+          },
+          "explanation": {
+            "ru": "Выборка мала; нужны группы ошибок и независимые задачи.",
+            "en": "Small sample; need error groups and independent tasks."
+          }
+        }
+      ],
+      "id": "llm-training-practicum-applied-3"
+    }
+  ]
+}

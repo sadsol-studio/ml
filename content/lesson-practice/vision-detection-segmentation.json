@@ -1,0 +1,1388 @@
+{
+  "vision-detection-segmentation-iou": [
+    {
+      "id": "vision-detection-segmentation-iou-applied-1",
+      "title": {
+        "ru": "Площадь ограничивающей рамки",
+        "en": "Bounding box area"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: лево x: 5; верх y: 8; право x: 35; низ y: 48. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: (c − a) × (d − b). Допустимое значение: не более 1000, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: left x: 5; top y: 8; right x: 35; bottom y: 48. Keep the stated units and order of inputs (a, b, …). Formula: (c − a) × (d − b). The acceptable result is at most 1000, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "1200",
+          "explanation": {
+            "ru": "Подстановка [5, 8, 35, 48] даёт 1200.",
+            "en": "Substituting [5, 8, 35, 48] gives 1200."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 1200; условие: не более 1000. Код REVIEW.",
+            "en": "Result 1200; threshold at most 1000. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. При полуоткрытой системе координат ширина и высота определяются разностью границ. Добавление единицы без основания увеличивает площадь и особенно искажает маленькие рамки. Перед вычислением проверьте, что правый край не меньше левого, нижний не меньше верхнего, координаты имеют одни единицы. Рамка нулевой площади не является валидным объектом для обычного IoU. Для рамки за пределами изображения политика обрезки задаётся заранее: ограничение области означает изменение размеров, поэтому результаты до и после clipping различны. В учебной задаче все координаты находятся внутри изображения и представлены в одной системе.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Half-open coordinates use boundary differences for width and height. Adding one arbitrarily increases area, particularly distorting small boxes. Check right is not below left, bottom not above top and units match before calculation. Zero-area boxes are invalid for ordinary IoU. Define clipping policy for boxes beyond image bounds: clipping changes dimensions and therefore measured area. All fictional coordinates lie inside a common image and use one convention."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-iou-applied-2",
+      "title": {
+        "ru": "Пересечение рамок по координатам",
+        "en": "Coordinate-based box overlap"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: A x1: 10; A y1: 10; A x2: 30; A y2: 30; B x1: 15; B y1: 15; B x2: 35; B y2: 35. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: I / (A + B − I), I = max(0,min(c,g)−max(a,e)) × max(0,min(d,h)−max(b,f)), A=(c−a)(d−b), B=(g−e)(h−f). Допустимое значение: не менее 0.5, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: A x1: 10; A y1: 10; A x2: 30; A y2: 30; B x1: 15; B y1: 15; B x2: 35; B y2: 35. Keep the stated units and order of inputs (a, b, …). Formula: I / (A + B − I), I = max(0,min(c,g)−max(a,e)) × max(0,min(d,h)−max(b,f)), A=(c−a)(d−b), B=(g−e)(h−f). The acceptable result is at least 0.5, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.39",
+          "explanation": {
+            "ru": "Подстановка [10, 10, 30, 30, 15, 15, 35, 35] даёт 0.39.",
+            "en": "Substituting [10, 10, 30, 30, 15, 15, 35, 35] gives 0.39."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.39; условие: не менее 0.5. Код REVIEW.",
+            "en": "Result 0.39; threshold at least 0.5. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Для пересечения берут максимум левых и верхних границ и минимум правых и нижних. Если полученная ширина или высота отрицательна, пересечения нет, поэтому соответствующая сторона ограничивается нулём. Затем площадь общей части вычитают один раз из суммы площадей обеих рамок. Нельзя делить только на площадь истинной рамки: в этом случае большая рамка, полностью накрывающая объект, получит незаслуженно идеальную оценку. IoU штрафует и недостающую часть, и выход за границы. Расчёт геометрический; если у рамок разные классы, совпадение координат не доказывает верную классификацию.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Intersection takes maximum left and top edges and minimum right and bottom edges. Negative width or height means no overlap, so clamp each to zero. Subtract common area once from sum of both box areas. Do not divide only by ground-truth area: an oversized box fully covering object would receive undeserved perfect score. IoU penalizes missing region and overhang. Geometry alone does not establish correct class when boxes have different labels."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-iou-applied-3",
+      "title": {
+        "ru": "IoU при известных площадях",
+        "en": "IoU from measured areas"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: площадь пересечения: 30; площадь A: 90; площадь B: 100. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / (b + c − a). Допустимое значение: не менее 0.4, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: intersection area: 30; A area: 90; B area: 100. Keep the stated units and order of inputs (a, b, …). Formula: a / (b + c − a). The acceptable result is at least 0.4, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.19",
+          "explanation": {
+            "ru": "Подстановка [30, 90, 100] даёт 0.19.",
+            "en": "Substituting [30, 90, 100] gives 0.19."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.19; условие: не менее 0.4. Код REVIEW.",
+            "en": "Result 0.19; threshold at least 0.4. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Когда площади уже известны, повторно вычислять координаты не требуется. Общая площадь должна быть неотрицательной и не превосходить меньшую из площадей. Если эта проверка нарушена, исходные данные противоречат геометрии. Обе рамки положительной площади обеспечивают положительный знаменатель. IoU зависит от относительной ошибки: смещение на пять пикселей ухудшает маленькую рамку сильнее большой. Для оценки на наборе полезно отдельно сообщать результаты по размерам объектов. Порог выбора должен быть связан с целью: для грубого расположения и точной локализации могут использоваться разные критерии.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. With known areas, recomputing coordinates is unnecessary. Intersection must be nonnegative and no greater than the smaller box. Violation indicates inconsistent geometry. Two positive-area boxes ensure positive denominator. IoU depends on relative error: five-pixel displacement harms smaller boxes more. Report results by object size where useful. Set thresholds according to purpose: coarse localization and precise localization may need different criteria."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-detection-segmentation-matching": [
+    {
+      "id": "vision-detection-segmentation-matching-applied-1",
+      "title": {
+        "ru": "Лишние кандидаты после назначения",
+        "en": "Unmatched prediction count"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: все кандидаты: 17; уникальные верные соответствия: 12. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a − b. Допустимое значение: не более 4, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: all candidates: 17; unique true matches: 12. Keep the stated units and order of inputs (a, b, …). Formula: a − b. The acceptable result is at most 4, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "5",
+          "explanation": {
+            "ru": "Подстановка [17, 12] даёт 5.",
+            "en": "Substituting [17, 12] gives 5."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 5; условие: не более 4. Код REVIEW.",
+            "en": "Result 5; threshold at most 4. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. В учебном снимке каждый прогноз либо сопоставлен одному истинному объекту, либо признан ложным; игнорируемых областей нет. Поэтому разность общего числа кандидатов и TP равна числу FP. Большое число предсказаний не означает хорошую детекцию: повтор одного объекта увеличивает FP и снижает precision. Confidence определяет порядок обработки при жадном сопоставлении, но сам по себе не доказывает истинность рамки. Если два кандидата соответствуют одному объекту, первый принимается по установленной политике, а повтор не увеличивает число TP. В отчёте сохраняют идентификаторы назначенных пар и причины отклонения.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. In this snapshot every prediction matches one ground truth or counts as false, with no ignored regions. Difference of total predictions and TP equals FP. More predictions do not establish good detection: duplicates raise FP and lower precision. Confidence determines greedy matching order but does not prove correctness. If two candidates match one ground truth, the first is accepted under policy and duplicate does not add TP. Report matched IDs and reasons for rejection."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-matching-applied-2",
+      "title": {
+        "ru": "Пропущенные объекты",
+        "en": "Unmatched ground truth"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: размеченные объекты: 25; верно назначенные уникальные объекты: 19. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a − b. Допустимое значение: не более 5, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: annotated objects: 25; uniquely true matched objects: 19. Keep the stated units and order of inputs (a, b, …). Formula: a − b. The acceptable result is at most 5, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "6",
+          "explanation": {
+            "ru": "Подстановка [25, 19] даёт 6.",
+            "en": "Substituting [25, 19] gives 6."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 6; условие: не более 5. Код REVIEW.",
+            "en": "Result 6; threshold at most 5. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Число FN вычисляют относительно объектов разметки, а не относительно количества выданных рамок. Если у одного объекта много ошибочных кандидатов, он всё ещё может считаться пропущенным при отсутствии достаточно хорошего совпадения правильного класса. Ошибочный класс может создавать одновременно FP для предсказанного класса и FN для истинного объекта. В учебной задаче все объекты одной категории и оцениваются, поэтому разность применима прямо. В реальной задаче нужно учитывать неразмеченные или игнорируемые объекты, чтобы знаменатель соответствовал выбранному протоколу.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. FN is counted relative to ground-truth objects rather than emitted boxes. Many bad candidates do not prevent an object being missed if no sufficiently matching correct-class prediction exists. Wrong class can generate FP for predicted class and FN for true object. Here all objects belong to one category and are evaluated, so difference applies directly. In real settings account for unannotated or ignored objects according to protocol."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-matching-applied-3",
+      "title": {
+        "ru": "Охват по уникальным назначениям",
+        "en": "Matched-object recall"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: TP: 18; FN: 7. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / (a + b). Допустимое значение: не менее 0.8, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: TP: 18; FN: 7. Keep the stated units and order of inputs (a, b, …). Formula: a / (a + b). The acceptable result is at least 0.8, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.72",
+          "explanation": {
+            "ru": "Подстановка [18, 7] даёт 0.72.",
+            "en": "Substituting [18, 7] gives 0.72."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.72; условие: не менее 0.8. Код REVIEW.",
+            "en": "Result 0.72; threshold at least 0.8. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Recall отвечает на вопрос о доле размеченных объектов, которым удалось назначить верное предсказание. При уникальном назначении числитель не превышает знаменатель. В отличие от precision, ложные рамки не входят непосредственно в знаменатель, поэтому высокий recall может сочетаться с большим количеством FP. Снижение confidence-порога часто повышает recall, добавляя кандидаты, однако значение зависит также от параметров NMS и IoU. Для сравнения методов фиксируют соответствующие пороги и считают другие метрики, а при отсутствии размеченных объектов recall по данному классу неопределён.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Recall asks what fraction of annotated objects obtained a correct prediction. Unique matching keeps numerator within denominator. Unlike precision, false boxes do not directly affect denominator, so high recall may coexist with many FP. Lower confidence threshold often adds candidates and increases recall, but NMS and IoU settings also matter. Fix thresholds and report complementary metrics; recall is undefined for a class without ground-truth objects."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-detection-segmentation-nms": [
+    {
+      "id": "vision-detection-segmentation-nms-applied-1",
+      "title": {
+        "ru": "Перекрытие пары кандидатов",
+        "en": "Candidate overlap"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: общая площадь: 50; площадь выбранного A: 90; площадь другого B: 100. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / (b + c − a). Допустимое значение: не более 0.35, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: intersection area: 50; selected A area: 90; other B area: 100. Keep the stated units and order of inputs (a, b, …). Formula: a / (b + c − a). The acceptable result is at most 0.35, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.36",
+          "explanation": {
+            "ru": "Подстановка [50, 90, 100] даёт 0.36.",
+            "en": "Substituting [50, 90, 100] gives 0.36."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.36; условие: не более 0.35. Код REVIEW.",
+            "en": "Result 0.36; threshold at most 0.35. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Выбранная рамка A имеет максимальную confidence, B принадлежит тому же классу. В учебном протоколе B сохраняют, если IoU не превышает заданный порог; равенство разрешено. Сравнивают предсказания между собой, а не с истинной рамкой. Подавленный кандидат может соответствовать реальному второму объекту, поэтому численный фильтр не доказывает, что он был дубликатом. При анализе ошибок показывают исходные пары и итоговый набор. Для разных классов политика может отличаться; в class-aware NMS такая пара проверяется только внутри класса. Именно поэтому значение IoU само по себе не определяет решение без confidence, класса и правила границы.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Selected box A has greatest confidence and B belongs to same class. Under fictional protocol retain B when IoU is at most threshold, including equality. Compare predictions to each other, not ground truth. Suppressed box could represent a second true object, so numeric gate does not prove duplication. Inspect input pairs and final set in error analysis. Different class policy may apply; class-aware NMS checks only within class. IoU alone cannot determine outcome without confidence, class and boundary rule."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-nms-applied-2",
+      "title": {
+        "ru": "Число сохранённых после NMS",
+        "en": "Remaining box count"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: кандидаты до: 60; подавленные кандидаты: 35. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a − b. Допустимое значение: не более 30, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: candidates before: 60; suppressed candidates: 35. Keep the stated units and order of inputs (a, b, …). Formula: a − b. The acceptable result is at most 30, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "25",
+          "explanation": {
+            "ru": "Подстановка [60, 35] даёт 25.",
+            "en": "Substituting [60, 35] gives 25."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 25; условие: не более 30. Код PASS.",
+            "en": "Result 25; threshold at most 30. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. После жёсткого NMS число итоговых рамок равно входному набору минус подавленные уникальные рамки, если другие фильтры не выполнялись. Это не число истинных объектов. На плотной сцене уменьшение числа рамок может снизить recall, тогда как удаление повторов повышает precision. Сравнивать два режима только по оставшемуся количеству некорректно: после фильтрации пересчитывают TP, FP и FN по исходной разметке. В данном случае подсчёт подавлений уже предоставлен из проверенного журнала, поэтому не нужно заново симулировать жадный алгоритм.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. After hard NMS final count equals input set minus distinct suppressed boxes when no other filters execute. This is not ground-truth object count. Crowded scenes can lose recall from suppression while duplicate removal improves precision. Compare settings by recomputing TP, FP and FN against annotation, not remaining counts alone. Here suppression counts are supplied from a verified log, so no need to simulate greedy algorithm."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-nms-applied-3",
+      "title": {
+        "ru": "Доля устранённых повторов",
+        "en": "Suppressed candidate fraction"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: подавленные рамки: 30; все кандидаты: 50. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: 100 × a / b. Допустимое значение: не более 55, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: suppressed boxes: 30; all candidates: 50. Keep the stated units and order of inputs (a, b, …). Formula: 100 × a / b. The acceptable result is at most 55, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "60",
+          "explanation": {
+            "ru": "Подстановка [30, 50] даёт 60.",
+            "en": "Substituting [30, 50] gives 60."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 60; условие: не более 55. Код REVIEW.",
+            "en": "Result 60; threshold at most 55. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Доля показывает интенсивность фильтрации в выбранном наборе, которая зависит от конфигурации и особенностей сцены. Увеличение подавления не обязательно означает улучшение: алгоритм может удалить истинные близкие объекты. Для сравнимых результатов проверяйте одинаковый confidence-порог до NMS, классы и протокол равенства границы. NMS не создаёт новых рамок и не изменяет координаты в жёстком варианте, поэтому потерянные кандидаты восстановить после фильтра нельзя без сохранения исходного набора. Полезно записывать результаты на нескольких заранее выбранных порогах и оценивать качество на валидации.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Fraction measures filtering intensity in a specific set and depends on configuration and scene. More suppression is not automatically better: nearby true objects may be removed. For comparable results use matching pre-NMS confidence thresholds, classes and equality convention. Hard NMS does not create new boxes or modify coordinates, so removed candidates cannot be recovered without retaining input set. Record results at predeclared thresholds and evaluate quality on validation."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-detection-segmentation-masks": [
+    {
+      "id": "vision-detection-segmentation-masks-applied-1",
+      "title": {
+        "ru": "IoU бинарной маски",
+        "en": "Binary-mask IoU"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: общие положительные пиксели: 90; пиксели предсказанной маски: 120; пиксели истинной маски: 130. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / (b + c − a). Допустимое значение: не менее 0.6, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: shared positive pixels: 90; predicted mask pixels: 120; true mask pixels: 130. Keep the stated units and order of inputs (a, b, …). Formula: a / (b + c − a). The acceptable result is at least 0.6, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.56",
+          "explanation": {
+            "ru": "Подстановка [90, 120, 130] даёт 0.56.",
+            "en": "Substituting [90, 120, 130] gives 0.56."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.56; условие: не менее 0.6. Код REVIEW.",
+            "en": "Result 0.56; threshold at least 0.6. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Общая часть содержит пиксели, принадлежащие объекту по обеим маскам. Объединение охватывает любую положительную область и исключает общий фон из оценки. Если прогноз захватывает слишком много фона, увеличивается объединение; если он пропускает область объекта, уменьшается пересечение. Обе ошибки снижают IoU. Сравнение имеет смысл только при одинаковой картинке, размере, порядке координат и классе. При multiclass segmentation считают IoU по классам и заранее определяют усреднение, в том числе обработку отсутствующих классов. В учебном примере обе маски непустые и площади заданы в пикселях.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Intersection contains pixels labeled foreground in both masks. Union covers any positive region and omits shared background from score. Over-segmentation increases union; missed foreground decreases intersection. Both reduce IoU. Compare only matching image, shape, coordinate conventions and class. Multiclass segmentation computes class IoU then defines averaging and absent-class treatment. Here both masks are nonempty and sizes are in pixels."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-masks-applied-2",
+      "title": {
+        "ru": "Коэффициент Dice",
+        "en": "Dice coefficient"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: пересечение: 72; размер предсказания: 100; размер эталона: 110. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: 2 × a / (b + c). Допустимое значение: не менее 0.75, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: intersection: 72; prediction size: 100; reference size: 110. Keep the stated units and order of inputs (a, b, …). Formula: 2 × a / (b + c). The acceptable result is at least 0.75, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.69",
+          "explanation": {
+            "ru": "Подстановка [72, 100, 110] даёт 0.69.",
+            "en": "Substituting [72, 100, 110] gives 0.69."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.69; условие: не менее 0.75. Код REVIEW.",
+            "en": "Result 0.69; threshold at least 0.75. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Dice удваивает истинно положительную область, деля на сумму размеров двух масок. Его можно представить через 2TP/(2TP+FP+FN), что связывает его с F1 для бинарного пиксельного решения. Значение лежит между нулём и единицей при корректных непустых масках. Для одних и тех же масок Dice обычно выше IoU и связан с ним формулой 2IoU/(1+IoU), поэтому числовые пороги этих метрик нельзя переносить без преобразования. Высокий Dice может скрывать ошибку на тонкой границе; отдельно смотрят контуры и трудные структуры.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Dice doubles true-positive area over sum of mask sizes. Equivalent 2TP/(2TP+FP+FN) relates it to binary pixel F1. Value lies between zero and one for valid nonempty masks. For identical mask pair Dice generally exceeds IoU and relates as 2IoU/(1+IoU), so thresholds cannot be copied unchanged. High Dice may hide errors along thin boundaries; inspect contours and hard structures separately."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-masks-applied-3",
+      "title": {
+        "ru": "Точность на всём изображении",
+        "en": "Global pixel accuracy"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: правильные пиксели включая фон: 970; все пиксели: 1000. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: 100 × a / b. Допустимое значение: не менее 95, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: correct pixels including background: 970; all pixels: 1000. Keep the stated units and order of inputs (a, b, …). Formula: 100 × a / b. The acceptable result is at least 95, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "97",
+          "explanation": {
+            "ru": "Подстановка [970, 1000] даёт 97.",
+            "en": "Substituting [970, 1000] gives 97."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 97; условие: не менее 95. Код PASS.",
+            "en": "Result 97; threshold at least 95. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Accuracy включает правильно распознанный фон. Если фон занимает почти всю картинку, модель, предсказывающая только фон, может иметь высокий балл, но полностью пропускать объект. Поэтому для задач малых объектов оценивают IoU, Dice, recall foreground и классовые метрики. В учебном расчёте процент правильных пикселей действительно высок или низок по заданному порогу, но вывод о пригодности сегментации ограничен. При несбалансированных классах среднее по пикселям и среднее по классам отражают разные вопросы. Сохраняйте матрицу ошибок, чтобы понять вклад фона и редких объектов.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Accuracy includes correctly classified background. If background dominates image, all-background prediction may score high while missing every object. For small-object segmentation use IoU, Dice, foreground recall and per-class measures. The exercise percentage may meet its numerical threshold, but segmentation suitability remains limited. Pixel-average and class-average accuracy answer different questions under imbalance. Keep confusion matrix to understand contribution of background and rare classes."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-detection-segmentation-ap": [
+    {
+      "id": "vision-detection-segmentation-ap-applied-1",
+      "title": {
+        "ru": "Precision выбранного порога",
+        "en": "Precision at threshold"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: верные предсказания TP: 22; ложные рамки FP: 8. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / (a + b). Допустимое значение: не менее 0.8, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: true positives TP: 22; false positives FP: 8. Keep the stated units and order of inputs (a, b, …). Formula: a / (a + b). The acceptable result is at least 0.8, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.73",
+          "explanation": {
+            "ru": "Подстановка [22, 8] даёт 0.73.",
+            "en": "Substituting [22, 8] gives 0.73."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.73; условие: не менее 0.8. Код REVIEW.",
+            "en": "Result 0.73; threshold at least 0.8. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Precision оценивает долю правильно сопоставленных кандидатов среди принятых. Если confidence-порог повысить, часть низкоуверенных рамок исчезнет; precision может вырасти, но recall может снизиться. При нуле принятых предсказаний знаменатель нулевой, и метрика неопределённа в этой формуле. Не заменяйте неопределённость единицей автоматически. В расчёте TP и FP уже получены по заранее заданному правилу уникального сопоставления с разметкой, поэтому повторные рамки учитываются как ложные. Precision характеризует именно выбранный порог, а не интеграл AP. Для сравнения моделей нужен согласованный набор объектов, класс и IoU-порог.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Precision measures correctly matched predictions among accepted candidates. Raising confidence threshold may remove low-score boxes and improve precision while lowering recall. If no prediction is accepted, denominator is zero, so this expression is undefined. Do not silently substitute one. TP and FP here come from predefined unique matching with ground truth; duplicates count as false. Precision describes this threshold rather than AP area. Comparison needs matching object set, class and IoU threshold."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-ap-applied-2",
+      "title": {
+        "ru": "Учебная площадь ступенчатой PR-кривой",
+        "en": "Piecewise PR area"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: ширина recall 1: 0.2; precision 1: 1; ширина recall 2: 0.5; precision 2: 0.7; ширина recall 3: 0.3; precision 3: 0.4. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b + c × d + e × f. Допустимое значение: не менее 0.75, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: recall width 1: 0.2; precision 1: 1; recall width 2: 0.5; precision 2: 0.7; recall width 3: 0.3; precision 3: 0.4. Keep the stated units and order of inputs (a, b, …). Formula: a × b + c × d + e × f. The acceptable result is at least 0.75, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.67",
+          "explanation": {
+            "ru": "Подстановка [0.2, 1, 0.5, 0.7, 0.3, 0.4] даёт 0.67.",
+            "en": "Substituting [0.2, 1, 0.5, 0.7, 0.3, 0.4] gives 0.67."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.67; условие: не менее 0.75. Код REVIEW.",
+            "en": "Result 0.67; threshold at least 0.75. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Здесь кривая заранее представлена тремя прямоугольными ступенями, которые вместе покрывают recall от нуля до единицы. Площадь равна сумме произведений ширины и высоты, а не среднему арифметическому трёх precision: ширины не обязательно равны. Это упрощённая иллюстрация вычисления интеграла по заданной кривой. Для реального AP сначала строят кривую из упорядоченных прогнозов и используют конкретное соглашение об интерполяции. Разные протоколы могут дать иной AP на тех же точках. Поскольку данные упражнения уже содержат ширины и соответствующие высоты, дополнительных правил интерполяции здесь не требуется.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Here curve is already represented by three rectangles jointly covering recall zero to one. Area is sum of width-height products, not arithmetic mean of three precision values because widths may differ. This is a simplified illustration of integrating a specified curve. Real AP first constructs curve from ranked predictions and applies chosen interpolation convention. Different protocols can yield different AP from same points. Since exercise supplies widths and heights, no further interpolation is required."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-ap-applied-3",
+      "title": {
+        "ru": "mAP по трём классам",
+        "en": "Three-class mean AP"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: AP класс A: 0.9; AP класс B: 0.75; AP класс C: 0.45. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: сумма значений / количество. Допустимое значение: не менее 0.72, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: class A AP: 0.9; class B AP: 0.75; class C AP: 0.45. Keep the stated units and order of inputs (a, b, …). Formula: sum of values / count. The acceptable result is at least 0.72, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.7",
+          "explanation": {
+            "ru": "Подстановка [0.9, 0.75, 0.45] даёт 0.7.",
+            "en": "Substituting [0.9, 0.75, 0.45] gives 0.7."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.7; условие: не менее 0.72. Код REVIEW.",
+            "en": "Result 0.7; threshold at least 0.72. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Макроусреднение даёт каждому классу одинаковый вес независимо от числа объектов. Поэтому редкий класс влияет на mAP так же, как частый. Если один класс имеет мало примеров, его AP может иметь высокую неопределённость; сообщайте поддержку отдельно. Не усредняйте AP разных IoU-порогов или версий протокола как одинаковые числа без ясного определения метрики. В учебной задаче все значения относятся к одному порогу и одной реализации AP. Общая оценка не означает, что каждый класс соответствует порогу индивидуально, поэтому дополните mAP показателями отдельных классов.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Macro averaging gives every class equal weight regardless of object count. Rare classes influence mAP as much as frequent ones. With few examples a class AP may be highly uncertain; report support. Do not mix AP from different IoU thresholds or protocols without clear metric definition. Here all values share one IoU threshold and AP implementation. Aggregate score does not establish each class meets individual target; include per-class measures."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-detection-segmentation-detector-families": [
+    {
+      "id": "vision-detection-segmentation-detector-families-applied-1",
+      "title": {
+        "ru": "Оценка задержки двух стадий",
+        "en": "Two-stage serial latency"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: backbone и proposal мс: 30; RoI head мс: 25; postprocessing мс: 10. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a + b + …. Допустимое значение: не более 60, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: backbone and proposal ms: 30; RoI head ms: 25; postprocessing ms: 10. Keep the stated units and order of inputs (a, b, …). Formula: a + b + …. The acceptable result is at most 60, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "65",
+          "explanation": {
+            "ru": "Подстановка [30, 25, 10] даёт 65.",
+            "en": "Substituting [30, 25, 10] gives 65."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 65; условие: не более 60. Код REVIEW.",
+            "en": "Result 65; threshold at most 60. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. В учебном измерении этапы выполняются последовательно и не перекрываются. Сумма описывает архитектурный pipeline для заданного числа предложений, но не обязательно полную пользовательскую задержку: декодирование изображения и передача тензоров могут находиться вне измерения. Число proposals влияет на стоимость второй стадии, поэтому модели сравнивают при заявленных параметрах. Измерение Faster R-CNN в одном эксперименте не говорит о всех двухстадийных реализациях. Для сравнения с одностадийной моделью нужно измерить эквивалентный путь, включая соответствующую постобработку. Сохраните разброс задержек и качество локализации на контрольной выборке.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Stages are serial and nonoverlapping in this measurement. Sum describes architectural pipeline for stated proposal count, not necessarily full user latency: image decode and tensor transfers may be excluded. Proposal count affects second-stage cost, so compare declared configurations. One Faster R-CNN experiment does not generalize to all two-stage implementations. For single-stage comparison measure equivalent path including corresponding postprocessing. Retain latency distribution and localization quality on held-out data."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-detector-families-applied-2",
+      "title": {
+        "ru": "Количество плотных кандидатных позиций",
+        "en": "Dense candidate location count"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: высота карты: 40; ширина карты: 40; кандидаты на позицию: 2. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b × …. Допустимое значение: не более 3000, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: feature map height: 40; feature map width: 40; candidates per location: 2. Keep the stated units and order of inputs (a, b, …). Formula: a × b × …. The acceptable result is at most 3000, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "3200",
+          "explanation": {
+            "ru": "Подстановка [40, 40, 2] даёт 3200.",
+            "en": "Substituting [40, 40, 2] gives 3200."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 3200; условие: не более 3000. Код REVIEW.",
+            "en": "Result 3200; threshold at most 3000. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Плотная голова выдаёт кандидаты на пространственных позициях карты признаков. В простом анкоровом варианте число предварительных кандидатов равно H×W×A, где A заданное число анкоров на позицию. Несколько уровней feature pyramid добавляют собственные наборы, поэтому общий результат суммируют по уровням. Anchor-free модели имеют иное определение кандидата; формула относится к указанному учебному варианту. Много исходных рамок не означает столько объектов: далее применяют confidence, сопоставление, NMS или другие процедуры. Эта оценка полезна для предварительного анализа расходов постобработки, но фактическое время зависит от реализации.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Dense head yields candidates at spatial feature locations. In simple anchored design candidates equal H×W×A, where A is declared anchors per location. Multiple pyramid levels contribute disjoint sets and require summation. Anchor-free models define candidates differently; formula applies to given teaching design. Many raw boxes do not imply as many objects: confidence, matching, NMS or other procedures follow. Estimate helps analyze postprocessing load but actual time depends on implementation."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-detector-families-applied-3",
+      "title": {
+        "ru": "Сравнение качества при одинаковом IoU",
+        "en": "Matched-protocol AP difference"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: AP двухстадийной, п.п.: 48; AP одностадийной, п.п.: 46. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a − b. Допустимое значение: не менее 3, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: two-stage AP pp: 48; single-stage AP pp: 46. Keep the stated units and order of inputs (a, b, …). Formula: a − b. The acceptable result is at least 3, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "Подстановка [48, 46] даёт 2.",
+            "en": "Substituting [48, 46] gives 2."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 2; условие: не менее 3. Код REVIEW.",
+            "en": "Result 2; threshold at least 3. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Разность AP в процентных пунктах сравнивает качество только при одинаковом протоколе и тестовой выборке. В этих примерах двухстадийная модель выше по AP, но это не делает её автоматически оптимальным вариантом: возможны ограничение ресурсов, задержка и конкретные классы. При выборе архитектуры выделите обязательные пороги качества и эксплуатации, затем сравнивайте удовлетворяющие варианты. Если сравниваются разные бюджеты обучения, различие качества нельзя однозначно приписать архитектуре. Для коммерческого решения полезна таблица AP по размерам объектов и фактических времён на целевом устройстве.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. AP difference in percentage points compares quality under same protocol and test set only. Two-stage model is higher here, but not automatically optimal: resource bounds, latency and particular classes may matter. Identify mandatory quality and operational limits then compare feasible options. With different training budgets, quality difference cannot be attributed solely to architecture. A decision benefits from AP by object size and measured runtime on target device."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-detection-segmentation-unet": [
+    {
+      "id": "vision-detection-segmentation-unet-applied-1",
+      "title": {
+        "ru": "Размерность каналов skip-конкатенации",
+        "en": "Skip concatenation channels"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: каналы decoder: 128; каналы encoder: 96. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a + b + …. Допустимое значение: не более 200, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: decoder channels: 128; encoder channels: 96. Keep the stated units and order of inputs (a, b, …). Formula: a + b + …. The acceptable result is at most 200, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "224",
+          "explanation": {
+            "ru": "Подстановка [128, 96] даёт 224.",
+            "en": "Substituting [128, 96] gives 224."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 224; условие: не более 200. Код REVIEW.",
+            "en": "Result 224; threshold at most 200. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Конкатенация по каналам формирует одну карту с суммой каналов без их попарного сложения. Для операции необходимы одинаковые batch, height и width. Сложение residual-типа, наоборот, обычно требует совпадающих каналов или проекции. После конкатенации свёртка учится объединять контекст и подробности. Увеличение каналов повышает размер промежуточного тензора; ширину слоя выбирают с учётом бюджета памяти. В учебной задаче пространственные размеры уже выровнены, поэтому рассчитывается только результирующая глубина. При отладке проверяйте ось concatenation отдельно: неверная ось может создать большую карту вместо увеличения признаков.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Channel concatenation forms a map with summed channels, not elementwise addition. Operation requires matching batch, height and width. Residual addition generally requires matching channels or projection. Following convolution learns to combine context and detail. Increased channels enlarge intermediate tensor; choose width under memory budget. Spatial dimensions are already aligned in this exercise, so only output depth is calculated. During debugging verify concatenation axis: wrong axis can enlarge spatial map rather than feature count."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-unet-applied-2",
+      "title": {
+        "ru": "Число пиксельных логитов",
+        "en": "Pixel logit count"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: высота H: 128; ширина W: 128; число классов: 4. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b × …. Допустимое значение: не более 70000, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: height H: 128; width W: 128; class count: 4. Keep the stated units and order of inputs (a, b, …). Formula: a × b × …. The acceptable result is at most 70000, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "65536",
+          "explanation": {
+            "ru": "Подстановка [128, 128, 4] даёт 65536.",
+            "en": "Substituting [128, 128, 4] gives 65536."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 65536; условие: не более 70000. Код PASS.",
+            "en": "Result 65536; threshold at most 70000. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. В multiclass segmentation логиты для H×W позиций содержат K чисел на позицию, а целевая маска обычно хранит одну целочисленную метку на позицию. Вектор K логитов — не K независимых масок при взаимоисключающих классах; softmax нормирует по оси классов. При multilabel постановке правило меняется на независимые вероятности. Batch отсутствует в данном подсчёте: для нескольких изображений число логитов умножается на batch. Объём памяти также зависит от dtype и хранения активаций для обратного прохода. Сравнение форм должно учитывать возможное изменение разрешения выхода из-за padding или crop.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. In multiclass segmentation H×W locations have K logits each, while target mask stores one integer label per location. K logits are not K independent masks for mutually exclusive classes: softmax normalizes class axis. Multilabel outputs use independent probabilities instead. Batch omitted here; multiple images multiply logit count. Memory also depends on dtype and retained backward activations. Shape comparison must account for output resolution changes from padding or cropping."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-unet-applied-3",
+      "title": {
+        "ru": "Совмещение размеров после upsampling",
+        "en": "Spatial alignment discrepancy"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: высота после удвоения: 128; высота skip карты: 127. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: |a − b|. Допустимое значение: не более 0, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: upsampled height: 128; skip height: 127. Keep the stated units and order of inputs (a, b, …). Formula: |a − b|. The acceptable result is at most 0, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "1",
+          "explanation": {
+            "ru": "Подстановка [128, 127] даёт 1.",
+            "en": "Substituting [128, 127] gives 1."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 1; условие: не более 0. Код REVIEW.",
+            "en": "Result 1; threshold at most 0. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Разница в один пиксель типична при последовательном делении нечётных размеров. Допустимость несовпадения зависит от архитектуры, но перед конкатенацией требуется явное выравнивание. Простое удаление последней строки может сдвигать объект относительно исходной разметки; правило должно одинаково применяться к координатам и decoder features. Интерполяция логитов и категориальной маски — разные операции: для масок с дискретными ID нельзя бездумно использовать билинейное смешивание. Здесь порог ноль означает, что исходные размеры должны совпасть до выбранной операции. Если не совпадают, следует перевести карту к требуемому размеру по контракту и повторить проверку.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. One-pixel mismatch commonly results from downsampling odd heights. Architecture may permit a mismatch internally, but must align explicitly before concatenation. Dropping a last row may shift objects relative to annotation; rule must consistently apply to coordinates and features. Interpolating logits differs from categorical mask IDs, where bilinear mixing can invent invalid labels. Zero threshold here requires shapes agree before operation. On mismatch, align to required shape using contract and recheck."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-detection-segmentation-pet-lab": [
+    {
+      "id": "vision-detection-segmentation-pet-lab-applied-1",
+      "title": {
+        "ru": "Соответствие пары изображения и маски",
+        "en": "Image-to-mask pairing coverage"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: изображения с валидной маской: 117; изображения к оценке: 120. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: 100 × a / b. Допустимое значение: не менее 100, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: images with valid mask: 117; images to evaluate: 120. Keep the stated units and order of inputs (a, b, …). Formula: 100 × a / b. The acceptable result is at least 100, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "97.5",
+          "explanation": {
+            "ru": "Подстановка [117, 120] даёт 97.5.",
+            "en": "Substituting [117, 120] gives 97.5."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 97.5; условие: не менее 100. Код REVIEW.",
+            "en": "Result 97.5; threshold at least 100. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Проверка пары включает идентификатор, размер, координаты и допустимые классы. Совпадение имени файла без проверки содержимого не доказывает корректное соответствие. Пустая маска может быть законным отрицательным примером, а отсутствующий файл означает отсутствие разметки; не подменяйте одно другим. Доля валидных пар сообщает полноту оценочного набора, но не качество модели. Если часть пар не проходит, зафиксируйте причину и область оценки, а исправления храните отдельной версией. Первым шагом практикума является проверка входов до обучения или расчёта метрик, чтобы ошибки данных не принимались за ошибки модели.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Pair validation checks identifier, shape, coordinates and allowed classes. Matching filename does not establish content correspondence. Empty mask can be a legitimate negative example, while missing file means missing annotation; do not conflate them. Valid-pair fraction measures evaluation dataset completeness rather than model quality. For failing pairs record reason and scope, retaining corrections as a separate version. First lab step checks inputs before training or metrics so data errors are not mistaken for model defects."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-pet-lab-applied-2",
+      "title": {
+        "ru": "Пиксельное качество на одном объекте",
+        "en": "One-object mask Dice"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: пересечение foreground: 190; размер предсказанной маски: 240; размер истинной маски: 260. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: 2 × a / (b + c). Допустимое значение: не менее 0.8, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: foreground overlap: 190; prediction area: 240; reference area: 260. Keep the stated units and order of inputs (a, b, …). Formula: 2 × a / (b + c). The acceptable result is at least 0.8, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.76",
+          "explanation": {
+            "ru": "Подстановка [190, 240, 260] даёт 0.76.",
+            "en": "Substituting [190, 240, 260] gives 0.76."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.76; условие: не менее 0.8. Код REVIEW.",
+            "en": "Result 0.76; threshold at least 0.8. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Сравнение масок на одном синтетическом животном использует размер положительной области и пересечение. Если рамка вокруг объекта хорошая, маска внутри рамки всё равно может пропускать хвост или включать фон. Dice оценивает пиксельное соответствие отдельно от геометрии бокса. Для нескольких животных может потребоваться сопоставление экземпляров, а не одна суммарная маска. Результат одной фотографии не характеризует качество на редких углах обзора и размерах объектов; собирайте показатели по разным заранее выделенным группам. При подготовке примеров используйте общую цветовую карту и не изменяйте разметку после просмотра прогнозов.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Mask comparison for one synthetic animal uses foreground sizes and overlap. A good box can still contain a mask missing tail or adding background. Dice evaluates pixel agreement separately from box geometry. Multiple animals may require instance matching rather than one merged mask. One image does not characterize rare views and sizes; collect measures across predefined groups. Use consistent label color map and never adjust ground truth after looking at predictions."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-detection-segmentation-pet-lab-applied-3",
+      "title": {
+        "ru": "Совпадение бокса в лаборатории",
+        "en": "Lab bounding-box IoU"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: пересечение рамок: 210; площадь прогнозной рамки: 250; площадь разметки: 300. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / (b + c − a). Допустимое значение: не менее 0.7, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: box intersection: 210; predicted box area: 250; annotated box area: 300. Keep the stated units and order of inputs (a, b, …). Formula: a / (b + c − a). The acceptable result is at least 0.7, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.62",
+          "explanation": {
+            "ru": "Подстановка [210, 250, 300] даёт 0.62.",
+            "en": "Substituting [210, 250, 300] gives 0.62."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.62; условие: не менее 0.7. Код REVIEW.",
+            "en": "Result 0.62; threshold at least 0.7. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Рамки сравниваются измерением геометрического перекрытия, независимо от сегментации. В учебном случае обе рамки относятся к одной синтетической сущности и класс совпадает. В реальном наборе это необходимо проверять при уникальном назначении, иначе высокая IoU нерелевантного объекта создаст ложное ощущение качества. Если порог не пройден, проанализируйте форму предсказания: сдвиг, слишком большой масштаб, слишком малое покрытие или неверное преобразование координат. Сравнивая версии модели, используйте одинаковые примеры и преобразования. В финальном отчёте рядом храните результаты боксов, масок и проверки данных, а не единое число, скрывающее причину ошибок.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Boxes compare geometrical overlap independently of segmentation. Here both boxes refer to one synthetic entity and class matches. In real dataset verify through unique assignment, or high IoU for irrelevant object may falsely suggest quality. If threshold fails, inspect prediction geometry: offset, oversized box, insufficient coverage or coordinate transform issue. Compare revisions on identical examples and transforms. Final report should retain box metrics, mask metrics and data checks separately rather than one score hiding error cause."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-detection-segmentation-practicum": [
+    {
+      "title": {
+        "ru": "Геометрия bbox",
+        "en": "Box geometry"
+      },
+      "brief": {
+        "ru": "a=[0,0,4,4], b=[2,0,6,4].",
+        "en": "a=[0,0,4,4], b=[2,0,6,4]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Пересечение?",
+            "en": "Intersection?"
+          },
+          "expected": "8",
+          "explanation": {
+            "ru": "2·4=8.",
+            "en": "2·4=8."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Объединение?",
+            "en": "Union?"
+          },
+          "expected": "24",
+          "explanation": {
+            "ru": "16+16−8=24.",
+            "en": "16+16−8=24."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-detection-segmentation-practicum-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Сопоставление масок",
+        "en": "Mask overlap"
+      },
+      "brief": {
+        "ru": "Pred foreground 12, truth 8, intersection 6.",
+        "en": "Pred foreground 12, truth 8, intersection 6."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "FP?",
+            "en": "FP?"
+          },
+          "expected": "6",
+          "explanation": {
+            "ru": "12−6=6.",
+            "en": "12−6=6."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Dice?",
+            "en": "Dice?"
+          },
+          "expected": "0.6",
+          "explanation": {
+            "ru": "2·6/20=0,6.",
+            "en": "2·6/20=0.6."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-detection-segmentation-practicum-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Confidence и NMS",
+        "en": "Confidence and NMS"
+      },
+      "brief": {
+        "ru": "Рамки A и B одинаковы, scores A=0,4 B=0,8. C не пересекается, score 0,6. Порог IoU 0,5.",
+        "en": "A and B identical, scores 0.4,0.8. C disjoint score 0.6. IoU threshold 0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "text",
+          "prompt": {
+            "ru": "Первый сохранённый ID?",
+            "en": "First retained ID?"
+          },
+          "expected": "B",
+          "explanation": {
+            "ru": "B имеет максимальный score.",
+            "en": "B has highest score."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Число сохранённых?",
+            "en": "Retained count?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "B и C.",
+            "en": "B and C."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-detection-segmentation-practicum-applied-3"
+    }
+  ]
+}

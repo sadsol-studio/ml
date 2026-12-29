@@ -21,9 +21,19 @@
         "ml-supervised-regularization",
         "ml-supervised-multivariate-polynomial"
       ]
+    },
+    {
+      "id": "ml-supervised-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "ml-supervised-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Supervised models",
     "ru": "Модели обучения с учителем"
@@ -100,7 +110,7 @@
         "en": "Map a score to probability",
         "ru": "Преобразуйте оценку в вероятность"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [],
       "blocks": [
         {
@@ -229,6 +239,18 @@
           "language": "python",
           "runtime": "browser",
           "code": "import math\npoints=[(i/10,1/(1+math.exp(-i/10))) for i in range(-60,61)]\nplot(points,kind=\"line\",title=\"Sigmoid\",xlabel=\"Score z\",ylabel=\"Probability\")"
+        },
+        {
+          "id": "ml-supervised-logistic-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Логистическая регрессия решает задачу классификации, несмотря на название. Сначала вычисляется линейный logit из признаков, затем сигмоида превращает его в вероятность положительного класса. Шансы p/(1−p) показывают отношение вероятности события к вероятности его отсутствия. При фиксированных остальных признаках изменение x на одну единицу увеличивает logit на соответствующий коэффициент, а шансы умножаются на exp(w). Это нелинейное изменение вероятности: прибавка к логиту даёт разные изменения p около середины и у краёв. Обучение минимизирует бинарную кросс-энтропию, допускающую уверенный штраф за неправильную вероятность. Предсказание метки, ранжирование и качество вероятности рассматривайте отдельно.\n\n**Разбор 1. Интерпретация шансов.** Модель с одним признаком имеет z=ln(2)×x, b=0. Рассмотрим x=0,1,2.\n\nСначала зафиксируем условия и сделаем расчёт. При x=0 шансы exp(0)=1, p=1/2. При x=1 шансы 2, вероятность 2/3. При x=2 шансы 4, вероятность 4/5.\n\nТеперь интерпретируем результат относительно поставленной задачи. Каждый шаг удваивает шансы, но вероятность меняется сначала на ≈0,167, потом на ≈0,133. Поэтому коэффициент logit не является постоянной прибавкой к вероятности.\n\nВажно не переносить этот вывод без проверки: Этот коэффициент описывает зависимость прогнозов при фиксированных признаках, а не причинный эффект реального явления.\n\n**Разбор 2. Кросс-энтропия.** Объект положительного класса y=1. Модель A выдаёт p=0,8, модель B p=0,2.\n\nСначала зафиксируем условия и сделаем расчёт. Loss A=−ln(0,8)≈0,223, B=−ln(0,2)≈1,609. Для отрицательного объекта со значением p0,8 loss=−ln(0,2), то есть уверенная неверная оценка штрафуется сильно.\n\nТеперь интерпретируем результат относительно поставленной задачи. Log loss использует вероятности, поэтому даже одинаковые метки после порога могут иметь разные значения loss.\n\nВажно не переносить этот вывод без проверки: Не вычисляйте log(0); при программировании используют устойчивую формулу на логитах или аккуратное ограничение вероятностей.\n\n**Разбор 3. Граница классификации.** Два признака x1,x2, logit z=2x1−x2−2. Точки A=(2,1), B=(1,1), C=(1,0).\n\nСначала зафиксируем условия и сделаем расчёт. z_A=1, z_B=−1, z_C=0. При пороге p≥0,5 A и C относятся к положительному классу, B к отрицательному. У C z=0, то есть точка на границе.\n\nТеперь интерпретируем результат относительно поставленной задачи. Геометрическая граница линейна по исходным признакам, а сигмоида задаёт плавную вероятность от одного края к другому.\n\nВажно не переносить этот вывод без проверки: Добавление взаимодействий или новых признаков меняет геометрию; оценивайте их в train/validation, не после теста.\n\n**Как применить к самостоятельной работе.** Запишите порядок признаков и единицы коэффициентов, затем посчитайте logit, odds, p и метку. Проверьте правило равенства порогу. Сравнивайте модели по log loss и выбранным классификационным метрикам; при вероятностном применении разберите калибровку и базовую частоту класса.\n\nЛогистическая модель может быть многоклассовой: например, отдельные линейные оценки преобразуются softmax в нормированное распределение вероятностей по взаимоисключающим классам. Бинарный logit и несколько независимых sigmoid относятся к другим постановкам. Прежде чем переносить формулы между задачами, уточните, может ли один объект принадлежать нескольким классам одновременно.",
+            "en": "**Problem formulation and mechanism.** Despite its name, logistic regression solves classification. It computes a linear logit then maps it through a sigmoid to the positive-class probability. Odds p/(1−p) compare event and non-event probabilities. Holding other features fixed, increasing x by one increases logit by its coefficient and multiplies odds by exp(w). Probability changes nonlinearly: identical logit increments have different effects near the midpoint and the extremes. Binary cross-entropy penalizes confident wrong probabilities. Separate label prediction, ranking, and probability quality.\n\n**Worked example 1. Odds interpretation.** One-feature model z=ln(2)×x, b0. Consider x0,1,2.\n\nFirst identify the conditions and calculate the result. At x0 odds1,p1/2; x1 odds2,p2/3; x2 odds4,p4/5.\n\nInterpret the result against the original task. Each step doubles odds, but probability increments differ, about .167 then .133. A logit coefficient is not a constant probability increment.\n\nA limitation matters for transfer: Coefficient describes predicted association, not causal impact.\n\n**Worked example 2. Cross-entropy.** Positive object y1. Model A p0.8, B p0.2.\n\nFirst identify the conditions and calculate the result. A loss≈0.223, B≈1.609. For a negative object with p0.8, loss is -ln(.2), strongly penalizing confident error.\n\nInterpret the result against the original task. Log loss uses probabilities, so models with identical thresholded labels may score differently.\n\nA limitation matters for transfer: Avoid log(0); implementations use stable logit formulas or carefully documented clipping.\n\n**Worked example 3. Classification boundary.** Two features x1,x2, logit z=2x1−x2−2. Points A=(2,1), B=(1,1), C=(1,0).\n\nFirst identify the conditions and calculate the result. zA=1,zB=-1,zC=0. At p>=0.5 A and C positive, B negative. C lies on boundary.\n\nInterpret the result against the original task. Boundary linear in original features, sigmoid provides smooth probability transition.\n\nA limitation matters for transfer: Interactions and added features change geometry; assess during train/validation, not after test.\n\n**Applying the method independently.** Record feature order and coefficient units; compute logit, odds, p and label. Define threshold equality rule. Compare log loss and relevant classification metrics; probability-based use requires calibration and baseline frequency review.\n\nFor multiclass logistic modeling, separate linear scores may be normalized by softmax over mutually exclusive classes. Binary logits and several independent sigmoids belong to different formulations. Before reusing formulas, establish whether multiple classes can be true simultaneously."
+          }
         }
       ],
       "exercise": {
@@ -369,7 +391,7 @@
         "en": "Predict using nearby observations",
         "ru": "Прогнозируйте по близким объектам"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [
         "ml-supervised-logistic"
       ],
@@ -470,6 +492,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "ml-supervised-knn-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Метод ближайших соседей называют ленивым: при обучении он сохраняет подготовленные признаки и метки, а основная работа выполняется при предсказании. Для новой строки вычисляется выбранное расстояние до известных объектов, затем берутся k ближайших. В классификации применяется голосование, в регрессии — среднее или иное согласованное правило агрегирования. Можно использовать веса, зависящие от расстояния, но тогда требуется определить обработку нулевого расстояния. Параметр k, метрика расстояния и преобразование признаков выбираются вместе: изменение масштаба перестраивает соседство даже при том же k. Наиболее близкий объект по выбранной геометрии не обязательно наиболее близок по предметному смыслу.\n\n**Разбор 1. Ручной расчёт соседей.** Train точки A=(0,0), класс red; B=(3,0), blue; C=(1,2), red; D=(7,7), blue. Запрос Q=(1,0), расстояние евклидово.\n\nСначала зафиксируем условия и сделаем расчёт. Квадраты расстояний A1, B4, C4, D85. При k=3 получаем A,B,C и два голоса red, один blue. Если требуется k=2, есть равенство на границе между B и C: зафиксируйте правило до оценки.\n\nТеперь интерпретируем результат относительно поставленной задачи. Сравнение квадратов даёт тот же порядок, что корни, экономит вычисление вручную.\n\nВажно не переносить этот вывод без проверки: Просто брать ближайший объект по первой строке с равным расстоянием может зависеть от перестановки строк. Правило должно быть явным и воспроизводимым.\n\n**Разбор 2. Регрессия по соседям.** Три ближайших заказа имеют реальные времена 12, 18, 30 минут и расстояния 1,2,4. Сравниваются равные веса и веса 1/d.\n\nСначала зафиксируем условия и сделаем расчёт. Обычное среднее (12+18+30)/3=20. Веса 1,0,5,0,25, сумма 1,75; взвешенная цель (12+9+7,5)/1,75≈16,29.\n\nТеперь интерпретируем результат относительно поставленной задачи. Более близкие наблюдения влияют сильнее; другая схема может быть полезна при плавной локальной зависимости.\n\nВажно не переносить этот вывод без проверки: Проверяйте взвешивание на validation. При идентичном объекте d=0 нельзя напрямую делить на ноль, библиотека должна иметь явное правило.\n\n**Разбор 3. Масштаб меняет соседа.** В одном измерении возраст различается на 5 лет, в другом доход на 1000 денежных единиц. Два кандидата относительно запроса имеют разности A=(5,0), B=(0,1000).\n\nСначала зафиксируем условия и сделаем расчёт. Без масштабирования d_A=5,d_B=1000. При заранее оценённых train scale возраст=10, доход=5000, нормированные расстояния A=0,5, B=0,2. Теперь ближе B.\n\nТеперь интерпретируем результат относительно поставленной задачи. Масштабирование определяет относительную роль признаков. При наличии константных столбцов используют договорённость об их обработке.\n\nВажно не переносить этот вывод без проверки: В высоких размерностях расстояния часто становятся менее различимыми. Проверяйте качество на выбранном наборе признаков и стоимость хранения train.\n\n**Как применить к самостоятельной работе.** В каждом задании напишите порядок координат, преобразования из train, метрику и k. Составьте таблицу расстояний, отсортируйте и укажите правило равенств. Для сравнения параметров используйте validation; на тесте не включайте текущую строку в обучающую коллекцию.\n\nВ вычислительном эксперименте хранение большинства обучающих данных требует оперативной памяти, а поиск по всем строкам становится дороже с ростом выборки. Сравнивайте качество и время предсказания на одинаковом оборудовании. Для приближённого поиска дополнительно проверяйте, как изменение найденных соседей влияет на итоговую метрику.\n\nПри выборе k важно проверить и крайние случаи. Если k равно всему train, классификация с равными весами фактически превращается в прогноз самого частого класса, а регрессия — среднего целевого значения. При k=1 каждый объект определяет небольшой локальный участок, поэтому шумная метка может испортить прогнозы близьлежащих объектов. Сравните несколько значений k по одинаковым фолдам и по метрикам нужных классов.",
+            "en": "**Problem formulation and mechanism.** Nearest-neighbor methods are lazy: fit stores prepared features and labels while most work occurs during prediction. Compute distances to known examples and select the k nearest. Classification uses voting; regression uses averaging or another approved aggregation. Distance weighting is possible, requiring defined zero-distance behavior. Choose k, distance, and feature transformations jointly: scaling changes neighborhoods even when k is fixed. Geometric proximity need not imply domain similarity.\n\n**Worked example 1. Manual neighbor calculation.** Train A=(0,0) red, B=(3,0) blue, C=(1,2) red, D=(7,7) blue. Query Q=(1,0), Euclidean.\n\nFirst identify the conditions and calculate the result. Squared distances A1,B4,C4,D85. k3 selects A,B,C with two red votes. k2 has a boundary tie B/C; establish tie policy before evaluation.\n\nInterpret the result against the original task. Squared distances provide the same ordering as roots and simplify hand calculation.\n\nA limitation matters for transfer: Taking the first tied row can make outcomes depend on row order; define a reproducible policy.\n\n**Worked example 2. Neighbor regression.** Three closest orders have times 12,18,30 minutes at distances 1,2,4. Compare uniform and inverse-distance weighting.\n\nFirst identify the conditions and calculate the result. Uniform mean20. Weights 1,.5,.25 sum1.75; weighted target (12+9+7.5)/1.75≈16.29.\n\nInterpret the result against the original task. Closer observations matter more; useful for smoothly changing local targets.\n\nA limitation matters for transfer: Select weighting on validation. For d=0, direct division is invalid; define implementation behavior.\n\n**Worked example 3. Scaling changes the neighbor.** Age differs in years and income in currency. Two candidates relative to query are A=(5,0), B=(0,1000).\n\nFirst identify the conditions and calculate the result. Unscaled dA=5,dB=1000. With training scales age=10,income=5000, distances A=.5,B=.2. B becomes nearest.\n\nInterpret the result against the original task. Scaling sets relative feature importance. Constant columns need explicit handling.\n\nA limitation matters for transfer: High-dimensional distances may become less discriminative. Validate feature subsets and training storage cost.\n\n**Applying the method independently.** For each task record coordinate order, training-fitted transformations, metric and k. Build and sort a distance table, state tie handling. Tune on validation; do not include evaluation queries in training collection.\n\nIn computation, storing training observations consumes memory and full neighbor search grows with dataset size. Compare quality and latency on the same environment. For approximate search, also evaluate how different retrieved neighbors affect prediction quality.\n\nConsider the extremes of k. When k equals training-set size, uniform classification reduces to predicting the majority class, while regression predicts the mean target. At k=1 a single mislabeled object can affect nearby predictions because every observation defines a local region. Compare several k values using the same folds and metrics, especially the target class. The optimal k can change after feature scaling or when more training data becomes available, so report the training volume and the transformation policy."
+          }
         }
       ],
       "exercise": {
@@ -603,7 +637,7 @@
         "en": "Combine class prior and likelihood",
         "ru": "Объедините априорную вероятность и правдоподобие"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-supervised-knn"
       ],
@@ -701,6 +735,18 @@
           "author": "Stanford Online",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=nt63k3bfXS0"
+        },
+        {
+          "id": "ml-supervised-bayes-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Байесовский классификатор сравнивает для каждого класса произведение априорной вероятности и правдоподобия объекта. Формула Байеса даёт posterior P(c|x), пропорциональную P(c)P(x|c); общий знаменатель одинаков для всех классов, поэтому для argmax достаточно сравнить ненормированные оценки. Наивное допущение означает условную независимость признаков при фиксированном классе, а не независимость признаков вообще. В зависимости от представления используют разные модели правдоподобия: multinomial для счётчиков, Bernoulli для двоичных признаков, Gaussian для непрерывных. При реализации важно не смешивать их формулы. Для длинных документов сравнение суммы логарифмов численно устойчивее перемножения малых вероятностей.\n\n**Разбор 1. Сглаженные счётчики.** Словарь [sun,rain], класс A имеет 3 sun и 1 rain; класс B 1 sun и 3 rain. Prior классов равны. Используем Laplace α=1.\n\nСначала зафиксируем условия и сделаем расчёт. Для A denominator=4+2=6; P(sun|A)=4/6, rain=2/6. B наоборот. Документ sun sun имеет оценки A=0,5×(4/6)^2=2/9; B=0,5×(2/6)^2=1/18.\n\nТеперь интерпретируем результат относительно поставленной задачи. A выигрывает, поскольку слово повторяется дважды и каждый токен даёт вклад. Для нормированных вероятностей разделите обе оценки на их сумму: posterior A=0,8.\n\nВажно не переносить этот вывод без проверки: Это вероятность внутри обученной наивной модели, не гарантия калибровки будущих прогнозов.\n\n**Разбор 2. Роль prior.** У классов A,B вероятности 0,8 и 0,2. Для наблюдения правдоподобия 0,1 и 0,3 соответственно.\n\nСначала зафиксируем условия и сделаем расчёт. Оценка A=.8×.1=.08, B=.2×.3=.06. Несмотря на большее правдоподобие B, выбирается A. Нормированный posterior A=.08/.14≈.571.\n\nТеперь интерпретируем результат относительно поставленной задачи. Априорная частота влияет на прогноз. Если обучающий набор специально сбалансирован, его частоты могут отличаться от применения.\n\nВажно не переносить этот вывод без проверки: Изменение prior требует обоснования целевого распределения и проверки по новым данным, а не ручной настройки на одном тестовом примере.\n\n**Разбор 3. Зачем сглаживать.** Класс C имеет четыре слова red и ни одного blue. Словарь red,blue. Неизвестный для этого класса токен blue встречается в новой записи после обучения.\n\nСначала зафиксируем условия и сделаем расчёт. Без сглаживания P(blue|C)=0, произведение likelihood обнуляется. С α=1 denominator=4+2=6, P(blue|C)=1/6, P(red|C)=5/6.\n\nТеперь интерпретируем результат относительно поставленной задачи. Сглаживание распределяет небольшую массу даже отсутствующим токенам, уменьшая чрезмерную уверенность малых выборок.\n\nВажно не переносить этот вывод без проверки: Blue присутствует в train-словаре; полностью новый токен требует отдельной политики unknown/ignore. Нельзя расширять словарь на тесте.\n\n**Как применить к самостоятельной работе.** Выпишите количество документов по классам, затем счётчики токенов, словарь и коэффициент сглаживания. Вычислите знаменатели отдельно, проверьте сумму вероятностей слов. Для сравнения классов сложите log prior и вклады токенов. Укажите повторяющиеся слова и правило неизвестных токенов.\n\nВ Bernoulli варианте событием является присутствие токена в документе, а не его количество. Для двух слов red red вклад red считается один раз, а отсутствие blue может давать собственный множитель. В Multinomial повторение red учитывается дважды. Если обучение выполнялось на бинаризованном словаре, но прогноз получен по частотам, сравниваются разные представления. Принимайте решение о модели на train/validation и проверяйте длину, повторения, неизвестные слова и пустые документы.",
+            "en": "**Problem formulation and mechanism.** Bayesian classification compares prior probability times likelihood for each class. Bayes rule yields posterior P(c|x) proportional to P(c)P(x|c); shared normalization is unnecessary for argmax. The naive assumption is conditional feature independence within a class, not unconditional independence. Likelihoods depend on representations: multinomial for counts, Bernoulli for binary presence, Gaussian for continuous features. Do not mix their formulas. Summed logs are numerically more stable than products of tiny probabilities in long documents.\n\n**Worked example 1. Smoothed counts.** Vocabulary [sun,rain], A has 3 sun,1 rain; B 1 sun,3 rain. Equal priors, Laplace alpha1.\n\nFirst identify the conditions and calculate the result. A denominator6: sun4/6 rain2/6; B reversed. For sun sun, scores A2/9, B1/18.\n\nInterpret the result against the original task. A wins because repeated word contributes twice. Normalize by score sum: posterior A=.8.\n\nA limitation matters for transfer: This is within-model posterior, not guaranteed future calibration.\n\n**Worked example 2. Role of the prior.** Class priors A.8,B.2. Observation likelihoods .1 and .3.\n\nFirst identify the conditions and calculate the result. Scores A=.08, B=.06. Although B likelihood larger, A wins. Posterior A≈.571.\n\nInterpret the result against the original task. Priors influence predictions; a deliberately resampled training set may have different class prevalence from deployment.\n\nA limitation matters for transfer: Prior adjustment requires evidence of target distribution and validation, not one test example.\n\n**Worked example 3. Why smoothing matters.** C has four red tokens and no blue; vocabulary red,blue. Blue appears in a new document.\n\nFirst identify the conditions and calculate the result. Without smoothing P(blue|C)=0, zeroing likelihood. With alpha1 denominator6, blue1/6 red5/6.\n\nInterpret the result against the original task. Smoothing assigns mass to unseen-in-class tokens and reduces small-sample overconfidence.\n\nA limitation matters for transfer: Blue is in the training vocabulary; unseen vocabulary tokens need an unknown/ignore policy. Do not expand vocabulary on test.\n\n**Applying the method independently.** List document counts per class, token counts, vocabulary, and smoothing strength. Compute denominators separately and check summed word probabilities. Compare using log prior plus token terms. Record repeated words and unknown-token policy.\n\nIn the Bernoulli variant the event is word presence rather than its count. A document red red gives one presence term for red, while absence of blue can contribute another factor. In Multinomial NB red contributes twice. Using binary training features but count-based predictions is inconsistent. Select representation and model on train/validation and verify document length, repeated words, unknown tokens, and empty documents."
+          }
         }
       ],
       "exercise": {
@@ -827,7 +873,7 @@
         "en": "Reason about margins",
         "ru": "Разберитесь в зазорах"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [
         "ml-supervised-bayes"
       ],
@@ -925,6 +971,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "ml-supervised-svm-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Метод опорных векторов строит разделяющую поверхность и стремится сохранить достаточное расстояние до важных обучающих примеров. В линейном случае поверхность задаётся w·x+b=0, а знак оценки определяет класс. Для меток ±1 величина y f(x) положительна при верном знаке и отрицательна при неверном. В отличие от простой классификационной ошибки hinge loss учитывает, насколько близко правильный прогноз находится к границе. Регуляризация нормы коэффициентов задаёт компромисс между шириной зазора и штрафами за нарушения. В нелинейном решении ядро определяет сходство примеров в другом пространстве; на исходной плоскости граница может становиться сложной.\n\n**Разбор 1. Зазор и штраф.** w=[2,−1], b=−1. Объект A=(2,1), y=+1; B=(1,2), y=−1; C=(1,0), y=−1.\n\nСначала зафиксируем условия и сделаем расчёт. Оценки f=[2,−1,1]. Signed margins [2,1,−1], hinge=max(0,1−margin)=[0,0,2].\n\nТеперь интерпретируем результат относительно поставленной задачи. B находится ровно на единичной границе и не вносит hinge-штрафа. C прогнозируется с неправильным знаком и штрафуется сильнее.\n\nВажно не переносить этот вывод без проверки: Отдельный нулевой штраф не доказывает обобщение; возможно модель сложна и хорошо описывает train.\n\n**Разбор 2. Сила штрафа.** Рассматриваем учебную цель J=0,5||w||²+C∑hinge. У A norm²=4, сумма hinge=1; B norm²=1, сумма hinge=3.\n\nСначала зафиксируем условия и сделаем расчёт. При C=0,5 значения A=2,5, B=2; выбирается B. При C=2 A=4, B=6,5; теперь A лучше по цели.\n\nТеперь интерпретируем результат относительно поставленной задачи. C регулирует относительный вес нарушения зазора; его изменение может выбрать другое решение даже на тех же данных.\n\nВажно не переносить этот вывод без проверки: Сравнивать нужно validation-метрики, а не минимальные значения разных функций с различным C.\n\n**Разбор 3. Локальность RBF.** Ядро RBF между двумя примерами зависит от exp(−γ d²). Предположим d²=4. Сравним γ=0,25 и γ=1.\n\nСначала зафиксируем условия и сделаем расчёт. Первое сходство exp(−1)≈0,368, второе exp(−4)≈0,0183. При большей gamma сходство быстро убывает с расстоянием.\n\nТеперь интерпретируем результат относительно поставленной задачи. Большая gamma делает влияние соседей более локальным, может повысить чувствительность модели к отдельным строкам.\n\nВажно не переносить этот вывод без проверки: Координаты должны иметь согласованный масштаб. RBF зависит от расстояния; без масштабирования один признак может изменить результат сильнее остальных.\n\n**Как применить к самостоятельной работе.** Выпишите преобразование меток к ±1, затем для каждой строки вычислите f, signed margin и hinge. Сравнивайте варианты C и gamma по общим train/validation-фолдам с fit scaler внутри каждого. Для оценки вероятностей нужен отдельный согласованный способ калибровки; исходный decision score не обязательно является вероятностью.\n\nЕсли признаки содержат очень разные единицы или выбросы, рассмотрите несколько заранее согласованных способов преобразования. Для сравнения линейной и ядерной модели также запишите число объектов, время fit и предсказания. Ядерная матрица может иметь значительные требования к памяти при большом train. Более сложная граница не обязана быть полезнее при сравнении на независимом наборе.\n\nНа точной нулевой границе знак оценки не определяет класс однозначно. Согласуйте правило равенства отдельно от формулы hinge и не оптимизируйте его по тестовым меткам.",
+            "en": "**Problem formulation and mechanism.** A support vector machine constructs a separating surface while maintaining margin around influential training examples. In the linear case w·x+b=0 defines the surface and the sign of its score gives the class. With ±1 labels, y f(x) is positive for correct signs and negative for incorrect signs. Unlike plain classification error, hinge loss penalizes correct predictions that are too close to the boundary. Weight-norm regularization balances margin and violations. Nonlinear kernel solutions define sample similarity in another space, potentially producing complex boundaries in the original input plane.\n\n**Worked example 1. Margin and penalty.** w=[2,-1], b=-1. A=(2,1), y+1; B=(1,2), y-1; C=(1,0), y-1.\n\nFirst identify the conditions and calculate the result. Scores [2,-1,1], signed margins [2,1,-1], hinge [0,0,2].\n\nInterpret the result against the original task. B lies at unit margin with zero hinge. C has wrong sign and larger penalty.\n\nA limitation matters for transfer: A zero penalty on one example does not establish generalization.\n\n**Worked example 2. Penalty strength.** Training objective J=.5||w||²+C sum hinge. A norm²4, hinge sum1; B norm²1, hinge sum3.\n\nFirst identify the conditions and calculate the result. At C=.5 A2.5,B2; B preferred. At C2 A4,B6.5; A preferred.\n\nInterpret the result against the original task. C changes relative margin-violation weight and can favor another solution on the same data.\n\nA limitation matters for transfer: Compare validation metrics rather than objectives defined with different C.\n\n**Worked example 3. RBF locality.** RBF kernel between examples depends on exp(-γ d²). Let d²=4; compare gamma .25 and 1.\n\nFirst identify the conditions and calculate the result. Similarities exp(-1)≈.368 and exp(-4)≈.0183. Higher gamma causes faster similarity decay.\n\nInterpret the result against the original task. Larger gamma makes influence more local and can increase sensitivity to individual rows.\n\nA limitation matters for transfer: Features need consistent scaling; distance-sensitive RBF can be dominated by one feature otherwise.\n\n**Applying the method independently.** Map labels to ±1, compute score, signed margin and hinge per row. Compare C and gamma on shared folds, fitting scaler inside each fold. Probability-based use requires separate agreed calibration; raw decision scores are not necessarily probabilities.\n\nIf features have very different units or outliers, compare predefined transformations. When comparing linear and kernel models, record sample count, fit time, and prediction time. The kernel matrix can require substantial memory for large training sets. A more complex boundary is not necessarily more useful on held-out data.\n\nAt score zero, a class tie requires a defined rule separate from hinge loss; do not tune this policy using test labels."
+          }
         }
       ],
       "exercise": {
@@ -1051,7 +1109,7 @@
         "en": "Choose splits by impurity",
         "ru": "Выбирайте разбиения по неоднородности"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [
         "ml-supervised-svm"
       ],
@@ -1157,6 +1215,18 @@
           "author": "Yury Kashnitsky / mlcourse.ai",
           "language": "en",
           "source": "https://mlcourse.ai/book/topic03/videolecture03.html"
+        },
+        {
+          "id": "ml-supervised-trees-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Дерево решений строит кусочно-постоянную функцию. Каждый внутренний узел разделяет пространство условием, например x_j≤t, а лист выдаёт класс или число. При обучении схема выбирает порог, который уменьшает неоднородность целевых значений в дочерних группах. Для классификации Gini равна единице минус сумма квадратов долей классов. Для регрессии рассматривают среднее и сумму квадратов отклонений. Взвешивание дочерних критериев существенно: крупная группа влияет на итоговую цель сильнее маленькой. Дерево может разделять данные по сложной последовательности условий, но это не означает, что найденные условия причинны. Ограничения глубины, числа наблюдений в листе и минимального улучшения помогают избежать построения листьев, основанных на отдельных случайных наблюдениях.\n\n**Разбор 1. Неравные дочерние узлы.** Родитель содержит 8 строк, четыре класса 0 и четыре класса 1. Разбиение A даёт левый узел [0,0] и правый [0,0,1,1,1,1].\n\nСначала зафиксируем условия и сделаем расчёт. Gini родителя=0,5. Слева 0. Справа 1−(1/3)^2−(2/3)^2=4/9. Взвешенная неоднородность=2/8×0+6/8×4/9=1/3. Gain=0,5−1/3≈0,167.\n\nТеперь интерпретируем результат относительно поставленной задачи. Простое среднее без учёта размера дало бы 2/9 и преувеличило улучшение.\n\nВажно не переносить этот вывод без проверки: Выбор порога оценивают на train; сильный train gain может оказаться случайным, если много кандидатов.\n\n**Разбор 2. Лист регрессии.** Лист содержит цели [4,6,8]. Другой лист содержит [12,12]. Модель возвращает среднее каждой группы.\n\nСначала зафиксируем условия и сделаем расчёт. Первый прогноз 6, SSE=4+0+4=8. Второй прогноз 12, SSE=0. Общий SSE8 для пяти строк.\n\nТеперь интерпретируем результат относительно поставленной задачи. Если добавить в первый лист цель 30, среднее становится 12 и ошибки прежних строк растут. Это показывает чувствительность среднего к большим наблюдениям.\n\nВажно не переносить этот вывод без проверки: Не исключайте выброс автоматически: значение может быть реальным важным случаем, требующим отдельного анализа.\n\n**Разбор 3. Глубина и объём.** Два дерева одинаковой модели обучены на одном split. A глубины 2: train accuracy .80, val .78; B глубины 8: train 1,0, val .70.\n\nСначала зафиксируем условия и сделаем расчёт. Разрыв A=.02, B=.30. A лучше на validation на восемь процентных пунктов, несмотря на меньшую train-точность.\n\nТеперь интерпретируем результат относительно поставленной задачи. Это типичный сигнал переобучения более глубокого дерева, хотя для уверенного вывода нужны повторные сравнения.\n\nВажно не переносить этот вывод без проверки: Выбор глубины выполняется на validation или CV, тест остаётся независимым.\n\n**Как применить к самостоятельной работе.** Для задания вычислите неоднородность родителя и каждого потомка, взвесьте по размерам, затем сравните gain. При применении дерева проследите путь новой строки и проверьте условие равенства порогу. Оцените глубину, число листьев и min_samples_leaf по validation. Если узел содержит одну запись, объясните ограниченность статистической оценки в таком листе.\n\nВ дереве отдельное условие определяется конкретным столбцом, поэтому одно строго монотонное преобразование признака обычно сохраняет порядок возможных разбиений. Масштабирование не играет такую же роль, как в KNN или регуляризованной линейной модели. Тем не менее обработка пропусков, категорий и равных значений зависит от реализации. В эксперименте фиксируйте алгоритм и предобработку. Если перемешанные повторяющиеся пользователи попали одновременно в train и validation, дерево может запомнить признаки пользователя, а не изучить переносимую закономерность.\n\nДля оценивания стабильности можно получить два дерева на разных обучающих поднаборах и сравнить первые условия. Даже при похожей validation-метрике дерево может выбирать разные, коррелирующие между собой признаки. Это не обязательно ошибка алгоритма: несколько разбиений могут почти одинаково уменьшать неоднородность. Не делайте вывод о причинной важности признака по положению узла. При необходимости проверяйте устойчивость результатов на повторных разбиениях и с помощью отдельного анализа влияния признаков.",
+            "en": "**Problem formulation and mechanism.** A decision tree builds a piecewise constant function. Internal nodes split the feature space with rules such as x_j≤t, leaves return a class or number. Training chooses thresholds reducing target heterogeneity in child groups. Classification Gini equals one minus squared class proportions; regression uses averages and squared deviations. Child criteria need weighting: larger groups contribute more than smaller ones. A tree can create complex conditional partitions, but learned conditions are not causal. Depth, minimum leaf size, and minimum gain constrain leaves built around isolated noisy examples.\n\n**Worked example 1. Unequal child nodes.** Parent has eight rows, four zero and four one. Split A left [0,0], right [0,0,1,1,1,1].\n\nFirst identify the conditions and calculate the result. Parent Gini .5. Left0, right4/9. Weighted impurity 1/3; gain≈.167.\n\nInterpret the result against the original task. Unweighted mean 2/9 would exaggerate the gain.\n\nA limitation matters for transfer: Threshold fit occurs on train; high train gain may occur by chance.\n\n**Worked example 2. Regression leaf.** Leaf targets [4,6,8], another leaf [12,12]. Model returns means.\n\nFirst identify the conditions and calculate the result. First prediction6,SSE8; second prediction12,SSE0. Total SSE8 across five rows.\n\nInterpret the result against the original task. Adding target30 to first leaf yields mean12 and larger errors on old rows; mean is sensitive to large values.\n\nA limitation matters for transfer: Do not automatically exclude outliers; they may be important real cases.\n\n**Worked example 3. Depth and sample counts.** Two trees trained on same split. A depth2 train acc .80,val .78; B depth8 train1.0,val .70.\n\nFirst identify the conditions and calculate the result. A gap .02,B .30. A better by eight validation percentage points despite lower train accuracy.\n\nInterpret the result against the original task. Typical overfitting signal for deeper tree, although repeated comparisons are needed.\n\nA limitation matters for transfer: Tune depth on validation/CV, keep test independent.\n\n**Applying the method independently.** Calculate parent and child impurities, weight by sizes, compare gain. For prediction, trace a new row and specify threshold equality handling. Evaluate depth, leaves, and minimum samples using validation. Explain why statistics from single-sample leaves are fragile.\n\nA split condition concerns one feature; a strictly monotonic transformation typically preserves possible split ordering. Scaling is not as fundamental as for KNN or regularized linear models. However, missing values, categories, and ties depend on implementation. Specify algorithm and preprocessing. If repeated users enter both train and validation, a tree may memorize user characteristics rather than learn a transferable pattern.\n\nTo examine stability, fit two trees on different training subsets and compare initial splits. Trees with nearly identical validation quality may choose different correlated features. This is not necessarily an algorithm error: competing threshold splits can reduce impurity by similar amounts. Do not infer causal importance from split position. Where relevant, examine stability across repeated resampling and separate feature-importance analysis."
+          }
         }
       ],
       "exercise": {
@@ -1297,7 +1367,7 @@
         "en": "Constrain regression coefficients",
         "ru": "Ограничивайте коэффициенты регрессии"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [
         "ml-supervised-trees"
       ],
@@ -1398,6 +1468,18 @@
           "runtime": "local",
           "language": "python",
           "code": "from sklearn.datasets import load_wine\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.svm import SVC\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.metrics import f1_score, confusion_matrix\nX,y=load_wine(return_X_y=True)\nXtr,Xo,ytr,yo=train_test_split(X,y,test_size=.4,stratify=y,random_state=17)\nXv,Xte,yv,yte=train_test_split(Xo,yo,test_size=.5,stratify=yo,random_state=17)\nmodels={\"baseline\":DummyClassifier(strategy=\"most_frequent\"),\n        \"logistic\":make_pipeline(StandardScaler(),LogisticRegression(max_iter=1000)),\n        \"knn\":make_pipeline(StandardScaler(),KNeighborsClassifier(5)),\n        \"svm\":make_pipeline(StandardScaler(),SVC(C=1)),\n        \"tree\":DecisionTreeClassifier(max_depth=4,random_state=2)}\nfor model in models.values():model.fit(Xtr,ytr)\nval={n:f1_score(yv,m.predict(Xv),average=\"macro\") for n,m in models.items()}\nbest=max(val,key=val.get)\nfor n in dict.fromkeys([best,\"baseline\"]):\n    pred=models[n].predict(Xte)\n    print(n,\"test F1\",f1_score(yte,pred,average=\"macro\"),\"confusion\",confusion_matrix(yte,pred).tolist())\nprint(\"validation\",val,\"chosen\",best)\n"
+        },
+        {
+          "id": "ml-supervised-regularization-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Регуляризация изменяет оптимизируемую цель, добавляя предпочтение некоторым параметрам модели. В модели с большим количеством столбцов коэффициенты могут подстраиваться под шум и коррелированные признаки. Штраф уменьшает желание искать сложные коэффициенты, но может увеличить ошибку даже на обучающих данных. Ridge использует квадрат евклидовой нормы вектора, Lasso сумму модулей, ElasticNet смесь обоих. Важно точно указать соглашение о коэффициенте λ и нормировке функции потерь: разные библиотеки могут использовать разные множители и трактовать параметр alpha неодинаково. Свободный член стандартной регрессии часто исключают из штрафа, иначе уровень зависит от произвольного сдвига нулевой точки цели.\n\n**Разбор 1. Сравнение норм.** Два вектора A=(3,0), B=(2,1), оба имеют обычную MSE=2. λ=0,5.\n\nСначала зафиксируем условия и сделаем расчёт. Для A L1=3,L2²=9; B L1=3,L2²=5. Lasso обе цели 3,5. Ridge A=6,5, B=4,5.\n\nТеперь интерпретируем результат относительно поставленной задачи. L1 при равной сумме абсолютных весов не различает конкретное распределение. L2 предпочитает менее крупные коэффициенты в данном примере.\n\nВажно не переносить этот вывод без проверки: Нельзя делать вывод об общем качестве только по штрафу: нужны данные, обычная loss и validation.\n\n**Разбор 2. Единицы измерения.** Один и тот же прогноз y=2x+1, где x в метрах, можно записать y=0,02z+1, где z в сантиметрах.\n\nСначала зафиксируем условия и сделаем расчёт. Ridge без масштабирования при λ=1 даёт штраф 4 против 0,0004 для идентичной функции прогноза.\n\nТеперь интерпретируем результат относительно поставленной задачи. Именно поэтому стандартизация признаков важна при сравнении величин коэффициентов. Подготовка фиксируется на train, иначе параметры шкалы получают сведения об оценочных объектах.\n\nВажно не переносить этот вывод без проверки: Нулевой стандартный разброс требует отдельного правила, а изменение исходных единиц без пересчёта шкалы может нарушить инференс.\n\n**Разбор 3. Выбор λ.** Три конфигурации: λ=0 — train MAE1, val MAE5; λ=0,1 — train2, val3; λ=100 — train8, val8.\n\nСначала зафиксируем условия и сделаем расчёт. Разница train-val: 4,1,0. По минимальной val MAE выбирается 0,1. Нулевая разница последнего варианта не доказывает хорошее качество — обе ошибки велики.\n\nТеперь интерпретируем результат относительно поставленной задачи. Умеренный штраф может уменьшить подгонку под обучающие шумовые закономерности, чрезмерный — уничтожить полезную зависимость.\n\nВажно не переносить этот вывод без проверки: Оптимальный λ зависит от данных, масштаба, размера train и формулировки цели. Не переносите числовое значение механически.\n\n**Как применить к самостоятельной работе.** В каждом упражнении запишите базовую ошибку и отдельные компоненты штрафа и суммарную цель. Проверьте исключение или включение свободного члена по условию. Выбирайте λ по общей validation-схеме, сравнивайте полезную метрику и число ненулевых коэффициентов, но не объявляйте нулевые веса доказательством отсутствующей причинной связи.\n\nПри сильно коррелирующих столбцах Lasso может оставить один из двух похожих признаков, причём выбор может измениться при повторной выборке. Ridge обычно распределяет влияние более плавно, но не обязан сохранять исходные отношения весов. ElasticNet помогает сочетать сжатие и разреженность; параметры смеси также подбираются по валидации.",
+            "en": "**Problem formulation and mechanism.** Regularization changes the objective by favoring certain model parameters. With many columns, coefficients may adapt to noise and correlated features. A penalty discourages complexity but may raise training error. Ridge uses squared Euclidean weight norm, Lasso absolute-value sum, ElasticNet a mixture. Specify the convention for lambda and loss normalization because different libraries may multiply terms differently and interpret alpha differently. Standard regression often excludes intercept from the penalty to avoid dependence on arbitrary target origin.\n\n**Worked example 1. Comparing norms.** Two vectors A=(3,0), B=(2,1), both unpenalized MSE2. Lambda .5.\n\nFirst identify the conditions and calculate the result. A L1=3,L2²9; B L1=3,L2²5. Lasso both3.5, ridge A6.5,B4.5.\n\nInterpret the result against the original task. L1 treats equal absolute-weight sums equally; L2 favors smaller magnitudes here.\n\nA limitation matters for transfer: Penalty alone does not establish generalization; need data, base loss and validation.\n\n**Worked example 2. Measurement units.** Same y=2x+1 for meters x is y=.02z+1 for centimeters z.\n\nFirst identify the conditions and calculate the result. Unscaled ridge at lambda1 gives penalty4 vs .0004 for identical predictive function.\n\nInterpret the result against the original task. This motivates feature standardization to compare weights. Fit scales on train to avoid learning from evaluation rows.\n\nA limitation matters for transfer: Zero variance needs a policy, and unit changes without transforming inputs can break inference.\n\n**Worked example 3. Selecting lambda.** Three settings: lambda0 trainMAE1,val5; lambda.1 train2,val3; lambda100 train8,val8.\n\nFirst identify the conditions and calculate the result. Gaps4,1,0. Lowest validation MAE is lambda .1. Last model has zero gap but both errors large.\n\nInterpret the result against the original task. Moderate penalty may reduce noise fitting, excessive penalty can remove signal.\n\nA limitation matters for transfer: Optimal lambda depends on data, scale, training size and objective convention; do not transfer mechanically.\n\n**Applying the method independently.** Record base loss, each penalty component, and total objective. Check the intercept convention. Select lambda on shared validation; compare useful metrics and nonzero weights without attributing causal irrelevance to zero coefficients.\n\nWith correlated features Lasso may retain one of two substitutes and change that choice across resamples. Ridge may distribute weights more smoothly but need not preserve original weight relationships. ElasticNet combines shrinkage and sparsity; select mixing parameters using validation."
+          }
         }
       ],
       "exercise": {
@@ -1531,7 +1613,7 @@
         "en": "Design a matrix and use stable least squares",
         "ru": "Постройте матрицу признаков и устойчивую МНК"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-supervised-regularization"
       ],
@@ -1632,6 +1714,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "ml-supervised-multivariate-polynomial-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Множественная линейная регрессия представляет цель взвешенной суммой нескольких входных столбцов. Если X имеет n строк и d признаков, вектор w имеет d элементов, а свободный член добавляется отдельно либо выражается столбцом единиц. Обучение ищет коэффициенты, минимизирующие квадратичные остатки. Полиномиальное расширение изменяет входное представление, добавляя степени и произведения исходных признаков. Модель остаётся линейной по неизвестным коэффициентам, хотя прогноз нелинеен по исходному x. Число новых столбцов может расти быстро; избыточные столбцы создают плохо определённые коэффициенты, а рост степени позволяет описывать шум. Для численного решения наименьших квадратов предпочтительны устойчивые разложения вместо непосредственного обращения матрицы нормальных уравнений.\n\n**Разбор 1. Вклады признаков.** Модель расходов y=10+2x+3z. x — число позиций, z — километры. Новый заказ имеет x=4,z=2.\n\nСначала зафиксируем условия и сделаем расчёт. Прогноз=10+8+6=24. При увеличении x на 1 при постоянном z прогноз растёт на 2. При изменении z на 1 при фиксированном x рост 3.\n\nТеперь интерпретируем результат относительно поставленной задачи. Каждый коэффициент отражает частичную зависимость модели при фиксированных остальных признаках. В реальном наборе x и z могут коррелировать.\n\nВажно не переносить этот вывод без проверки: Не заключайте, что изменение одного x в реальности вызовет точно такой же эффект, если другие условия не контролировались.\n\n**Разбор 2. Взаимодействие.** Два признака x,z расширены до x,z,xz; модель y=2+x+3z+2xz. Сравним влияние x при z=1 и z=3.\n\nСначала зафиксируем условия и сделаем расчёт. При z=1 разность прогнозов между x1 и x2 равна 1+2×1=3. При z=3 равна 1+2×3=7. Вклад x зависит от z.\n\nТеперь интерпретируем результат относительно поставленной задачи. Взаимодействие описывает такое условное изменение, сохраняя линейность по коэффициенту произведения.\n\nВажно не переносить этот вывод без проверки: Не добавляйте случайные произведения всех столбцов без validation: количество параметров и риск переобучения увеличиваются.\n\n**Разбор 3. Коллинеарность.** В обучающем наборе z=2x для каждой строки. Модели y=3x+1z и y=1x+2z дают одинаковый прогноз 5x.\n\nСначала зафиксируем условия и сделаем расчёт. Разные коэффициенты описывают одинаковую функцию на наблюдаемом пространстве. Вне зависимости z=2x они могут расходиться: для x=1,z=0 прогнозы 3 и 1.\n\nТеперь интерпретируем результат относительно поставленной задачи. Неоднозначность коэффициентов показывает, почему прямое обращение матрицы при линейной зависимости невозможно или неустойчиво.\n\nВажно не переносить этот вывод без проверки: Выявите зависимые столбцы, рассмотрите устойчивый решатель либо регуляризацию и проверьте перенос на новые сочетания.\n\n**Как применить к самостоятельной работе.** В практикумах запишите матрицу дизайна по порядку столбцов, прогноз через скалярное произведение и единицы каждого вклада. При полиномиальных признаках сохраняйте одинаковое преобразование для train/validation/test, свободный член добавляйте ровно один раз. Подбирайте степень и регуляризацию на validation. Проверяйте extrapolation, коллинеарность и реальные ошибки.\n\nОцените число новых столбцов ещё до запуска. Для двух признаков степень до двух без константы даёт пять столбцов; для трёх — три линейных, три квадрата и три парных взаимодействия, всего девять. При росте степени появляются дополнительные степени и произведения. Сравнение обучающей ошибки без учёта этой сложности может создать иллюзию улучшения. Если данные ограничены, проверьте низкую степень, Ridge и качество на независимых группах.\n\nЕсли полиномиальный коэффициент огромен, проверьте масштаб входов и устойчивость решения при небольших изменениях обучающих данных. Большой вес сам по себе не является показателем важности.",
+            "en": "**Problem formulation and mechanism.** Multivariate linear regression represents the target as a weighted sum of multiple columns. With n rows and d features, w has d elements and intercept is separate or represented by an all-ones column. Training minimizes squared residuals. Polynomial expansion transforms inputs by adding powers and products. The model remains linear in fitted coefficients although nonlinear in original inputs. New columns grow rapidly; redundancy creates poorly determined coefficients, while higher degree fits noise. Numerically stable matrix decompositions are preferable to directly inverting normal-equation matrices.\n\n**Worked example 1. Feature contributions.** Cost model y=10+2x+3z. x item count,z distance km. New order x4,z2.\n\nFirst identify the conditions and calculate the result. Prediction24. Increasing x by one at constant z adds2; increasing z by one at constant x adds3.\n\nInterpret the result against the original task. Each coefficient represents the model’s partial relationship holding other features fixed; inputs may correlate.\n\nA limitation matters for transfer: Do not infer real causal effect without controlled design.\n\n**Worked example 2. Interaction.** Expand x,z to x,z,xz; model y=2+x+3z+2xz. Compare x effect at z1 and z3.\n\nFirst identify the conditions and calculate the result. At z1 increasing x by one adds 3; at z3 adds7. Effect of x depends on z.\n\nInterpret the result against the original task. Interaction captures conditional effects while staying linear in its coefficient.\n\nA limitation matters for transfer: Avoid indiscriminate product features without validation; parameter count and overfitting risk grow.\n\n**Worked example 3. Collinearity.** In training z=2x for every row. Models y=3x+z and y=x+2z both predict 5x.\n\nFirst identify the conditions and calculate the result. Distinct coefficients describe same training function, but outside z=2x diverge: x1,z0 yields 3 vs1.\n\nInterpret the result against the original task. Nonunique coefficients explain why direct inversion is impossible or unstable with dependence.\n\nA limitation matters for transfer: Identify dependent columns, consider stable solver or regularization, and verify transfer to new combinations.\n\n**Applying the method independently.** Write design columns in order, predict by dot product plus intercept, include units. Apply identical polynomial transformation to train/validation/test and add intercept once. Choose degree and regularization on validation. Examine extrapolation, collinearity and observed errors.\n\nEstimate expansion size before fitting. Two features up to degree two give five nonconstant columns; three give three linear terms, three squares, and three pairs, nine total. Higher degrees add powers and interactions. Training error alone can give an illusion of improvement with larger representations. If data is limited, compare low degree, ridge constraints, and validation on independent groups.\n\nIf a polynomial coefficient is large, check input scale and solution stability under small training-data changes. Large weights alone are not reliable importance measures."
+          }
         }
       ],
       "exercise": {
@@ -1747,6 +1841,168 @@
           }
         ]
       }
+    },
+    {
+      "id": "ml-supervised-practicum",
+      "kind": "practicum",
+      "minutes": 130,
+      "title": {
+        "ru": "Практикум: выбор семейства модели",
+        "en": "Practicum: select a model family"
+      },
+      "summary": {
+        "ru": "Сравните модели на новых данных Breast Cancer Wisconsin.",
+        "en": "Compare models on new Breast Cancer Wisconsin data."
+      },
+      "prerequisites": [
+        "ml-supervised-multivariate-polynomial"
+      ],
+      "blocks": [
+        {
+          "id": "ml-supervised-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий план и критерии",
+            "en": "Workflow and criteria"
+          },
+          "text": {
+            "ru": "Повторите уроки «Логистическая регрессия», «Метод ближайших соседей», «Метод опорных векторов» и «Деревья решений». Работайте с load_breast_cancer, 569 измерений и 30 признаков. Метка 0 означает malignant, 1 benign; для отчёта явно используйте 0 как положительный класс, поскольку именно его пропуск важен для учебного сценария. Это не диагностическая система. Стратифицируйте train, validation и test, сравните большинство, KNN, логистическую модель и дерево. Масштабируйте только внутри конвейеров KNN и логистической модели; выбирайте гиперпараметры по macro F1 на validation. Ограничьте сетку, чтобы понять влияние k, C и глубины, а не случайно перебрать сотни конфигураций. Запишите матрицу ошибок на validation и долю ошибок класса 0. Если две модели равны, первым выберите более простой вариант по порядку в таблице. После фиксации сравните победителя и baseline на test. Разберите две ошибки: фактический класс, прогноз, значение нескольких признаков и уверенность, если модель предоставляет вероятности. Не называйте вероятность правильным диагнозом; используйте её для анализа модели. Объясните, как распределение классов и различная цена ошибок меняют выбор метрики.",
+            "en": "Review Logistic regression, K-nearest neighbors, SVM and Decision trees. Use load_breast_cancer, 569 measurements with 30 features. Label 0 is malignant and 1 benign; explicitly treat 0 as positive in reporting because missing that class matters in the instructional case. It is not a diagnostic system. Create stratified training, validation and test partitions, compare majority, KNN, logistic regression and a tree. Scale only within KNN and logistic pipelines; select hyperparameters by validation macro F1. Limit the grid to understand the effects of k, C and depth rather than indiscriminately searching hundreds of configurations. Record confusion and class-0 errors on validation. Resolve ties by candidate listing order. Once frozen, compare winner and baseline on test. Inspect two errors: true class, prediction, selected feature values and confidence if available. Do not call probability a diagnosis; use it for model analysis. Explain how class distribution and unequal error costs affect metric choice."
+          }
+        },
+        {
+          "id": "ml-supervised-practicum-method",
+          "type": "theory",
+          "heading": {
+            "ru": "Порядок выполнения",
+            "en": "Execution sequence"
+          },
+          "text": {
+            "ru": "Работайте последовательно: сначала самостоятельно выполните две функции в браузере и проверьте их на дополнительных примерах. Зафиксируйте входы, промежуточные результаты и выходы; автопроверка подтверждает вычислительную часть, но не качество отчёта. Затем откройте код эксперимента в локальном Python или Colab с NumPy и scikit-learn. Запустите его без изменений, сохраните версии библиотек, seed, размеры частей и исходную таблицу результатов. Перед финальной проверкой исследуйте одно заранее описанное изменение только на обучающей и валидационной частях (закомментируйте итоговый вывод test до выбора). Финальную проверку проводите после фиксации выбранного решения; если уже просмотрели результаты на test, новый подбор по ним не является независимой проверкой. Приложите таблицу метрик, описание выбора, два наблюдения по ошибкам и вывод о переносимости. Выполните три самостоятельных кейса, объясняя расчёты своими словами. Критерий готовности — код повторно выполняется, результаты обоснованы, ограничения названы, а не произвольный высокий балл.",
+            "en": "Work sequentially: first implement the two browser functions yourself and test additional examples. Record inputs, intermediate values and outputs; automatic checks establish computational correctness, not report quality. Then open the experiment in local Python or Colab with NumPy and scikit-learn. Run it unchanged, save library versions, seed, split sizes and original result table. Before final evaluation explore one predeclared change using training and validation partitions only (comment out the final test output until selection). Carry out final evaluation after freezing your choice; if you have already inspected test results, additional tuning based on those results is not independent evaluation. Submit a metric table, selection rationale, two observations about errors and a transferability conclusion. Complete three independent cases, explaining calculations in your own words. Completion requires reproducible code, evidence-based results and stated limitations rather than an arbitrary high score."
+          }
+        },
+        {
+          "id": "ml-supervised-practicum-local",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import f1_score,confusion_matrix,recall_score\nimport numpy as np\nX,y=load_breast_cancer(return_X_y=True)\ntr,o=train_test_split(np.arange(len(y)),test_size=.4,stratify=y,random_state=43)\nva,te=train_test_split(o,test_size=.5,stratify=y[o],random_state=43)\nmodels={\"baseline\":DummyClassifier(strategy=\"most_frequent\")}\nfor k in (3,7,15):models[f\"knn-{k}\"]=make_pipeline(StandardScaler(),KNeighborsClassifier(k))\nfor c in (.1,1,10):models[f\"lr-{c}\"]=make_pipeline(StandardScaler(),LogisticRegression(C=c,max_iter=2000))\nfor depth in (2,4,6):models[f\"tree-{depth}\"]=DecisionTreeClassifier(max_depth=depth,random_state=43)\nscores={}\nfor n,m in models.items():\n    m.fit(X[tr],y[tr]);p=m.predict(X[va]);scores[n]=f1_score(y[va],p,average=\"macro\")\nbest=max(scores,key=scores.get);print(scores,best)\nfor n in dict.fromkeys([best,\"baseline\"]):\n    p=models[n].predict(X[te])\n    print(n,f1_score(y[te],p,average=\"macro\"),recall_score(y[te],p,pos_label=0),confusion_matrix(y[te],p))\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Масштабирование train",
+          "en": "Train scaling"
+        },
+        "description": {
+          "ru": "fit_scale(xs) возвращает среднее и стандартное отклонение с делением на n; transform(xs,m,s) использует сохранённые параметры. s>0.",
+          "en": "fit_scale(xs) returns population mean and standard deviation; transform(xs,m,s) uses frozen parameters. s>0."
+        },
+        "starter": "def fit_scale(xs):\n    pass\ndef transform(xs,m,s):\n    pass",
+        "solution": "def fit_scale(xs):\n    m=sum(xs)/len(xs)\n    return m,(sum((x-m)**2 for x in xs)/len(xs))**.5\ndef transform(xs,m,s):\n    return [(x-m)/s for x in xs]",
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "fit_scale([0,4])==(2,2)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "transform([8],*fit_scale([0,4]))==[3]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "transform([0,4],*fit_scale([0,4]))==[-1,1]"
+          }
+        ],
+        "hint": {
+          "ru": "Среднее и разброс вычислите только на входе fit.",
+          "en": "Calculate center and spread only from fit input."
+        },
+        "explanation": {
+          "ru": "Применение не меняет параметры.",
+          "en": "Transform never changes fitted parameters."
+        },
+        "id": "ml-supervised-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Отчёт класса 0",
+          "en": "Class-0 report"
+        },
+        "description": {
+          "ru": "recall_zero(y,p) возвращает долю верных прогнозов класса 0 среди истинных нулей, None если их нет.",
+          "en": "recall_zero(y,p) returns correct class-0 predictions among actual zeros, None if none."
+        },
+        "starter": "def recall_zero(y,p):\n    pass",
+        "solution": "def recall_zero(y,p):\n    n=y.count(0)\n    return sum(a==b==0 for a,b in zip(y,p))/n if n else None",
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "recall_zero([0,0,1],[0,1,1])==.5"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "recall_zero([1,1],[0,1]) is None"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "recall_zero([0,1],[0,0])==1"
+          }
+        ],
+        "hint": {
+          "ru": "Знаменатель — количество истинных нулей.",
+          "en": "Denominator is the count of actual zeros."
+        },
+        "explanation": {
+          "ru": "Номер класса 0 не означает отрицательный класс метрики.",
+          "en": "Label 0 need not be the negative class for a metric."
+        },
+        "id": "ml-supervised-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Где обучается StandardScaler?",
+          "en": "Where is StandardScaler fitted?"
+        },
+        "choices": [
+          {
+            "ru": "Только на train",
+            "en": "Training only"
+          },
+          {
+            "ru": "На всех строках",
+            "en": "All rows"
+          },
+          {
+            "ru": "На test",
+            "en": "Test"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Иначе статистики test попадают в обучение.",
+          "en": "Otherwise test statistics enter training."
+        }
+      }
     }
   ],
   "project": {
@@ -1761,28 +2017,36 @@
     },
     "steps": [
       {
-        "en": "Reuse exactly the prior 60/20/20 split.",
-        "ru": "Используйте то же разбиение 60/20/20."
+        "ru": "Запустите исходный checkpoint: проверьте 60/20/20 и реализуйте predict, score, choose. Используйте исходные сантиметры без нормализации, квадратичное расстояние и стабильный порядок при равенстве.",
+        "en": "Run the checkpoint: verify 60/20/20 and implement predict, score and choose. Use unscaled cm, squared distance and stable tie-breaking."
       },
       {
-        "en": "Use squared Euclidean distance over petal length and width, both measured in cm. Fit only on train.",
-        "ru": "Используйте квадратичное евклидово расстояние по длине и ширине лепестка (оба в см). Обучайте только на train."
+        "ru": "Оцените k=1,3,5,7 на validation; зафиксируйте первый максимум и сравните test accuracy с baseline/порогом предыдущего проекта только как учебное сравнение, поскольку этот тест уже знаком.",
+        "en": "Evaluate k=1,3,5,7 on validation, freeze the first maximum, and compare test accuracy to the earlier baseline/threshold only illustratively because this test is familiar."
       },
       {
-        "en": "Evaluate k=1,3,5,7 on validation, choose first maximum.",
-        "ru": "Оцените k=1,3,5,7 на validation, выберите первый максимум."
+        "ru": "Для нового эксперимента загрузите Wine и выведите форму, классы, диапазоны признаков. Задача — определить класс вина по измерениям; не используйте целевую метку как признак.",
+        "en": "For the new experiment load Wine; print shape, classes and feature ranges. Classify wine from measurements; never include the target label as a feature."
       },
       {
-        "en": "Freeze k and evaluate the test once; compare with baseline 0.50 and single-threshold 0.90 obtained in the earlier experiment. This cross-course comparison is illustrative, not an unbiased estimate of further tuned models.",
-        "ru": "Зафиксируйте k и один раз оцените test; сравните с baseline 0,50 и пороговой моделью 0,90 из предыдущего эксперимента. Это иллюстративное сравнение курсов, не несмещённая оценка дальнейшего подбора."
+        "ru": "Воспроизведите стратифицированный split 60/20/20 из лабораторной (seed=17), сохраните индексы. Baseline — DummyClassifier most_frequent.",
+        "en": "Reproduce the stratified 60/20/20 lab split (seed=17), save indices. Baseline: DummyClassifier most_frequent."
       },
       {
-        "en": "Explain KNN failure modes: close points may have different labels, dimensions can distort distances, and tuning on test invalidates the comparison.",
-        "ru": "Опишите причины ошибок KNN: близкие точки могут иметь разные метки, размерности искажают расстояния, подбор по тесту обесценивает сравнение."
+        "ru": "Обучите логистическую регрессию, KNN, SVM и дерево с настройками из примера. Для первых трёх используйте make_pipeline(StandardScaler(), estimator), обученный только на train; дерево обучите на исходных признаках.",
+        "en": "Fit logistic regression, KNN, SVM and a tree with the lab settings. For the first three use make_pipeline(StandardScaler(), estimator) fitted only on train; fit the tree on raw features."
       },
       {
-        "en": "Use the multi-family Wine workflow as an additional comparison, not to retune the earlier Iris test.",
-        "ru": "Используйте сравнение семейств моделей на Wine как отдельный эксперимент, а не повторный подбор по старому тесту Iris."
+        "ru": "Составьте таблицу macro F1 на validation, включая baseline. Выберите один вариант по заранее объявленному правилу: максимум, при равенстве первый в порядке baseline, logistic, knn, svm, tree.",
+        "en": "Tabulate validation macro F1 including baseline. Select a single candidate using the predeclared rule: maximum, first in baseline/logistic/knn/svm/tree order if tied."
+      },
+      {
+        "ru": "На test оцените только выбранную модель и baseline; постройте confusion matrix с порядком классов 0,1,2 и F1. Опишите наиболее частую путаницу и до трёх ошибочных наблюдений, не изменяя параметры.",
+        "en": "Evaluate only selected model and baseline on test; show confusion matrix in class order 0,1,2 and F1. Describe the commonest confusion and up to three errors without changing parameters."
+      },
+      {
+        "ru": "В отчёте объясните роль масштаба для KNN/SVM, недостаток одного accuracy для трёх классов и компромисс семейства моделей. Приложите версии библиотек, код, разбиения и результаты.",
+        "en": "Explain scaling for KNN/SVM, limitations of accuracy across classes and model-family tradeoffs. Include library versions, code, splits and results."
       }
     ],
     "exercise": {
@@ -1838,21 +2102,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Используйте те же измерения и разбиение Iris, что в первом ML-проекте. Сравните k=1,3,5,7 и базовые правила, затем откройте Wine lab для другого нилира.",
-        "en": "Use the same Iris data and split from the first ML project. Compare k=1,3,5,7 and baseline rules, then open the Wine lab for a different dataset."
+        "ru": "Обязательный checkpoint использует те же 100 встроенных Iris и split 60/20/20. Основной новый эксперимент — sklearn.datasets.load_wine (178 наблюдений, 13 числовых признаков, три класса); код запуска из лабораторной ml-supervised-regularization. Для Wine: локальный Python/Colab, scikit-learn и NumPy.",
+        "en": "The required checkpoint uses the same 100 bundled Iris rows and 60/20/20 split. New main experiment: sklearn.datasets.load_wine (178 rows, 13 numeric features, three classes); starter code in ml-supervised-regularization lab. Use scikit-learn and NumPy locally or in Colab for Wine."
       },
       "deliverables": {
-        "ru": "KNN с нормализацией по train, таблица k/validation accuracy, финальная матрица ошибок и анализ 3 неверных прогнозов.",
-        "en": "KNN with train-only scaling, k/validation-accuracy table, final confusion matrix and analysis of 3 errors."
+        "ru": "Результат KNN checkpoint; таблица k для Iris и семейства моделей для Wine; train-only pipelines, validation macro F1, финальные F1 и confusion matrix, анализ ошибок классов.",
+        "en": "KNN checkpoint result; Iris k table and Wine model-family table; train-only pipelines, validation macro F1, final F1 and confusion matrix, class error analysis."
       },
       "criteria": {
-        "ru": "Масштабирование и параметры не обучаются на test. Сравнивайте на одинаковых примерах; не меняйте k после финальной проверки.",
-        "en": "No preprocessing or tuning on test. Compare on matched examples; do not change k after final evaluation."
+        "ru": "Iris checkpoint сохраняет исходное расстояние без масштабирования; Wine использует одинаковые индексы и метрику для всех. Test оценивается после выбора. Сравнение с предыдущим Iris только иллюстративное; вывод на новом наборе обоснован измерениями.",
+        "en": "Keep the original unscaled distance in the Iris checkpoint; use matched Wine indices and metric for all candidates. Test follows selection. Earlier Iris comparison is illustrative; conclusions on the new dataset use measured evidence."
       },
       "lessons": [
-        "ml-supervised-regularization",
+        "ml-supervised-knn",
         "ml-supervised-logistic",
-        "ml-supervised-multivariate-polynomial"
+        "ml-supervised-svm",
+        "ml-supervised-regularization"
       ]
     }
   }

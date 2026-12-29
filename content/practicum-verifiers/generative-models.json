@@ -1,0 +1,77 @@
+{
+  "mode": "browser",
+  "title": {
+    "ru": "Оцените дискретную модель и сэмплирование",
+    "en": "Evaluate categorical model and sampling"
+  },
+  "instructions": {
+    "ru": "fit(counts,alpha) получает неотрицательные частоты и положительный alpha, возвращает сглаженные вероятности. nll(p,observations) получает индексы категорий, возвращает среднюю −ln p. sample(p,uniforms) для каждого u в [0,1) возвращает индекс первого накопленного интервала, правая граница исключена. integrate(x,velocity,dt,steps) делает явный Euler для функции v(t,x), t начинается с нуля.",
+    "en": "fit(counts,alpha) takes nonnegative counts and positive alpha, returns smoothed probabilities. nll(p,observations) takes category indices and returns mean −ln p. sample(p,uniforms) maps each u in [0,1) to first cumulative interval, right endpoint excluded. integrate(x,velocity,dt,steps) performs explicit Euler for v(t,x), starting t=0."
+  },
+  "exercise": {
+    "id": "generative-models-practicum-final",
+    "title": {
+      "ru": "Оцените дискретную модель и сэмплирование",
+      "en": "Evaluate categorical model and sampling"
+    },
+    "description": {
+      "ru": "fit(counts,alpha) получает неотрицательные частоты и положительный alpha, возвращает сглаженные вероятности. nll(p,observations) получает индексы категорий, возвращает среднюю −ln p. sample(p,uniforms) для каждого u в [0,1) возвращает индекс первого накопленного интервала, правая граница исключена. integrate(x,velocity,dt,steps) делает явный Euler для функции v(t,x), t начинается с нуля.",
+      "en": "fit(counts,alpha) takes nonnegative counts and positive alpha, returns smoothed probabilities. nll(p,observations) takes category indices and returns mean −ln p. sample(p,uniforms) maps each u in [0,1) to first cumulative interval, right endpoint excluded. integrate(x,velocity,dt,steps) performs explicit Euler for v(t,x), starting t=0."
+    },
+    "starter": "def fit(counts,alpha): return []\ndef nll(p,observations): return 0\ndef sample(p,uniforms): return []\ndef integrate(x,velocity,dt,steps): return 0\n",
+    "hint": {
+      "ru": "Добавьте одинаковое псевдонаблюдение к каждой категории; для Euler используйте текущее x перед обновлением.",
+      "en": "Add equal pseudocount to every category; Euler uses current x before updating."
+    },
+    "explanation": {
+      "ru": "Проверьте контракт всех частей, включая граничные случаи. Эталон реализует вычисления без подстановки ответов.",
+      "en": "Check the contract of every component, including boundary cases. Reference implements the calculations rather than hardcoding answers."
+    },
+    "solution": "import math\ndef fit(counts,alpha):\n s=sum(counts)+alpha*len(counts)\n return [(x+alpha)/s for x in counts]\ndef nll(p,observations): return -sum(math.log(p[i]) for i in observations)/len(observations)\ndef sample(p,uniforms):\n result=[]\n for u in uniforms:\n  total=0\n  for i,v in enumerate(p):\n   total+=v\n   if u<total or i==len(p)-1:\n    result.append(i);break\n return result\ndef integrate(x,velocity,dt,steps):\n for i in range(steps):x+=dt*velocity(i*dt,x)\n return x\n",
+    "checks": [
+      {
+        "label": {
+          "ru": "Сглаженное распределение",
+          "en": "Smoothed distribution"
+        },
+        "expression": "fit([2,0],1)==[.75,.25]"
+      },
+      {
+        "label": {
+          "ru": "Нулевые частоты",
+          "en": "Zero counts"
+        },
+        "expression": "fit([0,0,0],2)==[1/3]*3"
+      },
+      {
+        "label": {
+          "ru": "Правдоподобие",
+          "en": "Likelihood"
+        },
+        "expression": "abs(nll([.25,.75],[0,1])+__import__(\"math\").log(.25*.75)/2)<1e-10"
+      },
+      {
+        "label": {
+          "ru": "Границы интервалов",
+          "en": "Interval boundaries"
+        },
+        "expression": "sample([.25,.25,.5],[0,.249,.25,.5,.999])==[0,0,1,2,2]"
+      },
+      {
+        "label": {
+          "ru": "Зависимость поля от x",
+          "en": "State-dependent field"
+        },
+        "expression": "abs(integrate(1,lambda t,x:x,.5,2)-2.25)<1e-10"
+      },
+      {
+        "label": {
+          "ru": "Зависимость поля от времени",
+          "en": "Time-dependent field"
+        },
+        "expression": "abs(integrate(1,lambda t,x:2*t,.25,4)-1.75)<1e-10"
+      }
+    ]
+  },
+  "lessonId": "generative-models-practicum"
+}

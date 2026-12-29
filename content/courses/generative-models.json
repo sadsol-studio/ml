@@ -31,9 +31,19 @@
         "generative-models-flow",
         "generative-models-evaluation"
       ]
+    },
+    {
+      "id": "generative-models-practicum",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "generative-models-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Generative models",
     "ru": "Генеративные модели"
@@ -142,7 +152,7 @@
   "lessons": [
     {
       "id": "generative-models-likelihood",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Probability and likelihood",
         "ru": "Вероятность и правдоподобие"
@@ -232,6 +242,18 @@
           "text": {
             "en": "Zero probability for an observed event gives infinite NLL; rounded probabilities may create artificial zeros. When comparing test sets, use mean NLL per item or per token.",
             "ru": "Нулевая вероятность наблюдения даёт бесконечный NLL; округление может создать искусственные нули. При сравнении test используйте средний NLL на объект/токен."
+          }
+        },
+        {
+          "id": "generative-models-likelihood-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Дискретная вероятность, плотность и сравнение моделей",
+            "en": "Discrete probability, density, and model comparison"
+          },
+          "text": {
+            "ru": "**Распределение наблюдений.** Если объект принимает одно из конечных значений, распределение задаёт неотрицательную вероятность каждого значения, сумма равна единице. Для непрерывного объекта задаётся плотность, интеграл которой по всей области равен единице. Значение плотности в точке может превышать единицу, не нарушая нормировки, потому что вероятность интервала получается интегрированием. Например, равномерное распределение на интервале [0;0,5] имеет плотность 2 на этом интервале. Вероятность попасть в [0,1;0,2] равна 2·0,1=0,2. Вероятность одной точной вещественной точки в непрерывном распределении обычно равна нулю. Поэтому нельзя безоговорочно интерпретировать плотность как процент вероятности конкретного непрерывного значения.\n\n**Разобранное правдоподобие.** Пусть модель Bernoulli описывает двоичную переменную с параметром θ=P(x=1). Даны четыре независимых наблюдения [1,0,1,1]. При θ=0,5 правдоподобие равно 0,5⁴=0,0625. При θ=0,75 оно равно 0,75³·0,25=0,10546875. Логарифмическое правдоподобие первой модели равно 4 ln0,5≈−2,7726, второй — 3 ln0,75+ln0,25≈−2,2493. Отрицательный средний log likelihood равен соответственно примерно 0,6931 и 0,5623. Вторая модель лучше описывает именно этот наблюдаемый набор. Для Bernoulli максимум правдоподобия на данных из k единиц и n−k нулей достигается в θ=k/n при ненулевом n. На малой выборке результат может быть нестабилен; для новой независимой последовательности другая модель может оказаться лучше. Поэтому качество оценивают отдельно от обучения.\n\n**Зависимость и условность.** Если событие B зависит от A, вероятность обеих реализаций равна P(A)P(B|A). Например, P(A)=0,6, P(B|A)=0,5, итог P(A,B)=0,3. Если маргинальная P(B)=0,8, произведение 0,6·0,8=0,48 не является корректным совместным значением без независимости. Генеративная модель последовательности может обучаться условным вероятностям каждого токена и получать совместную вероятность цепным правилом. Условная генерация использует дополнительный известный контекст, например категорию: P(x|c). Сравнение разных условий требует явно фиксировать, по каким c выполняется оценка, чтобы изменение состава классов не влияло на вывод.\n\n**Log-space и единицы.** Для ста токенов с вероятностью 0,01 каждый произведение равно 10⁻²⁰⁰; для более длинной последовательности оно может оказаться меньше представимого положительного числа. Сумма log вероятностей остаётся вычислимой в широком диапазоне. Если используется натуральный логарифм, отрицательный log likelihood измеряется в натах; log₂ даёт биты. Для сравнения последовательностей разной длины удобно NLL на токен, но необходимо определить включение EOS и исключение PAD. Средний NLL также чувствителен к токенизации: разные единицы разбиения не обязательно сопоставимы. Сравнивайте модели на одинаковом наборе, одной единице наблюдения и одной основе логарифма. Отдельно проверяйте качество выборок: хорошее правдоподобие на тесте не автоматически означает выполнение прикладных требований к конкретным сгенерированным объектам. Если выборки имеют разные условия, отдельно измеряйте соответствие заданному условию. Общая частота категорий может совпадать с целевой даже тогда, когда отдельные запросы выполняются неправильно.\n\nРассчитывая правдоподобие для непрерывных данных, необходимо учитывать, в каком масштабе задана переменная. Например, если новое представление получается простым умножением измерений на сто, плотность относительно новой координаты меняется, хотя событие в физическом мире остаётся тем же. Сравнение логарифмов плотностей в несовпадающих единицах измерения не является корректным сопоставлением моделей. Для учебного эксперимента сначала зафиксируйте переменную и нормализацию, затем проверяйте, что все оцениваемые модели используют одно определение наблюдения. Отдельно запишите, вычисляется ли полная плотность или только оценка, пропорциональная ей.",
+            "en": "**Observation distributions.** When an object takes finitely many values, its distribution gives a nonnegative probability for each, summing to one. A continuous object instead has a density integrating to one over its domain. Density at a point can exceed one without violating normalization because interval probabilities are obtained by integration. For example, a uniform distribution over [0,0.5] has density two there. Probability of the interval [0.1,0.2] is 2·0.1=0.2. Probability of one exact real value is usually zero in a continuous distribution. Density should not be unconditionally interpreted as percentage probability of a particular continuous value.\n\n**Worked likelihood.** Let a Bernoulli model describe a binary variable with θ=P(x=1). Four independent observations are [1,0,1,1]. At θ=0.5 likelihood is 0.5⁴=0.0625. At θ=0.75 it is 0.75³·0.25=0.10546875. Log likelihoods are 4 ln0.5≈−2.7726 and 3 ln0.75+ln0.25≈−2.2493. Average negative log likelihoods are about 0.6931 and 0.5623. The second model better describes this particular dataset. Bernoulli maximum likelihood with k ones and n−k zeros occurs at θ=k/n for nonempty data. Small-sample estimates may be unstable; another model may perform better on a new independent sequence. Evaluate quality separately from fitting.\n\n**Dependence and conditioning.** If B depends on A, joint probability of both outcomes equals P(A)P(B|A). For P(A)=0.6 and P(B|A)=0.5, joint probability is 0.3. If marginal P(B)=0.8, product 0.6·0.8=0.48 is not the correct joint probability without independence. A sequence generator can learn conditional probabilities of successive tokens and obtain joint probability using the chain rule. Conditional generation uses supplementary context such as category P(x|c). Comparing conditional models requires specifying which c values are evaluated so changed class composition does not distort conclusions.\n\n**Log-space and units.** A hundred tokens each assigned probability 0.01 have product 10⁻²⁰⁰. Longer sequences can fall below the smallest representable positive number. The sum of log probabilities remains computable across a wider range. With natural logs, negative log likelihood is measured in nats; log₂ yields bits. Comparing sequences of different length often uses NLL per token, but EOS inclusion and PAD exclusion must be specified. Mean NLL also depends on tokenization because different units are not necessarily comparable. Compare models on the same dataset, observation unit and logarithm base. Separately evaluate generated sample quality: good test likelihood does not automatically establish satisfaction of application-specific requirements for generated objects.\n\nA continuous density depends on coordinate units. Rescaling observations changes density relative to the new coordinates without changing the underlying physical event. Compare log densities under the same variable definition, units and normalization. Distinguish a fully normalized probability law from an unnormalized proportional score."
           }
         },
         {
@@ -355,7 +377,7 @@
     },
     {
       "id": "generative-models-vae",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Variational autoencoders",
         "ru": "Вариационные автоэнкодеры"
@@ -443,6 +465,18 @@
           "text": {
             "en": "Standard deviation must be positive. Networks often predict log variance, then σ=exp(logvar/2). Plot reconstruction and KL separately; posterior collapse can make KL near zero while decoder ignores z.",
             "ru": "Стандартное отклонение положительно. Сеть часто предсказывает log variance, затем σ=exp(logvar/2). Отдельно отображайте reconstruction и KL; posterior collapse даёт KL близкий к нулю, когда decoder игнорирует z."
+          }
+        },
+        {
+          "id": "generative-models-vae-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Апостериорное приближение, ELBO и выборка",
+            "en": "Posterior approximation, ELBO, and sampling"
+          },
+          "text": {
+            "ru": "**Вероятностная постановка.** VAE задаёт скрытую переменную z с простым prior, например N(0,I), и условное распределение наблюдения p_θ(x|z), параметризованное декодером. Эти две величины определяют совместное распределение p_θ(x,z)=p(z)p_θ(x|z). Вероятность или плотность x получается интегрированием по z. Точный апостериорный закон p_θ(z|x) обычно трудно вычислить для сложной нейросети. Энкодер q_φ(z|x) приближает его, выдавая параметры распределения. В распространённом случае это диагональная Gaussian: μ и logvar ширины m для каждого объекта. Для батча B обе матрицы имеют форму (B,m). Элементы одного примера описывают не один готовый code, а закон возможных кодов.\n\n**Репараметризация.** При μ=(1,−2), σ=(0,5;2) и конкретном ε=(2,−0,5) выборка z=μ+σ⊙ε даёт (2,−3). Если энкодер предсказывает logvar, то σ=exp(logvar/2): logvar=ln4 означает variance 4 и σ=2. Ошибка использования exp(logvar) как стандартного отклонения увеличила бы масштаб вдвое. В процессе backward конкретное ε рассматривается как независимый внешний шум; градиенты проходят через арифметику μ+σε по μ и σ. При новых подаче объекта и шуме z может отличаться. Для проверки численной реализации можно задать фиксированный шум, но это не означает, что обучающий шум должен оставаться одинаковым.\n\n**KL к prior.** Для диагонального q=N(μ,diag(σ²)) и стандартного нормального prior аналитическая KL равна 0,5 Σ(μᵢ²+σᵢ²−1−ln σᵢ²). Для одной координаты μ=2, σ²=1 получаем 0,5·4=2. При μ=0, σ²=1 значение ноль. При μ=0, σ²=4 значение 0,5(3−ln4)≈0,80685, потому что распределения различаются по разбросу даже при одинаковом среднем. Сумма производится по latent координатам одного объекта; затем редукция по батчу зависит от рецепта. Увеличение m автоматически может увеличить KL sum, поэтому необходимо учитывать способ агрегации при сравнении.\n\n**ELBO.** Вариационная нижняя граница log p_θ(x) равна E_q[ln p_θ(x|z)]−KL(q||p). Максимизация ELBO эквивалентна минимизации её отрицания: reconstruction NLL + KL. Например, для объекта ожидаемая reconstruction NLL оценена как 2,4, KL=0,7, negative ELBO=3,1. При условной β-VAE цели с β=0,5 получаем 2,4+0,35=2,75; это уже другая оптимизируемая цель. Reconstruction термины могут рассчитываться через Bernoulli или Gaussian likelihood с соответствующим контрактом. Средняя MSE может быть связана с Gaussian likelihood при фиксированной дисперсии, но масштабы и константы различаются. Не добавляйте произвольно сумму KL к средней реконструкции без согласования редукций.\n\n**Реконструкция и генерация.** Для реконструкции конкретного x можно использовать выборку из q(z|x) либо декодировать μ как диагностическое детерминированное представление. Для генерации новых объектов выбирают z из prior, а затем x из условного закона декодера или используют его условное среднее. Эти режимы не совпадают. Если q приближается к prior для всех x и декодер игнорирует z, KL может стать близкой к нулю: это не доказывает хорошее представление. Оцените реконструкции отложенных объектов, зависимость результата от разных z, распределение μ и KL по координатам. При сравнении вариантов β фиксируйте модель likelihood, размеры и reduction. Записывайте отдельно reconstruction NLL и KL; одна полная потеря скрывает баланс слагаемых. Качество generated samples оценивайте по independent data и условиям задачи, а не только по ELBO на train.\n\nНе все координаты скрытого пространства обязаны иметь одинаковое значение KL. Одни могут принимать разные средние для различных объектов, другие практически совпадают со стандартным нормальным prior. Поэтому полезно смотреть распределение вкладов по координатам и объектам, а не только сумму. Например, небольшая общая потеря может сопровождаться тем, что большая часть информации проходит через несколько координат. Интерпретация отдельных координат требует дополнительной проверки: изменение одного скрытого числа не обязано соответствовать одному понятному человеку фактору.",
+            "en": "**Probabilistic formulation.** A VAE defines a latent z with a simple prior such as N(0,I), and conditional observation distribution p_θ(x|z) parameterized by the decoder. Together they define joint distribution p_θ(x,z)=p(z)p_θ(x|z). Probability or density of x follows by integrating over z. The exact posterior p_θ(z|x) is usually difficult to compute in a complex neural network. Encoder q_φ(z|x) approximates it by outputting distribution parameters. A common choice is diagonal Gaussian with μ and logvar of width m per object. For B objects both matrices have shape (B,m). Entries describe a distribution of possible codes rather than one fixed code.\n\n**Reparameterization.** With μ=(1,−2), σ=(0.5,2) and noise ε=(2,−0.5), sample z=μ+σ⊙ε equals (2,−3). If the encoder outputs logvar, σ=exp(logvar/2): logvar=ln4 denotes variance four and standard deviation two. Using exp(logvar) as standard deviation would double the scale. During backward a particular ε is treated as independent external noise; gradients pass through μ+σε to μ and σ. Repeating an input with new noise may produce a different z. Fixing noise is useful for implementation checks, but training noise should not be permanently fixed for that reason.\n\n**KL to the prior.** For diagonal q=N(μ,diag(σ²)) and standard Gaussian prior, analytic KL is 0.5 Σ(μᵢ²+σᵢ²−1−ln σᵢ²). One coordinate μ=2, σ²=1 gives 0.5·4=2. At μ=0, σ²=1 the value is zero. For μ=0, σ²=4 it is 0.5(3−ln4)≈0.80685 because distributions differ in dispersion despite equal means. Sum over latent coordinates of one object, then reduce across the batch as specified. Raising m can increase the KL sum, so reduction conventions matter for comparison.\n\n**ELBO.** The variational lower bound on log p_θ(x) equals E_q[ln p_θ(x|z)]−KL(q||p). Maximizing ELBO corresponds to minimizing its negative, reconstruction NLL plus KL. For one object, estimated expected reconstruction NLL 2.4 and KL 0.7 give negative ELBO 3.1. With a β-VAE objective at β=0.5 it becomes 2.4+0.35=2.75, a different optimized quantity. Reconstruction terms can use Bernoulli or Gaussian likelihood contracts. Mean MSE can relate to Gaussian likelihood with fixed variance but different scales and constants. Do not arbitrarily add summed KL to mean reconstruction without aligning reductions.\n\n**Reconstruction and generation.** Reconstructing a particular x can use samples from q(z|x), or decode μ as a deterministic diagnostic. To generate new objects, sample z from the prior and then x from decoder distribution or use conditional mean. These modes differ. If q approaches the prior for all x while the decoder ignores z, KL may approach zero; this does not establish a useful representation. Evaluate held-out reconstruction, variation with z, and μ and KL distributions by coordinate. When comparing β values keep likelihood model, dimensions and reduction constant. Record reconstruction NLL and KL separately; total loss obscures their balance. Assess generated samples on independent data and task conditions rather than only training ELBO.\n\nKL contributions can vary among latent coordinates. Some coordinate distributions may closely match the prior, others carry input-dependent information. Examine per-coordinate and per-object contributions, not just totals. Changing one latent dimension does not automatically isolate a single human-interpretable factor."
           }
         },
         {
@@ -581,7 +615,7 @@
     },
     {
       "id": "generative-models-gan",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Generative adversarial networks",
         "ru": "Генеративно-состязательные сети"
@@ -661,6 +695,18 @@
           "text": {
             "en": "Probabilities at exact zero/one cause log issues; train with logits and stable loss. Generator mode collapse produces plausible but repetitive samples, so inspect coverage not only loss.",
             "ru": "Вероятности 0/1 вызывают логарифмические проблемы; обучайте на logits с устойчивой loss. Mode collapse даёт правдоподобные, но повторяющиеся примеры, поэтому проверяйте покрытие."
+          }
+        },
+        {
+          "id": "generative-models-gan-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Чередование обновлений и измерение покрытия",
+            "en": "Alternating updates and coverage evaluation"
+          },
+          "text": {
+            "ru": "**Два обучаемых компонента.** Generator G получает вектор случайного шума z из заданного распределения и создаёт объект x_fake. Discriminator D получает объект подходящей формы и оценивает его принадлежность реальным данным. В классическом GAN D может выдавать logit, из которого sigmoid превращает его в вероятность. Оба компонента изменяются в течение обучения, поэтому цель каждой модели зависит от текущей другой модели. Если дискриминатор научился отличать старые выборки, генератор может начать создавать другие. Это отличает GAN от обычного обучения классификатора на фиксированном наборе меток.\n\n**Две потери.** В классическом варианте минимизация D loss соответствует повышению log D(x_real) и log(1−D(G(z))). Часто используются устойчивые функции BCE по логитам. Один учебный пример: D(x_real)=0,8, D(x_fake)=0,2. Средняя отрицательная log-вероятность правильной метки у D равна −(ln0,8+ln0,8)/2≈0,2231. Для non-saturating generator objective L_G=−ln D(G(z)), при D(x_fake)=0,2 получаем ≈1,6094. Генератор должен увеличивать оценку реальности своих результатов. Если после обновлений D(x_fake)=0,5, эта потеря станет ≈0,6931. Однако только изменение оценки при меняющемся D не говорит, улучшилось ли покрытие истинного распределения.\n\n**Порядок обновлений.** На шаге дискриминатора создают batch реальных и batch сгенерированных объектов. Искусственные объекты рассматривают как фиксированные входы: вычисление производных D не должно само обновлять G. На шаге генератора вычисление начинается от z через G, затем через D к функции потерь. Градиенты должны пройти через вычисления D по его входу, поскольку этот вход произведён G, но при обновлении G параметры D не должны изменяться. В этом различие между блокированием обновления параметров и разрывом графа. Если отсоединить выход G на шаге генератора, нужная зависимость исчезнет. Если включить параметры D в optimizer генератора, изменится другой компонент. Перед каждым шагом проверьте, какой набор параметров обновляется и какие градиенты требуется очистить.\n\n**Покрытие распределения.** Представим искусственные данные с тремя режимами расположения точек: A,B,C. Истинный контрольный набор содержит по 100 точек каждой категории. G1 выдаёт 300 точек категории A, все визуально или геометрически правдоподобны. Покрытие режимов равно 1/3, хотя каждая выборка может выглядеть корректно. G2 выдаёт 100 точек каждого режима, но 40 точек расположены вне допустимых границ. У него лучше покрытие, но хуже точность по критерию соответствия областям. Эти свойства следует измерять отдельно. Проверяйте число наблюдений по категориям, разброс внутри каждой категории и процент выбросов. Если некоторые категории редко представлены в контрольном наборе, малый объём sample может случайно их пропустить; учитывайте размер оценочной выборки.\n\n**Сравнение экспериментов.** Зафиксируйте распределение latent шума для контрольных выборок, данные, число обновлений G и D, learning rate и их соотношение. Сохраняйте промежуточные результаты по одному и тому же набору шумовых векторов, чтобы визуально сравнивать версии, но дополнительно используйте новые случайные z для оценки разнообразия. Потери компонентов могут колебаться, а равная вероятность 0,5 от D не гарантирует хорошую генерацию: дискриминатор может быть слабым или недообученным. Принимайте решение по независимым метрикам, а не по одной функции потерь. Для практической проверки полезно отдельно подтвердить, что шаг D не меняет параметры G, а шаг G не меняет D, и убедиться, что обе модели получают ожидаемые градиенты. В отчёте укажите, какой тип GAN objective используется, как усредняются примеры, числа обновлений и ограничения наблюдения. Это необходимо для корректного сравнения различных рецептов.\n\nПри работе с условным генератором оцените отдельно соблюдение каждого заданного класса. Одна и та же случайная точка latent вместе с разным условием должна проверяться по объявленным категориям, а не только по визуальной похожести выборок.",
+            "en": "**Two learned components.** Generator G receives random latent vector z and produces x_fake. Discriminator D receives a suitably shaped object and estimates whether it comes from real data. In a classic GAN, D may emit a logit converted into probability using sigmoid. Both components change throughout training, so each objective depends on the current other model. A discriminator that learned to distinguish former samples can be confronted with different outputs after generator updates. GAN training therefore differs from learning a classifier on a fixed labeled dataset.\n\n**Two losses.** In the classic formulation minimizing discriminator loss increases log D(x_real) and log(1−D(G(z))). Stable BCE with logits is often used. For D(x_real)=0.8 and D(x_fake)=0.2, mean negative log probability of the correct discriminator labels is −(ln0.8+ln0.8)/2≈0.2231. Under non-saturating generator objective L_G=−ln D(G(z)), D(x_fake)=0.2 yields approximately 1.6094. The generator should increase the realness assessment of outputs. If after updates D(x_fake)=0.5 this becomes approximately 0.6931. However, a changing score from a changing D does not alone establish better target-distribution coverage.\n\n**Update ordering.** At a discriminator step prepare real and generated batches. Artificial objects are treated as fixed inputs: computing derivatives for D should not itself update G. At a generator step computation flows from z through G, D and loss. Gradients must pass through D's computation with respect to its input because it originates in G, but D's parameters should not change during G's update. This is the difference between blocking parameter updates and disconnecting the graph. Detaching G output during the generator step loses the required dependency. Including D parameters in G's optimizer alters the other component. Before every step identify the updated parameter set and gradients requiring clearing.\n\n**Distribution coverage.** Suppose artificial target data contain three modes A,B,C with 100 points per category in a reference set. G1 produces 300 points in A, all visually or geometrically plausible. Mode coverage equals one third even though every sample may look valid. G2 produces 100 points per mode but 40 points outside permitted regions. It has better coverage but worse fidelity under that region criterion. Measure these properties separately. Check category counts, variation inside each category, and outlier fraction. When reference categories are rare, small generated samples may omit them by chance; account for evaluation sample size.\n\n**Experiment comparison.** Record latent noise distribution for probes, data, number of G and D updates, their learning rates and ratios. Save intermediate results for a fixed set of noise vectors to compare versions visually and use fresh random z to evaluate diversity. Component losses can fluctuate; discriminator probability 0.5 does not guarantee good generation, because D could be weak or undertrained. Decide using independent metrics rather than only one objective. Practical checks should establish that a D step leaves G parameters unchanged and a G step leaves D unchanged, while both receive intended gradients. In reports identify GAN objective, how examples are averaged, update counts and observation limits. This is necessary for meaningful comparisons across training recipes.\n\nFor conditional generation, assess adherence to each requested class separately rather than only visual similarity across samples."
           }
         },
         {
@@ -799,7 +845,7 @@
     },
     {
       "id": "generative-models-autoregressive",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Autoregressive generation",
         "ru": "Авторегрессионная генерация"
@@ -879,6 +925,18 @@
           "text": {
             "en": "Do not multiply unconditional marginals when tokens depend on prefix. Work in log space for long sequences; verify BOS/EOS and causal masking.",
             "ru": "Не перемножайте безусловные маргинальные вероятности при зависимости от префикса. Для длинных последовательностей работайте в log-пространстве; проверяйте BOS/EOS и causal mask."
+          }
+        },
+        {
+          "id": "generative-models-autoregressive-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Вероятность префикса, семплирование и оценка токенов",
+            "en": "Prefix likelihood, sampling, and token evaluation"
+          },
+          "text": {
+            "ru": "**Факторизация.** Для последовательности токенов (x₁,…,x_T) цепное правило записывает P(x)=Π P(x_t|x_<t). Первый множитель зависит от выбранного начального условия, например BOS или внешнего контекста. EOS задаёт вероятность завершения последовательности и также является предсказываемым событием, если он включён в модель. При обучении известная целевая последовательность позволяет заранее построить входы для всех позиций. Каузальный Transformer может вычислять их параллельно, при этом соответствующая строка attention не должна использовать будущие позиции. При генерации очередной токен ещё неизвестен, поэтому число последовательных решений зависит от фактической длины вывода и стратегии остановки.\n\n**Численный пример.** Пусть BOS предсказывает A с вероятностью 0,5, B с 0,5. После A вероятности следующего C=0,8, EOS=0,2. После B C=0,3, EOS=0,7. После A,C EOS=0,9; после B,C EOS=0,4. Тогда вероятность полной последовательности A,C,EOS равна 0,5·0,8·0,9=0,36, а B,C,EOS — 0,5·0,3·0,4=0,06. Вероятность B,EOS равна 0,35. Суммарная вероятность всех возможных завершённых последовательностей должна учитываться по дереву вариантов, включая не перечисленные длинные ветви. Нельзя сравнивать только вероятность последнего EOS: она условна и не учитывает вероятность получения самого префикса.\n\n**Log-space и длина.** Log P(A,C,EOS)=ln0,36≈−1,02165. NLL на три целевых токена равен −ln0,36/3≈0,34055. Для B,EOS отрицательный log likelihood ≈1,0498, среднее по двум токенам ≈0,5249. Сумма log вероятностей полезна для сравнения вероятности полных последовательностей, среднее отвечает иному вопросу — средней неожиданности токенов. Перплексия exp(NLL_mean) для 0,34055 примерно 1,406. Сравнение перплексий корректно при сопоставимом словаре, выборе токенов и данных. Если токенизация меняет количество элементов на один и тот же текст, перплексия на токен меняет смысл. Для непрерывной генерации используют соответствующие единицы оценки плотности, а не механически переносят токенную метрику.\n\n**Семплирование.** Для преобразования логитов в распределение применяют softmax. Температура T>0 регулирует концентрацию: более низкая температура увеличивает относительное влияние крупных логитов, высокая приближает распределение к равномерному при конечных логитах. При T=1 используется исходное распределение. Top-k ограничивает выбор k кандидатами с наибольшими оценками и перенормирует вероятности. Например, исходные вероятности (0,5;0,3;0,2), top-k=2 даёт (0,625;0,375;0). Это уже другое распределение генерации, не то, по которому изначально рассчитан log likelihood. Top-p сохраняет минимальный набор с накопленной массой не меньше p, если используется такое соглашение. Проверяйте правило границы и перенос вероятностей после исключения. Greedy отличается тем, что детерминированно выбирает argmax на каждом шаге.\n\n**Практическая оценка.** При teacher forcing сравните целевые токены со сдвинутым входом, проверьте маску PAD и каузальность. При генерации храните конфигурацию температуры, стратегию выбора, максимальную длину и обработку EOS. Отдельно измерьте NLL на независимых последовательностях и свойства полученных выборок: например, соответствие требуемой структуре, длину, долю завершений и разнообразие. Низкая перплексия не гарантирует, что выбранная стратегия генерации выдаёт полезные результаты. Изменяя стратегию семплирования, фиксируйте одну и ту же версию модели, а изменяя модель — одну и ту же стратегию. При повторных случайных выборках записывайте seed и размер набора для воспроизводимости наблюдений.\n\nЕщё один диагностический случай — повторяющийся фрагмент вывода. Он может происходить из распределения модели или из выбранного способа декодирования. Сначала сравните прогнозные вероятности при одном и том же префиксе, затем измените только стратегию выбора токена. Это помогает отделить эффект sampler от обученной модели.",
+            "en": "**Factorization.** For tokens (x₁,…,x_T), the chain rule gives P(x)=Π P(x_t|x_<t). The first factor depends on the chosen initial context, such as BOS or an external condition. EOS represents sequence termination and is also a predicted event when included in the model. During training the known target sequence makes it possible to prepare inputs for every position in advance. A causal Transformer can evaluate them in parallel while each attention row excludes future positions. During generation the next token remains unknown, so sequential decision count depends on actual output length and stopping strategy.\n\n**Worked example.** BOS predicts A and B with probabilities 0.5 each. After A, next-token probabilities are C=0.8, EOS=0.2. After B, C=0.3, EOS=0.7. After A,C the EOS probability is 0.9; after B,C it is 0.4. Full sequence A,C,EOS has probability 0.5·0.8·0.9=0.36, while B,C,EOS has 0.5·0.3·0.4=0.06. B,EOS has probability 0.35. Total probability across completed sequences must account for the entire tree, including unlisted longer branches. Comparing only final EOS probabilities is incorrect: they are conditional and ignore probability of reaching their prefix.\n\n**Log-space and length.** Log P(A,C,EOS)=ln0.36≈−1.02165. NLL per three target tokens is −ln0.36/3≈0.34055. For B,EOS negative log likelihood is about 1.0498 and per-token mean about 0.5249. Summed log probabilities describe whole sequence probability; per-token mean describes average surprise. Perplexity exp(NLL_mean) at 0.34055 is approximately 1.406. Perplexity comparisons require equivalent vocabulary, token inclusion and data. If tokenization changes token count for the same text, per-token perplexity changes interpretation. For continuous generation use corresponding density evaluation units instead of mechanically transferring token metrics.\n\n**Sampling.** Softmax converts logits into a distribution. Positive temperature T controls concentration: lower temperature increases relative influence of larger logits; higher temperatures approach uniformity for finite logits. At T=1 the original distribution is used. Top-k retains the k highest-scoring candidates and renormalizes them. Given probabilities (0.5,0.3,0.2), top-k=2 produces (0.625,0.375,0). This is a different generation distribution from the one used to calculate original log likelihood. Top-p typically retains a minimal set with cumulative mass at least p, under that convention. Verify threshold rule and renormalization after exclusion. Greedy instead deterministically chooses argmax every step.\n\n**Practical evaluation.** During teacher forcing compare shifted input and target tokens, verify padding exclusion and causality. When generating record temperature, selection strategy, maximum length and EOS handling. Independently measure held-out NLL and generated sample properties such as structural validity, length, termination fraction and diversity. Low perplexity does not guarantee usefulness of a chosen sampling strategy. When changing sampling hold model version fixed; when changing model keep sampling settings fixed. For repeated random draws record seeds and sample size for reproducibility. Interpret model likelihood separately from probability assigned by the modified sampling procedure.\n\nRepeated output patterns can originate in model distributions or decoding choices. Inspect next-token probabilities at a fixed prefix, then change only the selection procedure to separate these effects."
           }
         },
         {
@@ -1002,7 +1060,7 @@
     },
     {
       "id": "generative-models-diffusion",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Diffusion models",
         "ru": "Диффузионные модели"
@@ -1082,6 +1140,18 @@
           "text": {
             "en": "alpha-bar must lie in [0,1]; distinguish noise sample from noise variance. Inspect signal-to-noise ratio at several timesteps and never evaluate trained denoising only on training examples.",
             "ru": "Alpha-bar от 0 до 1; отличайте выборку шума от дисперсии. Проверьте signal-to-noise на разных timestep и не оценивайте denoising только на train."
+          }
+        },
+        {
+          "id": "generative-models-diffusion-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Коэффициенты шума, цели обучения и обратная цепочка",
+            "en": "Noise coefficients, training targets, and the reverse chain"
+          },
+          "text": {
+            "ru": "**Прямой процесс.** В дискретной диффузионной модели определяется последовательность β_t, задающая дисперсию добавляемого шума на каждом шаге. Обычно α_t=1−β_t, ᾱ_t=Π_{s≤t}α_s. При независимом Gaussian шуме прямой переход имеет среднее √α_t x_{t−1} и шум √β_t ε_t. Поскольку сумма независимых гауссовых величин снова гауссова, распределение x_t при известном x₀ можно записать сразу как √ᾱ_t x₀+√(1−ᾱ_t) ε, где ε стандартный Gaussian. Это позволяет обучать модель, не симулируя все предыдущие шаги для каждого примера. Важно не смешивать коэффициент дисперсии ᾱ и коэффициент амплитуды √ᾱ.\n\n**Разобранное зашумление.** Возьмём три шага β=(0,1;0,2;0,5), следовательно α=(0,9;0,8;0,5). После второго шага ᾱ=0,72, после третьего 0,36. Если x₀=5 и используем конкретный шум ε=1, то на третьем шаге x_t=√0,36·5+√0,64·1=3+0,8=3,8. Отношение коэффициентов дисперсий сигнала и шума при единичной масштабной дисперсии данных равно ᾱ/(1−ᾱ)=0,36/0,64=0,5625. Для исходного x₀ другой дисперсии фактическое отношение зависит также от масштаба входных данных, поэтому нормализация имеет смысл. Обратная формула при известном шуме даёт x₀≈(x_t−√(1−ᾱ)·ε)/√ᾱ, если ᾱ>0. Подставляем (3,8−0,8)/0,6=5. При ошибке предсказанного ε эта реконструкция тоже ошибётся, особенно при малом ᾱ.\n\n**Обучающая цель.** Для noise prediction выбирают x₀ из train, timestep t и случайный ε, формируют x_t и передают сети (x_t,t). Цель — предсказать тот же ε. Для изображений форма предсказанного шума совпадает с формой x_t, например (B,C,H,W). Значение t кодирует уровень зашумления; без него модель может не отличать простые и сильные искажения. Если на двух позициях целевой шум [1,−1], а прогноз [0,5;−2], MSE=(0,25+1)/2=0,625. В другой параметризации сеть может предсказывать x₀ или связанную с шумом величину v; формулы реконки и sampler должны соответствовать этому контракту. Сравнение loss между разными параметризациями без пересчёта смысла некорректно.\n\n**Обратная цепочка.** Во время генерации x₀ заранее не дан. Инициализируют x_T из заданного шума, а затем применяют последовательность обратных переходов, используя оценку сети на текущем x_t. Некоторые схемы включают дополнительную случайность на шагах, другие используют более детерминированную траекторию; формулы зависят от scheduler и цели обучения. Нельзя заменить всю цепочку одной формулой реконструкции с истинным ε, которого при генерации нет. Число шагов влияет на вычислительное время и качество; меньше шагов обычно дешевле, но может потребовать другой стратегии. Сравнивайте один и тот же набор исходных шумов и условия генерации, чтобы изменения можно было связать с sampler или моделью.\n\n**Контроль.** Проверьте, что ᾱ лежит в [0,1] и согласована с расписанием. Рассчитайте зашумление для фиксированных x₀ и ε вручную. Затем проверьте формы цели, t и предсказания. При оценке измеряйте denoising error в нескольких диапазонах t, не сводя всё к одному среднему; сильный шум и слабый шум имеют разные требования. Для генерации дополнительно исследуйте качество и разнообразие выборок на независимом наборе.\n\nПри выборке timestep с неравномерным распределением одни уровни шума чаще участвуют в функции потерь, чем другие. Записывайте закон выборки времени при сравнении разных тренировочных рецептов.",
+            "en": "**Forward process.** A discrete diffusion model defines β_t values controlling variance of noise added at each step. Usually α_t=1−β_t and ᾱ_t=Π_{s≤t}α_s. With independent Gaussian noise, a forward transition has mean √α_t x_{t−1} and noise √β_t ε_t. Sums of independent Gaussians are Gaussian, so distribution of x_t conditional on x₀ is obtained directly as √ᾱ_t x₀+√(1−ᾱ_t) ε for standard Gaussian ε. This permits training without simulating every preceding step for each object. Distinguish variance coefficient ᾱ from amplitude coefficient √ᾱ.\n\n**Worked corruption.** Take three steps β=(0.1,0.2,0.5), hence α=(0.9,0.8,0.5). After two steps ᾱ=0.72, after three 0.36. For x₀=5 and a particular ε=1, x_t=√0.36·5+√0.64·1=3+0.8=3.8 at step three. The ratio of signal to noise variance coefficients for unit-variance data is ᾱ/(1−ᾱ)=0.36/0.64=0.5625. For data with another variance the actual ratio also depends on data scale, motivating normalization. If true noise is known, reconstruction x₀≈(x_t−√(1−ᾱ)·ε)/√ᾱ for ᾱ>0 gives (3.8−0.8)/0.6=5. Prediction error in ε affects reconstruction, especially when ᾱ is small.\n\n**Training target.** For noise prediction select training x₀, timestep t and random ε, form x_t and provide (x_t,t) to the network. Its target is the very same ε. For images predicted noise shape matches x_t, such as (B,C,H,W). Timestep t identifies corruption level; otherwise the model may not distinguish weak from strong noise. With target noise [1,−1] and prediction [0.5,−2], MSE=(0.25+1)/2=0.625. Alternative parameterizations predict x₀ or a related v; reconstruction formulas and sampler must match that contract. Comparing losses across parameterizations without considering their meaning is improper.\n\n**Reverse chain.** At generation time x₀ is not provided. Initialize x_T from a chosen noise distribution and apply a sequence of reverse transitions using model estimates at current x_t. Some schemes include randomness per step, others use more deterministic trajectories; formulas depend on scheduler and training target. The chain cannot be replaced by one reconstruction formula using true ε, which is unknown at generation. Step count affects computation time and quality; fewer steps are generally cheaper but may require a different method. Compare under the same initial noise samples and conditions to attribute changes to sampler or model.\n\n**Checks.** Verify ᾱ values in [0,1] and consistency with the schedule. Calculate corruption for fixed x₀ and ε by hand, then verify target, timestep and prediction shapes. During evaluation measure denoising error across timestep ranges instead of collapsing everything into one mean; stronger and weaker noise regimes differ. For generation also evaluate sample quality and diversity against independent data. Report whether a score measures known-input denoising or newly generated samples: each answers a different question.\n\nWith nonuniform timestep sampling, some corruption levels contribute to training more often than others. Record the time-sampling distribution when comparing objectives."
           }
         },
         {
@@ -1220,7 +1290,7 @@
     },
     {
       "id": "generative-models-flow",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Flow matching",
         "ru": "Flow matching"
@@ -1315,6 +1385,18 @@
           "text": {
             "en": "The conditional analytic velocity is not the known marginal field for arbitrary data; a network learns it through regression. Large step sizes may introduce discretization error separate from model error.",
             "ru": "Условная аналитическая скорость не означает известное маргинальное поле произвольных данных; сеть учит его регрессией. Большой шаг даёт ошибку дискретизации отдельно от модельной."
+          }
+        },
+        {
+          "id": "generative-models-flow-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Условный путь, маргинальное поле и численное решение",
+            "en": "Conditional path, marginal field, and numerical integration"
+          },
+          "text": {
+            "ru": "**Движение распределения.** Flow matching рассматривает промежуточные распределения p_t, связывающие простой источник p_0 с целевым p_1. Векторное поле v(x,t) описывает локальную скорость движения частиц. Если решать ODE dx/dt=v(x,t) от начальной выборки x(0)~p_0, итоговая выборка при подходящем поле должна иметь распределение p_1. Это описание не требует, чтобы частица с номером один соответствовала строго конкретному объекту датасета. Обучение на условных путях задаёт удобный способ получить целевые скорости для пары a из источника и b из данных. Выбор соответствия между a и b, называемый coupling, влияет на траектории и трудность обучения.\n\n**Линейная интерполяция.** Возьмём a=(1,−2), b=(5,4). Скорость условного прямого пути b−a=(4,6) постоянна. При t=0,25 x=(1−0,25)a+0,25b=(2;−0,5); при t=0,75 x=(4;2,5). Разница между этими точками (2,3) за 0,5 единицы времени согласуется со скоростью (4,6). В обучающей записи сеть получает промежуточную точку и время, а целью служит вектор скорости. Значения x и скорости имеют одинаковую геометрическую форму, например форму изображения; t обычно вводится через отдельное временное представление. Для фиксированной условной траектории легко получить скорость, но в сети нет необходимости передавать ей конечный b, поскольку при генерации конечный объект ещё неизвестен.\n\n**Почему целевая скорость неоднозначна без условия.** Две условные траектории могут проходить через одну и ту же точку в один момент. Например, на одномерной оси путь a=0,b=4 имеет x=2 при t=0,5 и скорость +4. Путь a=4,b=0 в тот же момент имеет x=2 и скорость −4. Сеть v(x,t), которая получает только точку и время, не может одновременно выдать обе скорости как одно число. При MSE оптимальный прогноз для одинакового входа с равновероятными целями +4 и −4 равен их среднему нулю, а минимальная средняя ошибка всё ещё 16. Идеализированное маргинальное поле связано с условным средним целевых скоростей при фиксированном x,t, а не с произвольным выбором одной условной пары. Поэтому loss не обязан быть нулевым даже при полезной модели. Геометрия выбранного coupling может уменьшить трудность задачи.\n\n**Численное интегрирование.** Для метода Euler перейдём от x_k к x_{k+1}=x_k+Δt·v(x_k,t_k). Если поле постоянно равно 3 на всей оси и x₀=1, четыре шага Δt=0,25 дают 1+4·0,75=4. При переменном поле результат зависит от дискретизации. Для учебного v(x)=x, x₀=1 на интервале [0,1] точное решение x(1)=exp(1)≈2,718. Один шаг Euler размера один даёт 2, два шага по 0,5 дают 2,25, четыре по 0,25 дают 1,25⁴≈2,4414. Меньшие шаги приближают решение этой гладкой задачи, но требуют больше вызовов сети. Более точные методы используют дополнительные оценки поля; стоимость измеряйте в том числе числом его вычислений.\n\n**Практическая проверка.** Отдельно проверьте интерполяцию условных пар, форму target velocity и выполнение направления времени от prior к data. Для обученного поля сравните несколько solver step sizes на одинаковых исходных выборках и измерьте изменение качества и времени. Не интерпретируйте ошибку численного решения как исключительно ошибку модели, и наоборот. При условном flow дополнительно зафиксируйте смысл conditioning, например класс. Сравнение качества с другими генеративными моделями должно использовать одинаковую оценочную выборку, формат и правила отбора. Для диагностического эксперимента используйте известное точное поле, чтобы проверить solver независимо от обученной сети.\n\nПри интегрировании в высокоразмерном пространстве одна координата может изменяться гораздо быстрее других. Оценивать ошибку только по среднему значению всего вектора недостаточно: противоположные отклонения способны компенсироваться. Для контрольного поля с известным решением вычислите ошибку в каждой координате или норму разности при нескольких размерах шага. Так можно увидеть направление численного расхождения.",
+            "en": "**Moving distributions.** Flow matching considers intermediate distributions p_t linking simple source p_0 with target p_1. A vector field v(x,t) describes local particle velocity. Solving ODE dx/dt=v(x,t) from initial x(0)~p_0 should produce distribution p_1 under a suitable field. This does not require particle number one to correspond to a particular dataset object. Conditional paths provide a convenient training target for a pair a from source and b from data. The coupling between a and b affects path geometry and learning difficulty.\n\n**Linear interpolation.** Take a=(1,−2), b=(5,4). Conditional straight-path velocity b−a=(4,6) is constant. At t=0.25, x=(1−0.25)a+0.25b=(2,−0.5); at t=0.75 x=(4,2.5). The difference (2,3) across duration 0.5 agrees with velocity (4,6). A training record provides the intermediate point and time to the network, with velocity as target. Point and velocity share geometric shape, such as an image; time generally has a separate representation. Conditional velocity is easy to get for fixed endpoints, but the network need not receive endpoint b since it is unknown during generation.\n\n**Why velocity is ambiguous without conditioning.** Two conditional paths may cross at the same point and time. On a one-dimensional axis, a=0,b=4 passes through x=2 at t=0.5 with velocity +4. For a=4,b=0 the same point and time have velocity −4. A model v(x,t) receiving only point and time cannot produce both scalar velocities simultaneously. Under MSE the optimal prediction for equal-probability targets +4 and −4 is their mean zero, with irreducible mean error sixteen. The idealized marginal field relates to conditional mean of target velocities at fixed x,t, rather than arbitrary selection of a single pair. A useful model need not have zero loss. Coupling geometry can change task difficulty.\n\n**Numerical integration.** Euler advances x_k to x_{k+1}=x_k+Δt·v(x_k,t_k). For constant field three and initial x₀=1, four steps Δt=0.25 yield 1+4·0.75=4. Variable fields depend on discretization. For educational v(x)=x, x₀=1 on [0,1], exact solution x(1)=exp(1)≈2.718. One Euler step of size one gives two, two steps of 0.5 give 2.25, four steps of 0.25 give 1.25⁴≈2.4414. Smaller steps approach the solution in this smooth example but require additional network calls. More accurate methods use extra field evaluations; measure computation partly by their count.\n\n**Practical verification.** Check interpolation of conditional pairs, target velocity shape, and time direction from prior to data independently. With learned fields compare solver step sizes using the same initial samples and measure quality and runtime. Do not attribute integration error exclusively to the model or model error exclusively to discretization. For conditional flow also document conditioning meaning, such as class. Comparisons with other generators should use equivalent evaluation samples, format, and selection rules. Use a known exact field to verify the solver independently of learned models. Track both evaluation count and wall time when comparing solvers with multiple stages per step.\n\nIn high-dimensional integration some coordinates can evolve faster than others. Mean signed error may hide cancellation. For a known exact field compare coordinate errors or the norm of the difference at several step sizes rather than only reporting mean state values."
           }
         },
         {
@@ -1438,7 +1520,7 @@
     },
     {
       "id": "generative-models-evaluation",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Evaluation and reproducibility",
         "ru": "Оценка и воспроизводимость"
@@ -1518,6 +1600,18 @@
           "text": {
             "en": "Never compare FID from different preprocessing or sample counts as if identical. Mode coverage does not measure correct mode proportions; additionally inspect counts and histogram.",
             "ru": "Не сравнивайте FID при разных preprocessing/числе примеров как равные условия. Coverage не меряет пропорции мод; дополнительно проверяйте количества и гистограмму."
+          }
+        },
+        {
+          "id": "generative-models-evaluation-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Оценка распределений, достоверность сравнения и отчёт",
+            "en": "Distribution evaluation, comparison validity, and reporting"
+          },
+          "text": {
+            "ru": "**Разные критерии качества.** В генеративных задачах обычно нет одной универсальной правильной выборки для заданного случайного входа. Оценка требует нескольких аспектов: правдоподобие каждого объекта, разнообразие, покрытие исходного распределения, соблюдение условий и прикладные свойства. Например, генератор категорий должен выдавать допустимые объекты каждого заявленного типа, а не только часто встречающиеся. Даже если человек признаёт все примеры визуально качественными, модель может воспроизводить ограниченный набор шаблонов. С другой стороны, большое разнообразие не гарантирует правдоподобие. Критерии указываются независимо, иначе улучшение одного показателя может скрывать ухудшение другого.\n\n**Рабочий пример покрытия и пропорций.** Пусть целевой синтетический закон имеет категории A,B,C с вероятностями (0,5;0,3;0,2). Генератор на ста выборках дал количества (80,10,10). Покрытие равно 3/3=1, но пропорции (0,8;0,1;0,1) заметно отличаются от целевых. Один показатель total variation distance определён как 0,5 Σ|p_i−q_i|. Здесь 0,5(0,3+0,2+0,1)=0,3. Другой генератор выдаёт (48,32,20), тогда расстояние 0,5(0,02+0,02+0)=0,02. При одинаковом размере выборки второй лучше по этому критерию, но метрика не описывает форму объектов внутри категории. Если категория редкая, её отсутствие на малой выборке может быть следствием случайности: вероятность не встретить категорию с вероятностью 0,01 за сто независимых выборок равна 0,99¹⁰⁰≈0,366. Отсутствие не доказывает абсолютный ноль вероятности. Объём выборки и интервалы неопределённости важны.\n\n**Статистики признаков.** Для изображений FID сравнивает средние и ковариации признаков извлечённых одинаковой сетью. Пусть в одномерном иллюстративном случае статистики распределений имеют μ₁,μ₂ и дисперсии σ₁²,σ₂². Формула упрощается до (μ₁−μ₂)²+(σ₁−σ₂)². При μ₁=0,μ₂=1, σ₁=2,σ₂=3 получаем 1+1=2. В многомерном случае используется ковариационная матрица и соответствующий матричный корень, что учитывает взаимосвязи признаков. Одномерная формула является только учебной аналогией, не полноценным способом вычислить FID изображения. Даже совпадение средних и дисперсий не означает полного равенства распределений: распределения могут различаться формой, модами и хвостами. Выбор extractor определяет, какие визуальные особенности учитываются.\n\n**Повторяемость условий.** Запишите версию модели, веса, source noise, sampler, число его шагов, параметры условия и размер выходов. При сравнении с реальным набором зафиксируйте preprocessing, extractor и количество выборок. Для случайного генератора оцените несколько наборов seed, чтобы учесть разброс. Если оценка выполняется на отфильтрованных примерах, фиксируйте правило фильтра, а не только итоговый результат: исключение невалидных изображений может искусственно улучшать видимый показатель. Для paired comparison можно использовать одинаковые источники шума, но проверяйте новый шум, чтобы не оптимизировать только одну контрольную подборку.\n\n**Вывод без ложной уверенности.** Метрика помогает ответить на сформулированный вопрос, а не установить абсолютное качество модели. Если новая версия имеет меньшую ошибку распределения и меньшую разницу по категориям, но заметно ухудшает соблюдение условий, выбор зависит от приоритетов задачи. В отчёте выделите конкретные показатели, условия измерения, ограничения и случаи, требующие дополнительной проверки. Визуальные примеры выбирайте по заранее определённой процедуре без подмены неудачных результатов. В практических заданиях рассчитывайте простые показатели по синтетическим данным, затем объясняйте, какую отдельную часть качества каждый из них способен измерить. Не смешивайте процент покрытия категорий с качеством каждого объекта и не сравнивайте метрики из несовпадающих тестовых протоколов.\n\nЕсли несколько моделей сравниваются по человеческой оценке, задайте одинаковые инструкции оценивающим и скрывайте принадлежность объектов конкретной модели, если это возможно. Предъявляйте выборки в случайном или сбалансированном порядке. Предварительное знакомство с названием метода способно изменить ожидания участника. Отмечайте число оценивающих, число просмотренных объектов и критерии шкалы, например соответствие заданному условию или наличие визуального дефекта. Такой протокол не превращает субъективную оценку в абсолютную истину, но делает сравнение прозрачнее.",
+            "en": "**Distinct quality criteria.** Generative tasks usually lack one universally correct sample for a random input. Evaluation needs several aspects: individual object fidelity, diversity, target-distribution coverage, condition adherence and application properties. A category generator must produce valid objects of each intended type, not merely common types. Even when every sample looks plausible, outputs may repeat a limited set of patterns. Conversely, high diversity does not guarantee fidelity. Record criteria separately so improvement of one cannot silently conceal degradation of another.\n\n**Worked coverage and proportions.** Suppose a synthetic target law has categories A,B,C with probabilities (0.5,0.3,0.2). One generator produces counts (80,10,10) over one hundred samples. Coverage is 3/3=1, but proportions (0.8,0.1,0.1) differ from target. Total variation distance is defined as 0.5 Σ|p_i−q_i|. Here it is 0.5(0.3+0.2+0.1)=0.3. Another generator produces (48,32,20); distance becomes 0.5(0.02+0.02+0)=0.02. At equal sample size the second fares better on this measure, but it does not characterize object quality within categories. A rare category may be missing by chance in a small sample: probability of not observing a category with probability 0.01 in a hundred independent draws is 0.99¹⁰⁰≈0.366. Absence does not establish absolute zero probability. Sample size and uncertainty matter.\n\n**Feature statistics.** For images, FID compares means and covariances of features extracted using the same network. In a one-dimensional illustration distributions have μ₁,μ₂ and variances σ₁²,σ₂². The formula reduces to (μ₁−μ₂)²+(σ₁−σ₂)². With μ₁=0,μ₂=1, σ₁=2,σ₂=3 it gives 1+1=2. In multiple dimensions the covariance matrix and appropriate matrix square root account for feature relationships. The one-dimensional formula is an educational analogy, not a complete procedure for image FID. Matching means and variances does not imply full distribution equality: distributions may differ in shape, modes, and tails. The feature extractor determines which visual properties enter this measure.\n\n**Reproducible conditions.** Record model version, weights, source noise, sampler, step count, conditioning parameters and output dimensions. Comparing to real datasets requires fixed preprocessing, feature extractor and sample count. For randomized generators, evaluate several seed groups to estimate variation. When filtering outputs, record the selection procedure rather than only results: removing invalid images can artificially improve reported quality. Paired comparisons may use identical initial noise, but also check new noise to avoid optimizing one probe collection.\n\n**Avoiding false confidence.** A metric answers a defined question rather than establishing absolute model quality. If a new version improves distribution distance but harms condition adherence, the choice depends on task priorities. Report specific measures, evaluation conditions, limits and cases requiring follow-up. Select visual examples according to a predefined procedure without replacing poor outcomes. In practical tasks compute simple quantities from synthetic data and explain which separate aspect of quality they measure. Do not conflate mode coverage with individual object fidelity or compare metrics from mismatched evaluation protocols. Aggregate results only after verifying that samples and reference data are defined consistently.\n\nFor human evaluation, provide identical instructions and conceal source model identity where feasible. Use randomized or balanced presentation order. Report participant count, evaluated samples and rating criteria. This improves comparison transparency without making subjective judgments absolute truth."
           }
         },
         {
@@ -1638,6 +1732,170 @@
           }
         ]
       }
+    },
+    {
+      "id": "generative-models-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: оцените распределение и интегрируйте поле",
+        "en": "Practicum: evaluate a distribution and integrate a field"
+      },
+      "summary": {
+        "ru": "Рассчитайте правдоподобие дискретных данных и проверьте solver на известной скорости.",
+        "en": "Calculate discrete-data likelihood and check a solver with known velocity."
+      },
+      "prerequisites": [
+        "generative-models-evaluation"
+      ],
+      "blocks": [
+        {
+          "id": "generative-models-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий порядок и проверка",
+            "en": "Workflow and verification"
+          },
+          "text": {
+            "ru": "Начните с того, что цель генеративной модели отличается от классификации. Она должна описывать закон наблюдаемых объектов или давать способ получать из него выборки. В первом браузерном задании работаем с дискретным законом: каждой категории соответствует положительная вероятность. Для набора наблюдений рассчитайте среднюю отрицательную логарифмическую вероятность. Используйте натуральный логарифм и не заменяйте сумму логарифмов произведением малых чисел, которое может численно исчезнуть. Сравните одинаковые данные с двумя распределениями. Убедитесь, что перестановка наблюдений не меняет результат для независимых объектов. Проверьте единичную вероятность и сильно неравномерный закон.\n\nВо втором задании перейдите к генерации посредством потока. Вам задано простое векторное поле в одномерном пространстве, начальная точка и равномерная сетка времени от нуля до единицы. Интегрируйте по явному методу Эйлера, используя новое положение и текущий момент времени при каждом вызове функции скорости. Начальная точка не должна сразу заменяться конечным значением поля: поле задаёт производную, а не готовую выборку. Сравните постоянную скорость с аналитическим решением и рассмотрите переменное поле, чтобы понять ошибку дискретизации.\n\nЗатем выполните локальный пример flow matching на смеси двух нормальных распределений. Рассмотрите вход сети из текущего положения и времени. Код создаёт маленькую нейросеть и демонстрирует обучение на независимых парах конечных точек. Попробуйте увеличить число шагов solver с двадцати до восьмидесяти при фиксированном начальном шуме. Сравните гистограммы, долю отрицательных и положительных объектов и среднее.\n\nТри самостоятельные задачи проверяют правдоподобие, геометрическую скорость и покрытие мод. Представьте результаты baseline до обучения и после, не исключайте неподходящие сэмплы. В полном проекте курса требуется более строгая раздельная оценка train, validation и test; этот практикум осваивает отдельные алгоритмические части.",
+            "en": "Begin by distinguishing generative modeling from classification. It should describe an observation distribution or provide a way to sample it. The first browser exercise uses a discrete law with positive probability for each category. Compute mean negative log probability for observations. Use natural logarithms and avoid multiplying tiny numbers that may numerically underflow. Compare identical observations under two distributions. Confirm that rearranging observations does not change the result for independent objects. Test unit probability and an uneven distribution.\n\nThe second exercise concerns flow-based generation. You receive a simple one-dimensional vector field, initial point and uniform grid from time zero to one. Integrate using explicit Euler, evaluating velocity at the updated position and current time for every step. Do not replace an initial point with the final field value: the field represents a derivative rather than an already generated point. Compare constant velocity with its analytic solution and examine a variable field to understand discretization error.\n\nThen run the local flow-matching example on a mixture of two Gaussian distributions. Inspect network inputs consisting of current position and time. The code creates a small network and demonstrates training on independent endpoint pairs. Increase solver steps from twenty to eighty while keeping initial noise fixed. Compare histograms, negative and positive fractions and mean.\n\nThree independent tasks check likelihood, geometric velocity and mode coverage. Include baseline and trained outcomes and retain unsuccessful samples. The complete course project requires stricter separate train, validation and test evaluation; this practicum develops component algorithms. Describe which outcomes depend on the learned field and which depend on the integrator."
+          }
+        },
+        {
+          "id": "generative-models-practicum-local-example",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "# LOCAL: CPU PyTorch\nimport torch\nfrom torch import nn\ntorch.manual_seed(22)\nnet=nn.Sequential(nn.Linear(2,32),nn.Tanh(),nn.Linear(32,1))\nopt=torch.optim.Adam(net.parameters(),lr=.004)\nfor step in range(800):\n    a=torch.randn(64,1)\n    b=(2*torch.randint(0,2,(64,1))-1)*2+.4*torch.randn(64,1)\n    t=torch.rand(64,1);x=(1-t)*a+t*b\n    loss=nn.functional.mse_loss(net(torch.cat((x,t),1)),b-a)\n    opt.zero_grad();loss.backward();opt.step()\ntorch.manual_seed(23)\nz=torch.randn(500,1)\nnet.eval()\nwith torch.no_grad():\n    for n in (20,80):\n        x=z.clone()\n        for k in range(n):\n            t=torch.full_like(x,k/n)\n            x=x+net(torch.cat((x,t),1))/n\n        print(n,'mean',float(x.mean()),'left fraction',float((x<0).float().mean()))\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Средний NLL",
+          "en": "Mean NLL"
+        },
+        "description": {
+          "ru": "nll(obs,probs) для непустой последовательности категорий, probs — список положительных вероятностей; верните средний −ln.",
+          "en": "nll(obs,probs) for nonempty category sequence, probs list of positive probabilities; return mean negative log."
+        },
+        "starter": "def nll(obs,probs):\n    raise NotImplementedError",
+        "solution": "import math\ndef nll(obs,probs):\n    return -sum(math.log(probs[i]) for i in obs)/len(obs)",
+        "hint": {
+          "ru": "Возьмите log каждого выбранного элемента.",
+          "en": "Take log of each chosen entry."
+        },
+        "explanation": {
+          "ru": "Логарифмы складываются.",
+          "en": "Log probabilities add."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Равновероятные",
+              "en": "Uniform"
+            },
+            "expression": "abs(nll([0,1],[.5,.5])-math.log(2))<1e-9"
+          },
+          {
+            "label": {
+              "ru": "Единичная",
+              "en": "Unit"
+            },
+            "expression": "nll([0,0],[1.0])==0"
+          },
+          {
+            "label": {
+              "ru": "Неравномерные",
+              "en": "Unequal"
+            },
+            "expression": "abs(nll([1,1],[.25,.75])+math.log(.75))<1e-9"
+          },
+          {
+            "label": {
+              "ru": "Порядок",
+              "en": "Order"
+            },
+            "expression": "abs(nll([1,0],[.25,.75])-nll([0,1],[.25,.75]))<1e-9"
+          }
+        ],
+        "id": "generative-models-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Траектория Эйлера",
+          "en": "Euler trajectory"
+        },
+        "description": {
+          "ru": "euler_trace(x0,velocity,n) возвращает n+1 чисел включая начальное положение при t=0, n>0.",
+          "en": "euler_trace(x0,velocity,n) returns n+1 values including initial position at t=0,n>0."
+        },
+        "starter": "def euler_trace(x0,velocity,n):\n    raise NotImplementedError",
+        "solution": "def euler_trace(x0,velocity,n):\n    out=[x0];x=x0;dt=1/n\n    for k in range(n):\n        x=x+dt*velocity(x,k*dt);out.append(x)\n    return out",
+        "hint": {
+          "ru": "Используйте текущий x и k*dt.",
+          "en": "Use current x and k*dt."
+        },
+        "explanation": {
+          "ru": "В траектории сохраняются все шаги.",
+          "en": "All trajectory steps are retained."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Постоянное поле",
+              "en": "Constant"
+            },
+            "expression": "euler_trace(1,lambda x,t:2,2)==[1,2.0,3.0]"
+          },
+          {
+            "label": {
+              "ru": "Нулевое поле",
+              "en": "Zero"
+            },
+            "expression": "euler_trace(4,lambda x,t:0,2)==[4,4.0,4.0]"
+          },
+          {
+            "label": {
+              "ru": "Зависимость от x",
+              "en": "State dependent"
+            },
+            "expression": "euler_trace(1,lambda x,t:x,2)==[1,1.5,2.25]"
+          },
+          {
+            "label": {
+              "ru": "Зависимость от t",
+              "en": "Time dependent"
+            },
+            "expression": "euler_trace(0,lambda x,t:t,2)==[0,0.0,.25]"
+          }
+        ],
+        "id": "generative-models-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Чем является поле v(x,t)?",
+          "en": "What is v(x,t)?"
+        },
+        "choices": [
+          {
+            "ru": "Скоростью изменения x",
+            "en": "Rate of change of x"
+          },
+          {
+            "ru": "Уже конечной выборкой",
+            "en": "Already final sample"
+          },
+          {
+            "ru": "Номером класса",
+            "en": "Class ID"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Интегрирование строит траекторию по скоростям.",
+          "en": "Integration builds trajectories from velocities."
+        }
+      }
     }
   ],
   "project": {
@@ -1652,24 +1910,36 @@
     },
     "steps": [
       {
-        "en": "Create target samples from two Gaussians centered at -2 and 2; draw prior from standard normal.",
-        "ru": "Создайте целевые выборки из двух гауссиан с центрами -2 и 2; prior — стандартное нормальное распределение."
+        "ru": "Проверьте checkpoint Euler на постоянной скорости и на v(x)=x, запишите точное решение и ошибку дискретизации; это тест решателя, не модели.",
+        "en": "Run Euler checkpoint on constant velocity and v(x)=x; record exact solution and discretization error. This tests solver, not model."
       },
       {
-        "en": "Draw independent endpoint pairs and t, regress endpoint difference from interpolated position and t.",
-        "ru": "Выбирайте независимые пары концов и t, регрессируйте разность концов по интерполированной позиции и t."
+        "ru": "Сгенерируйте раздельные 1000/300/300 целевых точек с сохранёнными ID и метками режима. Для train на каждом шаге независимо выбирайте точки b и prior a; выберите отдельный RNG для t~Uniform[0,1].",
+        "en": "Generate distinct 1000/300/300 endpoint sets with IDs and mode labels. Each train step draws train b, prior a, and t~Uniform[0,1] using separate RNG."
       },
       {
-        "en": "Integrate the learned field by Euler steps from a new prior sample; compare mean, variance, histogram, coverage and sensitivity to step count.",
-        "ru": "Интегрируйте выученное поле шагами Эйлера от новой выборки prior; сравните среднее, дисперсию, гистограмму, покрытие и чувствительность к числу шагов."
+        "ru": "Сделайте baseline: prior N(0,1) без обучения. Фиксируйте 1000 prior draws для всех сравнений, интервалы histogram: (-∞,−4), равные 0,5 от −4 до 4, [4,+∞).",
+        "en": "Use N(0,1) prior without training as baseline. Fix 1000 prior draws for comparisons and histogram bins: (-∞,−4), width 0.5 from −4 to 4, [4,+∞)."
       },
       {
-        "en": "Run the given flow matching laboratory locally and record exact prior/target distributions, model width, time steps and random seeds. Hold out independent target draws for comparison rather than measuring only trained endpoints.",
-        "ru": "Запустите лабораторную flow matching локально; запишите точные prior/target, ширину модели, число шагов и seed. Отложите независимые целевые выборки для сравнения, а не только обучающие концовые точки."
+        "ru": "Сеть Linear(2,32)→Tanh→Linear(32,32)→Tanh→Linear(32,1), вход [x_t,t], x_t=(1−t)a+tb; target b−a. На одном известном a,b,t проверьте input и target.",
+        "en": "Network Linear(2,32)→Tanh→Linear(32,32)→Tanh→Linear(32,1), input [x_t,t], x_t=(1−t)a+tb; target b−a. Verify one known a,b,t by hand."
       },
       {
-        "en": "Compare generated and held-out target histograms, mean, std and fraction above zero; compare against untrained standard normal. Examine whether 20, 100 and 300 Euler steps change error. Report misfit even if the generated distribution appears plausible.",
-        "ru": "Сравните гистограммы генерации/отложенных целей, mean, std и долю значений выше нуля; сравните с необученным стандартным normal. Проверьте 20,100,300 шагов Эйлера. Честно сообщите недочёты даже при правдоподобном виде."
+        "ru": "Adam LR=0,003, batch 64, 2000 update; seed 1,2,3. Запишите MSE скорости и validation loss на независимом фиксированном наборе троек; при отсутствии снижения исправьте форму и порядок.",
+        "en": "Adam LR=0.003, batch 64, 2000 updates; seeds 1,2,3. Record velocity MSE and validation loss on independent fixed triples; diagnose shape or order if no improvement."
+      },
+      {
+        "ru": "Из того же prior сэмпла интегрируйте v методом Euler на 20,100,300 шагов. Сравните время, histogram TV, долю x<0 и x≥0, mean/std и попадание в области [−3,−1] и [1,3]. TV=0,5·sum(|real_frac−generated_frac|); нулевые bin допустимы.",
+        "en": "Integrate learned velocity from same prior draws with 20,100,300 Euler steps. Compare time, histogram TV, fractions x<0 and x≥0, mean/std, and membership in [−3,−1] and [1,3]. TV=0.5·sum(|real_frac−generated_frac|); empty bins allowed."
+      },
+      {
+        "ru": "Выберите checkpoint и число шагов по validation TV, затем оцените их и prior на test с неизменными bin. Отдельно посчитайте число значений вне обеих областей.",
+        "en": "Choose checkpoint and step count using validation TV, then assess selected sampler and prior against test using unchanged bins. Count samples outside both intervals separately."
+      },
+      {
+        "ru": "Приложите графики, все seed и код; разделите ошибку аппроксимации поля и интегратора, укажите ограничение одномерного опыта.",
+        "en": "Deliver plots, all seeds and source; distinguish learned-field approximation from integration error and state one-dimensional scope limits."
       }
     ],
     "exercise": {
@@ -1718,21 +1988,21 @@
     },
     "brief": {
       "data": {
-        "ru": "Сгенерируйте 1000 одномерных точек: смесь 50/50 нормальных распределений с центрами -2 и +2 и σ=0.4. Используйте независимый seed для test.",
-        "en": "Generate 1000 1D points from a 50/50 Gaussian mixture centered at -2,+2 with σ=0.4. Use an independent test seed."
+        "ru": "Смесь N(−2,0,4²) и N(+2,0,4²) с равными вероятностями. 1000 train/300 validation/300 test с RNG seed 42/43/44, prior N(0,1), отдельные seed для пар и генерации. Локальный Python, NumPy, matplotlib и PyTorch; готовое внешнее изображение не требуется.",
+        "en": "Equal mixture N(−2,0.4²), N(+2,0.4²). 1000 train/300 validation/300 test with RNG seeds 42/43/44; prior N(0,1); separate pairing and sampling seeds. Local Python, NumPy, matplotlib and PyTorch; no external images."
       },
       "deliverables": {
-        "ru": "Локальный код обучения маленького velocity-поля flow matching, Euler sampler, histogram real/generated, оценка доли сэмплов каждой моды и анализ шагов интегратора.",
-        "en": "Local flow-matching velocity training code, Euler sampler, real/generated histograms, mode coverage and integration-step analysis."
+        "ru": "flow.py, numerical Euler checkpoint, CSV loss и samples, контрольные гистограммы с общими bin, mean/std, массовые доли режимов, total variation по общим bin, сравнение числа шагов.",
+        "en": "flow.py, numerical Euler checkpoint, loss/sample CSV, shared-bin histograms, mean/std, mode fractions, total variation over common bins and step-count comparison."
       },
       "criteria": {
-        "ru": "Вычислительный sampler проходит автотест, обучение использует только train; сравните несколько чисел шагов и покажите пропущенные моды вместо выбора только красивого результата.",
-        "en": "Sampler passes tests, training uses train only; compare step counts and reveal missing modes rather than cherry-picking."
+        "ru": "Euler checkpoint проходит на известном поле. train не использует val/test цели. Оба режима присутствуют и histogram TV ниже prior для успешной модели; иначе отчёт отмечает failure. Минимум сравнение 20/100/300 шагов с одинаковыми prior sample и scheduler; validation выбирает конфигурацию, test только потом.",
+        "en": "Euler checkpoint passes on known field. Train excludes val/test endpoints. Both modes present and histogram TV below prior for a successful model; otherwise record failure. Compare 20/100/300 steps from identical prior samples; select via validation before test."
       },
       "lessons": [
+        "generative-models-likelihood",
         "generative-models-flow",
-        "generative-models-diffusion",
-        "generative-models-vae"
+        "generative-models-evaluation"
       ]
     }
   }

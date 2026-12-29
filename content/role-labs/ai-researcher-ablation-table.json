@@ -1,0 +1,307 @@
+{
+  "id": "ai-researcher-ablation-table",
+  "role": "ai-researcher",
+  "level": "intermediate",
+  "title": {
+    "ru": "Абляционный эксперимент",
+    "en": "Ablation experiment"
+  },
+  "brief": {
+    "ru": "Изучите вклад компонентов по заранее проведённым опытам с тем же датасетом. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Analyze component contribution from controlled runs on the same dataset. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Изучите вклад компонентов по заранее проведённым опытам с тем же датасетом.\nAnalyze component contribution from controlled runs on the same dataset.",
+      "localized": {
+        "ru": "Изучите вклад компонентов по заранее проведённым опытам с тем же датасетом. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Analyze component contribution from controlled runs on the same dataset. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: scores",
+        "en": "Input: scores"
+      },
+      "content": "scores = {'base': 0.72, 'X': 0.77, 'Y': 0.75, 'XY': 0.79}"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: cost_ms",
+        "en": "Input: cost_ms"
+      },
+      "content": "cost_ms = {'base': 10, 'X': 15, 'Y': 12, 'XY': 18}"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: max_ms",
+        "en": "Input: max_ms"
+      },
+      "content": "max_ms = 16"
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Один показатель качества, выше лучше; задержка ограничение, меньше или равно 16 мс.\nOne quality score, higher is better; max latency is inclusive.",
+      "localized": {
+        "ru": "Один показатель качества, выше лучше; задержка ограничение, меньше или равно 16 мс.",
+        "en": "One quality score, higher is better; max latency is inclusive."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nx_gain: X gain vs base?\ny_gain: Y gain?\nxy_gain: XY gain?\ninteraction: Actual XY gain minus sum of individual gains?\ncount_eligible: Latency-eligible variants?\nbest_id: Highest quality among eligible?\nbest_cost: Best elapsed ms?\nextra_cost: XY exceeds limit by ms?",
+      "localized": {
+        "ru": "Переменные результата:\nx_gain: Улучшение X относительно base?\ny_gain: Улучшение Y?\nxy_gain: Улучшение XY?\ninteraction: Фактический XY−base минус сумму отдельных улучшений?\ncount_eligible: Допущенных по задержке?\nbest_id: Лучшее качество с допустимой задержкой?\nbest_cost: Задержка лучшего, мс?\nextra_cost: На сколько XY выше лимита, мс?",
+        "en": "Result variables:\nx_gain: X gain vs base?\ny_gain: Y gain?\nxy_gain: XY gain?\ninteraction: Actual XY gain minus sum of individual gains?\ncount_eligible: Latency-eligible variants?\nbest_id: Highest quality among eligible?\nbest_cost: Best elapsed ms?\nextra_cost: XY exceeds limit by ms?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "x-gain",
+          "kind": "number",
+          "prompt": {
+            "ru": "Улучшение X относительно base?",
+            "en": "X gain vs base?"
+          },
+          "expected": "0.05",
+          "feedback": {
+            "ru": "Проверьте вычисление x_gain: round(scores[\"X\"]-scores[\"base\"],4). Для этих данных результат 0.05.",
+            "en": "Review x_gain: round(scores[\"X\"]-scores[\"base\"],4). On these data the result is 0.05."
+          }
+        },
+        {
+          "id": "y-gain",
+          "kind": "number",
+          "prompt": {
+            "ru": "Улучшение Y?",
+            "en": "Y gain?"
+          },
+          "expected": "0.03",
+          "feedback": {
+            "ru": "Проверьте вычисление y_gain: round(scores[\"Y\"]-scores[\"base\"],4). Для этих данных результат 0.03.",
+            "en": "Review y_gain: round(scores[\"Y\"]-scores[\"base\"],4). On these data the result is 0.03."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "xy-gain",
+          "kind": "number",
+          "prompt": {
+            "ru": "Улучшение XY?",
+            "en": "XY gain?"
+          },
+          "expected": "0.07",
+          "feedback": {
+            "ru": "Проверьте вычисление xy_gain: round(scores[\"XY\"]-scores[\"base\"],4). Для этих данных результат 0.07.",
+            "en": "Review xy_gain: round(scores[\"XY\"]-scores[\"base\"],4). On these data the result is 0.07."
+          }
+        },
+        {
+          "id": "interaction",
+          "kind": "number",
+          "prompt": {
+            "ru": "Фактический XY−base минус сумму отдельных улучшений?",
+            "en": "Actual XY gain minus sum of individual gains?"
+          },
+          "expected": "-0.01",
+          "feedback": {
+            "ru": "Проверьте вычисление interaction: round(xy_gain-x_gain-y_gain,4). Для этих данных результат -0.01.",
+            "en": "Review interaction: round(xy_gain-x_gain-y_gain,4). On these data the result is -0.01."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "count-eligible",
+          "kind": "number",
+          "prompt": {
+            "ru": "Допущенных по задержке?",
+            "en": "Latency-eligible variants?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление count_eligible: len(eligible). Для этих данных результат 3.",
+            "en": "Review count_eligible: len(eligible). On these data the result is 3."
+          }
+        },
+        {
+          "id": "best-id",
+          "kind": "text",
+          "prompt": {
+            "ru": "Лучшее качество с допустимой задержкой?",
+            "en": "Highest quality among eligible?"
+          },
+          "expected": "X",
+          "feedback": {
+            "ru": "Проверьте вычисление best_id: best. Для этих данных результат X.",
+            "en": "Review best_id: best. On these data the result is X."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "best-cost",
+          "kind": "number",
+          "prompt": {
+            "ru": "Задержка лучшего, мс?",
+            "en": "Best elapsed ms?"
+          },
+          "expected": "15",
+          "feedback": {
+            "ru": "Проверьте вычисление best_cost: cost_ms[best]. Для этих данных результат 15.",
+            "en": "Review best_cost: cost_ms[best]. On these data the result is 15."
+          }
+        },
+        {
+          "id": "extra-cost",
+          "kind": "number",
+          "prompt": {
+            "ru": "На сколько XY выше лимита, мс?",
+            "en": "XY exceeds limit by ms?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление extra_cost: cost_ms[\"XY\"]-max_ms. Для этих данных результат 2.",
+            "en": "Review extra_cost: cost_ms[\"XY\"]-max_ms. On these data the result is 2."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Постройте таблицу абляций, эффект взаимодействия и задержку. Обоснуйте допустимый вариант и определите следующий контролируемый эксперимент.",
+    "en": "Build ablation table, interaction effect and latency. Justify eligible choice and define next controlled experiment."
+  },
+  "exercise": {
+    "id": "ai-researcher-ablation-table-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: x_gain, y_gain, xy_gain, interaction, count_eligible, best_id, best_cost, extra_cost. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: x_gain, y_gain, xy_gain, interaction, count_eligible, best_id, best_cost, extra_cost. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "scores = {'base': 0.72, 'X': 0.77, 'Y': 0.75, 'XY': 0.79}\ncost_ms = {'base': 10, 'X': 15, 'Y': 12, 'XY': 18}\nmax_ms = 16\n\n# TODO: implement the requested computations.\nx_gain = None  # X gain vs base?\ny_gain = None  # Y gain?\nxy_gain = None  # XY gain?\ninteraction = None  # Actual XY gain minus sum of individual gains?\ncount_eligible = None  # Latency-eligible variants?\nbest_id = None  # Highest quality among eligible?\nbest_cost = None  # Best elapsed ms?\nextra_cost = None  # XY exceeds limit by ms?\n",
+    "solution": "scores = {'base': 0.72, 'X': 0.77, 'Y': 0.75, 'XY': 0.79}\ncost_ms = {'base': 10, 'X': 15, 'Y': 12, 'XY': 18}\nmax_ms = 16\neligible=[k for k in scores if cost_ms[k]<=max_ms]\nbest=max(eligible,key=lambda k:scores[k])\nx_gain = round(scores[\"X\"]-scores[\"base\"],4)\ny_gain = round(scores[\"Y\"]-scores[\"base\"],4)\nxy_gain = round(scores[\"XY\"]-scores[\"base\"],4)\ninteraction = round(xy_gain-x_gain-y_gain,4)\ncount_eligible = len(eligible)\nbest_id = best\nbest_cost = cost_ms[best]\nextra_cost = cost_ms[\"XY\"]-max_ms\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Улучшение X относительно base?",
+          "en": "X gain vs base?"
+        },
+        "expression": "abs(x_gain - 0.05) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Улучшение Y?",
+          "en": "Y gain?"
+        },
+        "expression": "abs(y_gain - 0.03) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Улучшение XY?",
+          "en": "XY gain?"
+        },
+        "expression": "abs(xy_gain - 0.07) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Фактический XY−base минус сумму отдельных улучшений?",
+          "en": "Actual XY gain minus sum of individual gains?"
+        },
+        "expression": "abs(interaction - -0.01) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Допущенных по задержке?",
+          "en": "Latency-eligible variants?"
+        },
+        "expression": "abs(count_eligible - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Лучшее качество с допустимой задержкой?",
+          "en": "Highest quality among eligible?"
+        },
+        "expression": "best_id == 'X'"
+      },
+      {
+        "label": {
+          "ru": "Задержка лучшего, мс?",
+          "en": "Best elapsed ms?"
+        },
+        "expression": "abs(best_cost - 15) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "На сколько XY выше лимита, мс?",
+          "en": "XY exceeds limit by ms?"
+        },
+        "expression": "abs(extra_cost - 2) < 0.0001"
+      }
+    ]
+  }
+}

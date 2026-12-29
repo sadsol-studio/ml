@@ -1,0 +1,734 @@
+{
+  "audio-speech-recognition-pipeline": [
+    {
+      "id": "audio-speech-recognition-pipeline-applied-1",
+      "title": {
+        "ru": "Длина входа",
+        "en": "Input length"
+      },
+      "brief": {
+        "ru": "Числовой mono массив 24000 значений, f_s=16000, кадры L=400,H=200 без padding.",
+        "en": "Numerical mono array of 24000 values, f_s=16000, frames L=400,H=200 without padding."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Длительность секунд?",
+            "en": "Duration in seconds?"
+          },
+          "explanation": {
+            "ru": "24000/16000=1,5.",
+            "en": "24000/16000=1.5."
+          },
+          "expected": "1.5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько полных кадров?",
+            "en": "Complete frame count?"
+          },
+          "explanation": {
+            "ru": "1+(24000−400)/200=119.",
+            "en": "1+(24000−400)/200=119."
+          },
+          "expected": "119"
+        }
+      ]
+    },
+    {
+      "id": "audio-speech-recognition-pipeline-applied-2",
+      "title": {
+        "ru": "Дополнение группы",
+        "en": "Batch padding"
+      },
+      "brief": {
+        "ru": "Три образца с 50,80,100 кадрами, каждый дополнен до 100.",
+        "en": "Three examples of 50,80,100 frames, each padded to 100."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число реальных кадров?",
+            "en": "Real frames?"
+          },
+          "explanation": {
+            "ru": "50+80+100=230.",
+            "en": "50+80+100=230."
+          },
+          "expected": "230"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число добавленных кадров?",
+            "en": "Padding frames?"
+          },
+          "explanation": {
+            "ru": "300−230=70.",
+            "en": "300−230=70."
+          },
+          "expected": "70"
+        }
+      ]
+    },
+    {
+      "id": "audio-speech-recognition-pipeline-applied-3",
+      "title": {
+        "ru": "Уменьшение длины",
+        "en": "Temporal subsampling"
+      },
+      "brief": {
+        "ru": "Энкодер делит число кадров на 4 с округлением вниз. Входы имеют 101 и 200 кадров.",
+        "en": "Encoder divides frame count by 4 with floor rounding. Inputs have 101 and 200 frames."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Первый выход?",
+            "en": "First output length?"
+          },
+          "explanation": {
+            "ru": "floor(101/4)=25.",
+            "en": "floor(101/4)=25."
+          },
+          "expected": "25"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Второй выход?",
+            "en": "Second output length?"
+          },
+          "explanation": {
+            "ru": "200/4=50.",
+            "en": "200/4=50."
+          },
+          "expected": "50"
+        }
+      ]
+    }
+  ],
+  "audio-speech-recognition-ctc": [
+    {
+      "id": "audio-speech-recognition-ctc-applied-1",
+      "title": {
+        "ru": "Blank и повтор",
+        "en": "Blank and repeat"
+      },
+      "brief": {
+        "ru": "Два пути: X=[a,a,blank,b,b,a], Y=[blank,b,blank,b].",
+        "en": "Two paths: X=[a,a,blank,b,b,a], Y=[blank,b,blank,b]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Collapse X?",
+            "en": "Collapse X?"
+          },
+          "explanation": {
+            "ru": "Объединяем соседние повторы, затем удаляем blank.",
+            "en": "Merge consecutive duplicates, then remove blank."
+          },
+          "expected": "aba"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Collapse Y?",
+            "en": "Collapse Y?"
+          },
+          "explanation": {
+            "ru": "Blank разделяет b и b.",
+            "en": "Blank separates the b labels."
+          },
+          "expected": "bb"
+        }
+      ]
+    },
+    {
+      "id": "audio-speech-recognition-ctc-applied-2",
+      "title": {
+        "ru": "Минимальная длина",
+        "en": "Minimum length"
+      },
+      "brief": {
+        "ru": "Целевые тексты aabb и aba. Blank зарезервирован.",
+        "en": "Targets aabb and aba. Blank is reserved."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Минимум кадров aabb?",
+            "en": "Minimum frames for aabb?"
+          },
+          "explanation": {
+            "ru": "4 символа +2 blank-разделителя.",
+            "en": "4 labels +2 separator blanks."
+          },
+          "expected": "6"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Минимум кадров aba?",
+            "en": "Minimum frames for aba?"
+          },
+          "explanation": {
+            "ru": "Три символа, нет соседних одинаковых.",
+            "en": "Three labels, no adjacent identical tokens."
+          },
+          "expected": "3"
+        }
+      ]
+    },
+    {
+      "id": "audio-speech-recognition-ctc-applied-3",
+      "title": {
+        "ru": "Сумма путей",
+        "en": "Path summation"
+      },
+      "brief": {
+        "ru": "2 кадра, на каждом p(a)=0,3,p(blank)=0,7.",
+        "en": "2 frames, each p(a)=0.3,p(blank)=0.7."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вероятность пустого текста?",
+            "en": "Probability of empty text?"
+          },
+          "explanation": {
+            "ru": "0,7²=0,49.",
+            "en": "0.7²=0.49."
+          },
+          "expected": "0.49"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вероятность текста a?",
+            "en": "Probability of text a?"
+          },
+          "explanation": {
+            "ru": "1−0,49=0,51.",
+            "en": "1−0.49=0.51."
+          },
+          "expected": "0.51"
+        }
+      ]
+    }
+  ],
+  "audio-speech-recognition-decoder": [
+    {
+      "id": "audio-speech-recognition-decoder-applied-1",
+      "title": {
+        "ru": "Вероятности путей",
+        "en": "Path probabilities"
+      },
+      "brief": {
+        "ru": "A: условные вероятности [0,8;0,4;0,5(EOS)], B:[0,6;0,8;0,8(EOS)].",
+        "en": "A conditional probabilities [0.8,0.4,0.5(EOS)], B:[0.6,0.8,0.8(EOS)]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вероятность A?",
+            "en": "Probability A?"
+          },
+          "explanation": {
+            "ru": "0,8·0,4·0,5.",
+            "en": "0.8·0.4·0.5."
+          },
+          "expected": "0.16"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какой путь имеет большую вероятность?",
+            "en": "Which path is more probable?"
+          },
+          "explanation": {
+            "ru": "B=0,384>0,16.",
+            "en": "B=0.384>0.16."
+          },
+          "expected": "B"
+        }
+      ]
+    },
+    {
+      "id": "audio-speech-recognition-decoder-applied-2",
+      "title": {
+        "ru": "Ширина beam",
+        "en": "Beam width"
+      },
+      "brief": {
+        "ru": "Beam=4; V=6; все четыре префикса ещё активны. После одного шага один из оставшихся четырёх завершился EOS.",
+        "en": "Beam=4, V=6; all four prefixes active. After one step one of the four retained prefixes completes with EOS."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "До скольких расширений на первом шаге?",
+            "en": "Maximum expansions on first step?"
+          },
+          "explanation": {
+            "ru": "4·6=24.",
+            "en": "4·6=24."
+          },
+          "expected": "24"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько активных префиксов осталось?",
+            "en": "Active prefixes after one completes?"
+          },
+          "explanation": {
+            "ru": "4−1=3.",
+            "en": "4−1=3."
+          },
+          "expected": "3"
+        }
+      ]
+    },
+    {
+      "id": "audio-speech-recognition-decoder-applied-3",
+      "title": {
+        "ru": "Сумма логарифмов",
+        "en": "Log sums"
+      },
+      "brief": {
+        "ru": "A: logp=[−0,4;−0,6;−0,5]; B=[−0,8;−0,9]. EOS включён.",
+        "en": "A logp=[−0.4,−0.6,−0.5]; B=[−0.8,−0.9]. EOS included."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма logp A?",
+            "en": "A log sum?"
+          },
+          "explanation": {
+            "ru": "−0,4−0,6−0,5=−1,5.",
+            "en": "−0.4−0.6−0.5=−1.5."
+          },
+          "expected": "-1.5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какой путь выше по полной вероятности?",
+            "en": "Which has higher full probability?"
+          },
+          "explanation": {
+            "ru": "−1,5>−1,7.",
+            "en": "−1.5>−1.7."
+          },
+          "expected": "A"
+        }
+      ]
+    }
+  ],
+  "audio-speech-recognition-wer": [
+    {
+      "id": "audio-speech-recognition-wer-applied-1",
+      "title": {
+        "ru": "Замена и вставка",
+        "en": "Substitution and insertion"
+      },
+      "brief": {
+        "ru": "Reference: «кот спит дома», hypothesis: «кот сидит тут дома».",
+        "en": "Reference: “cat sleeps indoors”, hypothesis: “cat sits here indoors”."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Минимальное число правок?",
+            "en": "Minimum edits?"
+          },
+          "explanation": {
+            "ru": "Замена и вставка.",
+            "en": "One substitution, one insertion."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "WER до трёх знаков?",
+            "en": "WER to 3 decimals?"
+          },
+          "explanation": {
+            "ru": "2/3≈0,667.",
+            "en": "2/3≈0.667."
+          },
+          "expected": "0.667"
+        }
+      ]
+    },
+    {
+      "id": "audio-speech-recognition-wer-applied-2",
+      "title": {
+        "ru": "Корпусная метрика",
+        "en": "Corpus metric"
+      },
+      "brief": {
+        "ru": "Клип A: 4 слова, 2 ошибки; B: 16 слов, 2 ошибки.",
+        "en": "Clip A: 4 words, 2 errors; B: 16 words, 2 errors."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Corpus WER?",
+            "en": "Corpus WER?"
+          },
+          "explanation": {
+            "ru": "4/20=0,2.",
+            "en": "4/20=0.2."
+          },
+          "expected": "0.2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее двух WER без веса?",
+            "en": "Unweighted mean of WERs?"
+          },
+          "explanation": {
+            "ru": "(0,5+0,125)/2=0,3125.",
+            "en": "(0.5+0.125)/2=0.3125."
+          },
+          "expected": "0.3125"
+        }
+      ]
+    },
+    {
+      "id": "audio-speech-recognition-wer-applied-3",
+      "title": {
+        "ru": "CER и вставки",
+        "en": "CER and insertions"
+      },
+      "brief": {
+        "ru": "Эталон символов AB, гипотеза ABCDE. Пробелы отсутствуют.",
+        "en": "Character reference AB, hypothesis ABCDE. No spaces."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число минимальных правок?",
+            "en": "Minimum edits?"
+          },
+          "explanation": {
+            "ru": "Вставки C,D,E.",
+            "en": "Insert C,D,E."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "CER?",
+            "en": "CER?"
+          },
+          "explanation": {
+            "ru": "3/2=1,5.",
+            "en": "3/2=1.5."
+          },
+          "expected": "1.5"
+        }
+      ]
+    }
+  ],
+  "audio-speech-recognition-streaming": [
+    {
+      "id": "audio-speech-recognition-streaming-applied-1",
+      "title": {
+        "ru": "Бюджет времени",
+        "en": "Latency budget"
+      },
+      "brief": {
+        "ru": "Накопление первого chunk=0,3 с, вычисление=0,15 с, вывод=0,05 с. Последовательная схема.",
+        "en": "First chunk accumulation 0.3 s, processing 0.15 s, display 0.05 s. Sequential process."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Задержка первого результата?",
+            "en": "First-result latency?"
+          },
+          "explanation": {
+            "ru": "0,3+0,15+0,05=0,5.",
+            "en": "0.3+0.15+0.05=0.5."
+          },
+          "expected": "0.5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "RTF при 5 секундах входа и 1 секунде вычислений?",
+            "en": "RTF with 5 s input and 1 s processing?"
+          },
+          "explanation": {
+            "ru": "1/5=0,2.",
+            "en": "1/5=0.2."
+          },
+          "expected": "0.2"
+        }
+      ]
+    },
+    {
+      "id": "audio-speech-recognition-streaming-applied-2",
+      "title": {
+        "ru": "Очередь",
+        "en": "Queue growth"
+      },
+      "brief": {
+        "ru": "Один worker. Chunk приходят каждые 0,2 с, обработка каждого 0,3 с. Первый доступен в t=0.",
+        "en": "One worker. Chunks arrive every 0.2 s, processing 0.3 s each. First available t=0."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Начало обработки третьего chunk, с?",
+            "en": "Third chunk processing start in s?"
+          },
+          "explanation": {
+            "ru": "1-й:0–0,3;2-й:0,3–0,6.",
+            "en": "First 0–0.3, second 0.3–0.6."
+          },
+          "expected": "0.6"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Его ожидание с момента поступления, с?",
+            "en": "Third queue wait in s?"
+          },
+          "explanation": {
+            "ru": "0,6−0,4=0,2.",
+            "en": "0.6−0.4=0.2."
+          },
+          "expected": "0.2"
+        }
+      ]
+    },
+    {
+      "id": "audio-speech-recognition-streaming-applied-3",
+      "title": {
+        "ru": "Слияние текста",
+        "en": "Text merge"
+      },
+      "brief": {
+        "ru": "Фрагменты «мы читаем книгу» и «книгу утром». Используется точное максимальное suffix-prefix совпадение по словам.",
+        "en": "Fragments “we read books” and “books today”. Use longest exact suffix-prefix word overlap."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число слов перекрытия?",
+            "en": "Number of overlap words?"
+          },
+          "explanation": {
+            "ru": "«книгу»/books.",
+            "en": "books."
+          },
+          "expected": "1"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число слов после слияния?",
+            "en": "Word count after merge?"
+          },
+          "explanation": {
+            "ru": "3+2−1=4.",
+            "en": "3+2−1=4."
+          },
+          "expected": "4"
+        }
+      ]
+    }
+  ],
+  "audio-speech-recognition-practicum": [
+    {
+      "id": "audio-speech-recognition-practicum-applied-1",
+      "title": {
+        "ru": "Минимальная длина пути",
+        "en": "Minimum path length"
+      },
+      "brief": {
+        "ru": "Цели aba и aabbb. Blank разделяет соседние одинаковые символы.",
+        "en": "Targets aba and aabbb. Blank separates consecutive identical labels."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Минимум кадров aba?",
+            "en": "Minimum frames aba?"
+          },
+          "expected": "3",
+          "explanation": {
+            "ru": "Три разных соседних.",
+            "en": "Three without adjacent repeats."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Минимум кадров aabbb?",
+            "en": "Minimum frames aabbb?"
+          },
+          "expected": "8",
+          "explanation": {
+            "ru": "5+1+2.",
+            "en": "5+1+2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "audio-speech-recognition-practicum-applied-2",
+      "title": {
+        "ru": "Корпусный счёт",
+        "en": "Corpus counts"
+      },
+      "brief": {
+        "ru": "У фразы A 2 ошибки на 4 слова, B 1 ошибка на 6 слов.",
+        "en": "Phrase A 2 edits per 4 words, B 1 per 6."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Корпусная WER?",
+            "en": "Corpus WER?"
+          },
+          "expected": "0.3",
+          "explanation": {
+            "ru": "3/10.",
+            "en": "3/10."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя WER по двум фразам до 4 знаков?",
+            "en": "Mean phrase WER to 4 decimals?"
+          },
+          "expected": "0.3333",
+          "explanation": {
+            "ru": "(0,5+1/6)/2.",
+            "en": "(0.5+1/6)/2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "audio-speech-recognition-practicum-applied-3",
+      "title": {
+        "ru": "Задержка проверки",
+        "en": "Timing check"
+      },
+      "brief": {
+        "ru": "Готовая запись длится 5 с, измерено 1,5 с вычислений и 0,2 с вывода.",
+        "en": "Recorded utterance lasts 5 s, computation 1.5 s and output 0.2 s."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "RTF только вычисления?",
+            "en": "Compute-only RTF?"
+          },
+          "expected": "0.3",
+          "explanation": {
+            "ru": "1,5/5.",
+            "en": "1.5/5."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Последовательное суммарное время?",
+            "en": "Sequential total time?"
+          },
+          "expected": "1.7",
+          "explanation": {
+            "ru": "1,5+0,2.",
+            "en": "1.5+0.2."
+          }
+        }
+      ]
+    }
+  ]
+}

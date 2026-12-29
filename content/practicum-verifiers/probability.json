@@ -1,0 +1,84 @@
+{
+  "lessonId": "probability-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Точный риск и воспроизводимая симуляция",
+    "en": "Exact risk and reproducible simulation"
+  },
+  "instructions": {
+    "ru": "Реализуйте risk_report(n,p,allowed,trials,seed); n≥0, p∈[0,1], allowed≥0, trials>0. Верните distribution вероятностей K=0…n, mean, variance, risk=P(K>allowed), counts из независимой симуляции trials интервалов с Random(seed) (в каждом n сравнений), simulated_distribution, simulated_mean, simulated_risk и absolute_error. Не изменяйте глобальное состояние генератора.",
+    "en": "Implement risk_report(n,p,allowed,trials,seed); n≥0, p∈[0,1], allowed≥0, trials>0. Return distribution of K=0…n, mean, variance, risk=P(K>allowed), counts from an independent simulation of trials intervals using Random(seed) (n comparisons each), simulated_distribution, simulated_mean, simulated_risk and absolute_error. Do not modify global random state."
+  },
+  "exercise": {
+    "id": "probability-practicum-final",
+    "title": {
+      "ru": "Точный риск и воспроизводимая симуляция",
+      "en": "Exact risk and reproducible simulation"
+    },
+    "description": {
+      "ru": "Реализуйте risk_report(n,p,allowed,trials,seed); n≥0, p∈[0,1], allowed≥0, trials>0. Верните distribution вероятностей K=0…n, mean, variance, risk=P(K>allowed), counts из независимой симуляции trials интервалов с Random(seed) (в каждом n сравнений), simulated_distribution, simulated_mean, simulated_risk и absolute_error. Не изменяйте глобальное состояние генератора.",
+      "en": "Implement risk_report(n,p,allowed,trials,seed); n≥0, p∈[0,1], allowed≥0, trials>0. Return distribution of K=0…n, mean, variance, risk=P(K>allowed), counts from an independent simulation of trials intervals using Random(seed) (n comparisons each), simulated_distribution, simulated_mean, simulated_risk and absolute_error. Do not modify global random state."
+    },
+    "starter": "def risk_report(n,p,allowed,trials,seed):\n    return None",
+    "solution": "def risk_report(n,p,allowed,trials,seed):\n    import random\n    from math import comb\n    dist=[comb(n,k)*p**k*(1-p)**(n-k) for k in range(n+1)]\n    mean=sum(k*q for k,q in enumerate(dist))\n    variance=sum((k-mean)**2*q for k,q in enumerate(dist))\n    risk=sum(dist[allowed+1:])\n    r=random.Random(seed); counts=[0]*(n+1)\n    for _ in range(trials):\n        k=sum(r.random()<p for _ in range(n));counts[k]+=1\n    sim=[v/trials for v in counts]\n    sim_mean=sum(k*q for k,q in enumerate(sim)); sim_risk=sum(sim[allowed+1:])\n    return {\"distribution\":dist,\"mean\":mean,\"variance\":variance,\"risk\":risk,\n            \"counts\":counts,\"simulated_distribution\":sim,\"simulated_mean\":sim_mean,\n            \"simulated_risk\":sim_risk,\"absolute_error\":abs(sim_risk-risk)}",
+    "hint": {
+      "ru": "Сначала вычислите точную вероятность каждого k, затем отдельно симулируйте.",
+      "en": "Compute each exact k probability first, then simulate separately."
+    },
+    "explanation": {
+      "ru": "Сравнение с независимыми повторениями проверяет формулы; фиксированный локальный seed даёт воспроизводимость.",
+      "en": "Independent trials check formulas; a local seed enables reproducibility."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Теоретические моменты",
+          "en": "Theoretical moments"
+        },
+        "expression": "(lambda r:abs(sum(r[\"distribution\"])-1)<1e-12 and abs(r[\"mean\"]-.4)<1e-12 and abs(r[\"variance\"]-.36)<1e-12 and abs(r[\"risk\"]-.0523)<1e-12)(risk_report(4,.1,1,20000,19))"
+      },
+      {
+        "label": {
+          "ru": "Симуляция",
+          "en": "Simulation"
+        },
+        "expression": "(lambda r:sum(r[\"counts\"])==20000 and abs(sum(r[\"simulated_distribution\"])-1)<1e-12 and r[\"absolute_error\"]<.01 and abs(r[\"simulated_mean\"]-.4)<.02)(risk_report(4,.1,1,20000,19))"
+      },
+      {
+        "label": {
+          "ru": "Воспроизводимость",
+          "en": "Repeatability"
+        },
+        "expression": "risk_report(6,.3,2,200,7)==risk_report(6,.3,2,200,7)"
+      },
+      {
+        "label": {
+          "ru": "Нет отказов",
+          "en": "No failures"
+        },
+        "expression": "(lambda r:r[\"distribution\"]==[1,0,0,0] and r[\"counts\"]==[50,0,0,0] and r[\"risk\"]==r[\"simulated_risk\"]==0)(risk_report(3,0,1,50,1))"
+      },
+      {
+        "label": {
+          "ru": "Все отказывают",
+          "en": "All fail"
+        },
+        "expression": "(lambda r:r[\"distribution\"]==[0,0,0,1] and r[\"variance\"]==0 and r[\"risk\"]==r[\"simulated_risk\"]==1)(risk_report(3,1,1,50,2))"
+      },
+      {
+        "label": {
+          "ru": "Порог выше n",
+          "en": "Threshold above n"
+        },
+        "expression": "risk_report(3,.4,10,12,2)[\"risk\"]==0 and risk_report(3,.4,10,12,2)[\"simulated_risk\"]==0"
+      },
+      {
+        "label": {
+          "ru": "Пустое число экземпляров",
+          "en": "Zero instances"
+        },
+        "expression": "risk_report(0,.5,0,5,1)[\"counts\"]==[5]"
+      }
+    ]
+  }
+}

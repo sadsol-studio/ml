@@ -1,0 +1,716 @@
+{
+  "llm-multimodal-patches": [
+    {
+      "title": {
+        "ru": "Количество патчей",
+        "en": "Patch count"
+      },
+      "brief": {
+        "ru": "H=24,W=32,P=8,C=3.",
+        "en": "H=24,W=32,P=8,C=3."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число патчей?",
+            "en": "Patch count?"
+          },
+          "explanation": {
+            "ru": "3×4.",
+            "en": "3×4."
+          },
+          "expected": "12"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Назовите число исходных значений одного патча.",
+            "en": "State raw values per patch."
+          },
+          "explanation": {
+            "ru": "8×8×3=192.",
+            "en": "8×8×3=192."
+          }
+        }
+      ],
+      "id": "llm-multimodal-patches-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Позиция патча",
+        "en": "Patch position"
+      },
+      "brief": {
+        "ru": "Сетка 4 строки, 5 столбцов. Row-major, индексы с нуля, patch 13.",
+        "en": "Grid 4 rows, 5 columns. Row-major, zero-indexed, patch 13."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Номер столбца?",
+            "en": "Column index?"
+          },
+          "explanation": {
+            "ru": "13 mod 5.",
+            "en": "13 mod 5."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Укажите номер строки.",
+            "en": "State row index."
+          },
+          "explanation": {
+            "ru": "floor(13/5)=2.",
+            "en": "floor(13/5)=2."
+          }
+        }
+      ],
+      "id": "llm-multimodal-patches-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Размерность attention",
+        "en": "Attention size"
+      },
+      "brief": {
+        "ru": "16 патчей + CLS =17 позиций.",
+        "en": "16 patches + CLS =17 positions."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число пар полного attention за голову?",
+            "en": "Full attention pairs per head?"
+          },
+          "explanation": {
+            "ru": "17².",
+            "en": "17²."
+          },
+          "expected": "289"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему CLS увеличивает число пар больше чем на одну?",
+            "en": "Why does CLS increase pairs by more than one?"
+          },
+          "explanation": {
+            "ru": "Новая позиция связана со всеми прежними и собой.",
+            "en": "New position interacts with previous positions and itself."
+          }
+        }
+      ],
+      "id": "llm-multimodal-patches-applied-3"
+    }
+  ],
+  "llm-multimodal-clip": [
+    {
+      "title": {
+        "ru": "Форма матрицы",
+        "en": "Similarity matrix shape"
+      },
+      "brief": {
+        "ru": "Батч 5 изображений и 5 соответствующих текстов.",
+        "en": "Batch of 5 images and 5 corresponding texts."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число баллов всех пар?",
+            "en": "Number of all pair scores?"
+          },
+          "explanation": {
+            "ru": "5×5.",
+            "en": "5×5."
+          },
+          "expected": "25"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сколько диагональных соответствий при одном тексте на изображение?",
+            "en": "How many diagonal matches with one text per image?"
+          },
+          "explanation": {
+            "ru": "5.",
+            "en": "5."
+          }
+        }
+      ],
+      "id": "llm-multimodal-clip-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Контрастивная вероятность",
+        "en": "Contrastive probability"
+      },
+      "brief": {
+        "ru": "Для одного изображения логиты описаний [ln4,0].",
+        "en": "For one image description logits [ln4,0]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вероятность первого описания?",
+            "en": "Probability of first description?"
+          },
+          "explanation": {
+            "ru": "4/(4+1).",
+            "en": "4/(4+1)."
+          },
+          "expected": "0.8"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что изменится при равных логитах?",
+            "en": "What happens with equal logits?"
+          },
+          "explanation": {
+            "ru": "Оба по 0,5, предпочтения нет.",
+            "en": "Both 0.5, no preference."
+          }
+        }
+      ],
+      "id": "llm-multimodal-clip-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Recall retrieval",
+        "en": "Retrieval recall"
+      },
+      "brief": {
+        "ru": "Gold descriptions T1,T3,T5; выдача top-3 [T2,T3,T5].",
+        "en": "Gold descriptions T1,T3,T5; top-3 output [T2,T3,T5]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько релевантных описаний найдено?",
+            "en": "Relevant descriptions found?"
+          },
+          "explanation": {
+            "ru": "T3,T5.",
+            "en": "T3,T5."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Вычислите recall@3.",
+            "en": "Calculate recall@3."
+          },
+          "explanation": {
+            "ru": "2/3.",
+            "en": "2/3."
+          }
+        }
+      ],
+      "id": "llm-multimodal-clip-applied-3"
+    }
+  ],
+  "llm-multimodal-vlm": [
+    {
+      "title": {
+        "ru": "Размер визуальной проекции",
+        "en": "Visual projection size"
+      },
+      "brief": {
+        "ru": "visual width 24, language width 48, линейная матрица без bias.",
+        "en": "Visual width 24, language width 48, linear matrix without bias."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число весов?",
+            "en": "Weight count?"
+          },
+          "explanation": {
+            "ru": "24×48.",
+            "en": "24×48."
+          },
+          "expected": "1152"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Какая размерность получится у каждого визуального токена?",
+            "en": "Resulting visual token width?"
+          },
+          "explanation": {
+            "ru": "48.",
+            "en": "48."
+          }
+        }
+      ],
+      "id": "llm-multimodal-vlm-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Контекст VLM",
+        "en": "VLM context"
+      },
+      "brief": {
+        "ru": "Конкатенируем 12 visual tokens, 14 текстовых и 2 маркера. Лимит 40.",
+        "en": "Concatenate 12 visual tokens, 14 text and 2 markers. Limit 40."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Свободных позиций для ответа?",
+            "en": "Remaining output positions?"
+          },
+          "explanation": {
+            "ru": "40−(12+14+2).",
+            "en": "40−(12+14+2)."
+          },
+          "expected": "12"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему нельзя учитывать только текст запроса?",
+            "en": "Why not account for text only?"
+          },
+          "explanation": {
+            "ru": "Визуальные токены и маркеры тоже занимают контекст.",
+            "en": "Visual tokens and markers occupy context too."
+          }
+        }
+      ],
+      "id": "llm-multimodal-vlm-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Сопоставление фактов",
+        "en": "Fact correspondence"
+      },
+      "brief": {
+        "ru": "Изображение A содержит 2 круга, B — 3. Один и тот же вопрос; модель ответила 2 для обоих.",
+        "en": "Image A has 2 circles, B 3. Same question; model answers 2 for both."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число корректных ответов?",
+            "en": "Correct answer count?"
+          },
+          "explanation": {
+            "ru": "Только A.",
+            "en": "Only A."
+          },
+          "expected": "1"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что показывает такой парный эксперимент?",
+            "en": "What does this paired experiment reveal?"
+          },
+          "explanation": {
+            "ru": "Модель не отразила изменение визуального факта B.",
+            "en": "Model did not adapt to changed visual fact in B."
+          }
+        }
+      ],
+      "id": "llm-multimodal-vlm-applied-3"
+    }
+  ],
+  "llm-multimodal-ocr": [
+    {
+      "title": {
+        "ru": "CER",
+        "en": "CER"
+      },
+      "brief": {
+        "ru": "Эталон ABCDEF, результат ABXDEF. Одна замена.",
+        "en": "Reference ABCDEF, prediction ABXDEF. One substitution."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Числитель CER?",
+            "en": "CER numerator?"
+          },
+          "explanation": {
+            "ru": "Расстояние редактирования 1.",
+            "en": "Edit distance 1."
+          },
+          "expected": "1"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Вычислите CER.",
+            "en": "Compute CER."
+          },
+          "explanation": {
+            "ru": "1/6≈0,167.",
+            "en": "1/6≈0.167."
+          }
+        }
+      ],
+      "id": "llm-multimodal-ocr-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Прямоугольник",
+        "en": "Bounding box"
+      },
+      "brief": {
+        "ru": "Формат [xmin,ymin,xmax,ymax], box=[5,10,25,40].",
+        "en": "Format [xmin,ymin,xmax,ymax], box=[5,10,25,40]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ширина?",
+            "en": "Width?"
+          },
+          "explanation": {
+            "ru": "25−5.",
+            "en": "25−5."
+          },
+          "expected": "20"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Укажите высоту и объясните различие с xywh.",
+            "en": "State height and explain xywh difference."
+          },
+          "explanation": {
+            "ru": "30; в xywh последние числа уже размеры.",
+            "en": "30; xywh stores width and height directly."
+          }
+        }
+      ],
+      "id": "llm-multimodal-ocr-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Преобразование координат",
+        "en": "Coordinate transform"
+      },
+      "brief": {
+        "ru": "Resize уменьшает обе стороны в 4 раза, без отступов. Исходная точка (80,40).",
+        "en": "Resize reduces both dimensions by factor 4, no padding. Source point (80,40)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Новая координата x?",
+            "en": "New x coordinate?"
+          },
+          "explanation": {
+            "ru": "80/4.",
+            "en": "80/4."
+          },
+          "expected": "20"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Запишите новую y и обратное преобразование.",
+            "en": "State new y and inverse transformation."
+          },
+          "explanation": {
+            "ru": "10; умножить обе координаты на 4.",
+            "en": "10; multiply both by 4."
+          }
+        }
+      ],
+      "id": "llm-multimodal-ocr-applied-3"
+    }
+  ],
+  "llm-multimodal-evaluation": [
+    {
+      "title": {
+        "ru": "Парная оценка",
+        "en": "Pairwise evaluation"
+      },
+      "brief": {
+        "ru": "4 пары, обе картинки верны в 3 парах, в последней одна.",
+        "en": "4 pairs, both images correct in 3 pairs, one correct in last."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Полностью верных пар в процентах?",
+            "en": "Fully correct pair percentage?"
+          },
+          "explanation": {
+            "ru": "3/4×100.",
+            "en": "3/4×100."
+          },
+          "expected": "75"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обычная точность по изображениям?",
+            "en": "Ordinary image-level accuracy?"
+          },
+          "explanation": {
+            "ru": "7/8=87,5%.",
+            "en": "7/8=87.5%."
+          }
+        }
+      ],
+      "id": "llm-multimodal-evaluation-applied-1"
+    },
+    {
+      "title": {
+        "ru": "IoU",
+        "en": "IoU"
+      },
+      "brief": {
+        "ru": "Gold площадь 20, pred площадь 12, пересечение 8.",
+        "en": "Gold area 20, predicted area 12, intersection 8."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Площадь объединения?",
+            "en": "Union area?"
+          },
+          "explanation": {
+            "ru": "20+12−8.",
+            "en": "20+12−8."
+          },
+          "expected": "24"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Вычислите IoU и укажите ограничение показателя.",
+            "en": "Compute IoU and state limitation."
+          },
+          "explanation": {
+            "ru": "8/24=1/3; метрика не проверяет тип объекта.",
+            "en": "8/24=1/3; does not verify object category."
+          }
+        }
+      ],
+      "id": "llm-multimodal-evaluation-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Микроусреднение",
+        "en": "Micro averaging"
+      },
+      "brief": {
+        "ru": "Чтение: 3/5 правильно; цвет: 12/15.",
+        "en": "Reading 3/5 correct; color 12/15."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Micro accuracy в процентах?",
+            "en": "Micro accuracy percentage?"
+          },
+          "explanation": {
+            "ru": "15/20×100.",
+            "en": "15/20×100."
+          },
+          "expected": "75"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Вычислите macro accuracy.",
+            "en": "Compute macro accuracy."
+          },
+          "explanation": {
+            "ru": "(0,6+0,8)/2=0,7.",
+            "en": "(0.6+0.8)/2=0.7."
+          }
+        }
+      ],
+      "id": "llm-multimodal-evaluation-applied-3"
+    }
+  ],
+  "llm-multimodal-practicum": [
+    {
+      "title": {
+        "ru": "Размер признаков",
+        "en": "Feature dimensions"
+      },
+      "brief": {
+        "ru": "Изображение 8×8, один канал. Flatten перед MLP.",
+        "en": "Image 8×8, one channel. Flatten before MLP."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Длина входного вектора?",
+            "en": "Input vector length?"
+          },
+          "expected": "64",
+          "explanation": {
+            "ru": "8×8.",
+            "en": "8×8."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему не нужно считать это цветовым RGB?",
+            "en": "Why not multiply by RGB channels?"
+          },
+          "explanation": {
+            "ru": "Изображение одноканальное.",
+            "en": "Single-channel image."
+          }
+        }
+      ],
+      "id": "llm-multimodal-practicum-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Поиск по цифре",
+        "en": "Digit retrieval"
+      },
+      "brief": {
+        "ru": "Запрос digit three. top-5 метки 3,2,3,3,8.",
+        "en": "Query digit three. Top-five labels 3,2,3,3,8."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Precision@5 в процентах?",
+            "en": "Precision@5 percent?"
+          },
+          "expected": "60",
+          "explanation": {
+            "ru": "3/5×100.",
+            "en": "3/5×100."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему это не recall@5?",
+            "en": "Why not recall@5?"
+          },
+          "explanation": {
+            "ru": "Recall делит найденные на все изображения класса.",
+            "en": "Recall divides hits by all relevant images."
+          }
+        }
+      ],
+      "id": "llm-multimodal-practicum-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Общие классы",
+        "en": "Shared classes"
+      },
+      "brief": {
+        "ru": "В батче 4 фото: цифры 1,1,2,3. В модели десять текстовых описаний.",
+        "en": "Batch 4 images: digits 1,1,2,3. Model has ten text descriptions."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько положительных пар image→text?",
+            "en": "Positive image→text pairs?"
+          },
+          "expected": "4",
+          "explanation": {
+            "ru": "Одна для каждого изображения, описание 1 повторяется.",
+            "en": "One per image, label 1 repeated."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему две единицы не являются ложными отрицательными для одного текста?",
+            "en": "Why are both ones not false negatives for same text?"
+          },
+          "explanation": {
+            "ru": "Оба изображения соответствуют одному классовому описанию.",
+            "en": "Both images match the same class description."
+          }
+        }
+      ],
+      "id": "llm-multimodal-practicum-applied-3"
+    }
+  ]
+}

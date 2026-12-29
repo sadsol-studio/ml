@@ -1,0 +1,95 @@
+{
+  "lessonId": "llm-foundations-practicum",
+  "mode": "local",
+  "title": {
+    "ru": "Проверка итогового эксперимента",
+    "en": "Final experiment verification"
+  },
+  "instructions": {
+    "ru": "Запустите обучение BPE и мини-Transformer из практикума. Проверка пересчитает PPL и размеры окон, а пересечения проверит по хешам, не по тексту.",
+    "en": "Run BPE and tiny Transformer training from the practicum. Verification recomputes PPL and window sizes, checking overlaps via hashes instead of text."
+  },
+  "starter": "import copy, math, pandas as pd, torch\nfrom collections import Counter\nfrom tokenizers import Tokenizer,models,trainers,pre_tokenizers,decoders\nfrom torch import nn\ntorch.manual_seed(44)\ndef sample(path,n):\n    return [(i,\" \".join(str(t).split())[:600]) for i,t in pd.read_parquet(path).sample(n=n,random_state=44).text.items()]\nseen=set()\ndef unique(rows):\n    out=[]\n    for i,t in rows:\n        if t and t not in seen:out.append((i,t));seen.add(t)\n    return out\nrows=unique(sample(\"train.parquet\",120));tr,dev=rows[:100],rows[100:]\nte=unique(sample(\"validation.parquet\",30));assert tr and dev and te\ntok=Tokenizer(models.BPE(unk_token=\"[UNK]\"))\ntok.pre_tokenizer=pre_tokenizers.ByteLevel(add_prefix_space=False);tok.decoder=decoders.ByteLevel()\ntok.train_from_iterator((t for _,t in tr),trainer=trainers.BpeTrainer(vocab_size=384,special_tokens=[\"[PAD]\",\"[BOS]\",\"[EOS]\",\"[UNK]\"],initial_alphabet=pre_tokenizers.ByteLevel.alphabet()))\ntok.save(\"tiny-tokenizer.json\")\nV=tok.get_vocab_size(); pad,bos,eos=[tok.token_to_id(x) for x in [\"[PAD]\",\"[BOS]\",\"[EOS]\"]]\ndef seq(t):return [bos]+tok.encode(t,add_special_tokens=False).ids+[eos]\ndef windows(rows):\n    for _,t in rows:\n        s=seq(t)\n        for i in range(0,len(s)-1,24):\n            x=s[i:i+24];y=s[i+1:i+25];x=x[:len(y)]\n            yield torch.tensor(x)[None],torch.tensor(y)\ncounts=Counter((a,b) for _,t in tr for a,b in zip(seq(t),seq(t)[1:]))\ntotals=Counter()\nfor (a,b),c in counts.items():totals[a]+=c\ndef bigram(rows):\n    loss=n=0\n    for x,y in windows(rows):\n        for a,b in zip(x[0].tolist(),y.tolist()):\n            loss-=math.log((counts[a,b]+1)/(totals[a]+V));n+=1\n    return loss/n\nclass Tiny(nn.Module):\n    def __init__(self):\n        super().__init__();self.emb=nn.Embedding(V,16);self.pos=nn.Embedding(24,16)\n        self.blocks=nn.TransformerEncoder(nn.TransformerEncoderLayer(16,2,32,dropout=0,batch_first=True),2)\n        self.out=nn.Linear(16,V)\n    def forward(self,x):\n        L=x.size(1);h=self.emb(x)+self.pos(torch.arange(L))\n        mask=torch.triu(torch.ones(L,L,dtype=torch.bool),1)\n        return self.out(self.blocks(h,mask=mask))\nm=Tiny();opt=torch.optim.Adam(m.parameters(),lr=.003)\ndef run(rows,train=False):\n    m.train(train);loss=n=0\n    with torch.set_grad_enabled(train):\n        for x,y in windows(rows):\n            v=nn.functional.cross_entropy(m(x)[0],y,reduction=\"sum\")\n            if train:opt.zero_grad();(v/len(y)).backward();opt.step()\n            loss+=v.item();n+=len(y)\n    return loss/n\nbest=None\nfor ep in range(3):\n    train_loss=run(tr,True);val=run(dev)\n    if best is None or val<best[0]:best=(val,copy.deepcopy(m.state_dict()))\n    print(ep,train_loss,val)\nm.load_state_dict(best[1]);m.eval()\nprint(\"test PPL\",math.exp(bigram(te)),math.exp(run(te)))\ntorch.save(m.state_dict(),\"tiny-gpt-practicum.pt\")\n",
+  "validator": "\nimport hashlib\ndef dig(rows):return [hashlib.sha256(t.encode()).hexdigest() for _,t in rows]\nevidence={'train_ids':dig(tr),'dev_ids':dig(dev),'test_ids':dig(te)}\ntest_windows=list(windows(te))\nresults={'vocab_size':V,'padding_targets':sum(int((y==pad).sum()) for x,y in test_windows),'target_count':sum(y.numel() for x,y in test_windows),'max_window':max(y.numel() for x,y in test_windows),'ppl_base':math.exp(bigram(te)),'ppl_gpt':math.exp(run(te))}\n",
+  "rules": [
+    {
+      "id": "train_dev",
+      "label": {
+        "ru": "Train и development разделены",
+        "en": "Training and development separate"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "dev_ids"
+    },
+    {
+      "id": "train_test",
+      "label": {
+        "ru": "Train и test разделены",
+        "en": "Training and test separate"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "dev_test",
+      "label": {
+        "ru": "Development и test разделены",
+        "en": "Development and test separate"
+      },
+      "kind": "disjoint",
+      "left": "dev_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "vocab_size",
+      "label": {
+        "ru": "Словарь в заданном бюджете",
+        "en": "Vocabulary within budget"
+      },
+      "kind": "range",
+      "min": 260,
+      "max": 384
+    },
+    {
+      "id": "padding_targets",
+      "label": {
+        "ru": "PAD не входит в цели",
+        "en": "PAD excluded from targets"
+      },
+      "kind": "exact",
+      "expected": 0
+    },
+    {
+      "id": "max_window",
+      "label": {
+        "ru": "Длина окна",
+        "en": "Window length"
+      },
+      "kind": "range",
+      "min": 1,
+      "max": 24
+    },
+    {
+      "id": "ppl_base",
+      "label": {
+        "ru": "PPL биграммной модели",
+        "en": "Bigram model PPL"
+      },
+      "kind": "range",
+      "min": 1,
+      "max": 1000000000000.0
+    },
+    {
+      "id": "ppl_gpt",
+      "label": {
+        "ru": "PPL мини-Transformer",
+        "en": "Tiny Transformer PPL"
+      },
+      "kind": "range",
+      "min": 1,
+      "max": 1000000000000.0
+    }
+  ]
+}

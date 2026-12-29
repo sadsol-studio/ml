@@ -1,0 +1,87 @@
+{
+  "mode": "local",
+  "title": {
+    "ru": "Обучите сегментацию геометрических деталей",
+    "en": "Train geometric-part segmentation"
+  },
+  "instructions": {
+    "ru": "Создайте компактную encoder-decoder сеть для 8×8 серых изображений, выход [B,1,8,8] логитов маски. make_model возвращает сеть с обучаемым Conv2d, downsampling/upsampling и восстановлением размера. fit(model,x,mask) минимизирует BCEWithLogitsLoss на входных масках; 15–30 эпох Adam достаточно для синтетики. Валидатор формирует случайные прямоугольники разных размеров внутри сетки, отдельно вычисляет IoU и Dice на новых объектах при пороге логитов 0. Используйте только синтетические детали; сравните форму предсказания с формой целей и проанализируйте ошибки краёв.",
+    "en": "Create small encoder-decoder network for 8×8 grayscale input, output [B,1,8,8] mask logits. make_model returns network with trainable Conv2d, downsampling/upsampling and restored spatial size. fit(model,x,mask) minimizes BCEWithLogitsLoss on supplied masks; 15–30 Adam epochs suffice for synthetic examples. Validator generates random rectangles at different positions and sizes, independently computes IoU and Dice on new samples at logit threshold 0. Use synthetic parts only; compare output and target shapes, analyze edge errors."
+  },
+  "starter": "import torch\nfrom torch import nn\ndef make_model():\n    raise NotImplementedError\ndef fit(model,x,mask):\n    raise NotImplementedError\n",
+  "validator": "torch.manual_seed(31)\nn=200\nmask=torch.zeros(n,1,8,8)\ngen=torch.Generator().manual_seed(27)\nfor i in range(n):\n    h,w=torch.randint(2,5,(2,),generator=gen).tolist()\n    yy=int(torch.randint(0,9-h,(1,),generator=gen))\n    xx=int(torch.randint(0,9-w,(1,),generator=gen))\n    mask[i,0,yy:yy+h,xx:xx+w]=1\nx=mask*.8+torch.rand(mask.shape,generator=gen)*.2\nids=torch.randperm(n,generator=torch.Generator().manual_seed(12));tr,va=ids[:150],ids[150:]\nm=make_model();fit(m,x[tr],mask[tr]);m.eval()\nwith torch.no_grad():z=m(x[va]);pred=(z>=0)\na=mask[va].bool();intersection=int((a&pred).sum());union=int((a|pred).sum())\ndenom=int(a.sum()+pred.sum())\nresults={'iou':intersection/max(1,union),'dice':2*intersection/max(1,denom),'shape':list(z.shape)==[50,1,8,8],'trainable':sum(p.numel() for p in m.parameters() if p.requires_grad),'conv_layers':sum(isinstance(v,nn.Conv2d) for v in m.modules()),'pixel_accuracy':float((a==pred).float().mean())}\nevidence={'train_ids':tr.tolist(),'val_ids':va.tolist(),'actual':a.int().flatten().tolist(),'prediction':pred.int().flatten().tolist()}\n",
+  "rules": [
+    {
+      "id": "iou",
+      "label": {
+        "ru": "Mask IoU",
+        "en": "Mask IoU"
+      },
+      "kind": "range",
+      "min": 0.7,
+      "max": 1
+    },
+    {
+      "id": "dice",
+      "label": {
+        "ru": "Dice",
+        "en": "Dice"
+      },
+      "kind": "range",
+      "min": 0.8,
+      "max": 1
+    },
+    {
+      "id": "shape",
+      "label": {
+        "ru": "Пространственный размер",
+        "en": "Spatial shape"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "trainable",
+      "label": {
+        "ru": "Обучаемая компактная сеть",
+        "en": "Trainable compact model"
+      },
+      "kind": "range",
+      "min": 10,
+      "max": 100000
+    },
+    {
+      "id": "conv_layers",
+      "label": {
+        "ru": "Свёрточные слои",
+        "en": "Convolutional layers"
+      },
+      "kind": "range",
+      "min": 2,
+      "max": 20
+    },
+    {
+      "id": "split",
+      "label": {
+        "ru": "Независимые ID",
+        "en": "Disjoint IDs"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "val_ids"
+    },
+    {
+      "id": "accuracy",
+      "label": {
+        "ru": "Пиксельная accuracy",
+        "en": "Pixel accuracy from arrays"
+      },
+      "kind": "accuracy",
+      "actual": "actual",
+      "predicted": "prediction",
+      "metric": "pixel_accuracy",
+      "tolerance": 1e-06
+    }
+  ],
+  "lessonId": "vision-detection-segmentation-practicum"
+}

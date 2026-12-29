@@ -1,0 +1,358 @@
+{
+  "id": "ml-engineer-quality-threshold",
+  "role": "ml-engineer",
+  "level": "intermediate",
+  "title": {
+    "ru": "Порог контроля качества",
+    "en": "Quality control threshold"
+  },
+  "brief": {
+    "ru": "Выберите порог классификации брака по цене ложного пропуска и ложной тревоги, а не только по accuracy. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Choose a defect classification threshold based on missed-defect and false-alert cost, not just accuracy. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Выберите порог классификации брака по цене ложного пропуска и ложной тревоги, а не только по accuracy.\nChoose a defect classification threshold based on missed-defect and false-alert cost, not just accuracy.",
+      "localized": {
+        "ru": "Выберите порог классификации брака по цене ложного пропуска и ложной тревоги, а не только по accuracy. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Choose a defect classification threshold based on missed-defect and false-alert cost, not just accuracy. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: labels",
+        "en": "Input: labels"
+      },
+      "content": "labels = [1, 0, 1, 0, 1, 0, 0, 1]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: scores",
+        "en": "Input: scores"
+      },
+      "content": "scores = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          0.9,
+          0.8,
+          0.7,
+          0.6,
+          0.5,
+          0.4,
+          0.3,
+          0.2
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: thresholds",
+        "en": "Input: thresholds"
+      },
+      "content": "thresholds = [0.5, 0.7]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          0.5,
+          0.7
+        ]
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: cost_fn",
+        "en": "Input: cost_fn"
+      },
+      "content": "cost_fn = 4"
+    },
+    {
+      "id": "A06",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: cost_fp",
+        "en": "Input: cost_fp"
+      },
+      "content": "cost_fp = 1"
+    },
+    {
+      "id": "A07",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Положительный класс если score>=порог. FN стоит 4, FP стоит 1; precision=TP/(TP+FP).\nPositive if score>=threshold. FN costs 4, FP costs 1; precision=TP/(TP+FP).",
+      "localized": {
+        "ru": "Положительный класс если score>=порог. FN стоит 4, FP стоит 1; precision=TP/(TP+FP).",
+        "en": "Positive if score>=threshold. FN costs 4, FP costs 1; precision=TP/(TP+FP)."
+      }
+    },
+    {
+      "id": "A08",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\npositive_count: Actual defects?\npredicted_low: Positive predictions at .5?\nfp_low: FP at .5?\nfn_low: FN at .5?\ncost_low: Cost at .5?\ncost_high: Cost at .7?\nbest_threshold: Lower-cost threshold?\nprecision_low: Precision at .5?",
+      "localized": {
+        "ru": "Переменные результата:\npositive_count: Истинных дефектов?\npredicted_low: Положительных прогнозов на 0.5?\nfp_low: FP при 0.5?\nfn_low: FN при 0.5?\ncost_low: Стоимость ошибок при 0.5?\ncost_high: Стоимость ошибок при 0.7?\nbest_threshold: Какой порог имеет меньшую стоимость?\nprecision_low: Precision при 0.5?",
+        "en": "Result variables:\npositive_count: Actual defects?\npredicted_low: Positive predictions at .5?\nfp_low: FP at .5?\nfn_low: FN at .5?\ncost_low: Cost at .5?\ncost_high: Cost at .7?\nbest_threshold: Lower-cost threshold?\nprecision_low: Precision at .5?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "positive-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Истинных дефектов?",
+            "en": "Actual defects?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление positive_count: sum(labels). Для этих данных результат 4.",
+            "en": "Review positive_count: sum(labels). On these data the result is 4."
+          }
+        },
+        {
+          "id": "predicted-low",
+          "kind": "number",
+          "prompt": {
+            "ru": "Положительных прогнозов на 0.5?",
+            "en": "Positive predictions at .5?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление predicted_low: sum(x>=thresholds[0] for x in scores). Для этих данных результат 5.",
+            "en": "Review predicted_low: sum(x>=thresholds[0] for x in scores). On these data the result is 5."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "fp-low",
+          "kind": "number",
+          "prompt": {
+            "ru": "FP при 0.5?",
+            "en": "FP at .5?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление fp_low: low[1]. Для этих данных результат 2.",
+            "en": "Review fp_low: low[1]. On these data the result is 2."
+          }
+        },
+        {
+          "id": "fn-low",
+          "kind": "number",
+          "prompt": {
+            "ru": "FN при 0.5?",
+            "en": "FN at .5?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление fn_low: low[2]. Для этих данных результат 1.",
+            "en": "Review fn_low: low[2]. On these data the result is 1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "cost-low",
+          "kind": "number",
+          "prompt": {
+            "ru": "Стоимость ошибок при 0.5?",
+            "en": "Cost at .5?"
+          },
+          "expected": "6",
+          "feedback": {
+            "ru": "Проверьте вычисление cost_low: low[3]. Для этих данных результат 6.",
+            "en": "Review cost_low: low[3]. On these data the result is 6."
+          }
+        },
+        {
+          "id": "cost-high",
+          "kind": "number",
+          "prompt": {
+            "ru": "Стоимость ошибок при 0.7?",
+            "en": "Cost at .7?"
+          },
+          "expected": "9",
+          "feedback": {
+            "ru": "Проверьте вычисление cost_high: high[3]. Для этих данных результат 9.",
+            "en": "Review cost_high: high[3]. On these data the result is 9."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "best-threshold",
+          "kind": "number",
+          "prompt": {
+            "ru": "Какой порог имеет меньшую стоимость?",
+            "en": "Lower-cost threshold?"
+          },
+          "expected": "0.5",
+          "feedback": {
+            "ru": "Проверьте вычисление best_threshold: thresholds[0] if low[3]<high[3] else thresholds[1]. Для этих данных результат 0.5.",
+            "en": "Review best_threshold: thresholds[0] if low[3]<high[3] else thresholds[1]. On these data the result is 0.5."
+          }
+        },
+        {
+          "id": "precision-low",
+          "kind": "number",
+          "prompt": {
+            "ru": "Precision при 0.5?",
+            "en": "Precision at .5?"
+          },
+          "expected": "0.6",
+          "feedback": {
+            "ru": "Проверьте вычисление precision_low: round(low[0]/(low[0]+low[1]),4). Для этих данных результат 0.6.",
+            "en": "Review precision_low: round(low[0]/(low[0]+low[1]),4). On these data the result is 0.6."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Запишите матрицы ошибок двух порогов, формулу стоимости и итоговое решение. Объясните, как изменение цены пропуска способно изменить порог, и какую выборку использовать для подтверждения.",
+    "en": "Record both confusion matrices, cost formula, and final choice. Explain how missed-defect cost may change the threshold and what holdout should confirm it."
+  },
+  "exercise": {
+    "id": "ml-engineer-quality-threshold-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: positive_count, predicted_low, fp_low, fn_low, cost_low, cost_high, best_threshold, precision_low. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: positive_count, predicted_low, fp_low, fn_low, cost_low, cost_high, best_threshold, precision_low. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "labels = [1, 0, 1, 0, 1, 0, 0, 1]\nscores = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2]\nthresholds = [0.5, 0.7]\ncost_fn = 4\ncost_fp = 1\n\n# TODO: implement the requested computations.\npositive_count = None  # Actual defects?\npredicted_low = None  # Positive predictions at .5?\nfp_low = None  # FP at .5?\nfn_low = None  # FN at .5?\ncost_low = None  # Cost at .5?\ncost_high = None  # Cost at .7?\nbest_threshold = None  # Lower-cost threshold?\nprecision_low = None  # Precision at .5?\n",
+    "solution": "labels = [1, 0, 1, 0, 1, 0, 0, 1]\nscores = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2]\nthresholds = [0.5, 0.7]\ncost_fn = 4\ncost_fp = 1\ndef assess(t):\n p=[int(x>=t) for x in scores]\n tp=sum(a==1 and b==1 for a,b in zip(labels,p))\n fp=sum(a==0 and b==1 for a,b in zip(labels,p))\n fn=sum(a==1 and b==0 for a,b in zip(labels,p))\n return tp,fp,fn,fp*cost_fp+fn*cost_fn\nlow=assess(thresholds[0]);high=assess(thresholds[1])\npositive_count = sum(labels)\npredicted_low = sum(x>=thresholds[0] for x in scores)\nfp_low = low[1]\nfn_low = low[2]\ncost_low = low[3]\ncost_high = high[3]\nbest_threshold = thresholds[0] if low[3]<high[3] else thresholds[1]\nprecision_low = round(low[0]/(low[0]+low[1]),4)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Истинных дефектов?",
+          "en": "Actual defects?"
+        },
+        "expression": "abs(positive_count - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Положительных прогнозов на 0.5?",
+          "en": "Positive predictions at .5?"
+        },
+        "expression": "abs(predicted_low - 5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "FP при 0.5?",
+          "en": "FP at .5?"
+        },
+        "expression": "abs(fp_low - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "FN при 0.5?",
+          "en": "FN at .5?"
+        },
+        "expression": "abs(fn_low - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Стоимость ошибок при 0.5?",
+          "en": "Cost at .5?"
+        },
+        "expression": "abs(cost_low - 6) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Стоимость ошибок при 0.7?",
+          "en": "Cost at .7?"
+        },
+        "expression": "abs(cost_high - 9) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Какой порог имеет меньшую стоимость?",
+          "en": "Lower-cost threshold?"
+        },
+        "expression": "abs(best_threshold - 0.5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Precision при 0.5?",
+          "en": "Precision at .5?"
+        },
+        "expression": "abs(precision_low - 0.6) < 0.0001"
+      }
+    ]
+  }
+}

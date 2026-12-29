@@ -1,0 +1,309 @@
+{
+  "id": "forecasting-engineer-naive-forecast",
+  "role": "forecasting-engineer",
+  "level": "foundation",
+  "title": {
+    "ru": "Наивный прогноз ряда",
+    "en": "Naive time-series forecast"
+  },
+  "brief": {
+    "ru": "Постройте прогноз next value=previous value и сравните с прогнозом по среднему первых трёх точек. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Build a next-value=previous-value forecast and compare with mean of first three points. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Постройте прогноз next value=previous value и сравните с прогнозом по среднему первых трёх точек.\nBuild a next-value=previous-value forecast and compare with mean of first three points.",
+      "localized": {
+        "ru": "Постройте прогноз next value=previous value и сравните с прогнозом по среднему первых трёх точек. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Build a next-value=previous-value forecast and compare with mean of first three points. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: series",
+        "en": "Input: series"
+      },
+      "content": "series = [6, 8, 10, 9, 12, 15]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          6,
+          8,
+          10,
+          9,
+          12,
+          15
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: train_n",
+        "en": "Input: train_n"
+      },
+      "content": "train_n = 3"
+    },
+    {
+      "id": "A04",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Одношаговая оценка: каждому прогнозу известны только предыдущие наблюдения. Среднее вычислено по train.\nOne-step evaluation: only preceding observations known for each prediction. Constant mean fitted on train.",
+      "localized": {
+        "ru": "Одношаговая оценка: каждому прогнозу известны только предыдущие наблюдения. Среднее вычислено по train.",
+        "en": "One-step evaluation: only preceding observations known for each prediction. Constant mean fitted on train."
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\ntrain_count: Training points?\ntest_count: Test points?\nfirst_naive: First naive prediction?\nlast_naive: Last naive forecast?\nbaseline_mean: Training mean?\nnaive_mae: Naive MAE?\nmean_mae: Constant mean forecast MAE?\ndecision: Lower MAE NAIVE or MEAN?",
+      "localized": {
+        "ru": "Переменные результата:\ntrain_count: Обучающих точек?\ntest_count: Тестовых точек?\nfirst_naive: Прогноз первой тестовой точки?\nlast_naive: Прогноз последней тестовой точки?\nbaseline_mean: Среднее train?\nnaive_mae: MAE наивной модели?\nmean_mae: MAE константного прогноза?\ndecision: Лучше по MAE NAIVE или MEAN?",
+        "en": "Result variables:\ntrain_count: Training points?\ntest_count: Test points?\nfirst_naive: First naive prediction?\nlast_naive: Last naive forecast?\nbaseline_mean: Training mean?\nnaive_mae: Naive MAE?\nmean_mae: Constant mean forecast MAE?\ndecision: Lower MAE NAIVE or MEAN?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "train-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Обучающих точек?",
+            "en": "Training points?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление train_count: train_n. Для этих данных результат 3.",
+            "en": "Review train_count: train_n. On these data the result is 3."
+          }
+        },
+        {
+          "id": "test-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Тестовых точек?",
+            "en": "Test points?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление test_count: len(actual). Для этих данных результат 3.",
+            "en": "Review test_count: len(actual). On these data the result is 3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "first-naive",
+          "kind": "number",
+          "prompt": {
+            "ru": "Прогноз первой тестовой точки?",
+            "en": "First naive prediction?"
+          },
+          "expected": "10",
+          "feedback": {
+            "ru": "Проверьте вычисление first_naive: naive[0]. Для этих данных результат 10.",
+            "en": "Review first_naive: naive[0]. On these data the result is 10."
+          }
+        },
+        {
+          "id": "last-naive",
+          "kind": "number",
+          "prompt": {
+            "ru": "Прогноз последней тестовой точки?",
+            "en": "Last naive forecast?"
+          },
+          "expected": "12",
+          "feedback": {
+            "ru": "Проверьте вычисление last_naive: naive[-1]. Для этих данных результат 12.",
+            "en": "Review last_naive: naive[-1]. On these data the result is 12."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "baseline-mean",
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее train?",
+            "en": "Training mean?"
+          },
+          "expected": "8.0",
+          "feedback": {
+            "ru": "Проверьте вычисление baseline_mean: mean_pred. Для этих данных результат 8.0.",
+            "en": "Review baseline_mean: mean_pred. On these data the result is 8.0."
+          }
+        },
+        {
+          "id": "naive-mae",
+          "kind": "number",
+          "prompt": {
+            "ru": "MAE наивной модели?",
+            "en": "Naive MAE?"
+          },
+          "expected": "2.3333",
+          "feedback": {
+            "ru": "Проверьте вычисление naive_mae: round(mae(actual,naive),4). Для этих данных результат 2.3333.",
+            "en": "Review naive_mae: round(mae(actual,naive),4). On these data the result is 2.3333."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "mean-mae",
+          "kind": "number",
+          "prompt": {
+            "ru": "MAE константного прогноза?",
+            "en": "Constant mean forecast MAE?"
+          },
+          "expected": "4.0",
+          "feedback": {
+            "ru": "Проверьте вычисление mean_mae: round(mae(actual,[mean_pred]*len(actual)),4). Для этих данных результат 4.0.",
+            "en": "Review mean_mae: round(mae(actual,[mean_pred]*len(actual)),4). On these data the result is 4.0."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Лучше по MAE NAIVE или MEAN?",
+            "en": "Lower MAE NAIVE or MEAN?"
+          },
+          "expected": "NAIVE",
+          "feedback": {
+            "ru": "Проверьте вычисление decision: \"NAIVE\" if mae(actual,naive)<mae(actual,[mean_pred]*len(actual)) else \"MEAN\". Для этих данных результат NAIVE.",
+            "en": "Review decision: \"NAIVE\" if mae(actual,naive)<mae(actual,[mean_pred]*len(actual)) else \"MEAN\". On these data the result is NAIVE."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Запишите train/test по времени, прогнозы и ошибки для каждой точки. Обоснуйте выбор baseline и объясните, почему будущее значение нельзя использовать для прогноза прошлого.",
+    "en": "Record temporal split, predictions and per-point errors. Justify baseline choice and explain why future observations cannot predict earlier points."
+  },
+  "exercise": {
+    "id": "forecasting-engineer-naive-forecast-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: train_count, test_count, first_naive, last_naive, baseline_mean, naive_mae, mean_mae, decision. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: train_count, test_count, first_naive, last_naive, baseline_mean, naive_mae, mean_mae, decision. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "series = [6, 8, 10, 9, 12, 15]\ntrain_n = 3\n\n# TODO: implement the requested computations.\ntrain_count = None  # Training points?\ntest_count = None  # Test points?\nfirst_naive = None  # First naive prediction?\nlast_naive = None  # Last naive forecast?\nbaseline_mean = None  # Training mean?\nnaive_mae = None  # Naive MAE?\nmean_mae = None  # Constant mean forecast MAE?\ndecision = None  # Lower MAE NAIVE or MEAN?\n",
+    "solution": "series = [6, 8, 10, 9, 12, 15]\ntrain_n = 3\nactual=series[train_n:];naive=series[train_n-1:-1];mean_pred=sum(series[:train_n])/train_n\ndef mae(y,p):return sum(abs(a-b) for a,b in zip(y,p))/len(y)\ntrain_count = train_n\ntest_count = len(actual)\nfirst_naive = naive[0]\nlast_naive = naive[-1]\nbaseline_mean = mean_pred\nnaive_mae = round(mae(actual,naive),4)\nmean_mae = round(mae(actual,[mean_pred]*len(actual)),4)\ndecision = \"NAIVE\" if mae(actual,naive)<mae(actual,[mean_pred]*len(actual)) else \"MEAN\"\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Обучающих точек?",
+          "en": "Training points?"
+        },
+        "expression": "abs(train_count - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Тестовых точек?",
+          "en": "Test points?"
+        },
+        "expression": "abs(test_count - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Прогноз первой тестовой точки?",
+          "en": "First naive prediction?"
+        },
+        "expression": "abs(first_naive - 10) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Прогноз последней тестовой точки?",
+          "en": "Last naive forecast?"
+        },
+        "expression": "abs(last_naive - 12) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Среднее train?",
+          "en": "Training mean?"
+        },
+        "expression": "abs(baseline_mean - 8.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "MAE наивной модели?",
+          "en": "Naive MAE?"
+        },
+        "expression": "abs(naive_mae - 2.3333) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "MAE константного прогноза?",
+          "en": "Constant mean forecast MAE?"
+        },
+        "expression": "abs(mean_mae - 4.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Лучше по MAE NAIVE или MEAN?",
+          "en": "Lower MAE NAIVE or MEAN?"
+        },
+        "expression": "decision == 'NAIVE'"
+      }
+    ]
+  }
+}

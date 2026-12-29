@@ -21,9 +21,19 @@
         "statistics-correlation",
         "statistics-evaluation"
       ]
+    },
+    {
+      "id": "statistics-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "statistics-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Statistics for ML",
     "ru": "Статистика для ML"
@@ -52,7 +62,7 @@
   "lessons": [
     {
       "id": "statistics-description",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Reading a dataset and descriptive statistics",
         "ru": "Читаем данные и описательную статистику"
@@ -129,6 +139,18 @@
           }
         },
         {
+          "id": "statistics-description-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Разные меры разброса и устойчивость",
+            "en": "Different spread measures and robustness"
+          },
+          "text": {
+            "ru": "Описательная статистика помогает сжато представить набор, но одна цифра редко описывает все особенности. Среднее сильно реагирует на экстремальные значения, медиана отражает центр упорядоченного ряда. Дисперсия использует квадраты отклонений от среднего, стандартное отклонение извлекает корень и выражается в исходных единицах измерения. Размах равен разности максимума и минимума, но зависит только от двух точек.\n\nВозьмём пять длительностей (2,3,4,5,26) минут. Среднее равно 40/5=8 минут, медиана 4. Отклонения от среднего равны −6,−5,−4,−3,18, сумма квадратов 36+25+16+9+324=410. Если рассматривать эти пять наблюдений как всю описываемую совокупность, дисперсия равна 410/5=82. Если это независимая выборка для несмещённой оценки дисперсии генеральной совокупности, используем 410/(5−1)=102,5 при стандартных предпосылках. Это не исправление ошибки в первом вычислении: определения отвечают разным задачам.\n\nДля устойчивой меры разброса рассмотрите абсолютные отклонения от медианы: (2,1,0,1,22). Медиана отклонений равна 1. Этот показатель называется median absolute deviation, MAD. Он менее чувствителен к единичным большим значениям, чем дисперсия. Однако ни среднее, ни медиану нельзя объявить универсально правильными. Если требуется оценить общую суммарную нагрузку, крупная длительность 26 вносит реальный вклад. Если интересует типичная длительность большинства обращений, медиана 4 описывает другой вопрос.\n\nВ отчёте указывайте единицы измерения, объём набора, правила пропусков и по возможности распределение по группам. Прежде чем удалять выброс, выясните, ошибка ли это измерения или допустимое редкое событие: автоматическое исключение важных наблюдений может исказить модель. Для визуальной проверки распределения используйте отсортированный ряд и гистограмму; указание среднего рядом с медианой особенно полезно при заметной асимметрии.",
+            "en": "Descriptive statistics summarize a dataset, but one number rarely captures everything. The mean reacts strongly to extreme observations; median reflects the center of an ordered series. Variance uses squared deviations from the mean; standard deviation takes the square root and shares measurement units. Range is maximum minus minimum and relies only on two points.\n\nTake five durations (2,3,4,5,26) minutes. Mean is 40/5=8 minutes; median 4. Deviations are −6,−5,−4,−3,18 with squared sum 36+25+16+9+324=410. Treating the five observations as the entire described population yields variance 410/5=82. If they form an independent sample for an unbiased estimate of population variance, divide by 5−1 to obtain 102.5 under standard assumptions. This does not correct a mistake in the first computation: definitions answer different questions.\n\nA robust spread measure uses absolute deviations from median: (2,1,0,1,22). Their median is 1. This is median absolute deviation, MAD, less sensitive to single large observations than variance. But neither mean nor median is universally preferable. If estimating total workload, the large duration 26 makes a real contribution. If the question concerns typical duration of most requests, median 4 addresses another question.\n\nReport units, sample size, missing-value treatment, and group distributions when possible. Before deleting an outlier, determine whether it is a measurement error or legitimate rare observation; automatically discarding important events can distort a model. Display sorted data and histogram; mean beside median helps show skewness."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -173,14 +195,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nStart with center measures in the first recording, then the reason for squared deviations in the second. For our descriptive exercise divide by n (the unbiased population-variance estimate in the recording is studied later). Sort [2,8,4,6] and calculate mean, median and variance; then compare range and median absolute deviation with an outlier.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nНачните с мер центра первой записи, затем с причины квадратов отклонений во второй. В нашем описательном задании делите на n (несмещённая оценка дисперсии совокупности из записи будет позже). Отсортируйте [2,8,4,6] и вычислите среднее, медиану и дисперсию; затем сравните размах и медианное абсолютное отклонение с выбросом.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -303,7 +317,7 @@
     },
     {
       "id": "statistics-samples",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Population and samples",
         "ru": "Генеральная совокупность и выборка"
@@ -394,6 +408,18 @@
           }
         },
         {
+          "id": "statistics-samples-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Схема отбора, страты и зависимые наблюдения",
+            "en": "Sampling design, strata and dependent observations"
+          },
+          "text": {
+            "ru": "Выборка — набор наблюдений, полученный из некоторой генеральной совокупности по заданному правилу. Для оценки характеристик всей совокупности способ отбора важен не меньше объёма. Случайный равновероятный отбор уменьшает некоторые систематические смещения, но не решает задачу плохого определения целевой совокупности. Если исследуются пользователи всех устройств, а данные собираются только на одном типе устройства, даже миллион записей может не представлять остальные группы. Это ошибка охвата, а не случайная ошибка малого объёма.\n\nРассмотрим учебный сервис с 900 пользователями мобильной версии и 100 пользователями настольной версии. Средняя длительность занятия в первой группе 20 минут, во второй 40 минут. Если аналитик набирает по 50 представителей каждой группы и вычисляет простое среднее наблюдений, результат примерно (20+40)/2=30 минут. Но средняя длительность для всей совокупности при указанных групповых средних равна 0,9·20+0,1·40=22 минуты. Равный размер подвыборок оказался полезен для отдельного изучения небольшой настольной группы, однако для общего среднего нужны веса, соответствующие реальным долям групп. Такой отбор называется стратифицированным: популяция делится на группы, внутри которых выполняется отбор.\n\nДругой риск — зависимость наблюдений. Представим сто записей посещений, созданных десятью пользователями. Если один пользователь участвует в десяти последовательных занятиях, его результаты могут быть похожи из-за устойчивых характеристик. Считать все сто записей независимыми пользователями неверно. Для оценки среднего на пользователя сначала определите пользовательскую величину и выбирайте единицу анализа; для оценки средней длительности занятия может быть другой знаменатель, но зависимость всё равно влияет на оценку неопределённости. При разделении набора для обучения и тестирования записи одного пользователя при необходимости оставляют в одной группе, чтобы модель не встречала практически те же данные по обе стороны границы.\n\nДокументируйте время, критерии включения, размеры групп и возможные пропуски. Неответившие пользователи могут отличаться от ответивших. Например, если недовольные чаще отказываются от опроса, удовлетворённость среди ответивших смещена вверх даже при случайном приглашении. Такие риски нельзя устранить исключительно увеличением числа приглашений. В отчёте требуется явно отделять оценку по фактически наблюдаемой выборке от вывода о генеральной совокупности.",
+            "en": "A sample is a collection drawn from a population by a defined procedure. For estimating population characteristics, how observations are selected matters as much as sample size. Uniform random sampling reduces some selection bias but does not fix poor definition of the intended population. When studying all device users but collecting from only one device type, even a million records may not represent other groups. This is undercoverage rather than random small-sample error.\n\nConsider a training service with 900 mobile users and 100 desktop users. Their mean lesson times are 20 and 40 minutes respectively. If an analyst samples 50 individuals from each and computes a simple mean, it is about (20+40)/2=30 minutes. Population mean using stated group means is 0.9·20+0.1·40=22 minutes. Equal subgroup counts help investigate the smaller desktop group, but population mean requires weights reflecting actual proportions. Such sampling is stratified: partition the population into groups and sample within groups.\n\nAnother concern is dependence. Imagine 100 attendance records generated by ten users. Ten sessions from one person may resemble each other due to persistent characteristics. Counting these as 100 independent users is incorrect. For user-average estimation define a user quantity and select that unit of analysis; mean session duration could use another denominator, but dependence still affects uncertainty. In train-test splitting, group one user's records together where necessary to avoid nearly identical examples on both sides.\n\nDocument timing, inclusion criteria, group sizes, and missing responses. Nonrespondents may differ from respondents. If dissatisfied users decline surveys more often, respondent satisfaction is biased upward even under random invitations. Increasing invitation count alone cannot resolve that risk. A report must distinguish estimates of the observed sample from conclusions about the population."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -426,14 +452,6 @@
           "title": {
             "en": "University reference and further study",
             "ru": "Университетский источник для углубления"
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -549,7 +567,7 @@
     },
     {
       "id": "statistics-estimators",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Estimators and likelihood",
         "ru": "Оценки и правдоподобие"
@@ -640,6 +658,18 @@
           }
         },
         {
+          "id": "statistics-estimators-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Смещение, разброс и максимальное правдоподобие",
+            "en": "Bias, variability and maximum likelihood"
+          },
+          "text": {
+            "ru": "Оценка параметра — число, вычисленное по данным. Её правило вычисления называется оценивателем. Если взять новую выборку из той же совокупности, оценка обычно изменится. Несмещённость означает, что математическое ожидание оценивателя равно истинному параметру, а не то, что каждый его результат точен. Дисперсия оценивателя характеризует разброс при повторении выборок. Средняя квадратичная ошибка оценивания параметра равна дисперсии оценивателя плюс квадрат его смещения, при существовании необходимых моментов. Это позволяет сравнивать правила, которые могут быть немного смещёнными, но устойчивыми.\n\nРассмотрим неизвестную вероятность успеха p в независимых испытаниях Бернулли. При n наблюдениях, k успехах вероятность конкретной последовательности равна p^k(1−p)^(n−k). Правдоподобие рассматривает эту величину как функцию параметра p, при фиксированных наблюдениях. Логарифм правдоподобия равен k ln p+(n−k)ln(1−p), что удобнее для численных вычислений. При 0<k<n производная k/p−(n−k)/(1−p)=0 приводит к p̂=k/n. Если все испытания успешны или неуспешны, максимум достигается на границе p=1 или p=0; при вычислении логарифмов требуется корректно обработать эти случаи.\n\nПусть в десяти испытаниях шесть успехов. Для кандидата p=0,5 правдоподобие конкретной последовательности равно (0,5)^10≈0,0009766. Для p=0,6 оно равно 0,6^6·0,4^4≈0,0011944. Максимум находится при 0,6. Если наблюдается только число успехов, а не порядок, множитель C(10,6) не зависит от p и максимум остаётся тем же. Правдоподобие параметра не является вероятностным распределением самого параметра: его значения не обязаны суммироваться или интегрироваться в единицу. Для вероятностного вывода о неизвестном p в байесовском подходе необходимо задать априорное распределение.\n\nВ ML максимизация правдоподобия часто превращается в минимизацию отрицательной логарифмической потери. Неправильная спецификация распределения, зависимость наблюдений или систематические пропуски могут нарушить предпосылки. Поэтому даже аналитически найденный максимум не является гарантией правильности модели. Сравнивайте прогнозы на независимых наблюдениях, оценивайте неопределённость параметров, проверяйте адекватность принятого распределения и фиксируйте единицы анализа. Для малых выборок оценка крайних частот может быть чрезмерно уверенной; при использовании сглаживания или регуляризации документируйте, что именно изменилось в исходной постановке задачи. Сравнение оценивателей зависит от размера выборки. Например, оценка доли успехов по одному наблюдению принимает только ноль или единицу, хотя остаётся несмещённой. По ста независимым наблюдениям доля имеет гораздо больше возможных значений, а её дисперсия при неизменной вероятности успеха уменьшается в сто раз.",
+            "en": "An estimate is a number computed from data. An estimator is its computation rule. New samples from the same population typically change the estimate. Unbiasedness means estimator expectation equals the true parameter, not that every output is accurate. Estimator variance measures repeated-sample spread. Mean squared estimation error equals estimator variance plus squared bias when required moments exist. This allows comparing slightly biased but stable rules.\n\nConsider unknown success probability p in independent Bernoulli trials. In n observations with k successes, probability of a specific sequence is p^k(1−p)^(n−k). Likelihood treats this as a function of p with observations fixed. Log likelihood is k ln p+(n−k)ln(1−p), easier for numerical computation. For 0<k<n, derivative k/p−(n−k)/(1−p)=0 yields p̂=k/n. If all trials succeed or fail, maximum occurs at boundary p=1 or p=0; logarithmic computations must handle those cases correctly.\n\nSuppose six successes occur in ten trials. For candidate p=0.5, specific-sequence likelihood is (0.5)^10≈0.0009766. For p=0.6 it is 0.6^6·0.4^4≈0.0011944. Maximum is at 0.6. If only success count rather than order is observed, multiplicative C(10,6) does not depend on p and maximum remains unchanged. Parameter likelihood is not a probability distribution over the parameter; its values need not sum or integrate to one. Bayesian probability inference for unknown p needs a prior distribution.\n\nML maximum likelihood often becomes minimization of negative log probability. Incorrect distribution specification, dependent observations, or systematic missingness can violate assumptions. An analytically computed maximum therefore does not guarantee model adequacy. Compare predictions on independent data, estimate parameter uncertainty, assess model fit, and record units of analysis. For small samples extreme frequency estimates can be overly confident; document how smoothing or regularization changes the original task. Estimator comparison depends on sample size. A proportion based on one trial is either zero or one yet unbiased; with a hundred independent trials variance is one hundred times smaller."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -684,14 +714,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nUse the first recording for estimates based on likelihood and the second for the reason to divide sample squared deviations by n−1. Work through [2,4,6] and then estimate a Bernoulli parameter from labels without confusing the two estimation criteria.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nИспользуйте первую запись для оценивания по правдоподобию, вторую — для причины деления квадратов выборочных отклонений на n−1. Разберите [2,4,6], затем оцените параметр Бернулли по меткам, не путая два критерия оценивания.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -807,7 +829,7 @@
     },
     {
       "id": "statistics-intervals",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Confidence intervals",
         "ru": "Доверительные интервалы"
@@ -898,6 +920,18 @@
           }
         },
         {
+          "id": "statistics-intervals-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Интервал для среднего и смысл повторяемости",
+            "en": "Mean interval and repeated-sampling interpretation"
+          },
+          "text": {
+            "ru": "Доверительный интервал в частотной статистике строится по случайной выборке, а неизвестный параметр рассматривается как фиксированная величина. Уровень доверия 95% означает: если много раз повторить отбор и применить один и тот же метод в условиях его предпосылок, около 95% полученных интервалов накроют истинный параметр. Это не утверждение о том, что случайный параметр с вероятностью 95% находится в уже вычисленном конкретном интервале. Вероятностное утверждение о параметре относится к другой, байесовской постановке.\n\nРассмотрим учебную независимую выборку из 100 измерений с выборочным средним 50 и известным стандартным отклонением генеральной совокупности σ=10. Если распределение нормальное или нормальная аппроксимация среднего достаточно обоснована, стандартная ошибка равна σ/sqrt(n)=10/10=1. Интервал уровня 95% в нормальной модели равен 50±1,96·1, то есть [48,04;51,96]. Если увеличим n до 400 при том же среднем, стандартная ошибка станет 0,5, интервал [49,02;50,98]. Увеличение объёма в четыре раза уменьшило ширину вдвое. При этом сами измерения сохраняют стандартное отклонение 10; уменьшается неопределённость оценки среднего.\n\nОбычно σ неизвестна, тогда рассчитывают выборочное стандартное отклонение s и используют распределение Стьюдента при независимых нормальных наблюдениях. Критическое значение зависит от числа степеней свободы n−1. Для малых n оно больше нормального 1,96, отражая дополнительную неопределённость. Например, n=5, s=4, среднее 20 и критическое t≈2,776: стандартная ошибка 4/sqrt(5)≈1,789, полуразмах около 4,966, интервал приблизительно [15,03;24,97]. При сильной асимметрии и малом объёме t-интервал может иметь плохое покрытие; проверьте предпосылки, а не просто используйте формулу.\n\nВ машинном обучении интервалы могут оценивать долю правильных решений или среднюю разность потерь. Не путайте интервалы среднего с предсказательными интервалами будущего наблюдения: индивидуальный результат обычно существенно более изменчив. Если оценка получена на коррелированных записях, стандартная ошибка независимой выборки может оказаться слишком малой. Указывайте единицу анализа, метод построения, уровень доверия, точечную оценку и конечные границы. Интервал отражает статистическую неопределённость, но не автоматически компенсирует систематические ошибки сбора данных. Для долей около нуля или единицы, особенно при малом количестве наблюдений, обычная симметричная нормальная аппроксимация может выходить за допустимый диапазон вероятностей. В такой ситуации используйте подходящий метод, например интервал Уилсона при его предпосылках, а не просто обрезайте отрицательную нижнюю границу без объяснения.",
+            "en": "A frequentist confidence interval is built from a random sample while the unknown parameter is fixed. A 95% confidence level means that over repeated sampling under the method's assumptions, about 95% of generated intervals cover the true parameter. It is not a claim that a random parameter has 95% probability of belonging to one already-computed interval. Probabilistic parameter statements belong to a different, Bayesian formulation.\n\nConsider an independent training sample of 100 observations, sample mean 50, and known population standard deviation σ=10. Under normality or sufficiently valid normal approximation for its mean, standard error σ/sqrt(n)=10/10=1. The normal 95% interval is 50±1.96·1, or [48.04,51.96]. With n=400 and the same mean, standard error becomes 0.5, giving [49.02,50.98]. Quadrupling sample size halved width. Individual measurements still have standard deviation 10; uncertainty of estimated mean shrinks.\n\nUsually σ is unknown; use sample standard deviation s and Student t distribution for independent normal observations. Its critical value depends on n−1 degrees of freedom. At small n it exceeds normal 1.96, reflecting extra uncertainty. For example, n=5, s=4, mean 20, critical t≈2.776 gives standard error 4/sqrt(5)≈1.789 and half width about 4.966, interval approximately [15.03,24.97]. Strong skewness and small samples may yield poor coverage; check assumptions rather than mechanically using formulas.\n\nIn ML intervals may estimate correct-decision proportions or mean loss differences. Do not confuse mean intervals with prediction intervals for future observations, which typically vary more. Correlated records may make standard errors assuming independence too small. Report analytical unit, method, confidence level, point estimate, and bounds. An interval captures statistical uncertainty but does not automatically compensate systematic data collection errors. Near probability zero or one, particularly for small samples, symmetric normal approximations may extend beyond allowable bounds. Consider an appropriate interval such as Wilson rather than silently clipping negative endpoints."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -930,14 +964,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nFocus on the repeated-sampling interpretation of a confidence interval and its margin. Calculate the known-σ interval [48.04,51.96], then solve the different sample-size planning problem. Advanced uncertainty methods go beyond this introductory exercise.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВыделите интерпретацию доверительного интервала при повторных выборках и величину погрешности. Вычислите интервал с известной σ [48.04;51.96], затем решите иную задачу планирования объёма. Более сложные способы оценивания неопределённости выходят за рамки задачи.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1053,7 +1079,7 @@
     },
     {
       "id": "statistics-tests",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Hypothesis testing and significance",
         "ru": "Проверка гипотез и значимость"
@@ -1144,6 +1170,18 @@
           }
         },
         {
+          "id": "statistics-tests-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Нулевая гипотеза, ошибки и практический эффект",
+            "en": "Null hypothesis, errors and practical effect"
+          },
+          "text": {
+            "ru": "Статистическая проверка начинается до просмотра результата. Формулируют нулевую гипотезу H₀, альтернативу H₁, статистику проверки и допустимый уровень ошибки первого рода α. Ошибка первого рода возникает, когда отклоняют истинную H₀. Ошибка второго рода — когда не отклоняют ложную H₀. Мощность теста равна единице минус вероятность ошибки второго рода при заданной альтернативе. Эти вероятности относятся к повторению эксперимента, а не к уверенности в отдельном результате.\n\nПусть исследователь сравнивает среднюю задержку сервиса с эталоном 100 мс, заранее выбирает двустороннюю гипотезу о любом отличии и α=0,05. Получено p=0,03, то есть при H₀ и предпосылках теста вероятность получить статистику не менее экстремальную составляет 3%. Поскольку p<α, по заранее выбранному правилу H₀ отклоняется. Если p=0,12, оснований отклонить H₀ на этом уровне недостаточно. Это не доказывает равную задержку: выборка может быть слишком мала или слишком шумна. Для доказательства практически допустимого равенства нужна отдельная постановка, например интервал эквивалентности.\n\nПредставим, что наблюдаемое улучшение составляет 1 мс, p=0,001, а минимально полезным улучшением считается 10 мс. Статистическая значимость не означает бизнес-значимость: оценка эффекта существенно ниже целевого уровня. Для принятия решения сообщают точечную оценку и доверительный интервал, а не только факт отклонения H₀. Большие выборки позволяют обнаружить маленькие эффекты. Если проверять двадцать независимых истинных нулевых гипотез при α=0,05, ожидается одна ложная тревога, а вероятность хотя бы одной составляет 1−0,95²⁰≈0,642. Поэтому множественные проверки требуют заранее определённой процедуры корректировки.\n\nПри оценке ML-моделей нельзя многократно менять гиперпараметры по одному и тому же тесту и затем трактовать обычный p-value как независимое подтверждение. Используйте валидацию для выбора и заранее сохранённый тестовый набор для итоговой проверки. Документируйте направленность гипотезы, единицу анализа, эффект, предпосылки, количество сравнений и правило принятия решения.",
+            "en": "Hypothesis testing begins before inspecting results. Specify null H₀, alternative H₁, test statistic, and allowable type-I error level α. Type-I error rejects a true H₀. Type-II error fails to reject a false H₀. Power is one minus type-II error probability at a specified alternative. These probabilities concern repeated experiments, not certainty about one result.\n\nSuppose a researcher compares mean service latency with target 100 ms, prespecifies a two-sided difference hypothesis and α=0.05. Obtained p=0.03 means under H₀ and test assumptions that probability of a test statistic at least as extreme is 3%. Because p<α, reject H₀ by the prespecified rule. At p=0.12 there is insufficient evidence to reject at that level. This does not prove equal latency: sample may be too small or noisy. Demonstrating practical equivalence requires another formulation, such as an equivalence interval.\n\nImagine estimated improvement is 1 ms, p=0.001, and minimally useful improvement is 10 ms. Statistical significance does not establish business relevance: the effect lies well below target. Report estimated effect and confidence interval, not only rejection. Large samples can reveal tiny effects. For 20 independent true null hypotheses at α=0.05, expected false alarms equal one, and probability of at least one is 1−0.95²⁰≈0.642. Multiple comparisons therefore need a prespecified adjustment procedure.\n\nWhen evaluating ML models, repeatedly tuning hyperparameters on a test set then treating ordinary p-values as independent confirmation is inappropriate. Use validation for selection, a reserved test set for final checks. Document hypothesis direction, analytical unit, effect, assumptions, comparison count, and decision rule."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1188,14 +1226,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nIn the lecture concentrate on null hypotheses, test statistics and rejection rules; use the short explanation to distinguish p-value from probability that the null is true. Count exact fair-coin tails and apply the independent Bonferroni threshold.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВ лекции сосредоточьтесь на нулевых гипотезах, тестовых статистиках и правилах отклонения; короткое объяснение помогает отличить p-value от вероятности истинности H₀. Посчитайте точные хвосты честной монеты и примените самостоятельный порог Бонферрони.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1311,7 +1341,7 @@
     },
     {
       "id": "statistics-correlation",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Correlation and confounding",
         "ru": "Корреляция и смешение факторов"
@@ -1402,6 +1432,18 @@
           }
         },
         {
+          "id": "statistics-correlation-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Корреляция внутри групп и эффект агрегации",
+            "en": "Within-group correlation and aggregation effects"
+          },
+          "text": {
+            "ru": "Коэффициент Пирсона вычисляется как ковариация, разделённая на произведение стандартных отклонений. Он отражает линейную зависимость и лежит между −1 и 1, если обе дисперсии положительны. Добавление постоянного смещения к одной переменной не меняет корреляцию; положительное масштабирование также не меняет её. Умножение одной переменной на отрицательное число меняет знак. Если признак постоянный, знаменатель нулевой и коэффициент не определён. Нулевая корреляция не означает отсутствия любой зависимости: симметричная квадратичная связь может иметь нулевую ковариацию.\n\nОсобенно важно разделять связь внутри групп и между группами. Представим две учебные группы. В первой участники выполняют 1 и 2 задания и получают результаты 80 и 90 баллов. Во второй выполняют 5 и 6 заданий, результаты 40 и 50. Внутри каждой группы увеличение числа заданий на одно соответствует росту на 10 баллов. Но если объединить группы, общая тенденция отрицательная: группа с большим числом заданий имеет более низкие оценки. В данном синтетическом сценарии возможным фактором является разная исходная подготовка. Данные не доказывают это объяснение, однако показывают, что агрегированная зависимость не отражает внутригрупповую. Подобные эффекты называют связанными с парадоксом Симпсона.\n\nВ практическом ML смешивающим фактором может служить тип устройства, регион, период сбора или условия измерения. Для проверки сначала визуализируйте данные по потенциальным группам, оцените объёмы и связь внутри них. Затем сравните модель без группы и модель, которая учитывает измеренный групповой признак; при этом интерпретация результата зависит от того, был ли признак доступен в предполагаемой эксплуатации. Не следует удалять фактор только потому, что после этого коэффициент стал похож на желаемый.\n\nРанговая корреляция Спирмена измеряет монотонную связь через ранги, а не расстояния исходных значений. Например, x=(1,2,3), y=(1,4,9) не образуют точную прямую, но ранги совпадают, поэтому Spearman равен 1. При равных значениях используют согласованное правило присвоения средних рангов. Этот коэффициент тоже не доказывает причинность. В отчёте указывайте вид связи, размер выборки, способы обработки пропусков, возможные смешивающие факторы и результаты проверки на независимых данных. Перед расчётом связи проверьте график рассеяния: одна необычная точка может сильно изменить коэффициент Пирсона, даже когда большая часть наблюдений выглядит иначе.",
+            "en": "Pearson correlation is covariance divided by the product of standard deviations. It measures linear association and ranges from −1 to 1 when both variances are positive. Adding a constant to one variable preserves the coefficient; positive scaling also preserves it. Negative scaling reverses its sign. A constant variable causes zero denominator, making the coefficient undefined. Zero correlation need not imply no dependence: a symmetric quadratic relationship may have zero covariance.\n\nDistinguish within-group and between-group association. Imagine two training groups. In one learners complete 1 and 2 tasks and score 80 and 90. In the second they complete 5 and 6 tasks, scoring 40 and 50. Within each group one more task corresponds to 10 points higher score. Pool the groups, however, and the overall trend is negative: the higher-task group has lower scores. Different prior preparation is one possible factor in this synthetic scenario. Data do not prove that explanation, but demonstrate that aggregate association does not represent within-group association. Such effects relate to Simpson's paradox.\n\nIn ML confounding factors may include device type, region, time period, or measurement conditions. Start by plotting candidate groups and checking sample sizes and within-group associations. Then compare a model without group membership to one controlling for the measured group feature, recognizing that interpretation depends on feature availability at deployment. Do not remove a factor merely because the remaining coefficient resembles a desired conclusion.\n\nSpearman rank correlation measures monotonic association through ranks rather than original numeric distances. For x=(1,2,3), y=(1,4,9), points are not perfectly linear but ranks agree, so Spearman equals 1. Ties require a consistent averaged-rank convention. This coefficient does not establish causation either. Report association type, sample size, missingness treatment, potential confounders, and independent-data checks. Inspect a scatterplot before calculating association: a single unusual point can strongly alter Pearson correlation even when most other observations behave differently."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1434,14 +1476,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nFocus on centered paired observations and normalization by spreads. Sketch the positive line, negative line and nonlinear U-shape of our numerical examples. Implement Pearson correlation and then assemble a two-feature covariance matrix.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВыделите центрированные парные наблюдения и нормировку разброса. Нарисуйте возрастающую, убывающую прямую и нелинейную U-образную зависимость примеров. Реализуйте корреляцию Пирсона, затем соберите матрицу ковариации двух признаков.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1557,7 +1591,7 @@
     },
     {
       "id": "statistics-evaluation",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Paired evaluation and bootstrap",
         "ru": "Парная оценка и bootstrap"
@@ -1648,6 +1682,18 @@
           }
         },
         {
+          "id": "statistics-evaluation-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Парные разности и воспроизводимый bootstrap",
+            "en": "Paired differences and reproducible bootstrap"
+          },
+          "text": {
+            "ru": "При сравнении двух моделей на одинаковых объектах измерения естественно образуют пары. Пусть ℓ_Aᵢ и ℓ_Bᵢ — потери двух моделей на одном объекте i. Разность dᵢ=ℓ_Aᵢ−ℓ_Bᵢ показывает, какая модель на этом объекте ошиблась сильнее. Средняя разность d̄ соответствует разности средних на одинаковом наборе, но оценка её неопределённости должна учитывать зависимость двух потерь на одном объекте. Если подбирать независимые списки объектов для каждой модели, можно потерять преимущество парного дизайна.\n\nНапример, для четырёх объектов потери A=(1,5,2,4), B=(2,3,2,1). Разности (−1,2,0,3), средняя 4/4=1. По критерию средней потери B лучше на одну единицу. Но разности неодинаковы: A лучше на первом объекте, равны на третьем. Это нужно учитывать при оценке неопределённости. Выборочная дисперсия разностей равна [(−2)²+1²+(−1)²+2²]/3=10/3, стандартная ошибка парного среднего sqrt((10/3)/4)≈0,913 при независимых объектах. Пример слишком мал для уверенного заключения; он демонстрирует процедуру, а не доказывает превосходство.\n\nПарный bootstrap выполняется так: из N исходных индексов выбирают N индексов с возвращением, сохраняя пару предсказаний или готовую разность для каждого выбранного объекта. Например, выбор индексов [1,2,2,4] для данных выше даёт разности (−1,2,2,3), среднее 1,5. Другой выбор может дать иное среднее. После многих повторов распределение оценок используют для приближённого интервала, например через процентильные границы. Не выбирайте A и B независимо, если хотите сохранить парность. При зависимых временных рядах или повторных объектах может понадобиться блоковый или кластерный bootstrap вместо отбора отдельных строк.\n\nФиксируйте генератор случайных чисел и число повторов, проверяйте устойчивость полученных квантилей и сообщайте ограничения. Bootstrap опирается на эмпирическое распределение и не создаёт информации о неохваченных группах. Сравнивайте модели на зафиксированном тесте, выбранном после завершения обучения и настройки; повторный подбор по этому набору нарушает независимость итоговой оценки. Если сравниваются не две, а несколько версий модели, заранее задайте набор пар и критерий выбора. Множественные интервалы без поправки или многократный просмотр тестового набора увеличивают вероятность случайного обнаружения преимущества. Помимо интервалов указывайте фактическую разницу метрик и число объектов.",
+            "en": "Comparing two models on identical objects naturally forms paired observations. Let ℓ_Aᵢ and ℓ_Bᵢ be their losses for object i. Difference dᵢ=ℓ_Aᵢ−ℓ_Bᵢ indicates which model errs more on that object. Mean difference d̄ equals the difference of means on identical data, but uncertainty estimation should account for dependence between losses on the same object. Independently selecting object lists for each model loses the benefit of paired design.\n\nFor four objects suppose losses A=(1,5,2,4), B=(2,3,2,1). Differences are (−1,2,0,3), mean 4/4=1. By mean loss B is better by one unit. However differences vary: A wins on the first object and ties on the third. Account for variation in uncertainty estimation. Sample variance of differences equals [(−2)²+1²+(−1)²+2²]/3=10/3; standard error of paired mean is sqrt((10/3)/4)≈0.913 for independent objects. This example is too small for a confident conclusion; it illustrates procedure, not proof of superiority.\n\nPaired bootstrap draws N indices with replacement from the original N, retaining the pair of predictions or their computed difference for each index. For example, drawing [1,2,2,4] from the differences above yields (−1,2,2,3), mean 1.5. Another draw gives another mean. Many repeated estimates yield an approximate interval, for example via percentile bounds. Do not independently resample A and B if preserving pairing. Dependent time series or repeated objects may need block or cluster bootstrap instead of row sampling.\n\nSpecify random generator and number of repetitions, check quantile stability, and report limitations. Bootstrap relies on empirical distribution and does not create information on undercovered groups. Compare models on a fixed test set reserved until training and tuning are finished; repeated model choice on that set compromises independent evaluation. Specify comparison pairs and selection criteria when evaluating several model versions. Multiple intervals and repeated test inspection increase the risk of incidental advantages. Report actual metric differences and object counts."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1680,14 +1726,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nWatch how sampling with replacement estimates variability. Here adapt that principle to paired model comparisons: subtract each pair of losses before averaging, then resample whole paired differences with a local random seed. Do not compare independently resampled model losses.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nПроследите, как выборка с возвращением оценивает изменчивость. Здесь адаптируем принцип к парному сравнению моделей: сначала вычесть ошибки каждой пары, затем усреднить; в самостоятельном задании перевыбирайте целые разности с локальным seed. Не сравнивайте независимо перевыбранные ошибки моделей.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1800,6 +1838,169 @@
           }
         ]
       }
+    },
+    {
+      "id": "statistics-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: статистический обзор времени ответа",
+        "en": "Practicum: response-time statistical review"
+      },
+      "summary": {
+        "ru": "Оцените разброс, устойчивость среднего и воздействие выброса.",
+        "en": "Assess dispersion, mean stability and outlier impact."
+      },
+      "prerequisites": [
+        "statistics-evaluation"
+      ],
+      "blocks": [
+        {
+          "id": "statistics-practicum-guide-1",
+          "type": "theory",
+          "heading": {
+            "ru": "Набор и вопрос",
+            "en": "Dataset and question"
+          },
+          "text": {
+            "ru": "Рассмотрим синтетические времена ответа A=[8,9,10,11,12,10,9,11] мс и B=[8,9,10,11,12,10,9,31] мс. Вторая серия отличается одним редким большим временем. Вспомните уроки об описательной статистике, выборках и доверительных интервалах. Не делайте вывод о производительности по одному среднему: сначала сравните распределения. Для A сумма равна 80, среднее 10 мс. Для B сумма 100, среднее 12,5 мс. Отсортируйте оба списка и вычислите медиану как среднее двух средних по номеру элементов. У обеих медиана 10. Сравните значения стандартной ошибки, не выдавая её за индивидуальную задержку. Укажите единицы каждого показателя: дисперсия в квадратных миллисекундах, стандартное отклонение в миллисекундах.",
+            "en": "Consider synthetic response times A=[8,9,10,11,12,10,9,11] ms and B=[8,9,10,11,12,10,9,31] ms. The second differs by one rare high latency. Review descriptive statistics, samples and intervals. Do not infer performance from mean alone: first compare distributions. A sum is 80, mean 10 ms. B sum is 100, mean 12.5 ms. Sort both lists and calculate median as the average of the two central elements. Both medians are ten. Compare standard errors without treating them as individual latencies. Label each metric: variance uses squared milliseconds while standard deviation uses milliseconds."
+          }
+        },
+        {
+          "id": "statistics-practicum-guide-2",
+          "type": "theory",
+          "heading": {
+            "ru": "Реализация",
+            "en": "Implementation"
+          },
+          "text": {
+            "ru": "Реализуйте summary(xs): среднее, медиана, выборочная дисперсия Σ(x−mean)²/(n−1), стандартное отклонение и стандартная ошибка SD/√n. Для A вручную сложите квадраты отклонений: 4+1+0+1+4+0+1+1=12, дисперсия 12/7. Сравните результаты функций для A и B. Изменение медианы и среднего будет различным: выброс сильнее влияет на среднее. Таблица должна включать n, минимум, максимум, среднее, медиану и SD; для иллюстрации начертите сортированные точки или столбики частот.",
+            "en": "Implement summary(xs): mean, median, sample variance Σ(x−mean)²/(n−1), standard deviation and standard error SD/√n. For A add squared deviations by hand: 4+1+0+1+4+0+1+1=12, variance 12/7. Compare function outputs for A and B. Mean and median changes differ: the outlier affects the mean more strongly. Table n, minimum, maximum, mean, median and SD; visualize sorted observations or frequency bars."
+          }
+        },
+        {
+          "id": "statistics-practicum-guide-3",
+          "type": "theory",
+          "heading": {
+            "ru": "Неопределённость и границы",
+            "en": "Uncertainty and boundaries"
+          },
+          "text": {
+            "ru": "Для каждой серии рассчитайте учебный приближённый интервал mean±1,96*SE. Объясните, что восемь наблюдений и выброс делают нормальное приближение ненадёжным. Независимо оцените распределение среднего через bootstrap с random.Random(17), 2000 выборок размера 8 с возвращением. Сравните интервал с процентильными границами, не трактуйте различия как ошибку одного из методов без проверки допущений. Проверьте постоянный список, перестановку списка, одиночный объект (дисперсия не определена) и пустой ввод. Не удаляйте высокую задержку только для улучшения среднего; считайте отдельно сценарий без выброса и фиксируйте основание исключения.",
+            "en": "For each sample compute educational approximate interval mean±1.96*SE. Explain that eight observations and an outlier make the normal approximation unreliable. Independently estimate the distribution of the mean by bootstrap using random.Random(17), 2000 resamples of size 8 with replacement. Compare the interval with percentile bounds; do not assume differences are errors without checking assumptions. Test constant input, reordered input, one observation (variance undefined) and empty input. Do not discard high latency merely to improve the mean; separately report the no-outlier scenario and document grounds for exclusion."
+          }
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Описательная статистика",
+          "en": "Descriptive statistics"
+        },
+        "description": {
+          "ru": "Верните (mean,median,variance) непустого xs с n≥2.",
+          "en": "Return (mean,median,variance) for xs with n≥2."
+        },
+        "starter": "def summary(xs):\n    return None",
+        "solution": "def summary(xs):\n    n=len(xs); m=sum(xs)/n; s=sorted(xs)\n    med=s[n//2] if n%2 else (s[n//2-1]+s[n//2])/2\n    return (m,med,sum((x-m)**2 for x in xs)/(n-1))",
+        "hint": {
+          "ru": "Медиана требует сортировки, дисперсия делится на n−1.",
+          "en": "Median requires sorting; variance divides by n−1."
+        },
+        "explanation": {
+          "ru": "Возвращайте выборочную дисперсию.",
+          "en": "Return sample variance."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "summary([8,9,10,11,12,10,9,11])==(10,10,12/7)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "summary([8,9,10,11,12,10,9,31])[:2]==(12.5,10)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "summary([4,4])==(4,4,0)"
+          }
+        ],
+        "id": "statistics-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Приближённый интервал",
+          "en": "Approximate interval"
+        },
+        "description": {
+          "ru": "Верните (lower,upper) для mean,sd,n>0 с множителем 1,96.",
+          "en": "Return (lower,upper) for mean,sd,n>0 using multiplier 1.96."
+        },
+        "starter": "def interval(mean,sd,n):\n    return None",
+        "solution": "def interval(mean,sd,n):\n    margin=1.96*sd/n**0.5\n    return (mean-margin,mean+margin)",
+        "hint": {
+          "ru": "SE=sd/√n.",
+          "en": "SE=sd/√n."
+        },
+        "explanation": {
+          "ru": "Интервал симметричен относительно среднего.",
+          "en": "The interval is symmetric around mean."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "interval(4,0,8)==(4,4)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "interval(10,2,4)==(8.04,11.96)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "abs(interval(5,4,16)[1]-6.96)<1e-9"
+          }
+        ],
+        "id": "statistics-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Почему медиана полезна с выбросами?",
+          "en": "Why is median useful with outliers?"
+        },
+        "choices": [
+          {
+            "ru": "Её определяет порядок, а не удалённость крайних значений.",
+            "en": "It depends on ordering, not the magnitude of extremes."
+          },
+          {
+            "ru": "Она всегда равна среднему.",
+            "en": "It always equals mean."
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Большой выброс может изменить среднее, не сдвинув медиану.",
+          "en": "A large outlier may alter mean without shifting median."
+        }
+      }
     }
   ],
   "project": {
@@ -1814,16 +2015,36 @@
     },
     "steps": [
       {
-        "en": "Compute per-item loss differences.",
-        "ru": "Вычислите разности ошибок по объектам."
+        "ru": "Создайте две колонки ошибок A и B и явный идентификатор объекта от 1 до 8. Не сортируйте колонки независимо: строки относятся к одним объектам.",
+        "en": "Create two columns A and B and explicit item IDs 1 through 8. Never sort columns independently: rows refer to identical items."
       },
       {
-        "en": "Resample whole pairs with replacement using a fixed seed.",
-        "ru": "Перевыберите целые пары с возвращением при фиксированном seed."
+        "ru": "Вручную вычислите d=A−B для каждого объекта, средние A и B и среднее d. Объясните знак: положительный d означает меньшую ошибку B.",
+        "en": "By hand compute d=A−B per item, means of A and B, and mean d. Explain sign: positive d means smaller B error."
       },
       {
-        "en": "Sort bootstrap mean differences and inspect 2.5% and 97.5% empirical quantiles; note small-sample limitations.",
-        "ru": "Отсортируйте bootstrap-средние и проверьте эмпирические квантили 2,5% и 97,5%; отметьте ограничение малой выборки."
+        "ru": "Реализуйте paired_diff и mean; отдельно получите разность двух средних и сравните с mean(d). Посчитайте доли объектов, где B лучше, хуже и равна A.",
+        "en": "Implement paired_diff and mean; independently subtract the two means and compare with mean(d). Count shares of items where B is better, worse or equal."
+      },
+      {
+        "ru": "Реализуйте checkpoint boot(diff,B,seed): каждое повторение содержит 8 разностей, выбранных с возвращением из исходных 8. Сделайте 5000 повторений, seed=42; проверьте повторяемость.",
+        "en": "Implement checkpoint boot(diff,B,seed): each replicate contains 8 differences drawn with replacement from the original 8. Generate 5000 replicates at seed=42 and verify reproducibility."
+      },
+      {
+        "ru": "Отсортируйте bootstrap-средние; для простой воспроизводимой оценки используйте индексы int(0,025*(B−1)) и int(0,975*(B−1)). Постройте histogram или таблицу частот средних.",
+        "en": "Sort bootstrap means; for a simple reproducible estimate use indices int(0.025*(B−1)) and int(0.975*(B−1)). Plot a histogram or frequency table of means."
+      },
+      {
+        "ru": "Сравните с baseline «никакого улучшения» (разность 0); укажите, попадает ли 0 в полученный интервал. Повторите для seed=43 и B=1000, чтобы увидеть устойчивость оценки к Монте-Карло.",
+        "en": "Compare with the no-improvement baseline (difference 0); note whether zero lies in the resulting interval. Repeat with seed=43 and B=1000 to inspect Monte Carlo stability."
+      },
+      {
+        "ru": "Проверьте константные разности [2,2,2], одинаковые модели и одну пару. Для пустых или разноразмерных данных явно отклоните ввод.",
+        "en": "Test constant differences [2,2,2], identical models and one pair. Explicitly reject empty or mismatched inputs."
+      },
+      {
+        "ru": "Напишите вывод о среднем улучшении и неопределённости. Укажите восемь наблюдений, предположение независимости объектов и ограничение bootstrap на малой выборке; не выдавайте интервал за гарантию улучшения на любой выборке.",
+        "en": "Conclude about mean improvement and uncertainty. Report eight observations, the assumption of independent items and small-sample bootstrap limitations; do not present the interval as guaranteed improvement on any sample."
       }
     ],
     "exercise": {
@@ -1865,21 +2086,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Возьмите парные абсолютные ошибки двух моделей на восьми одних и тех же объектах: A=[3,5,2,4,2,6,4,3], B=[2,4,2,3,1,5,5,2].",
-        "en": "Use paired absolute errors from eight matched rows: A=[3,5,2,4,2,6,4,3], B=[2,4,2,3,1,5,5,2]."
+        "ru": "A=[3,5,2,4,2,6,4,3], B=[2,4,2,3,1,5,5,2], одинаковые 8 объектов; B=5000 повторов, seed=42; для проверки B=1000, seed=43.",
+        "en": "A=[3,5,2,4,2,6,4,3], B=[2,4,2,3,1,5,5,2], same eight items; 5000 draws at seed=42; additionally 1000 draws at seed=43."
       },
       "deliverables": {
-        "ru": "Таблица попарных разностей, среднее улучшение, histogram bootstrap из 5000 повторов при seed=42, эмпирический интервал 2,5–97,5%.",
-        "en": "Paired differences, mean improvement, bootstrap histogram with 5000 draws at seed=42, empirical 2.5–97.5% interval."
+        "ru": "Таблица парных ошибок и разностей, две независимые оценки среднего, код bootstrap, histogram или таблица частот, интервал и тесты границ, вывод об ограничениях.",
+        "en": "Table of paired errors and differences, two independent mean estimates, bootstrap code, histogram or frequency table, interval and boundary tests, limitations statement."
       },
       "criteria": {
-        "ru": "Ресэмплируются пары, а не независимые ошибки; средняя разность равна 5/8; интервал и размер выборки указаны явно.",
-        "en": "Resample pairs, not separate errors; mean difference is 5/8; report the interval and sample size."
+        "ru": "Разности [1,1,0,1,1,1,−1,1]; средние A=29/8, B=24/8; улучшение 5/8, доли лучше/равно/хуже 6/8,1/8,1/8. При указанном алгоритме и seed=42 границы 0,125 и 1. Константный diff даёт константные bootstrap-средние.",
+        "en": "Differences [1,1,0,1,1,1,−1,1]; means A=29/8, B=24/8; improvement 5/8, better/equal/worse shares 6/8,1/8,1/8. Specified algorithm and seed=42 give bounds 0.125 and 1. Constant differences produce constant bootstrap means."
       },
       "lessons": [
-        "statistics-tests",
+        "statistics-description",
         "statistics-samples",
-        "statistics-intervals"
+        "statistics-intervals",
+        "statistics-evaluation"
       ]
     }
   }

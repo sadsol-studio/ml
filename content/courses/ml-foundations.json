@@ -23,9 +23,19 @@
         "ml-foundations-search",
         "ml-foundations-nested-cv"
       ]
+    },
+    {
+      "id": "ml-foundations-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "ml-foundations-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Validation and metrics",
     "ru": "Валидация и метрики"
@@ -112,7 +122,7 @@
         "en": "Distinguish targets and baselines",
         "ru": "Различайте цели и базовые модели"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [],
       "blocks": [
         {
@@ -211,6 +221,18 @@
           "author": "Stanford Online",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=jGwO_UgTS7I"
+        },
+        {
+          "id": "ml-foundations-tasks-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Формулировка задачи определяет, что именно должна выдавать модель: число в указанных единицах, категорию из фиксированного словаря, вероятность события или результат описания структуры. Один и тот же источник наблюдений допускает разные задачи, поэтому наличие числового столбца ещё не определяет тип алгоритма. Для обучения с учителем нужно установить признак, наблюдаемую цель и процедуру получения метки. Для обучения без учителя нужно отдельно определить, что считается полезной структурой, поскольку правильный ответ для каждого объекта не задан. Ориентир в виде простой модели выбирают до сложных методов. Он должен использовать информацию, доступную в том же сценарии, и оцениваться на тех же объектах.\n\n**Разбор 1. Оценка времени консультации.** Представим три завершённых консультации длительностью 20, 30 и 40 минут. Для следующего дня необходимо предсказывать длительность до начала встречи. Историческое среднее доступно, а уже измеренная длительность будущей встречи — нет. Допустим, отложены две встречи длительностью 25 и 35 минут; новая модель предсказывает 26 и 34.\n\nСначала зафиксируем условия и сделаем расчёт. Среднее train равно (20+30+40)/3=30. Абсолютные ошибки ориентира равны 5 и 5 минут, MAE=5. Ошибки новой модели 1 и 1, MAE=1. Выигрыш составляет четыре минуты на отложенном наборе.\n\nТеперь интерпретируем результат относительно поставленной задачи. Модель выглядит полезнее константы для данного набора, но два наблюдения не определяют устойчивое качество. Можно сравнивать ошибки по длительности консультаций и неделям.\n\nВажно не переносить этот вывод без проверки: Если следующая неделя отличается составом встреч, качество прошлого набора может не перенестись. Не меняйте модель после получения этих тестовых результатов.\n\n**Разбор 2. Категория заявки.** В истории поддержки пять заявок имеют категории: оплата, обучение, обучение, обучение, доступ. Для новых заявок истинные категории: обучение, доступ, оплата, обучение. Базовая классификация всегда выдаёт самый частый класс.\n\nСначала зафиксируем условия и сделаем расчёт. Обучение встречается трижды. На тесте константа угадывает первую и четвёртую заявки, accuracy=2/4=0,5. Если алгоритм дал четыре категории, три из которых совпали, его accuracy=0,75.\n\nТеперь интерпретируем результат относительно поставленной задачи. Сравнение отвечает на вопрос о предсказании категории, а не точного числа заявок. Переназначение строк требует оценить стоимость ошибочных категорий.\n\nВажно не переносить этот вывод без проверки: Успешность на часто встречающемся классе не сообщает способность выделять редкие классы. Потребуются метрики по каждой категории.\n\n**Разбор 3. Структура без меток.** Для четырёх задач известны два признака: время и размер. Точки (1,1), (1,2), (8,8), (9,8); целевые категории отсутствуют. Предлагается разделить их на две группы по сходству.\n\nСначала зафиксируем условия и сделаем расчёт. При таком масштабе расстояние первых двух равно 1, последних двух равно 1. Между точками (1,1) и (8,8) евклидово расстояние равно √98≈9,9.\n\nТеперь интерпретируем результат относительно поставленной задачи. Две группы выглядят обоснованно геометрически, но метки отсутствуют, поэтому нельзя назвать число точных предсказаний. Можно использовать устойчивость кластеров или предметную проверку.\n\nВажно не переносить этот вывод без проверки: Выбор масштаба и расстояния влияет на геометрию; если единицы времени преобразованы, группы могут измениться.\n\n**Как применить к самостоятельной работе.** Перед вычислением запишите момент предсказания, единицу наблюдения, целевую величину, допустимые признаки и выбранную метрику. В каждом упражнении сравнивайте сложный результат с простым, но честным ориентиром. Вывод формулируйте по конкретной выборке и перечисляйте, что ещё потребуется проверить на новых данных.",
+            "en": "**Problem formulation and mechanism.** Problem formulation determines what a model must produce: a value in specified units, a category from an agreed vocabulary, an event probability, or a description of structure. The same observation source admits different tasks, so the presence of numeric columns does not select the algorithm. Supervised learning requires input features, an observed target, and a label acquisition procedure. Unsupervised work needs a criterion for useful structure because correct object labels are unavailable. Establish a simple baseline before complex methods. It must use information available under the same scenario and be evaluated on the same observations.\n\n**Worked example 1. Estimation of consultation duration.** Suppose three completed consultations last 20, 30 and 40 minutes. Predict the duration before the next meeting starts. Historical mean is available, but the observed future duration is not. Two held-out meetings last 25 and 35 minutes, and a new predictor estimates 26 and 34.\n\nFirst identify the conditions and calculate the result. Training mean is 30. Baseline absolute errors are 5 and 5 minutes, MAE=5. New-model errors are 1 and 1, MAE=1. Improvement is four minutes on the held-out data.\n\nInterpret the result against the original task. The model appears useful relative to a constant on these rows, but two observations cannot establish stable quality. Compare errors by appointment length and week.\n\nA limitation matters for transfer: Next week may have a different appointment mix. Do not tune the model after observing these test results.\n\n**Worked example 2. Request category.** Support history has five requests: billing, learning, learning, learning, access. New true categories are learning, access, billing, learning. The baseline always outputs the most frequent training class.\n\nFirst identify the conditions and calculate the result. Learning occurs three times. On test the constant predicts the first and fourth correctly, accuracy=2/4=0.5. If a model matches three categories, its accuracy is 0.75.\n\nInterpret the result against the original task. The comparison concerns category prediction, not exact request counts. Routing errors may carry different costs depending on category.\n\nA limitation matters for transfer: Success on frequent categories does not establish ability to detect rare classes. Per-category metrics are needed.\n\n**Worked example 3. Structure without labels.** Four tasks have two features: time and size. Points are (1,1), (1,2), (8,8), (9,8). Target categories are missing. The goal is grouping by similarity.\n\nFirst identify the conditions and calculate the result. At this scale the first pair has distance 1, as does the last. Euclidean distance from (1,1) to (8,8) is sqrt(98)≈9.9.\n\nInterpret the result against the original task. Two groups appear geometrically plausible, but correct-label counts cannot be computed. Assess stability or use domain review.\n\nA limitation matters for transfer: Feature scale and distance shape the geometry; converting time units may change groups.\n\n**Applying the method independently.** Before calculating, write prediction time, observation unit, target, available features and chosen metric. Compare complex outcomes with simple but fair baselines. Limit conclusions to the evaluated data and identify what needs verification on new observations."
+          }
         }
       ],
       "exercise": {
@@ -344,7 +366,7 @@
         "en": "Separate decisions from measurement",
         "ru": "Отделяйте подбор от измерения"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-foundations-tasks"
       ],
@@ -440,6 +462,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "ml-foundations-split-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Разделение данных описывает будущий способ использования модели. Если записи связаны между собой, независимый объект может отличаться от строки таблицы. Повторные измерения одного устройства нужно держать вместе, когда цель состоит в прогнозировании новых устройств. Временной прогноз требует обучения на прошлом и оценки на более позднем периоде. Случайное перемешивание допустимо только при обоснованном предположении об обменности наблюдений. Валидация используется для принятия решений о модели; финальный тест зарезервирован для независимой оценки готового решения. Подготовка признаков, шкалирование и выбор параметров являются частью обучения, даже если в этих действиях не используются целевые значения.\n\n**Разбор 1. Повторные измерения.** Есть шесть строк от трёх устройств: U1 имеет две записи, U2 две, U3 две. Необходимо проверить модель на ранее невидимых устройствах. Если U1 присутствует одновременно в train и test, разбиение не моделирует эту цель.\n\nСначала зафиксируем условия и сделаем расчёт. Назначим U1,U2 в обучение, U3 в тест: размеры 4 и 2 строки, пересечение множеств устройств пусто. Если перемешать 6 строк и отложить одну из U1, пересечение содержит U1.\n\nТеперь интерпретируем результат относительно поставленной задачи. Количество строк не равно числу независимых объектов. Групповое разбиение снижает риск измерить узнавание устройства.\n\nВажно не переносить этот вывод без проверки: Если реальная задача предсказывает будущие измерения тех же устройств, потребуется иной протокол с соблюдением времени.\n\n**Разбор 2. Параметры подготовки.** Train содержит значения температуры [2,4,6], validation [10], test [14]. Вычитание среднего — преобразование признака, которому нужен обучаемый параметр.\n\nСначала зафиксируем условия и сделаем расчёт. Среднее train=4. После вычитания train становится [-2,0,2], validation=6, test=10. Среднее всех пяти значений было бы 7,2, но использовать его до оценки нельзя.\n\nТеперь интерпретируем результат относительно поставленной задачи. Даже преобразование без меток получает информацию о распределении будущих данных при обучении на всех строках.\n\nВажно не переносить этот вывод без проверки: Валидатор и тест могут находиться вне привычного масштаба; это наблюдение сдвига, а не основание переоценить train-параметр после проверки.\n\n**Разбор 3. Порядок принятия решений.** Модель A получила validation MAE 3, B — 2. На независимом тесте B показала 4. После наблюдения теста команда предлагает обучать C на более удачных параметрах, ориентируясь на эту ошибку.\n\nСначала зафиксируем условия и сделаем расчёт. Выбор B был выполнен до просмотра теста. Если затем выбирается C по результатам того же теста, этот набор становится частью процедуры выбора; его исходная независимая роль утрачена.\n\nТеперь интерпретируем результат относительно поставленной задачи. Разница validation и test может отражать случайность, сдвиг или недостаток данных. Не требуется немедленно подгонять модель под неудачные тестовые строки.\n\nВажно не переносить этот вывод без проверки: Для нового выбора нужен ещё один независимый набор или корректный внешний протокол оценки.\n\n**Как применить к самостоятельной работе.** Разделите сначала ID объектов и время, потом получите индексы строк. На каждом этапе запишите, какие преобразования fit-ятся и на каких данных, какие применяются без изменения, и какие решения принимает человек по validation. Проверьте отсутствие совпадающих групп, когда требуется перенос на новые группы. В сравнении кандидатов сохраняйте единую схему.",
+            "en": "**Problem formulation and mechanism.** Data splitting represents future model use. When rows are related, the independent unit may not be a table row. Keep repeated readings from one device together if the aim is predicting new devices. Time forecasting requires fitting in the past and evaluating later periods. Random shuffling is defensible only when observations are exchangeable. Validation guides model decisions; final test supports independent assessment of a fixed design. Preprocessing, scaling and parameter decisions are part of fitting even when target values are not used.\n\n**Worked example 1. Repeated observations.** Six rows come from three devices: U1 twice, U2 twice, U3 twice. Evaluate on previously unseen devices. If U1 appears in train and test, the split does not model that goal.\n\nFirst identify the conditions and calculate the result. Assign U1,U2 to training and U3 to test: 4 and 2 rows, empty device intersection. A random split holding one U1 row leaves U1 in both sets.\n\nInterpret the result against the original task. Row count is not independent-object count. Grouped splitting helps avoid evaluating device recognition.\n\nA limitation matters for transfer: Prediction for existing devices requires another protocol respecting time.\n\n**Worked example 2. Preprocessing parameters.** Train temperatures [2,4,6], validation [10], test [14]. Centering is a feature transformation with a fitted parameter.\n\nFirst identify the conditions and calculate the result. Training mean is 4. Centering gives train [-2,0,2], validation 6 and test 10. Global mean would be 7.2 but must not be used before evaluation.\n\nInterpret the result against the original task. Even a label-free transformation learns about future-data distribution if fitted on all rows.\n\nA limitation matters for transfer: Validation and test may fall outside familiar scale. This indicates potential shift, not permission to refit after evaluation.\n\n**Worked example 3. Order of decisions.** Model A has validation MAE 3, B has 2. On independent test B scores 4. After viewing test, the team proposes tuning C based on this result.\n\nFirst identify the conditions and calculate the result. B was selected before test. If C is chosen using the same test, that dataset becomes part of selection, losing its independent role.\n\nInterpret the result against the original task. The difference may reflect chance, shift, or limited data. It does not justify tuning to failed test examples.\n\nA limitation matters for transfer: A later choice requires another independent set or a proper outer evaluation protocol.\n\n**Applying the method independently.** Split object IDs and time first, then derive row indices. Record which transformations are fitted and on which data, which are applied unchanged, and which decisions validation informs. Check group disjointness when unseen-group generalization is required. Keep a common split when comparing candidates."
+          }
         }
       ],
       "exercise": {
@@ -566,7 +600,7 @@
         "en": "Estimate variation across folds",
         "ru": "Оцените разброс по фолдам"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-foundations-split"
       ],
@@ -667,6 +701,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "ml-foundations-cross-validation-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Кросс-валидация нужна для сравнения моделей при ограниченных данных. Каждый фолд временно выступает отложенной частью, а все остальные входят в обучение. Поскольку наборы обучения частично перекрываются, оценки фолдов нельзя считать полностью независимыми оценками будущих запусков. Разброс показывает чувствительность к разбиению; для строгих выводов могут понадобиться повторные разделения либо независимая проверка. Сначала фиксируют способ разбиения, далее метрику и список сравниваемых кандидатов. В каждой итерации обучается новый экземпляр модели и заново определяются параметры преобразований. В конце модель обычно переобучают на полном доступном train после выбора дизайна, не используя финальный тест для этого выбора.\n\n**Разбор 1. Равные фолды.** Три фолда сравнивают модели A и B по MAE. Оценки A равны 2, 4 и 6; B равны 3, 4 и 4. Меньшая ошибка предпочтительна.\n\nСначала зафиксируем условия и сделаем расчёт. У A среднее=12/3=4, размах 6−2=4. У B среднее=11/3≈3,67, размах 4−3=1. На данном разбиении B имеет меньшую среднюю ошибку и меньший разброс.\n\nТеперь интерпретируем результат относительно поставленной задачи. Необходимо учитывать, что B не лучше A на первом фолде, поэтому оценка выбора строится по всем фолдам, а не отдельному результату. Стоит исследовать причины необычно хорошего или плохого фолда.\n\nВажно не переносить этот вывод без проверки: Меньший разброс не доказывает превосходство на каждом будущем объекте. Для выбора уточняют требования к среднему качеству и устойчивости.\n\n**Разбор 2. Неравные объёмы.** Фолд A содержит 10 строк с accuracy 0,9; фолд B 30 строк с accuracy 0,6. Каждый пример встречается в отложенной части ровно один раз.\n\nСначала зафиксируем условия и сделаем расчёт. Среднее фолдов (0,9+0,6)/2=0,75. Общее число верных 9+18=27, pooled accuracy=27/40=0,675. Это две корректные статистики при разных правилах взвешивания.\n\nТеперь интерпретируем результат относительно поставленной задачи. Если каждый фолд представляет одинаково важную группу, невзвешенное среднее соответствует вопросу о группе; если важны одинаково все элементы, pooled больше отражает цель. Для F1 среднее и объединённая матрица различаются ещё сильнее.\n\nВажно не переносить этот вывод без проверки: Не переключайте правило агрегирования после просмотра результатов, поскольку это создаёт ещё одну скрытую возможность выбора.\n\n**Разбор 3. Группы и подготовка.** Шесть наблюдений принадлежат трём участникам G1,G2,G3. В каждом фолде отложен один участник. В обучающих строках первого фолда values [1,3,5,7], у отложенной группы [10,12].\n\nСначала зафиксируем условия и сделаем расчёт. Среднее обучения 4. Отложенные значения центрируются в 6,8. На следующем фолде среднее вычисляется из другого состава train, а не повторно используется 4.\n\nТеперь интерпретируем результат относительно поставленной задачи. Каждый результат отражает всю процедуру построения модели и преобразования признаков на ограниченном наборе.\n\nВажно не переносить этот вывод без проверки: При переносе на новые группы обычная случайная стратификация не обеспечивает нужное разделение, даже если доли классов похожи.\n\n**Как применить к самостоятельной работе.** В итоговом протоколе сохраните назначения объектов по фолдам и статистику каждого фолда. Передавайте тот же список индексов всем кандидатам; вычисляйте среднее и диапазон результатов, объясняйте взвешивание. Если выбираете гиперпараметры по данным этой кросс-валидации, её результат служит выбору, а независимую оценку получают отдельно.\n\nПри пяти фолдах один кандидат требует пяти обучений; если измерено время каждого обучения, суммарные вычислительные расходы можно подсчитать. Время и число попыток сообщайте вместе с метрикой, чтобы сравнение при разных бюджетах не вводило в заблуждение.",
+            "en": "**Problem formulation and mechanism.** Cross-validation compares models when data is limited. Each fold serves as temporary held-out data while other folds form training. Training sets overlap, so fold scores are not fully independent future-run estimates. Their variation indicates sensitivity to the split; rigorous conclusions may need repeated splitting or independent verification. Fix the splitting scheme, metric, and candidate list first. Fit a fresh model and fresh preprocessing parameters for each iteration. After choosing a design, the final model is typically fitted on all available training data without using the final test for selection.\n\n**Worked example 1. Equal folds.** Three folds compare A and B by MAE. A scores 2,4,6; B 3,4,4. Lower error is better.\n\nFirst identify the conditions and calculate the result. A mean=4, range=4. B mean=11/3≈3.67, range=1. B has lower mean error and lower spread on this split.\n\nInterpret the result against the original task. B is not best on the first fold, so use all folds rather than one convenient outcome. Investigate unusual good or bad folds.\n\nA limitation matters for transfer: Lower spread does not establish superiority on every future sample. Consider both mean performance and robustness.\n\n**Worked example 2. Unequal fold sizes.** Fold A has 10 rows with accuracy 0.9; B has 30 rows and accuracy 0.6. Each example appears in a held-out fold once.\n\nFirst identify the conditions and calculate the result. Fold mean is 0.75. Correct predictions total 9+18=27, pooled accuracy=27/40=0.675. Both are valid statistics with different weighting.\n\nInterpret the result against the original task. If folds represent equally important groups, unweighted mean answers the group question; if every item counts equally, pooled accuracy is more aligned. F1 pooling differs even more.\n\nA limitation matters for transfer: Do not switch aggregation rules after seeing outcomes, which creates another selection opportunity.\n\n**Worked example 3. Groups and preprocessing.** Six observations belong to G1,G2,G3. Each fold holds one group. First-fold training values [1,3,5,7], held-out [10,12].\n\nFirst identify the conditions and calculate the result. Training mean 4, held-out centered values 6,8. Next fold fits the mean from its different training rows instead of reusing 4.\n\nInterpret the result against the original task. Each score evaluates the entire pipeline of model fitting and feature transformation with limited data.\n\nA limitation matters for transfer: For new-group generalization, ordinary random stratification does not ensure group disjointness even with similar class proportions.\n\n**Applying the method independently.** Save fold assignments and fold metrics in the experiment record. Supply identical indices to candidates, calculate mean and range, and explain weighting. If using CV to tune hyperparameters, treat its results as selection evidence and obtain independent evaluation separately.\n\nOne candidate requires five model fits in five-fold cross-validation. Summing measured fit durations estimates training cost. Report time and trial count alongside quality to avoid misleading comparisons across budgets."
+          }
         }
       ],
       "exercise": {
@@ -807,7 +853,7 @@
         "en": "Compare MAE, MSE and RMSE",
         "ru": "Сравните MAE, MSE и RMSE"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-foundations-cross-validation"
       ],
@@ -923,6 +969,18 @@
           "author": "Christoph Bergmeir",
           "language": "en",
           "source": "https://cbergmeir.com/talks/ffds-course/"
+        },
+        {
+          "id": "ml-foundations-regression-metrics-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Метрика регрессии представляет функцию, которая преобразует набор ошибок в число, пригодное для сравнения моделей. Сначала определите единицу наблюдения, единицу цели и правило выбора. MAE соответствует среднему размеру абсолютной ошибки и устойчивее к отдельным большим отклонениям, чем MSE; RMSE растёт особенно заметно при крупных промахах, однако не сообщает, какие наблюдения вызвали рост. R² относится к относительному качеству в сравнении с константой среднего на оцениваемых наблюдениях; независимый baseline, обученный на train, отличается от этой математической нормировки. Нельзя использовать факты теста как параметр обученной константы.\n\n**Разбор 1. Две модели и один крупный промах.** Пусть фактические значения времени доставки [2,4,6,8]. Модель A имеет ошибки по модулю [2,2,2,2]; модель B [0,0,0,8].\n\nСначала зафиксируем условия и сделаем расчёт. MAE обеих равно 2. MSE A=(4+4+4+4)/4=4, RMSE=2. Для B MSE=64/4=16, RMSE=4.\n\nТеперь интерпретируем результат относительно поставленной задачи. Если большой промах вызывает существенные расходы, квадратичная ошибка помогает различить модели. При линейной стоимости обе дают одинаковую среднюю абсолютную ошибку. Нужно дополнительно рассмотреть максимальную ошибку и её контекст.\n\nВажно не переносить этот вывод без проверки: Крупная ошибка B может возникать на важном сегменте, но установить причину можно только по данным. Нельзя исключать эту строку потому, что ухудшается метрика.\n\n**Разбор 2. Относительная ошибка R².** Оценивается прогноз [2,2,2] для факта [1,3,5]. Среднее факта на оцениваемых строках равно 3.\n\nСначала зафиксируем условия и сделаем расчёт. Сумма квадратичных остатков SSE=(−1)²+1²+3²=11. TSS=(1−3)²+(3−3)²+(5−3)²=8. R²=1−11/8=−0,375.\n\nТеперь интерпретируем результат относительно поставленной задачи. Отрицательный результат допустим и показывает, что прогноз хуже константы математического нормировочного среднего для этих наблюдений. Если все факты равны, TSS ноль и требуется отдельное соглашение.\n\nВажно не переносить этот вывод без проверки: Сравнение с обучаемым baseline следует выполнять на тех же test-строках, но определять саму константу исключительно на train.\n\n**Разбор 3. Ошибка по группам.** Группа A: 8 строк, MAE 1; группа B: 2 строки, MAE 6. Время измерено в минутах в обеих группах.\n\nСначала зафиксируем условия и сделаем расчёт. Общая сумма модулей 8×1+2×6=20; общий MAE=2. Равновзвешенное среднее групп равно (1+6)/2=3,5.\n\nТеперь интерпретируем результат относительно поставленной задачи. Общее значение 2 скрывает худшие результаты B, особенно если этот сегмент важен для применения. Для каждой группы следует показать объём данных, размер ошибок и условия сбора.\n\nВажно не переносить этот вывод без проверки: Нельзя приписывать разрыв конкретному признаку без эксперимента; малая группа особенно чувствительна к одному наблюдению.\n\n**Как применить к самостоятельной работе.** Для самостоятельного анализа составьте таблицу факта, прогноза, остатка, модуля и квадрата по каждой строке. Проверяйте единицы и одинаковый объём входов. Затем свяжите метрику с стоимостью ошибки, определите нужные срезы и объясните, почему знаковое среднее не заменяет абсолютную ошибку. Если знаменатель нулевой, определите правило до сравнения кандидатов.\n\nОтдельный вариант — асимметричные издержки. Если недопоставка товара стоит три условные единицы за штуку, а избыточная поставка — одну, ошибки одинакового размера имеют разные последствия. Для факта 10 прогноз 8 стоит 2×3=6, прогноз 12 стоит 2×1=2. Оба дают MAE 2, но оценка по прикладной стоимости различается. До обучения согласуйте такую функцию стоимости с владельцем процесса. Проверяйте её на том же наборе, не исключая сложные случаи.",
+            "en": "**Problem formulation and mechanism.** A regression metric transforms errors into a comparable number. Define observation unit, target unit, and selection rule first. MAE measures average absolute error and is less dominated by large deviations than MSE; RMSE responds strongly to large errors but does not reveal their source. R² is relative to predicting the evaluation targets’ mean; an independent baseline fitted on train differs from this mathematical normalization. Do not fit a predictive constant on test outcomes.\n\n**Worked example 1. Two models and a large error.** Actual delivery times [2,4,6,8]. A absolute errors [2,2,2,2]; B [0,0,0,8].\n\nFirst identify the conditions and calculate the result. Both MAE=2. A MSE=4, RMSE=2. B MSE=16, RMSE=4.\n\nInterpret the result against the original task. If large misses are costly, squared error distinguishes the models. Under linear absolute cost both have equal average error. Also examine the largest miss and context.\n\nA limitation matters for transfer: B’s large miss may occur in an important segment, but evidence is required to establish cause. Do not omit a row merely because it hurts the metric.\n\n**Worked example 2. Relative R-squared.** Evaluate predictions [2,2,2] against [1,3,5]. The evaluation target mean is 3.\n\nFirst identify the conditions and calculate the result. SSE=11. TSS=8. R²=1−11/8=−0.375.\n\nInterpret the result against the original task. A negative value is valid and indicates worse fit than the evaluation-mean normalization. If actuals are constant, TSS is zero and a separate convention is needed.\n\nA limitation matters for transfer: Compare a fitted baseline on the same test but determine its constant from train only.\n\n**Worked example 3. Errors by group.** Group A 8 rows, MAE 1; group B 2 rows, MAE 6. Both measured in minutes.\n\nFirst identify the conditions and calculate the result. Total absolute error=20; pooled MAE=2. Equal-weight group mean=3.5.\n\nInterpret the result against the original task. Overall 2 hides B performance, especially if important for use. Report group counts, error magnitudes, and collection context.\n\nA limitation matters for transfer: Do not attribute disparity to one feature without evidence; small groups are sensitive to a single observation.\n\n**Applying the method independently.** Prepare a row table of actual, prediction, residual, absolute residual, and squared residual. Verify units and equal input lengths. Relate metric to cost, specify slices, and explain why signed average is not absolute error. Define zero-denominator handling before comparing candidates.\n\nAn additional option is asymmetric cost. If undersupply costs three units per item while oversupply costs one, equal-size errors have different consequences. For actual 10, prediction 8 costs 2×3=6, prediction 12 costs 2×1=2. Both have MAE 2 but different business cost. Agree on such cost before modeling. Evaluate it on the same rows without excluding difficult cases."
+          }
         }
       ],
       "exercise": {
@@ -1063,7 +1121,7 @@
         "en": "Use confusion counts",
         "ru": "Используйте матрицу ошибок"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-foundations-regression-metrics"
       ],
@@ -1184,6 +1242,18 @@
           "author": "Yury Kashnitsky / mlcourse.ai",
           "language": "en",
           "source": "https://mlcourse.ai/book/topic05/videolecture05.html"
+        },
+        {
+          "id": "ml-foundations-classification-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Метрики классификации отвечают на разные вопросы, когда прогноз превращается в решение. Сначала выбирают положительный класс и способ преобразования оценок в метки. Затем сопоставляют фактический класс с предсказанным. Нельзя назвать высокую точность достаточным доказательством применимости, если редкое событие пропускается или ложные срабатывания требуют затрат. Пара precision и recall связывает ошибку с нагрузкой и долей найденных объектов. Accuracy сравнивает все правильные прогнозы с полным набором, а F1 балансирует precision и recall посредством гармонического среднего, но не учитывает стоимость ошибок напрямую. В многоклассовом случае важно определить способ объединения метрик: micro, macro или взвешивание по support — количеству реальных объектов класса.\n\n**Разбор 1. Редкий класс.** В тесте 200 заказов, 10 требуют ручной проверки. Константа всегда предсказывает отсутствие проверки. Вторая модель пометила 20 заказов, из них 8 действительно требуют проверки.\n\nСначала зафиксируем условия и сделаем расчёт. Константа имеет accuracy 190/200=95%, recall=0. Вторая модель TP=8, FP=12, FN=2, TN=178; accuracy=186/200=93%, precision=8/20=40%, recall=8/10=80%.\n\nТеперь интерпретируем результат относительно поставленной задачи. Вторая модель менее успешна по accuracy, но находит большинство положительных заказов. Если оператор может проверить 20 заявок, сравнение должно учитывать реальную стоимость пропуска и проверки.\n\nВажно не переносить этот вывод без проверки: По двум числам нельзя определить, стоит ли использовать модель, пока операционная цель и допустимый объём проверки не согласованы.\n\n**Разбор 2. Сравнение порогов.** На тех же десяти положительных примерах более строгий порог даёт TP=6 и FP=2. Более мягкий TP=9 и FP=15.\n\nСначала зафиксируем условия и сделаем расчёт. Строгий precision=6/8=0,75, recall=0,6; мягкий precision=9/24=0,375, recall=0,9. F1 по формуле 2TP/(2TP+FP+FN): строгий 12/18≈0,667; мягкий 18/34≈0,529.\n\nТеперь интерпретируем результат относительно поставленной задачи. Мягкий порог лучше по полноте, строгий по F1. В задаче, где каждый пропуск очень дорог, F1 не обязан определять оптимальную рабочую точку.\n\nВажно не переносить этот вывод без проверки: Пороги следует сравнивать по validation, а не оптимизировать после финального теста.\n\n**Разбор 3. Три класса.** В таблице A: 20 объектов, 18 найдены; B: 10 объектов, 6 найдены; C: 2 объекта, ни один не найден. Рассматриваем recall отдельно по классам.\n\nСначала зафиксируем условия и сделаем расчёт. Recall A=0,9, B=0,6, C=0. Macro recall=(0,9+0,6+0)/3=0,5. Общая доля верных=24/32=0,75. Если модель выдаёт ровно одну метку на объект, это accuracy.\n\nТеперь интерпретируем результат относительно поставленной задачи. Равные веса классов выявляют провал C, который менее заметен в общей accuracy. Покажите количество объектов каждого класса, чтобы читатель оценил неопределённость.\n\nВажно не переносить этот вывод без проверки: При двух примерах оценка C очень нестабильна; следующий положительный пример существенно изменит долю, поэтому нужны дополнительные данные.\n\n**Как применить к самостоятельной работе.** В самостоятельной работе восстановите четыре клетки матрицы в бинарной задаче, проверьте их сумму и знаменатели. Пропишите правило, если нет положительных меток или положительных предсказаний. Обязательно сравните выбранную метрику с целью процесса и сформулируйте, что именно увидит сотрудник при применении модели.\n\nПри расчёте матрицы необходимо заранее указать порядок реальных и предсказанных меток в таблице. Некоторые инструменты располагают классы в другом порядке, поэтому чтение клетки по позиции без названия может поменять FP и FN. Сверьте итоговое число объектов с размером набора и убедитесь, что одна строка не была посчитана дважды.\n\nДля рабочего решения дополнительно сообщите число ложных тревог в абсолютных единицах на выбранный интервал работы. Оператору проще оценить нагрузку в количестве заявок, чем по абстрактной доле.",
+            "en": "**Problem formulation and mechanism.** Classification metrics answer different questions once a model score becomes a decision. First define the positive class and score-to-label rule. Compare observed classes with predicted labels. High accuracy is not enough if rare events are missed or false alarms consume resources. Precision and recall connect errors to review workload and fraction of found cases. Accuracy counts all correct predictions; F1 combines precision and recall harmonically but does not directly encode costs. For multiple classes, specify aggregation: micro, macro, or support-weighted, where support is class prevalence in the sample.\n\n**Worked example 1. Rare class.** Test has 200 orders, ten requiring manual review. Constant predicts no review. A second model flags 20, of which eight really need review.\n\nFirst identify the conditions and calculate the result. Constant accuracy 95%, recall 0. Model 2 TP=8 FP=12 FN=2 TN=178; accuracy 93%, precision 40%, recall 80%.\n\nInterpret the result against the original task. Second model has lower accuracy but finds most positive orders. If review capacity allows twenty, consider missed-event and review costs.\n\nA limitation matters for transfer: Two metrics alone cannot determine deployment without an agreed objective and review capacity.\n\n**Worked example 2. Threshold comparison.** On ten positives, stricter threshold yields TP=6 FP=2; looser gives TP=9 FP=15.\n\nFirst identify the conditions and calculate the result. Strict precision 0.75, recall 0.6; loose precision 0.375, recall 0.9. F1=2TP/(2TP+FP+FN): strict 12/18≈0.667; loose 18/34≈0.529.\n\nInterpret the result against the original task. Loose threshold has better recall, strict better F1. If misses are costly, F1 need not determine operating point.\n\nA limitation matters for transfer: Compare thresholds on validation, not after final test.\n\n**Worked example 3. Three classes.** Table A: 20 examples, 18 found; B: 10 examples, 6 found; C: 2 examples, zero found. Consider per-class recall.\n\nFirst identify the conditions and calculate the result. A recall 0.9, B 0.6, C 0. Macro recall 0.5; total correct 24/32=0.75, i.e. accuracy in single-label classification.\n\nInterpret the result against the original task. Equal class weights reveal failure on C that overall accuracy obscures. Report support for uncertainty.\n\nA limitation matters for transfer: With two examples C’s rate is unstable; one extra correct prediction changes it substantially.\n\n**Applying the method independently.** Reconstruct four confusion-matrix cells for each binary exercise, check totals and denominators, and define no-positive-label or no-positive-prediction cases. Connect the metric to process goals and describe the workload an operator would see.\n\nSpecify axis order and label order before reading a confusion matrix. Tools may arrange classes differently, so positional interpretation without labels can swap FP and FN. Check the total matches the dataset size and no rows are counted twice.\n\nFor a deployment decision, also report absolute false-alarm count for the intended operating interval. An operator can estimate workload from number of requests more easily than from an abstract rate."
+          }
         }
       ],
       "exercise": {
@@ -1317,7 +1387,7 @@
         "en": "Choose an operating threshold",
         "ru": "Выбирайте рабочий порог"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-foundations-classification"
       ],
@@ -1433,6 +1503,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "ml-foundations-thresholds-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Порог преобразует непрерывную оценку модели в дискретное решение. Модель сама может выдавать вероятность или число пригодное для ранжирования, и эти свойства нужно различать. Ранжирование важно, если проверять можно лишь самые вероятные объекты; калибровка — если прогноз используется как ожидаемая частота. Применение порога не изменяет исходные вероятности, но меняет набор решений. Для выбора порога задайте стоимость пропущенного положительного события и ложного срабатывания, ограничение ресурса или требуемую минимальную полноту. Возможны ситуации, в которых ни один порог не удовлетворяет всем требованиям; тогда необходимо сообщить ограничение, а не выбирать удобное число.\n\n**Разбор 1. Фиксированная вероятность.** На пяти validation-примерах вероятности [0,9;0,7;0,6;0,4;0,1], метки [1,0,1,1,0]. Решение положительное при p≥threshold.\n\nСначала зафиксируем условия и сделаем расчёт. При пороге 0,5 TP=2, FP=1, FN=1, TN=1. При пороге 0,4 TP=3, FP=1, FN=0, TN=1. Brier в обоих случаях один и тот же: (0,01+0,49+0,16+0,36+0,01)/5=0,206.\n\nТеперь интерпретируем результат относительно поставленной задачи. Второй порог обнаруживает больше положительных на этой маленькой validation, но саму оценку вероятностей не изменяет.\n\nВажно не переносить этот вывод без проверки: На новом наборе добавляемый порогом объект может оказаться отрицательным; зависимость precision от порога не обязана строго снижаться на каждом шаге.\n\n**Разбор 2. Стоимость ошибок.** У порога A TP=12, FP=4, FN=8. У B TP=18, FP=15, FN=2. Один пропуск стоит 5 единиц, одна ложная тревога — 1.\n\nСначала зафиксируем условия и сделаем расчёт. A cost=8×5+4=44. B cost=2×5+15=25. B предпочтителен при этой модели стоимости, хотя проверяющему нужно рассмотреть 33 объекта вместо 16.\n\nТеперь интерпретируем результат относительно поставленной задачи. При ограничении оператора 20 проверками B не подходит, несмотря на меньшую стоимость. Тогда следует рассмотреть A или другие рабочие точки.\n\nВажно не переносить этот вывод без проверки: Стоимость и лимит должны быть определены до тестовой оценки, включая правило разрешения равенства значений score.\n\n**Разбор 3. Калибровка групп.** В диапазоне вероятностей около 0,7 собрано 20 событий с прогнозируемой вероятностью 0,7. Фактически положительных 10. Другой диапазон около 0,2 содержит 30 объектов и 6 положительных.\n\nСначала зафиксируем условия и сделаем расчёт. Наблюдаемая частота первой группы 10/20=0,5, разница прогноза и частоты 0,2. Вторая частота 6/30=0,2 совпадает с прогнозом.\n\nТеперь интерпретируем результат относительно поставленной задачи. Это иллюстрирует необходимость проверки калибровки по диапазонам, а не вывод из AUC. При разных количествах объектов в интервалах точность оценки частоты разная.\n\nВажно не переносить этот вывод без проверки: В 20 объектах случайные колебания значительны; один диапазон не доказывает, что вероятности систематически завышены для всей популяции.\n\n**Как применить к самостоятельной работе.** Самостоятельно соберите таблицу нескольких порогов с числом предсказаний, precision, recall и затратами. Отдельно запишите оценки вероятностей, их метрику и ожидаемую частоту. Выберите правило с учётом заранее согласованной цели и проверьте его единожды на независимых данных.\n\nПри построении ROC сравнивают долю истинно положительных с долей ложноположительных среди реальных отрицательных. Для PR знаменатель precision — все положительные прогнозы. Поэтому при редком классе даже небольшой FPR может означать большое число ложных тревог. Например, 1% от 10 000 отрицательных даёт 100 случаев на проверку.\n\nЕсли две записи имеют одинаковую оценку ровно на пороге, заранее согласуйте единое правило: например, включать обе при сравнении ≥. Иначе порядок строк может случайно изменить число решений. Это особенно важно при ограниченном бюджете проверки и дискретных score.",
+            "en": "**Problem formulation and mechanism.** A threshold maps a continuous score to a discrete action. A model may output a probability or a ranking score, and those properties differ. Ranking matters with limited review capacity; calibration matters when predictions represent event frequencies. Thresholds change decisions but not the original probabilities. Define false-negative and false-positive costs, resource constraints, or minimum recall before choosing a cutoff. Sometimes no threshold meets all requirements; report that limitation instead of selecting a convenient value.\n\n**Worked example 1. Fixed probabilities.** Five validation probabilities [0.9,0.7,0.6,0.4,0.1], labels [1,0,1,1,0]. Positive if p≥threshold.\n\nFirst identify the conditions and calculate the result. At 0.5 TP=2 FP=1 FN=1 TN=1. At 0.4 TP=3 FP=1 FN=0 TN=1. Same Brier =0.206 in both.\n\nInterpret the result against the original task. The second cutoff finds more positives on this small validation set but leaves probability quality unchanged.\n\nA limitation matters for transfer: On new data, an added item may be negative; precision need not monotonically decrease at every cutoff.\n\n**Worked example 2. Error costs.** Threshold A TP12 FP4 FN8. B TP18 FP15 FN2. A miss costs five units, a false alarm one.\n\nFirst identify the conditions and calculate the result. A cost=44. B cost=25. B is preferred under this cost model, although review volume becomes 33 rather than 16.\n\nInterpret the result against the original task. With capacity twenty reviews B is infeasible despite lower cost; consider A or another cutoff.\n\nA limitation matters for transfer: Define costs and capacity before final evaluation, including tie-handling.\n\n**Worked example 3. Group calibration.** A 0.7 probability group has twenty events, ten positive. Another group at 0.2 contains thirty, six positive.\n\nFirst identify the conditions and calculate the result. First observed rate 0.5, discrepancy 0.2; second 6/30=0.2 matches the forecast.\n\nInterpret the result against the original task. This illustrates interval-level calibration review rather than inferring it from AUC. Buckets of different size have different rate uncertainty.\n\nA limitation matters for transfer: Twenty observations have substantial sampling variation; one interval does not prove population-wide overconfidence.\n\n**Applying the method independently.** Create a multi-threshold table of predicted-positive counts, precision, recall, and cost. Separately record probabilities, probability metric, and observed frequency. Select a rule under the predefined objective then evaluate once on independent data.\n\nROC compares true-positive rate to false-positive rate among actual negatives. For PR, precision counts predicted positives in its denominator. With rare positive classes even a small FPR can imply many false alarms: one percent of 10,000 negatives means 100 review cases.\n\nIf two records have identical scores at the cutoff, agree on tie handling, for example inclusion with ≥. Otherwise row order can accidentally alter decision counts. This matters particularly for limited review budgets and discrete scores."
+          }
         }
       ],
       "exercise": {
@@ -1573,7 +1655,7 @@
         "en": "Compare candidate budgets without test leakage",
         "ru": "Сравнивайте бюджеты подбора без утечки теста"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-foundations-thresholds"
       ],
@@ -1682,6 +1764,18 @@
           "author": "Kevin Markham / Data School",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=Gol_qOgRqfA"
+        },
+        {
+          "id": "ml-foundations-search-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Поиск гиперпараметров определяет семейство возможных моделей и выделяет вычислительный бюджет для их оценки. Параметры модели участвуют в обучении на train; гиперпараметры определяют структуру, ограничения или способ обучения; их выбирают по оценочной схеме. Grid search проверяет все варианты заранее заданной решётки. Random search случайно выделяет фиксированное число комбинаций в заданных диапазонах. В обоих случаях важно заранее определить, какая метрика оптимизируется, какие инварианты соблюдаются при обучении каждого кандидата и как выбирается результат при близких оценках. Если при одинаковой метрике одна модель значительно проще, заранее согласованное предпочтение более простой модели может помочь сделать выбор воспроизводимым.\n\n**Разбор 1. Подсчёт бюджета.** У дерева три допустимые глубины 2, 4, 6 и два min_samples_leaf 5,10. Для оценки используется пять фолдов. Оба параметра комбинируются во всех сочетаниях.\n\nСначала зафиксируем условия и сделаем расчёт. Сетка содержит 3×2=6 комбинаций. Каждая обучается пять раз, поэтому требуется 30 обучений. Если один fit в среднем занимает 20 секунд, последовательный бюджет составляет примерно 600 секунд, не включая подготовку и итоговый refit.\n\nТеперь интерпретируем результат относительно поставленной задачи. Добавление третьего параметра с четырьмя значениями увеличивает сетку до 24 кандидатов и 120 обучений. Вычислительная стоимость растёт быстро.\n\nВажно не переносить этот вывод без проверки: Время отдельных обучений может различаться в зависимости от параметров и фолдов. Бюджет по средней длительности — оценка, а не гарантия.\n\n**Разбор 2. Случайный бюджет.** Сравниваются три реально влияющих значения C и шесть значений второстепенного параметра. Полный grid потребует 18 кандидатов; бюджет разрешает шесть проб.\n\nСначала зафиксируем условия и сделаем расчёт. Если начать перебор в порядке всех шести второстепенных значений для первого C, исследовано лишь одно значение C. При ином порядке шесть проб могут покрыть все три C; random search имеет шанс разнообразнее распределить бюджет.\n\nТеперь интерпретируем результат относительно поставленной задачи. Случайный поиск особенно удобен тогда, когда влияние параметров заранее неизвестно. Не следует гарантировать, что каждый диапазон будет покрыт или лучший вариант найден за шесть проб.\n\nВажно не переносить этот вывод без проверки: Запишите seed, распределения, выбранные комбинации и неудачные запуски. Без этого сравнение невозможно воспроизвести.\n\n**Разбор 3. Выбор по фолдам.** Кандидат A имеет validation ошибки 4,3,5; B — 3,3,3; C — 2,7,4. Все три оценены по одинаковым фолдам.\n\nСначала зафиксируем условия и сделаем расчёт. Средние A=4, B=3, C≈4,33. B лучший по среднему MAE, хотя C дал минимальную ошибку на одном фолде. В данном протоколе B выбирается по validation и переобучается на train.\n\nТеперь интерпретируем результат относительно поставленной задачи. Наличие большего числа кандидатов увеличивает возможность найти хорошие validation результаты случайно. Независимое оценивание выбранной процедуры уменьшает риск оптимистичного вывода.\n\nВажно не переносить этот вывод без проверки: Не пересчитывайте выбор по test: если после теста C выбирается заново, для C нужен отдельный независимый набор.\n\n**Как применить к самостоятельной работе.** Перед поиском установите список параметров, допустимые диапазоны, seed, число проверок, согласованный splitter, метрику и способ обработки неудачного запуска. Запишите полный журнал результатов. Сравнивайте кандидатов с тем же бюджетом или явно указывайте различие вычислительных затрат. Сохраните отдельный финальный набор или внешнюю оценку.\n\nРешётка не обязательно должна содержать линейно расположенные значения. Для параметра регуляризации диапазон может занимать несколько порядков величины: 0,001, 0,01, 0,1, 1. Такой набор отличает относительное изменение силы ограничения. При расширении исследованного диапазона новый поиск следует считать дополнительной процедурой выбора и учитывать в итоговой оценке, а не выдавать как часть независимого тестирования.",
+            "en": "**Problem formulation and mechanism.** Hyperparameter search defines candidate families and allocates a computation budget. Model parameters are learned on train; hyperparameters define structure, constraints, or training procedure and are selected by validation. Grid search evaluates all alternatives in a specified grid. Random search samples a fixed number of combinations from stated ranges. Both require a predetermined metric, consistent fitting conditions, and a tie-breaking rule for similar results. If models have similar quality, a previously agreed preference for simplicity can make the decision reproducible.\n\n**Worked example 1. Counting computation budget.** A tree has depths 2,4,6 and leaf minimums 5,10. Evaluation uses five folds; every pair is considered.\n\nFirst identify the conditions and calculate the result. Grid size 3×2=6. Five fits each require 30 fits. At twenty seconds each, estimated sequential cost is 600 seconds excluding overhead and refit.\n\nInterpret the result against the original task. A third parameter with four values grows the grid to 24 candidates and 120 fits. Computational cost grows rapidly.\n\nA limitation matters for transfer: Training time varies by configuration and fold. A mean-based cost is an estimate, not guarantee.\n\n**Worked example 2. Random trial budget.** There are three meaningful C values and six secondary values. Full grid needs 18 candidates; budget permits six trials.\n\nFirst identify the conditions and calculate the result. If traversal tests all six secondary settings for first C, only one C value is explored. Another ordering could cover all three; random search can spread budget more widely.\n\nInterpret the result against the original task. Random search is useful when parameter importance is unknown. Six trials do not guarantee coverage or discovery of the best candidate.\n\nA limitation matters for transfer: Record seed, distributions, sampled combinations, and failed runs for reproducibility.\n\n**Worked example 3. Fold-based selection.** Candidate A validation errors 4,3,5; B 3,3,3; C 2,7,4. Same folds for all.\n\nFirst identify the conditions and calculate the result. Means A=4, B=3, C≈4.33. B has best mean MAE despite C winning one fold. Select B on validation and refit on train.\n\nInterpret the result against the original task. More candidates increase the chance of a lucky validation score. Independent evaluation of selected procedure reduces optimism.\n\nA limitation matters for transfer: Do not reselect using test. If C is chosen afterward, evaluate it on new independent data.\n\n**Applying the method independently.** Before search, specify parameters, ranges, seed, trial budget, splitter, metric, and failed-run handling. Save the complete trial log. Compare equal budgets or explicitly report compute differences. Reserve independent test data or outer evaluation.\n\nA grid need not be linearly spaced. A regularization parameter can span orders of magnitude: 0.001, 0.01, 0.1, 1. These settings represent relative changes in penalty strength. Extending a range starts another selection procedure that should be acknowledged in final evaluation rather than disguised as independent testing."
+          }
         }
       ],
       "exercise": {
@@ -1808,7 +1902,7 @@
         "en": "Evaluate a whole model-selection procedure",
         "ru": "Оцените всю процедуру подбора модели"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-foundations-search"
       ],
@@ -1912,6 +2006,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "ml-foundations-nested-cv-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Вложенная кросс-валидация применяется, когда нужно оценить не конкретный заранее заданный гиперпараметр, а процедуру его выбора. Внешний цикл имитирует независимую оценку. Внутренний цикл работает внутри доступных внешних обучающих данных. После внутреннего выбора создаётся новая модель, обученная на всей внешней обучающей части с выбранными настройками. Только потом измеряется результат на внешнем holdout. При переходе к следующему внешнему фолду внутренний поиск начинается заново. Внешние оценки характеризуют поведение процедуры, а выбранные настройки могут отличаться от фолда к фолду. Нельзя подбирать окончательную настройку на основе лучшего внешнего результата и сообщать этот результат как оценку независимой модели.\n\n**Разбор 1. Одно внешнее разбиение.** Есть восемь записей ID 1–8. Внешний holdout — [7,8]; внешнее обучение — [1–6]. Внутри созданы три фолда [1,2], [3,4], [5,6].\n\nСначала зафиксируем условия и сделаем расчёт. Для внутреннего первого фолда обучают на [3,4,5,6], валидируют [1,2]. Для второго train [1,2,5,6], val [3,4]. Третий аналогично. После выбора настройку применяют на всей части [1–6] и оценивают [7,8].\n\nТеперь интерпретируем результат относительно поставленной задачи. Идентификаторы 7,8 не участвуют в fitting преобразований, выборе параметров, порога или ранней остановке внутри поиска.\n\nВажно не переносить этот вывод без проверки: Следующий внешний фолд имеет свой состав train, поэтому нельзя сохранять параметры первого внешнего preprocessing для всех следующих фолдов.\n\n**Разбор 2. Число обучений.** Четыре внешних фолда, три внутренних, пять кандидатов. После каждого внутреннего выбора нужен один refit на внешнем train.\n\nСначала зафиксируем условия и сделаем расчёт. Один внешний фолд требует 3×5=15 внутренних fit и один refit, всего 16. Четыре дают 4×16=64 fit. Итоговое обучение для использования модели после эксперимента потребует отдельного выбора и fit.\n\nТеперь интерпретируем результат относительно поставленной задачи. Бюджет растёт быстро, поэтому иногда независимый test с validation разумнее, если данных достаточно.\n\nВажно не переносить этот вывод без проверки: Число fit не учитывает вычисления препроцессинга, раннюю остановку и различную длительность кандидатов.\n\n**Разбор 3. Отчёт по внешним фолдам.** Внешние оценки MAE: 2,5,3,4. Внутренние победители соответственно имеют глубины 2,4,2,6.\n\nСначала зафиксируем условия и сделаем расчёт. Средняя внешняя ошибка=14/4=3,5. Размах 5−2=3. Не выбирайте глубину 2 только потому, что первый внешний фолд лучше остальных; это использует внешнюю оценку для нового выбора.\n\nТеперь интерпретируем результат относительно поставленной задачи. Распределение выбранных настроек полезно как описание устойчивости процедуры. Для окончательной настройки применяют согласованный внутренний поиск на полном разрешённом наборе.\n\nВажно не переносить этот вывод без проверки: Внешние фолды остаются оценкой процедуры при меньшем размере train, а не строгим обещанием качества последней модели на иных данных.\n\n**Как применить к самостоятельной работе.** Для самостоятельного эксперимента нарисуйте внешний и внутренний цикл, подпишите индексы, число кандидатов и количество fit. Запишите выбор по каждому внешнему фолду отдельно и итоговые внешние метрики. Укажите, какое последующее обучение выполняется после эксперимента и почему его нельзя оценить выборочно лучшим внешним фолдом.\n\nДля последовательностей времени внешние окна должны идти после обучения, а внутренние окна внутри каждой обучающей части также соблюдать хронологию. При групповой независимости группы разделяют на обоих уровнях. Нельзя исправить неверное внутреннее разбиение одним правильным внешним, поскольку стратегия выбора тогда не соответствует будущему сценарию.",
+            "en": "**Problem formulation and mechanism.** Nested cross-validation evaluates the hyperparameter selection procedure instead of one predefined setting. The outer loop imitates independent assessment. The inner loop works only inside the outer training data. After inner selection, fit a fresh model on the complete outer training portion using chosen settings; only then measure outer holdout performance. Each outer fold repeats internal search afresh. Outer scores characterize the procedure, and selected configurations may differ between folds. Do not choose a final configuration based on the best outer score and claim that score independently evaluates the chosen model.\n\n**Worked example 1. One outer split.** Eight records ID1–8. Outer holdout [7,8], outer train [1–6]. Inner folds [1,2],[3,4],[5,6].\n\nFirst identify the conditions and calculate the result. First inner fit [3,4,5,6], validation [1,2]; second train [1,2,5,6], validation [3,4]; third analogously. After selection fit on [1–6], assess [7,8].\n\nInterpret the result against the original task. IDs 7,8 never enter preprocessing fit, tuning, threshold selection, or early stopping inside search.\n\nA limitation matters for transfer: Next outer fold has different training rows; do not reuse first-fold preprocessing parameters.\n\n**Worked example 2. Fit count.** Four outer folds, three inner folds, five candidates. Each inner search followed by one outer-training refit.\n\nFirst identify the conditions and calculate the result. One outer fold requires 15 inner fits plus one refit, total 16. Four require 64 fits. Final model building after the experiment needs separate selection and training.\n\nInterpret the result against the original task. Budget grows rapidly; independent test with validation may be preferable when enough data is available.\n\nA limitation matters for transfer: Fit count omits preprocessing overhead, early stopping, and differing durations.\n\n**Worked example 3. Outer-fold report.** Outer MAE scores 2,5,3,4. Inner winners have depths 2,4,2,6.\n\nFirst identify the conditions and calculate the result. Mean outer error 3.5, range 3. Do not choose depth two because first outer score is best; that would use outer evaluation for selection.\n\nInterpret the result against the original task. Selected configuration distribution describes stability. For final fitting, repeat the agreed internal search on all allowed data.\n\nA limitation matters for transfer: Outer folds estimate the procedure at smaller train size, not guaranteed performance of the final fitted model.\n\n**Applying the method independently.** For independent work, diagram both loops, annotate indices, candidate count and fit count. Keep each outer fold’s inner selection separate and report outer metrics. Describe subsequent final fitting and why it cannot be evaluated by cherry-picking the best outer fold.\n\nFor time series, outer validation must follow training and inner windows within training must also respect chronology. With group independence, enforce group separation at both levels. A correct outer split cannot repair an inner strategy that selects configurations under the wrong future scenario."
+          }
         }
       ],
       "exercise": {
@@ -2034,6 +2140,196 @@
           }
         ]
       }
+    },
+    {
+      "id": "ml-foundations-practicum",
+      "kind": "practicum",
+      "minutes": 130,
+      "title": {
+        "ru": "Практикум: Titanic и оценка классификатора",
+        "en": "Practicum: Titanic and classifier evaluation"
+      },
+      "summary": {
+        "ru": "Полный цикл на Titanic с дополнительным офлайн-набором Digits.",
+        "en": "Full Titanic workflow with an offline Digits alternative."
+      },
+      "prerequisites": [
+        "ml-foundations-nested-cv"
+      ],
+      "blocks": [
+        {
+          "id": "ml-foundations-practicum-kaggle-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Основная лабораторная на Kaggle",
+            "en": "Main Kaggle lab"
+          },
+          "text": {
+            "ru": "Основной практикум — Titanic: Machine Learning from Disaster. Откройте официальную страницу Kaggle, войдите в аккаунт, прочитайте правила конкурса и скачайте файл train.csv самостоятельно. Не используйте test.csv конкурса: он не содержит целевой метки, а публичный leaderboard не заменяет локальную проверку. В train.csv цель Survived, признаки Pclass, Age и Fare. Разбейте размеченные строки стратифицированно 60/20/20. Используйте медианы только из train для пропусков; масштабирование также обучите только на train. Сравните majority, ближайший центр без масштабирования и со StandardScaler по validation macro F1, выберите первый максимум и зафиксируйте. После выбора оцените test и матрицу ошибок. Разберите крупные ошибки по классу пассажира, возрасту и тарифу без выводов о причинности. Код ниже читает файл train.csv из папки запуска и не отправляет ничего в Kaggle. Если доступ к конкурсу отсутствует, выполните тот же протокол на встроенном Digits, описанном в следующем блоке. Для явного подбора гиперпараметра добавьте KNN: после масштабирования модель берёт k ближайших обучающих объектов по евклидову расстоянию и выбирает большинство их меток. Переберите k=3,7,15 только на validation, затем сравните эти варианты с остальными. Подробности KNN есть в следующем курсе «Обучение с учителем».",
+            "en": "The main practicum uses Titanic: Machine Learning from Disaster. Open the official Kaggle page, sign in, read competition rules and download train.csv yourself. Do not use competition test.csv: it lacks target labels, and the public leaderboard does not replace a local held-out evaluation. In train.csv the target is Survived and inputs are Pclass, Age and Fare. Split labeled rows stratified 60/20/20. Impute missing values and fit scaling using training data only. Compare majority, unscaled nearest centroid and standardized nearest centroid by validation macro F1; freeze the first maximum. Evaluate local test and confusion matrix after selection. Analyze errors by passenger class, age and fare without causal claims. Code reads train.csv from the working directory and uploads nothing to Kaggle. If competition access is unavailable use the same protocol with bundled Digits described in the following block. For explicit hyperparameter search, add KNN: after scaling the model finds k closest training examples in Euclidean distance and predicts their majority label. Search k=3,7,15 on validation only and compare these configurations. The later Supervised Learning course explains KNN in depth."
+          }
+        },
+        {
+          "id": "ml-foundations-practicum-kaggle-source",
+          "type": "link",
+          "href": "https://www.kaggle.com/competitions/titanic/data",
+          "title": {
+            "ru": "Titanic: Machine Learning from Disaster — Kaggle",
+            "en": "Titanic: Machine Learning from Disaster — Kaggle"
+          }
+        },
+        {
+          "id": "ml-foundations-practicum-kaggle-code",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.neighbors import NearestCentroid,KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.metrics import f1_score,accuracy_score,confusion_matrix\nd=pd.read_csv(\"train.csv\")\nX=d[[\"Pclass\",\"Age\",\"Fare\"]];y=d[\"Survived\"]\ntr,o,yt,yo=train_test_split(X,y,stratify=y,test_size=.4,random_state=41)\nva,te,yv,ye=train_test_split(o,yo,stratify=yo,test_size=.5,random_state=41)\nmodels={\"majority\":DummyClassifier(strategy=\"most_frequent\"),\n        \"centroid\":make_pipeline(SimpleImputer(strategy=\"median\"),NearestCentroid()),\n        \"scaled\":make_pipeline(SimpleImputer(strategy=\"median\"),StandardScaler(),NearestCentroid())}\nfor k in (3,7,15):models[f\"knn-{k}\"]=make_pipeline(SimpleImputer(strategy=\"median\"),StandardScaler(),KNeighborsClassifier(k))\nscores={}\nfor name,m in models.items():\n    m.fit(tr,yt);p=m.predict(va);scores[name]=f1_score(yv,p,average=\"macro\")\n    print(name,scores[name],accuracy_score(yv,p))\nbest=max(scores,key=scores.get);print(\"selected\",best)\nfor name in dict.fromkeys([best,\"majority\"]):\n    p=models[name].predict(te);print(name,f1_score(ye,p,average=\"macro\"),confusion_matrix(ye,p))\n"
+        },
+        {
+          "id": "ml-foundations-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий план и критерии",
+            "en": "Workflow and criteria"
+          },
+          "text": {
+            "ru": "Вернитесь к урокам «Обучение, валидация, тест», «Кросс-валидация» и «Grid search и random search». Вместо прежней двухклассовой задачи Iris теперь используйте изображения Digits: 1797 объектов с 64 измерениями яркости, 10 классов цифр. Реализуйте проверку непересечения наборов и выбор конфигурации по валидационной таблице. В локальном эксперименте разделите индексы стратифицированно 60/20/20; из train получите центры классов. Классификатор ближайшего центра присваивает классу с минимальным евклидовым расстоянием до среднего вектора. Это простая модель, достаточно знаний средних и расстояний. Сравните её с прогнозом большинства и двумя вариантами масштабирования, не используя test при выборе. StandardScaler обучается только внутри pipeline на train. Для каждого кандидата запишите macro F1 и accuracy на validation; macro F1 усредняет качество классов без учёта их частоты. Зафиксируйте победителя. На test выведите матрицу ошибок и основные метрики; найдите две наиболее часто путаемые цифры. Выберите два неверно распознанных изображения и изучите, чем их штрихи похожи на другой класс. Если ошибок нет, рассмотрите два корректных объекта около границы. Не переносите результат автоматически на снимки рукописных документов: размер и способ получения изображений могут отличаться.",
+            "en": "Review Train, validation, test, Cross-validation and Grid/random search. Replace the earlier two-species Iris task with Digits: 1797 images represented by 64 pixel intensities and ten digit classes. Implement partition isolation and configuration selection from a validation table. In the local experiment split indices stratified 60/20/20 and estimate class centers from training rows. A nearest-centroid classifier chooses the class with the smallest Euclidean distance to its mean vector. This simple model needs only means and distances. Compare it to majority prediction and two scaling choices, without test-driven selection. StandardScaler fits only in the pipeline on training data. Record validation macro F1 and accuracy for each candidate; macro F1 weighs classes equally regardless of frequency. Freeze the winner. Examine test confusion and metrics; find the two digits most often confused. Inspect two misclassified images and compare their strokes to predicted classes. If none occur, inspect two correct examples near a boundary. Do not generalize automatically to handwritten document photos, which can differ in image size and acquisition."
+          }
+        },
+        {
+          "id": "ml-foundations-practicum-method",
+          "type": "theory",
+          "heading": {
+            "ru": "Порядок выполнения",
+            "en": "Execution sequence"
+          },
+          "text": {
+            "ru": "Работайте последовательно: сначала самостоятельно выполните две функции в браузере и проверьте их на дополнительных примерах. Зафиксируйте входы, промежуточные результаты и выходы; автопроверка подтверждает вычислительную часть, но не качество отчёта. Затем откройте код эксперимента в локальном Python или Colab с NumPy и scikit-learn. Запустите его без изменений, сохраните версии библиотек, seed, размеры частей и исходную таблицу результатов. Перед финальной проверкой исследуйте одно заранее описанное изменение только на обучающей и валидационной частях (закомментируйте итоговый вывод test до выбора). Финальную проверку проводите после фиксации выбранного решения; если уже просмотрели результаты на test, новый подбор по ним не является независимой проверкой. Приложите таблицу метрик, описание выбора, два наблюдения по ошибкам и вывод о переносимости. Выполните три самостоятельных кейса, объясняя расчёты своими словами. Критерий готовности — код повторно выполняется, результаты обоснованы, ограничения названы, а не произвольный высокий балл.",
+            "en": "Work sequentially: first implement the two browser functions yourself and test additional examples. Record inputs, intermediate values and outputs; automatic checks establish computational correctness, not report quality. Then open the experiment in local Python or Colab with NumPy and scikit-learn. Run it unchanged, save library versions, seed, split sizes and original result table. Before final evaluation explore one predeclared change using training and validation partitions only (comment out the final test output until selection). Carry out final evaluation after freezing your choice; if you have already inspected test results, additional tuning based on those results is not independent evaluation. Submit a metric table, selection rationale, two observations about errors and a transferability conclusion. Complete three independent cases, explaining calculations in your own words. Completion requires reproducible code, evidence-based results and stated limitations rather than an arbitrary high score."
+          }
+        },
+        {
+          "id": "ml-foundations-practicum-local",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "from sklearn.datasets import load_digits\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.neighbors import NearestCentroid\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import f1_score,accuracy_score,confusion_matrix\nimport numpy as np\nX,y=load_digits(return_X_y=True)\ntr,o=train_test_split(np.arange(len(y)),test_size=.4,stratify=y,random_state=41)\nva,te=train_test_split(o,test_size=.5,stratify=y[o],random_state=41)\nassert not(set(tr)&set(va) or set(tr)&set(te) or set(va)&set(te))\nmodels=[DummyClassifier(strategy=\"most_frequent\"),NearestCentroid(),make_pipeline(StandardScaler(),NearestCentroid())]\nscores=[]\nfor m in models:\n    m.fit(X[tr],y[tr]); p=m.predict(X[va])\n    scores.append(f1_score(y[va],p,average=\"macro\"))\n    print(type(m).__name__,scores[-1],accuracy_score(y[va],p))\nbest=models[int(np.argmax(scores))]\np=best.predict(X[te]); print(\"test\",f1_score(y[te],p,average=\"macro\"),accuracy_score(y[te],p))\nprint(confusion_matrix(y[te],p))\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Проверьте целостность split",
+          "en": "Validate split integrity"
+        },
+        "description": {
+          "ru": "Реализуйте valid_split(n,train,val,test): True только если индексы 0..n−1 покрыты ровно один раз.",
+          "en": "Implement valid_split(n,train,val,test): True only if indices 0..n−1 appear exactly once."
+        },
+        "starter": "def valid_split(n,train,val,test):\n    pass",
+        "solution": "def valid_split(n,train,val,test):\n    return sorted(train+val+test)==list(range(n))",
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "valid_split(6,[0,3,4],[1],[2,5])"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "not valid_split(6,[0,3,4],[1],[1,5])"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "not valid_split(3,[0],[1],[3])"
+          }
+        ],
+        "hint": {
+          "ru": "Сравните отсортированные индексы с range(n), не теряйте дубли.",
+          "en": "Compare sorted indices with range(n); preserve duplicates."
+        },
+        "explanation": {
+          "ru": "Сортировка сохраняет повторы и выявляет пропуски.",
+          "en": "Sorting preserves duplicates and detects omissions."
+        },
+        "id": "ml-foundations-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Выбор по validation",
+          "en": "Validation selection"
+        },
+        "description": {
+          "ru": "Реализуйте select(names,scores), возвратив первое имя с максимальным score. Значения test не передаются.",
+          "en": "Implement select(names,scores) returning the first name with maximum score. No test values are passed."
+        },
+        "starter": "def select(names,scores):\n    pass",
+        "solution": "def select(names,scores):\n    return names[max(range(len(scores)),key=scores.__getitem__)]",
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "select([\"a\",\"b\",\"c\"],[.4,.8,.7])==\"b\""
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "select([\"b\",\"a\"],[.5,.5])==\"b\""
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "select([\"only\"],[0])==\"only\""
+          }
+        ],
+        "hint": {
+          "ru": "Используйте порядок имён и max по индексам.",
+          "en": "Use names in order and max over indices."
+        },
+        "explanation": {
+          "ru": "max возвращает первый максимум; test не участвует.",
+          "en": "max returns the first maximum; no test input."
+        },
+        "id": "ml-foundations-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Какая метрика выбирает модель?",
+          "en": "Which metric selects the model?"
+        },
+        "choices": [
+          {
+            "ru": "Macro F1 на validation",
+            "en": "Validation macro F1"
+          },
+          {
+            "ru": "Лучший F1 на test",
+            "en": "Best test F1"
+          },
+          {
+            "ru": "Train accuracy любой модели",
+            "en": "Any training accuracy"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Test используется один раз после выбора.",
+          "en": "Test is used once after selection."
+        }
+      }
     }
   ],
   "project": {
@@ -2048,28 +2344,36 @@
     },
     "steps": [
       {
-        "en": "Read the dataset citation, inspect units and target coding. The two selected species have 50 rows each.",
-        "ru": "Изучите источник, единицы измерения и кодирование цели. У каждого выбранного вида по 50 строк."
+        "ru": "Запустите исходный код до заполнения функций: выведите длину rows и размеры train, val, test; разберитесь, что означают три значения каждой строки. Цель — предсказывать вид по двум измерениям; не пытайтесь распознавать третий вид.",
+        "en": "Run the starter before filling in functions: print len(rows) and train/val/test sizes; identify the three values in each row. The goal is to classify the two species, not a third."
       },
       {
-        "en": "Use the supplied stratified split: 60 train, 20 validation, 20 test. Never inspect test performance while selecting thresholds.",
-        "ru": "Используйте стратифицированное разбиение 60/20/20. Не проверяйте качество на тесте при выборе порога."
+        "ru": "Проверьте непересечение множеств индексов, охват всех строк и число объектов каждого класса в каждом наборе. Для наблюдений с одинаковыми значениями оставляйте строки как отдельные измерения; исключите метку из признаков.",
+        "en": "Check that index sets are disjoint, cover every row and preserve class counts. Keep rows with identical measurements as separate observations; exclude the label from features."
       },
       {
-        "en": "Fit the majority baseline from training labels. Ties predict zero.",
-        "ru": "Обучите baseline большинства по train. При равенстве прогнозируйте ноль."
+        "ru": "Реализуйте majority и accuracy. Baseline выбирает наиболее частый класс по train (при равенстве 0); проверьте accuracy на коротком списке с заранее известным числом совпадений.",
+        "en": "Implement majority and accuracy. The baseline predicts the most frequent training class (ties: 0); test accuracy on a small list with a known match count."
       },
       {
-        "en": "Generate threshold candidates from adjacent distinct training measurements for each feature (in feature order, ascending thresholds). Score candidates on validation; choose first maximum.",
-        "ru": "Сформируйте пороги между соседними различными train-значениями для каждого признака (по порядку признаков, пороги по возрастанию). Оцените на validation, выберите первый максимум."
+        "ru": "Реализуйте predictions: при значении признака не ниже порога прогноз 1, иначе 0. Для каждого признака отсортируйте уникальные train-значения и постройте середины соседних значений. Не нормализуйте: пороги определяются отдельно в исходных сантиметрах.",
+        "en": "Implement predictions: output 1 when the feature is at or above the threshold, else 0. For each feature sort unique training values and take adjacent midpoints. No scaling is needed because each feature has separate thresholds in cm."
       },
       {
-        "en": "Freeze the selected feature and threshold. Report test accuracy for the fixed model and baseline once, then inspect test mistakes without retuning.",
-        "ru": "Зафиксируйте признак и порог. Один раз сообщите accuracy модели и baseline на тесте, затем проанализируйте ошибки без повторного подбора."
+        "ru": "Реализуйте choose, перебирая признаки по порядку и пороги по возрастанию, сравнивайте validation accuracy с baseline. При равенстве сохраняйте первый максимальный вариант. Зафиксируйте признак и порог письменно.",
+        "en": "Implement choose in feature order with ascending thresholds, comparing validation accuracy to the baseline. Keep the first maximum on ties and record the selected feature and cutoff."
       },
       {
-        "en": "Explain whether the experiment generalizes to new gardens or species; this small benchmark does not establish that.",
-        "ru": "Объясните, распространяется ли эксперимент на другие сады или виды; этот небольшой benchmark этого не доказывает."
+        "ru": "После фиксации один раз вычислите прогнозы обоих правил на test; проверьте число прогнозов, заполните TP, TN, FP, FN (положительный класс 1), сверив сумму с 20 строками.",
+        "en": "Once frozen, predict the test with both rules, check prediction counts, and fill TP, TN, FP and FN (positive class 1), verifying they sum to 20."
+      },
+      {
+        "ru": "Разберите до трёх реальных ошибок: признаки, факт, прогноз, расстояние от порога; если ошибок меньше, покажите все ошибки и два ближайших к порогу корректных прогноза. Для графика используйте навыки Matplotlib из scientific-python либо таблицу.",
+        "en": "Inspect up to three actual errors: features, truth, prediction and distance to cutoff. If fewer occur, report all errors plus two nearest correct cases. Use Matplotlib from scientific-python or a table."
+      },
+      {
+        "ru": "Сохраните код, таблицы и вывод о разнице с baseline, зависимости от разбиения и переносимости на другие виды. Не меняйте правило после просмотра test. Повторный запуск проверяет воспроизводимость, а не даёт новую независимую оценку.",
+        "en": "Save code, tables and a conclusion about baseline differences, split dependence and transfer to other species. Do not alter the rule after viewing test. A rerun checks reproducibility, not independent performance."
       }
     ],
     "exercise": {
@@ -2132,21 +2436,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Используйте встроенные 100 измерений Iris двух классов и заданное в упражнении разбиение, не перемешивая test с train.",
-        "en": "Use the bundled 100 Iris observations of two classes and the provided split; never mix test with train."
+        "ru": "В редакторе проекта уже находятся 100 наблюдений реального Iris: длина и ширина лепестка в сантиметрах, метка 0 — versicolor, 1 — virginica. Код split_indices задаёт seed=42 и непересекающиеся части 60/20/20. Никакие пакеты не нужны.",
+        "en": "The project editor contains 100 real Iris observations: petal length and width in cm, label 0=versicolor and 1=virginica. split_indices uses seed=42 and disjoint 60/20/20 sets. No packages required."
       },
       "deliverables": {
-        "ru": "Таблица baseline большинства и правил по признакам, выбранное правило, confusion matrix, accuracy по выборкам и 3 разобранные ошибки.",
-        "en": "Table of majority and feature-rule baselines, selected rule, confusion matrix, split accuracies and 3 analyzed errors."
+        "ru": "Код четырёх функций и эксперимента; таблица разбиений, таблица правил и validation accuracy; итоговые accuracy и confusion matrix; график точек или таблица пограничных объектов; краткий отчёт.",
+        "en": "Four functions and experiment code; split and validation-rule tables; final accuracy and confusion matrix; scatter plot or boundary-case table; short report."
       },
       "criteria": {
-        "ru": "Выбор порога происходит на validation, тест открывается после фиксации правила. Число прогнозов совпадает с числом строк; вывод опирается на измерения.",
-        "en": "Select thresholds on validation, open test after freezing. Prediction count matches rows; conclusions are measured."
+        "ru": "Все 100 строк распределены однократно, классы представлены одинаково, параметры получены только из train, выбор только по validation; тест после фиксации. Результат воспроизводится при повторном запуске. Никакая минимальная accuracy не требуется.",
+        "en": "All 100 rows appear exactly once, classes are balanced, parameters come only from train, selection only from validation; test after freezing. A repeated run reproduces the result. No minimum accuracy is required."
       },
       "lessons": [
+        "ml-foundations-tasks",
+        "ml-foundations-split",
         "ml-foundations-classification",
-        "ml-foundations-search",
-        "ml-foundations-nested-cv"
+        "ml-foundations-search"
       ]
     }
   }

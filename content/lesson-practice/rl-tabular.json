@@ -1,0 +1,856 @@
+{
+  "rl-tabular-dp": [
+    {
+      "id": "rl-tabular-dp-applied-1",
+      "title": {
+        "ru": "Синхронная цепочка",
+        "en": "Synchronous chain"
+      },
+      "brief": {
+        "ru": "A→B:r=1; B→T:r=6; γ=0,5; V0(A)=V0(B)=0.",
+        "en": "A→B:r=1; B→T:r=6; γ=0.5; V0(A)=V0(B)=0."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "V1(A)?",
+            "en": "V1(A)?"
+          },
+          "explanation": {
+            "ru": "Старое V(B)=0.",
+            "en": "Old V(B)=0."
+          },
+          "expected": "1"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "V2(A)?",
+            "en": "V2(A)?"
+          },
+          "explanation": {
+            "ru": "1+0,5·6=4.",
+            "en": "1+0.5·6=4."
+          },
+          "expected": "4"
+        }
+      ]
+    },
+    {
+      "id": "rl-tabular-dp-applied-2",
+      "title": {
+        "ru": "Обновление in-place",
+        "en": "In-place updates"
+      },
+      "brief": {
+        "ru": "A→B:r=2; B→T:r=8; γ=0,5; обе оценки 0. Порядок B,A.",
+        "en": "A→B:r=2; B→T:r=8; γ=0.5; both estimates zero. Order B,A."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "V(B) после прохода?",
+            "en": "V(B) after sweep?"
+          },
+          "explanation": {
+            "ru": "Терминальная ценность 0.",
+            "en": "Terminal value zero."
+          },
+          "expected": "8"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "V(A) после прохода?",
+            "en": "V(A) after sweep?"
+          },
+          "explanation": {
+            "ru": "2+0,5·8=6.",
+            "en": "2+0.5·8=6."
+          },
+          "expected": "6"
+        }
+      ]
+    },
+    {
+      "id": "rl-tabular-dp-applied-3",
+      "title": {
+        "ru": "Граница ошибки",
+        "en": "Error bound"
+      },
+      "brief": {
+        "ru": "Точный синхронный backup, γ=0,8, максимальное изменение Δ=0,05.",
+        "en": "Exact synchronous backup, γ=0.8, maximum change Δ=0.05."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Граница ошибки новой таблицы?",
+            "en": "Error bound of updated table?"
+          },
+          "explanation": {
+            "ru": "0,8·0,05/(1−0,8).",
+            "en": "0.8·0.05/(1−0.8)."
+          },
+          "expected": "0.2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Какой Δ обеспечивает границу 0,04?",
+            "en": "What Δ yields error bound 0.04?"
+          },
+          "explanation": {
+            "ru": "0,04·(1−0,8)/0,8.",
+            "en": "0.04·(1−0.8)/0.8."
+          },
+          "expected": "0.01"
+        }
+      ]
+    }
+  ],
+  "rl-tabular-value-iteration": [
+    {
+      "id": "rl-tabular-value-iteration-applied-1",
+      "title": {
+        "ru": "Распространение значения",
+        "en": "Value propagation"
+      },
+      "brief": {
+        "ru": "Старт V=0. A: stop=2; move→B с r=1. B: терминал, r=8. γ=0,5.",
+        "en": "Start V=0. A: stop=2; move→B with r=1. B: terminal reward 8. γ=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Лучший ход A в первом проходе (stop/move)?",
+            "en": "Best A action in first sweep (stop/move)?"
+          },
+          "explanation": {
+            "ru": "2>1.",
+            "en": "2>1."
+          },
+          "expected": "stop"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "V2(A)?",
+            "en": "V2(A)?"
+          },
+          "explanation": {
+            "ru": "max(2,1+0,5·8)=5.",
+            "en": "max(2,1+0.5·8)=5."
+          },
+          "expected": "5"
+        }
+      ]
+    },
+    {
+      "id": "rl-tabular-value-iteration-applied-2",
+      "title": {
+        "ru": "Улучшение стратегии",
+        "en": "Policy improvement"
+      },
+      "brief": {
+        "ru": "Текущая политика имеет V(B)=6,V(C)=2. В A действие L→B с r=0, R→C с r=3, γ=0,5.",
+        "en": "Current policy V(B)=6,V(C)=2. At A, L→B r=0; R→C r=3, γ=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Backup L?",
+            "en": "L backup?"
+          },
+          "explanation": {
+            "ru": "0+0,5·6=3.",
+            "en": "0+0.5·6=3."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Жадное улучшение: L или R?",
+            "en": "Greedy improvement L or R?"
+          },
+          "explanation": {
+            "ru": "R=4>L=3.",
+            "en": "R=4>L=3."
+          },
+          "expected": "R"
+        }
+      ]
+    },
+    {
+      "id": "rl-tabular-value-iteration-applied-3",
+      "title": {
+        "ru": "Стоимость проходов",
+        "en": "Sweep cost"
+      },
+      "brief": {
+        "ru": "Value iteration: 40 проходов по 12 backup. Policy iteration: 4 улучшения по 12 backup плюс 5 оценочных проходов по 12 backup на каждое улучшение.",
+        "en": "Value iteration: 40 sweeps of 12 backups. Policy iteration: 4 improvements of 12 backups plus 5 evaluation sweeps of 12 backups per improvement."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Backup у value iteration?",
+            "en": "Value iteration backups?"
+          },
+          "explanation": {
+            "ru": "40·12=480.",
+            "en": "40·12=480."
+          },
+          "expected": "480"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Backup у policy iteration?",
+            "en": "Policy iteration backups?"
+          },
+          "explanation": {
+            "ru": "4·(12+5·12)=288.",
+            "en": "4·(12+5·12)=288."
+          },
+          "expected": "288"
+        }
+      ]
+    }
+  ],
+  "rl-tabular-mc": [
+    {
+      "id": "rl-tabular-mc-applied-1",
+      "title": {
+        "ru": "Повторное посещение",
+        "en": "Repeated visit"
+      },
+      "brief": {
+        "ru": "Эпизод A,B,A,T, награды [2,0,6], γ=0,5.",
+        "en": "Episode A,B,A,T, rewards [2,0,6], γ=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "First-visit G для A?",
+            "en": "First-visit G for A?"
+          },
+          "explanation": {
+            "ru": "2+0+0,25·6=3,5.",
+            "en": "2+0+0.25·6=3.5."
+          },
+          "expected": "3.5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Every-visit среднее A?",
+            "en": "Every-visit mean A?"
+          },
+          "explanation": {
+            "ru": "(3,5+6)/2=4,75.",
+            "en": "(3.5+6)/2=4.75."
+          },
+          "expected": "4.75"
+        }
+      ]
+    },
+    {
+      "id": "rl-tabular-mc-applied-2",
+      "title": {
+        "ru": "Обновление среднего",
+        "en": "Mean update"
+      },
+      "brief": {
+        "ru": "Четыре возврата со средним 5, новый возврат 10.",
+        "en": "Four returns with mean 5; new return 10."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Новое число наблюдений?",
+            "en": "New observation count?"
+          },
+          "explanation": {
+            "ru": "4+1.",
+            "en": "4+1."
+          },
+          "expected": "5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Новое среднее?",
+            "en": "New mean?"
+          },
+          "explanation": {
+            "ru": "5+(10−5)/5=6.",
+            "en": "5+(10−5)/5=6."
+          },
+          "expected": "6"
+        }
+      ]
+    },
+    {
+      "id": "rl-tabular-mc-applied-3",
+      "title": {
+        "ru": "Объединение выборок",
+        "en": "Combining samples"
+      },
+      "brief": {
+        "ru": "Группа A: три наблюдения со средним 2; группа B: девять со средним 6; одна неизменная политика.",
+        "en": "Group A: three observations mean 2; B: nine mean 6; same fixed policy."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Общий объём?",
+            "en": "Total observations?"
+          },
+          "explanation": {
+            "ru": "3+9.",
+            "en": "3+9."
+          },
+          "expected": "12"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Взвешенное среднее?",
+            "en": "Pooled mean?"
+          },
+          "explanation": {
+            "ru": "(3·2+9·6)/12=5.",
+            "en": "(3·2+9·6)/12=5."
+          },
+          "expected": "5"
+        }
+      ]
+    }
+  ],
+  "rl-tabular-td": [
+    {
+      "id": "rl-tabular-td-applied-1",
+      "title": {
+        "ru": "Одношаговая ошибка",
+        "en": "One-step error"
+      },
+      "brief": {
+        "ru": "V(A)=2,V(B)=8,r=1,γ=0,5,α=0,25.",
+        "en": "V(A)=2,V(B)=8,r=1,γ=0.5,α=0.25."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "TD-ошибка?",
+            "en": "TD error?"
+          },
+          "explanation": {
+            "ru": "1+4−2=3.",
+            "en": "1+4−2=3."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Новое V(A)?",
+            "en": "New V(A)?"
+          },
+          "explanation": {
+            "ru": "2+0,25·3.",
+            "en": "2+0.25·3."
+          },
+          "expected": "2.75"
+        }
+      ]
+    },
+    {
+      "id": "rl-tabular-td-applied-2",
+      "title": {
+        "ru": "Терминальная цель",
+        "en": "Terminal target"
+      },
+      "brief": {
+        "ru": "Из A в истинный терминал, r=−2,V(A)=4,α=0,5, γ=0,9.",
+        "en": "A to true terminal, r=−2,V(A)=4,α=0.5,γ=0.9."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Target?",
+            "en": "Target?"
+          },
+          "explanation": {
+            "ru": "Только награда.",
+            "en": "Reward only."
+          },
+          "expected": "-2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Новое V(A)?",
+            "en": "New V(A)?"
+          },
+          "explanation": {
+            "ru": "4+0,5·(−2−4)=1.",
+            "en": "4+0.5·(−2−4)=1."
+          },
+          "expected": "1"
+        }
+      ]
+    },
+    {
+      "id": "rl-tabular-td-applied-3",
+      "title": {
+        "ru": "Два обновления",
+        "en": "Two updates"
+      },
+      "brief": {
+        "ru": "Одно V=0, две одинаковые цели 8, α=0,5.",
+        "en": "One value=0, two identical targets 8, α=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "После первого?",
+            "en": "After first?"
+          },
+          "explanation": {
+            "ru": "0+0,5·8=4.",
+            "en": "0+0.5·8=4."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "После второго?",
+            "en": "After second?"
+          },
+          "explanation": {
+            "ru": "4+0,5·(8−4)=6.",
+            "en": "4+0.5·(8−4)=6."
+          },
+          "expected": "6"
+        }
+      ]
+    }
+  ],
+  "rl-tabular-sarsa": [
+    {
+      "id": "rl-tabular-sarsa-applied-1",
+      "title": {
+        "ru": "Фактический выбор",
+        "en": "Actual choice"
+      },
+      "brief": {
+        "ru": "Q(A,a)=3; r=2; в B q(x)=1,q(y)=5, выбрано x; γ=0,5,α=0,2.",
+        "en": "Q(A,a)=3; r=2; at B q(x)=1,q(y)=5, x selected; γ=0.5,α=0.2."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "SARSA target?",
+            "en": "SARSA target?"
+          },
+          "explanation": {
+            "ru": "2+0,5·1=2,5.",
+            "en": "2+0.5·1=2.5."
+          },
+          "expected": "2.5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Новое Q?",
+            "en": "Updated Q?"
+          },
+          "explanation": {
+            "ru": "3+0,2·(2,5−3)=2,9.",
+            "en": "3+0.2·(2.5−3)=2.9."
+          },
+          "expected": "2.9"
+        }
+      ]
+    },
+    {
+      "id": "rl-tabular-sarsa-applied-2",
+      "title": {
+        "ru": "Expected SARSA",
+        "en": "Expected SARSA"
+      },
+      "brief": {
+        "ru": "В B q(x)=2,q(y)=6, π=(0,5;0,5), r=1,γ=0,5.",
+        "en": "At B q(x)=2,q(y)=6, π=(0.5,0.5), r=1,γ=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя следующая Q?",
+            "en": "Expected next Q?"
+          },
+          "explanation": {
+            "ru": "0,5·2+0,5·6=4.",
+            "en": "0.5·2+0.5·6=4."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Expected target?",
+            "en": "Expected target?"
+          },
+          "explanation": {
+            "ru": "1+0,5·4=3.",
+            "en": "1+0.5·4=3."
+          },
+          "expected": "3"
+        }
+      ]
+    },
+    {
+      "id": "rl-tabular-sarsa-applied-3",
+      "title": {
+        "ru": "Две цели",
+        "en": "Two targets"
+      },
+      "brief": {
+        "ru": "r=0, γ=0,8; B: x=4,y=9; фактически выбрано x.",
+        "en": "r=0, γ=0.8; B: x=4,y=9; actual x selected."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "SARSA target?",
+            "en": "SARSA target?"
+          },
+          "explanation": {
+            "ru": "0,8·4=3,2.",
+            "en": "0.8·4=3.2."
+          },
+          "expected": "3.2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Q-learning target на том же переходе?",
+            "en": "Q-learning target for same transition?"
+          },
+          "explanation": {
+            "ru": "0,8·9=7,2.",
+            "en": "0.8·9=7.2."
+          },
+          "expected": "7.2"
+        }
+      ]
+    }
+  ],
+  "rl-tabular-qlearning": [
+    {
+      "id": "rl-tabular-qlearning-applied-1",
+      "title": {
+        "ru": "Максимальная цель",
+        "en": "Maximum target"
+      },
+      "brief": {
+        "ru": "Q(A,a)=1; r=−1; следующий ряд [2,8,4], γ=0,5,α=0,5.",
+        "en": "Q(A,a)=1; r=−1; next row [2,8,4], γ=0.5,α=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Target?",
+            "en": "Target?"
+          },
+          "explanation": {
+            "ru": "−1+0,5·8=3.",
+            "en": "−1+0.5·8=3."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Новое Q?",
+            "en": "New Q?"
+          },
+          "explanation": {
+            "ru": "1+0,5·(3−1)=2.",
+            "en": "1+0.5·(3−1)=2."
+          },
+          "expected": "2"
+        }
+      ]
+    },
+    {
+      "id": "rl-tabular-qlearning-applied-2",
+      "title": {
+        "ru": "Шум максимума",
+        "en": "Maximum noise"
+      },
+      "brief": {
+        "ru": "Две независимые оценки с одинаковой истинной ценностью 0, каждая −2 или +2 с равной вероятностью.",
+        "en": "Two independent estimates with equal true value 0, each −2 or +2 with equal probability."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вероятность максимума −2?",
+            "en": "Probability maximum is −2?"
+          },
+          "explanation": {
+            "ru": "Только пара (−2,−2).",
+            "en": "Only (−2,−2)."
+          },
+          "expected": "0.25"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ожидаемый максимум?",
+            "en": "Expected maximum?"
+          },
+          "explanation": {
+            "ru": "0,25·(−2)+0,75·2=1.",
+            "en": "0.25·(−2)+0.75·2=1."
+          },
+          "expected": "1"
+        }
+      ]
+    },
+    {
+      "id": "rl-tabular-qlearning-applied-3",
+      "title": {
+        "ru": "Покрытие таблицы",
+        "en": "Table coverage"
+      },
+      "brief": {
+        "ru": "Три состояния, по три допустимых действия. Счётчики A:[3,0,1], B:[2,1,0], C:[0,0,0].",
+        "en": "Three states, three actions each. Counts A:[3,0,1], B:[2,1,0], C:[0,0,0]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько пар посещено?",
+            "en": "Visited pairs?"
+          },
+          "explanation": {
+            "ru": "Две A, две B.",
+            "en": "Two A and two B."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько пар ещё не наблюдалось?",
+            "en": "Unvisited pairs?"
+          },
+          "explanation": {
+            "ru": "9−4=5.",
+            "en": "9−4=5."
+          },
+          "expected": "5"
+        }
+      ]
+    }
+  ],
+  "rl-tabular-practicum": [
+    {
+      "id": "rl-tabular-practicum-applied-1",
+      "title": {
+        "ru": "Эталон линии",
+        "en": "Line oracle"
+      },
+      "brief": {
+        "ru": "5 клеток, γ=0,8, цель 4 с наградой 1 при входе.",
+        "en": "5 cells, γ=0.8, goal 4, goal-entry reward 1."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "V*(0)?",
+            "en": "V*(0)?"
+          },
+          "expected": "0.512",
+          "explanation": {
+            "ru": "0,8³.",
+            "en": "0.8³."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "V*(3)?",
+            "en": "V*(3)?"
+          },
+          "expected": "1",
+          "explanation": {
+            "ru": "Один переход.",
+            "en": "One transition."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rl-tabular-practicum-applied-2",
+      "title": {
+        "ru": "Негридное действие",
+        "en": "Nongreedy action"
+      },
+      "brief": {
+        "ru": "Q=4,r=0,next=[2,8],A′=0,γ=0,5,α=0,5.",
+        "en": "Q=4,r=0,next=[2,8],A′=0,γ=0.5,α=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "SARSA новое Q?",
+            "en": "New SARSA Q?"
+          },
+          "expected": "2.5",
+          "explanation": {
+            "ru": "4+0,5(1−4).",
+            "en": "4+0.5(1−4)."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Q-learning новое Q?",
+            "en": "New Q-learning Q?"
+          },
+          "expected": "4",
+          "explanation": {
+            "ru": "Цель равна 4.",
+            "en": "Target equals 4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rl-tabular-practicum-applied-3",
+      "title": {
+        "ru": "Ошибка oracle",
+        "en": "Oracle error"
+      },
+      "brief": {
+        "ru": "oracle=[0,2;0,6;1], оценка=[0,4;0,4;0,9].",
+        "en": "oracle=[0.2,0.6,1], estimate=[0.4,0.4,0.9]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Max absolute error?",
+            "en": "Max absolute error?"
+          },
+          "expected": "0.2",
+          "explanation": {
+            "ru": "max(0,2;0,2;0,1).",
+            "en": "max(0.2,0.2,0.1)."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "MAE, 4 знака?",
+            "en": "MAE to 4 decimals?"
+          },
+          "expected": "0.1667",
+          "explanation": {
+            "ru": "0,5/3.",
+            "en": "0.5/3."
+          }
+        }
+      ]
+    }
+  ]
+}

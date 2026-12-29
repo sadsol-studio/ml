@@ -1,0 +1,77 @@
+{
+  "lessonId": "rl-policy-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Сравнение обновлений стратегии",
+    "en": "Policy update comparison"
+  },
+  "instructions": {
+    "ru": "Реализуйте audit(logit,eta,runs,ppo,eps), runs ID→список (action 0/1,reward,baseline), p=sigmoid(logit), каждое следующее обновление REINFORCE использует уже обновлённый logit. Для каждого run верните (final logit, final p, mean observed reward, expected reward для игрушечного Bernoulli с reward probabilities .3/.7), mean None если run пуст. ppo ID→список (ratio,advantage); для каждого верните (mean clipped surrogate, число случаев, где clipped term строго меньше original). Общий результат (dict runs,dict ppo), числа округляйте до 4 знаков только в отчёте.",
+    "en": "Implement audit(logit,eta,runs,ppo,eps), runs maps ID to list (action 0/1,reward,baseline), p=sigmoid(logit), each REINFORCE update uses already updated logit. Per run return (final logit, final p, mean observed reward, expected reward of toy Bernoulli with reward probabilities .3/.7), mean None for empty run. ppo maps ID to list (ratio,advantage); return (mean clipped surrogate, count where clipped term is strictly below original) per group. Overall (dict runs,dict ppo), round to 4 places only in report."
+  },
+  "exercise": {
+    "id": "rl-policy-practicum-final",
+    "title": {
+      "ru": "Сравнение обновлений стратегии",
+      "en": "Policy update comparison"
+    },
+    "description": {
+      "ru": "Реализуйте audit(logit,eta,runs,ppo,eps), runs ID→список (action 0/1,reward,baseline), p=sigmoid(logit), каждое следующее обновление REINFORCE использует уже обновлённый logit. Для каждого run верните (final logit, final p, mean observed reward, expected reward для игрушечного Bernoulli с reward probabilities .3/.7), mean None если run пуст. ppo ID→список (ratio,advantage); для каждого верните (mean clipped surrogate, число случаев, где clipped term строго меньше original). Общий результат (dict runs,dict ppo), числа округляйте до 4 знаков только в отчёте.",
+      "en": "Implement audit(logit,eta,runs,ppo,eps), runs maps ID to list (action 0/1,reward,baseline), p=sigmoid(logit), each REINFORCE update uses already updated logit. Per run return (final logit, final p, mean observed reward, expected reward of toy Bernoulli with reward probabilities .3/.7), mean None for empty run. ppo maps ID to list (ratio,advantage); return (mean clipped surrogate, count where clipped term is strictly below original) per group. Overall (dict runs,dict ppo), round to 4 places only in report."
+    },
+    "starter": "def audit(logit,eta,runs,ppo,eps):\n    return None\n",
+    "solution": "import math\ndef audit(logit,eta,runs,ppo,eps):\n    sigmoid=lambda x: 1/(1+math.exp(-x))\n    avg=lambda xs:round(sum(xs)/len(xs),4) if xs else None\n    result={}; report={}\n    for k,rows in runs.items():\n        z=logit; rewards=[]\n        for a,r,b in rows:\n            p=sigmoid(z);z+=eta*(r-b)*(a-p);rewards.append(r)\n        p=sigmoid(z)\n        result[k]=(round(z,4),round(p,4),avg(rewards),round(.3*(1-p)+.7*p,4))\n    for k,rows in ppo.items():\n        vals=[];n=0\n        for ratio,adv in rows:\n            orig=ratio*adv;clipped=min(1+eps,max(1-eps,ratio))*adv\n            vals.append(min(orig,clipped));n+=clipped<orig\n        report[k]=(avg(vals),n)\n    return result,report\n",
+    "checks": [
+      {
+        "label": {
+          "ru": "Две независимые траектории и PPO",
+          "en": "Independent trajectories and PPO"
+        },
+        "expression": "audit(0,1,{'a':[(1,1,0)],'b':[(0,1,0)]},{'p':[(1.5,2),(.5,-2),(1.5,-2),(.5,2)]},.2)==({'a':(.5,.6225,1.0,.549),'b':(-.5,.3775,1.0,.451)},{'p':(-.3,2)})"
+      },
+      {
+        "label": {
+          "ru": "Нулевое advantage",
+          "en": "Zero advantage"
+        },
+        "expression": "audit(0,1,{'a':[(1,1,1)]},{},.2)[0]['a']==(0,.5,1,.5)"
+      },
+      {
+        "label": {
+          "ru": "Нулевой learning rate",
+          "en": "Zero learning rate"
+        },
+        "expression": "audit(0,0,{'a':[(1,1,0)]},{},.2)[0]['a']==(0,.5,1,.5)"
+      },
+      {
+        "label": {
+          "ru": "Последовательные обновления",
+          "en": "Sequential updates"
+        },
+        "expression": "audit(0,1,{'a':[(1,1,0),(1,1,0)]},{},.2)[0]['a'][0]==.8775"
+      },
+      {
+        "label": {
+          "ru": "PPO внутри интервала",
+          "en": "PPO within clip interval"
+        },
+        "expression": "audit(0,1,{}, {'a':[(1,1),(1,-1)]},.2)[1]=={'a':(0,0)}"
+      },
+      {
+        "label": {
+          "ru": "Пустые группы",
+          "en": "Empty groups"
+        },
+        "expression": "audit(0,1,{'a':[]},{'p':[]},.2)==({'a':(0,.5,None,.5)},{'p':(None,0)})"
+      }
+    ],
+    "hint": {
+      "ru": "При REINFORCE используйте вероятность до текущего обновления, но после предыдущего. PPO считайте по отдельному набору.",
+      "en": "REINFORCE uses probability before the current update but after the previous one. PPO uses separate data."
+    },
+    "explanation": {
+      "ru": "Отчёт отличает наблюдаемую награду от ожидаемой и проверяет обе ветви clipping на всей группе.",
+      "en": "Report separates observed from expected reward and checks both clipping branches over complete groups."
+    }
+  }
+}

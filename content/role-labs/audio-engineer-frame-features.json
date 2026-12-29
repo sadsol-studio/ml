@@ -1,0 +1,316 @@
+{
+  "id": "audio-engineer-frame-features",
+  "role": "audio-engineer",
+  "level": "intermediate",
+  "title": {
+    "ru": "Признаки числового сигнала",
+    "en": "Numerical signal features"
+  },
+  "brief": {
+    "ru": "Разберитесь, как различить два условных числовых окна по энергии, RMS и переходам через ноль. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Distinguish two numerical signal frames using energy, RMS and zero crossings. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Разберитесь, как различить два условных числовых окна по энергии, RMS и переходам через ноль.\nDistinguish two numerical signal frames using energy, RMS and zero crossings.",
+      "localized": {
+        "ru": "Разберитесь, как различить два условных числовых окна по энергии, RMS и переходам через ноль. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Distinguish two numerical signal frames using energy, RMS and zero crossings. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: a",
+        "en": "Input: a"
+      },
+      "content": "a = [1, -1, 1, -1]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          1,
+          -1,
+          1,
+          -1
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: b",
+        "en": "Input: b"
+      },
+      "content": "b = [2, 2, -2, -2]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          2,
+          2,
+          -2,
+          -2
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Энергия окна — сумма квадратов отсчётов; RMS — корень из среднего квадрата. Переход считается только между соседними ненулевыми отсчётами противоположных знаков. Это числовые учебные последовательности.\nFrame energy is the sum of squared samples; RMS is the root mean square. Count only adjacent nonzero samples with opposite signs. These are educational numerical sequences.",
+      "localized": {
+        "ru": "Энергия окна — сумма квадратов отсчётов; RMS — корень из среднего квадрата. Переход считается только между соседними ненулевыми отсчётами противоположных знаков. Это числовые учебные последовательности.",
+        "en": "Frame energy is the sum of squared samples; RMS is the root mean square. Count only adjacent nonzero samples with opposite signs. These are educational numerical sequences."
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nn: Samples per frame?\na_energy: A energy?\nb_energy: B energy?\na_rms: A RMS?\nb_rms: B RMS?\na_zc: A zero crossings?\nb_zc: B zero crossings?\nlouder: Higher RMS frame, A/B?",
+      "localized": {
+        "ru": "Переменные результата:\nn: Отсчётов в каждом окне?\na_energy: Энергия A?\nb_energy: Энергия B?\na_rms: RMS A?\nb_rms: RMS B?\na_zc: Переходов через ноль в A?\nb_zc: Переходов через ноль в B?\nlouder: Окно большей RMS, A/B?",
+        "en": "Result variables:\nn: Samples per frame?\na_energy: A energy?\nb_energy: B energy?\na_rms: A RMS?\nb_rms: B RMS?\na_zc: A zero crossings?\nb_zc: B zero crossings?\nlouder: Higher RMS frame, A/B?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "n",
+          "kind": "number",
+          "prompt": {
+            "ru": "Отсчётов в каждом окне?",
+            "en": "Samples per frame?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление n: len(a). Для этих данных результат 4.",
+            "en": "Review n: len(a). On these data the result is 4."
+          }
+        },
+        {
+          "id": "a-energy",
+          "kind": "number",
+          "prompt": {
+            "ru": "Энергия A?",
+            "en": "A energy?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление a_energy: energy(a). Для этих данных результат 4.",
+            "en": "Review a_energy: energy(a). On these data the result is 4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "b-energy",
+          "kind": "number",
+          "prompt": {
+            "ru": "Энергия B?",
+            "en": "B energy?"
+          },
+          "expected": "16",
+          "feedback": {
+            "ru": "Проверьте вычисление b_energy: energy(b). Для этих данных результат 16.",
+            "en": "Review b_energy: energy(b). On these data the result is 16."
+          }
+        },
+        {
+          "id": "a-rms",
+          "kind": "number",
+          "prompt": {
+            "ru": "RMS A?",
+            "en": "A RMS?"
+          },
+          "expected": "1.0",
+          "feedback": {
+            "ru": "Проверьте вычисление a_rms: rms(a). Для этих данных результат 1.0.",
+            "en": "Review a_rms: rms(a). On these data the result is 1.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "b-rms",
+          "kind": "number",
+          "prompt": {
+            "ru": "RMS B?",
+            "en": "B RMS?"
+          },
+          "expected": "2.0",
+          "feedback": {
+            "ru": "Проверьте вычисление b_rms: rms(b). Для этих данных результат 2.0.",
+            "en": "Review b_rms: rms(b). On these data the result is 2.0."
+          }
+        },
+        {
+          "id": "a-zc",
+          "kind": "number",
+          "prompt": {
+            "ru": "Переходов через ноль в A?",
+            "en": "A zero crossings?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление a_zc: zc(a). Для этих данных результат 3.",
+            "en": "Review a_zc: zc(a). On these data the result is 3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "b-zc",
+          "kind": "number",
+          "prompt": {
+            "ru": "Переходов через ноль в B?",
+            "en": "B zero crossings?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление b_zc: zc(b). Для этих данных результат 1.",
+            "en": "Review b_zc: zc(b). On these data the result is 1."
+          }
+        },
+        {
+          "id": "louder",
+          "kind": "text",
+          "prompt": {
+            "ru": "Окно большей RMS, A/B?",
+            "en": "Higher RMS frame, A/B?"
+          },
+          "expected": "B",
+          "feedback": {
+            "ru": "Проверьте вычисление louder: \"A\" if rms(a)>rms(b) else \"B\". Для этих данных результат B.",
+            "en": "Review louder: \"A\" if rms(a)>rms(b) else \"B\". On these data the result is B."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Сопоставьте энергию, RMS и переходы окна; уточните, какие признаки чувствительны к масштабу. Предложите проверить признак на нулевом окне.",
+    "en": "Compare energy, RMS and crossings; identify amplitude-sensitive features. Propose checking a zero-valued frame."
+  },
+  "exercise": {
+    "id": "audio-engineer-frame-features-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: n, a_energy, b_energy, a_rms, b_rms, a_zc, b_zc, louder. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: n, a_energy, b_energy, a_rms, b_rms, a_zc, b_zc, louder. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "a = [1, -1, 1, -1]\nb = [2, 2, -2, -2]\n\n# TODO: implement the requested computations.\nn = None  # Samples per frame?\na_energy = None  # A energy?\nb_energy = None  # B energy?\na_rms = None  # A RMS?\nb_rms = None  # B RMS?\na_zc = None  # A zero crossings?\nb_zc = None  # B zero crossings?\nlouder = None  # Higher RMS frame, A/B?\n",
+    "solution": "a = [1, -1, 1, -1]\nb = [2, 2, -2, -2]\nimport math\ndef energy(x):return sum(v*v for v in x)\ndef rms(x):return math.sqrt(energy(x)/len(x))\ndef zc(x):return sum(u*v<0 for u,v in zip(x,x[1:]))\nn = len(a)\na_energy = energy(a)\nb_energy = energy(b)\na_rms = rms(a)\nb_rms = rms(b)\na_zc = zc(a)\nb_zc = zc(b)\nlouder = \"A\" if rms(a)>rms(b) else \"B\"\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Отсчётов в каждом окне?",
+          "en": "Samples per frame?"
+        },
+        "expression": "abs(n - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Энергия A?",
+          "en": "A energy?"
+        },
+        "expression": "abs(a_energy - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Энергия B?",
+          "en": "B energy?"
+        },
+        "expression": "abs(b_energy - 16) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "RMS A?",
+          "en": "A RMS?"
+        },
+        "expression": "abs(a_rms - 1.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "RMS B?",
+          "en": "B RMS?"
+        },
+        "expression": "abs(b_rms - 2.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Переходов через ноль в A?",
+          "en": "A zero crossings?"
+        },
+        "expression": "abs(a_zc - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Переходов через ноль в B?",
+          "en": "B zero crossings?"
+        },
+        "expression": "abs(b_zc - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Окно большей RMS, A/B?",
+          "en": "Higher RMS frame, A/B?"
+        },
+        "expression": "louder == 'B'"
+      }
+    ]
+  }
+}

@@ -29,9 +29,19 @@
         "vision-transformers-contrastive",
         "vision-transformers-cost"
       ]
+    },
+    {
+      "id": "vision-transformers-practicum",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "vision-transformers-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Vision Transformers and representation learning",
     "ru": "Vision Transformers и обучение представлений"
@@ -70,7 +80,7 @@
   "lessons": [
     {
       "id": "vision-transformers-patches",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Patch embedding",
         "ru": "Эмбеддинги патчей"
@@ -165,8 +175,20 @@
           "id": "vision-transformers-patches-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Use image [[1,2,3,4],[5,6,7,8]]; P=2 gives [[1,2,5,6],[3,4,7,8]]. 2. Implement patches, test row-major and nondivisible rejection. 3. Transfer rectangular shape, predict N=2; then change P=1, N=8. 4. Local Conv2d(1,8,kernel_size=2,stride=2) on (3,1,2,4) yields (3,8,1,2), reshape to (3,2,8), inspect equivalence to flattened projection.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [[1,2,3,4],[5,6,7,8]], P=2 даёт [[1,2,5,6],[3,4,7,8]]. 2. Реализуйте patches, порядок строк и отклонение некратности. 3. Перенос прямоугольника N=2; P=1→N=8. 4. Conv2d(1,8,2,stride=2) на (3,1,2,4) даёт (3,8,1,2), reshape (3,2,8), сравните с flattened-проекцией."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Use image [[1,2,3,4],[5,6,7,8]]; P=2 gives [[1,2,5,6],[3,4,7,8]]. 2. Implement patches, test row-major and nondivisible rejection. 3. Transfer rectangular shape, predict N=2; then change P=1, N=8. 4. Local Conv2d(1,8,kernel_size=2,stride=2) on (3,1,2,4) yields (3,8,1,2), reshape to (3,2,8), inspect equivalence to flattened projection.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [[1,2,3,4],[5,6,7,8]], P=2 даёт [[1,2,5,6],[3,4,7,8]]. 2. Реализуйте patches, порядок строк и отклонение некратности. 3. Перенос прямоугольника N=2; P=1→N=8. 4. Conv2d(1,8,2,stride=2) на (3,1,2,4) даёт (3,8,1,2), reshape (3,2,8), сравните с flattened-проекцией."
+          }
+        },
+        {
+          "id": "vision-transformers-patches-cv-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Устройство метода и разбор результатов",
+            "en": "Method mechanics and worked results"
+          },
+          "text": {
+            "ru": "Vision Transformer преобразует изображение в последовательность токенов. Картинка H×W×C делится на неперекрывающиеся квадраты P×P, каждый квадрат разворачивается в вектор длины P²C, после чего умножается на общую матрицу линейной проекции и получает размерность D. Этот шаг похож на свёртку с ядром и шагом P, но эквивалентность зависит от размера границ и порядка каналов. Обычно добавляют позиционные эмбеддинги, поскольку последовательность токенов сама не содержит геометрии. Дополнительный class token может выполнять роль итогового представления изображения. Патч не является объектом: один объект способен занимать много патчей, а граница объекта проходит внутри патча. Размер P определяет компромисс между пространственной детализацией, числом токенов и стоимостью внимания. При переносе на другое разрешение требуется согласовать позиционное представление и политику подготовки входа.\n\n**Число визуальных токенов**\n\nПри целочисленной разбивке изображение покрывается сеткой: высота, делённая на P, определяет число строк, ширина, делённая на P, — столбцов. Их произведение даёт число токенов изображения без class token или дополнительных токенов. Расчёт верен для отсутствия перекрытия и размеров, кратных P. При некратном размере один вариант — явно дополнять границы и обозначать дополнительные элементы; другой — обрезать, рискуя потерять часть изображения. Вход большой стороны при неизменном размере патча повышает длину последовательности. Для оценки стоимости нужно учитывать число голов внимания и batch, а не только токены одного кадра. Уменьшение P при фиксированном разрешении увеличивает число патчей квадратично.\n\nВ разобранном синтетическом примере даны высота: 224; ширина: 224; сторона патча: 16. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу (a / c) × (b / c). После подстановки результат составляет 196. Условие протокола — не более 220; расчёт проходит данный критерий.\n\n**Размер проекции патча**\n\nКаждый патч разворачивается в P²C скалярных компонент, линейная карта использует D столбцов, поэтому количество весов равно произведению длины входа и выхода. Это количество параметров не умножается на число патчей: карта разделяется между всеми позициями. Если слой имеет bias, дополнительно появляется D параметров; здесь рассматриваются только веса. Значение не включает позиционные эмбеддинги или последующие блоки. Например, перестановка каналов оставляет форму неизменной, но меняет смысл каждого координатного веса, поэтому параметры подготовки RGB нужно сохранить вместе с моделью. В реальном тесте проверьте не только размер матрицы, но и соответствие порядку flatten.\n\nВ разобранном синтетическом примере даны сторона патча P: 8; каналы C: 3; размерность D: 64. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a² × b × c. После подстановки результат составляет 12288. Условие протокола — не более 100000; расчёт проходит данный критерий.\n\n**Память последовательности**\n\nРазмер плотной последовательности равен числу токенов, умноженному на координаты и байты на координату. Здесь единица результата — байты, а не MiB; batch равен одному. При нескольких изображениях умножьте на их число, если все хранятся одновременно. Именно эта оценка описывает одну активацию входа блока, но не веса, градиенты, результаты Q/K/V и матрицу внимания. В mixed precision часть активаций может иметь двухбайтовый формат, часть — четырёхбайтовый. Сравнивать варианты по размеру только входной последовательности недостаточно: например, меньшее D может снизить размер токенов, а меньший P одновременно увеличить длину и расходы внимания.\n\nВ разобранном синтетическом примере даны число токенов: 196; размерность эмбеддинга: 768; байт на элемент: 2. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a × b × …. После подстановки результат составляет 301056. Условие протокола — не более 500000; расчёт проходит данный критерий.",
+            "en": "Vision Transformer turns an image into a token sequence. An H×W×C image is split into nonoverlapping P×P squares, flattened into P²C vectors and multiplied by the same linear projection matrix to dimension D. This resembles convolution with kernel and stride P, but equivalence depends on border handling and channel order. Positional embeddings usually follow because a bare sequence lacks geometry. A supplementary class token may provide an image-level representation. A patch is not an object: one object may span many patches, and its boundary can lie inside a patch. Patch size trades spatial detail, token count and attention cost. Transferring to another resolution requires compatible positional representations and input preparation.\n\n**Visual token count**\n\nFor an integral tiling, height divided by P yields grid rows, width divided by P gives columns. Their product counts image tokens without a class token or extras. This is valid for nonoverlapping patches and dimensions divisible by P. For nondivisible dimensions, explicitly pad boundaries and mark additional positions, or crop at the cost of discarding image content. Larger inputs at fixed patch size increase sequence length. Cost assessment also needs head count and batch, not just tokens for one image. Smaller P with fixed resolution increases the patch count quadratically.\n\nA worked synthetic example provides height: 224; width: 224; patch side: 16. Label inputs a, b, c and so on in displayed order. Apply (a / c) × (b / c). Substitution yields 196. The protocol requires at most 220; this calculation passes the stated criterion.\n\n**Patch projection size**\n\nEach patch flattens to P²C scalars and a linear map has D columns, so weight count is the input-output product. Do not multiply parameter count by patch count: the map is shared across positions. If the layer has bias, add D parameters; here only weights are counted. Position embeddings and subsequent blocks are excluded. Channel reordering preserves shape but changes meaning of each weight coordinate, so preserve RGB preparation with the model. Real validation should verify flatten order in addition to matrix shape.\n\nA worked synthetic example provides patch side P: 8; channels C: 3; dimension D: 64. Label inputs a, b, c and so on in displayed order. Apply a² × b × c. Substitution yields 12288. The protocol requires at most 100000; this calculation passes the stated criterion.\n\n**Token sequence memory**\n\nDense sequence size equals tokens times coordinates times bytes per coordinate. Here units are bytes rather than MiB and batch is one. Multiple simultaneously retained images multiply storage. This describes one block-input activation, excluding weights, gradients, Q/K/V outputs and attention matrix. In mixed precision some activations may use two-byte format and others four-byte. Comparing input storage alone is insufficient: smaller D can lower sequence storage while smaller P increases sequence length and attention costs.\n\nA worked synthetic example provides token count: 196; embedding size: 768; bytes per element: 2. Label inputs a, b, c and so on in displayed order. Apply a × b × …. Substitution yields 301056. The protocol requires at most 500000; this calculation passes the stated criterion."
           }
         }
       ],
@@ -286,7 +308,7 @@
     },
     {
       "id": "vision-transformers-attention",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Scaled dot-product attention",
         "ru": "Масштабированный dot-product attention"
@@ -379,8 +401,20 @@
           "id": "vision-transformers-attention-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. q=[1,0], keys=[[0,1],[0,−1]], values=[[2,0],[4,6]]. Both scores zero, output [3,3]. 2. Implement attend stable softmax. 3. Transfer: equal compatibility across multidimensional values must average each dimension independently. 4. In PyTorch with B=2,N=4,d=8, heads=2, inspect MultiheadAttention output (2,4,8) and attention row sums, visualize pattern for synthetic patches.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. q=[1,0], keys=[[0,1],[0,−1]], values=[[2,0],[4,6]]. Scores нули, output [3,3]. 2. Реализуйте attend и stable softmax. 3. Перенос: равная совместимость многомерных values усредняет каждый признак отдельно. 4. PyTorch B=2,N=4,d=8, heads=2, выход MultiheadAttention (2,4,8), суммы строк, паттерн на синтетике."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. q=[1,0], keys=[[0,1],[0,−1]], values=[[2,0],[4,6]]. Both scores zero, output [3,3]. 2. Implement attend stable softmax. 3. Transfer: equal compatibility across multidimensional values must average each dimension independently. 4. In PyTorch with B=2,N=4,d=8, heads=2, inspect MultiheadAttention output (2,4,8) and attention row sums, visualize pattern for synthetic patches.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. q=[1,0], keys=[[0,1],[0,−1]], values=[[2,0],[4,6]]. Scores нули, output [3,3]. 2. Реализуйте attend и stable softmax. 3. Перенос: равная совместимость многомерных values усредняет каждый признак отдельно. 4. PyTorch B=2,N=4,d=8, heads=2, выход MultiheadAttention (2,4,8), суммы строк, паттерн на синтетике."
+          }
+        },
+        {
+          "id": "vision-transformers-attention-cv-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Устройство метода и разбор результатов",
+            "en": "Method mechanics and worked results"
+          },
+          "text": {
+            "ru": "Scaled dot-product attention использует запросы Q, ключи K и значения V. Запрос сопоставляется со всеми допустимыми ключами скалярным произведением, результат делится на sqrt(d_k) и проходит softmax по позициям ключей. Полученные веса неотрицательны и суммируются в единицу. Выход для запроса — взвешенная сумма значений. Масштабирование помогает ограничить разброс логитов при большой размерности ключей, иначе softmax часто становится близким к насыщению. Multi-head attention выполняет несколько таких вычислений с разными проекциями и объединяет результаты. Не следует трактовать высокий вес внимания как гарантированную локализацию причины: вес действует внутри слоя и взаимодействует с другими представлениями. Границы и маски определяют допустимые позиции; мягкие веса не являются дискретным выбором объекта.\n\n**Скалярное произведение**\n\nДля двумерных запроса и ключа суммируются произведения соответствующих координат. Перемена порядка одной из координат может радикально изменить результат даже при одинаковой евклидовой норме векторов. Dot product не является косинусом: он зависит также от длин векторов. Для фиксированного запроса разные ключи получают свои логиты, которые затем проходят нормализацию по позиции. Один вычисленный логит ещё не даёт значение веса, поскольку softmax зависит от всех ключей. Числа здесь учебные, без вывода о реальном внимании модели к конкретному объекту. При вычислении на батче проверяют, что последнее измерение представляет именно размерность ключа, а не позиции.\n\nВ разобранном синтетическом примере даны q1: 2; k1: 3; q2: 1; k2: 4. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a × b + c × d. После подстановки результат составляет 10. Условие протокола — не более 20; расчёт проходит данный критерий.\n\n**Масштабирование логита**\n\nЕсли координаты запроса и ключа имеют приблизительно центрированные независимые значения с постоянной дисперсией, дисперсия суммы произведений растёт вместе с размерностью. Деление на квадратный корень размерности стабилизирует масштаб при сравнении разных d_k. Это не универсальная статистическая гарантия, поскольку реальные координаты коррелированы и зависят от обученных параметров. Размерность ключа должна быть строго положительной. Само масштабирование не ограничивает логит диапазоном [0,1], и отрицательные значения допустимы. Нормализация softmax выполняется после него; численно устойчивый softmax вычитает максимум логитов перед экспонентой, что не меняет математический результат.\n\nВ разобранном синтетическом примере даны исходный dot product: 12; размерность ключа: 16. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a / sqrt(b). После подстановки результат составляет 3. Условие протокола — не более 4; расчёт проходит данный критерий.\n\n**Взвешенное представление**\n\nЗначения V не обязаны совпадать с ключами K: они получены отдельной проекцией. Каждая выходная координата является суммой значений соответствующей координаты по всем допустимым позициям, умноженной на веса. Если веса неотрицательны и нормализованы, итог одной координаты лежит между минимальным и максимальным значением. Здесь веса уже вычислены; не применяйте softmax к ним повторно. Для проверки реализации удобно использовать два коротких искусственных токена и заранее посчитать ожидаемый выход, затем сравнить с тензорной операцией. Это проверяет агрегацию, но не качество классификации.\n\nВ разобранном синтетическом примере даны вес позиции 1: 0.3; координата V1: 4; вес позиции 2: 0.7; координата V2: 9. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a × b + c × d. После подстановки результат составляет 7.5. Условие протокола — не более 10; расчёт проходит данный критерий.",
+            "en": "Scaled dot-product attention uses queries Q, keys K and values V. A query is matched to permitted keys by dot product, scaled by sqrt(d_k) and normalized using softmax across key positions. Weights are nonnegative and sum to one. The output is a weighted sum of values. Scaling controls logit variance at larger key dimensions, where softmax may otherwise approach saturation. Multi-head attention computes several such operations with different projections and combines their outputs. High attention weight is not guaranteed causal localization: weight operates inside one layer among interacting representations. Boundaries and masks determine allowed positions; soft weights are not discrete object selection.\n\n**Query-key dot product**\n\nFor two-dimensional query and key sum matching coordinate products. Permuting coordinates of one vector can change result even with unchanged Euclidean norms. Dot product is not cosine: vector lengths matter too. For a fixed query each key gets a logit then normalization operates across key positions. One logit alone does not determine its weight because softmax depends on all keys. These synthetic numbers do not establish a real model’s attention to an object. In batch computation check that the final dimension represents key width rather than positions.\n\nA worked synthetic example provides q1: 2; k1: 3; q2: 1; k2: 4. Label inputs a, b, c and so on in displayed order. Apply a × b + c × d. Substitution yields 10. The protocol requires at most 20; this calculation passes the stated criterion.\n\n**Scaled attention logit**\n\nIf query and key coordinates are approximately centered and independent with constant variance, variance of summed products grows with dimensionality. Dividing by square root stabilizes scale across d_k. This is not a universal statistical guarantee because trained coordinates are correlated. Key dimension must be positive. Scaling does not constrain logits to [0,1], and negatives are permitted. Softmax follows; numerically stable softmax subtracts maximum logit before exponentiation without changing the mathematical result.\n\nA worked synthetic example provides raw dot product: 12; key dimension: 16. Label inputs a, b, c and so on in displayed order. Apply a / sqrt(b). Substitution yields 3. The protocol requires at most 4; this calculation passes the stated criterion.\n\n**Attention output coordinate**\n\nV values need not equal K keys because they come from another projection. Each output coordinate sums that coordinate over permitted positions weighted by attention. With nonnegative normalized weights the coordinate lies between minimum and maximum values. Here weights are already computed; applying softmax again is incorrect. Test an implementation with two short synthetic tokens and hand-compute expected output, then compare tensor operation results. That validates aggregation but not classification quality.\n\nA worked synthetic example provides weight position 1: 0.3; V1 coordinate: 4; weight position 2: 0.7; V2 coordinate: 9. Label inputs a, b, c and so on in displayed order. Apply a × b + c × d. Substitution yields 7.5. The protocol requires at most 10; this calculation passes the stated criterion."
           }
         }
       ],
@@ -500,7 +534,7 @@
     },
     {
       "id": "vision-transformers-position",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Positional information and pooling",
         "ru": "Позиционная информация и pooling"
@@ -588,8 +622,20 @@
           "id": "vision-transformers-position-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compute pool [[0,2],[2,4],[4,0]]=[2,2]. 2. Implement mean_pool; reverse tokens and compare. 3. Transfer: append token [2,2] to same set; mean unchanged. 4. Build two synthetic 8×8 patterns left/right and reversed; after encoder compare prediction with and without positions using the local tiny ViT experiment.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Pool [[0,2],[2,4],[4,0]]=[2,2]. 2. Реализуйте mean_pool, разверните порядок и сравните. 3. Перенос: добавьте [2,2], среднее неизменно. 4. Два рисунка 8×8 слева/справа и наоборот; с encoder сравните прогноз с/без позиции в локальном tiny ViT."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compute pool [[0,2],[2,4],[4,0]]=[2,2]. 2. Implement mean_pool; reverse tokens and compare. 3. Transfer: append token [2,2] to same set; mean unchanged. 4. Build two synthetic 8×8 patterns left/right and reversed; after encoder compare prediction with and without positions using the local tiny ViT experiment.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Pool [[0,2],[2,4],[4,0]]=[2,2]. 2. Реализуйте mean_pool, разверните порядок и сравните. 3. Перенос: добавьте [2,2], среднее неизменно. 4. Два рисунка 8×8 слева/справа и наоборот; с encoder сравните прогноз с/без позиции в локальном tiny ViT."
+          }
+        },
+        {
+          "id": "vision-transformers-position-cv-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Устройство метода и разбор результатов",
+            "en": "Method mechanics and worked results"
+          },
+          "text": {
+            "ru": "Self-attention без позиционной информации эквивариантен перестановке токенов: перестановка входных позиций приводит к аналогичной перестановке выходов. Для изображения это ограничение, поскольку одинаковые патчи сверху и снизу могут иметь разный смысл. Добавление обученных абсолютных позиций или кодирование относительных смещений сообщает геометрию. При новом разрешении абсолютное двумерное представление иногда интерполируют, проверяя соответствие сетки. Для классификации один вектор изображения получают через class token, усреднение patch tokens или иной pooling. Среднее не сохраняет явным образом расположение отдельных признаков; class token тоже зависит от обучения и не гарантирует идеальную интеграцию. В задачах сегментации требуется пространственное представление, а не единственный глобальный вектор.\n\n**Число параметров абсолютной позиции**\n\nПри обучаемой таблице абсолютных позиций каждая позиция получает D координат. Число строк должно учитывать дополнительные токены, если они получают позиционные векторы. Относительные схемы устроены иначе: параметры могут индексироваться смещением, а не каждой абсолютной координатой. Из вычисления нельзя заключать, что большая таблица улучшает распознавание; она имеет больше параметров и может требовать адаптации к новому разрешению. Например, изображение после изменения размера имеет новую сетку, но позиционные координаты не следует брать из старой таблицы обрезанием без проверки геометрии. В работе проверяют совместимость размера и порядок строк.\n\nВ разобранном синтетическом примере даны позиции сетки включая специальные: 197; размерность: 192. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a × b × …. После подстановки результат составляет 37824. Условие протокола — не более 70000; расчёт проходит данный критерий.\n\n**Объединение координат patch tokens**\n\nPooling по оси последовательности вычисляет среднее каждой координаты отдельно. У результата остаётся размерность D, независимо от числа патчей. Если перепутать оси, получится по одному числу на патч вместо итогового вектора. Для padded последовательности необходимо исключить невалидные позиции: их нулевые значения всё равно меняют знаменатель. Среднее не обязано быть нормировано как вектор единичной длины; для косинусного сравнения нормировку применяют отдельно. На разных входах количество допустимых патчей может отличаться, поэтому храните маску вместе с представлением.\n\nВ разобранном синтетическом примере даны координата патча A: 2; координата патча B: 5; координата патча C: 8. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу сумма значений / количество. После подстановки результат составляет 5. Условие протокола — не более 5; расчёт проходит данный критерий.\n\n**Расстояние относительных координат**\n\nЕвклидово расстояние сетки характеризует длину смещения между двумя позициями в единицах патча. Оно игнорирует направление: смещения влево и вправо той же длины совпадают по величине. Многие относительные позиционные схемы сохраняют отдельно вертикальную и горизонтальную составляющие, поэтому число расстояния не заменяет их индекс. При неквадратных патчах физическая длина по осям также может отличаться. В этом примере квадратные патчи одинаковой стороны, индексы нулевые. Для локального внимания расстояние может использоваться как часть фиксированного критерия, но оно не описывает визуальную связанность объектов само по себе.\n\nВ разобранном синтетическом примере даны строка A: 0; столбец A: 0; строка B: 3; столбец B: 4. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу sqrt((a − c)² + (b − d)²). После подстановки результат составляет 5. Условие протокола — не более 4; расчёт не проходит данный критерий.",
+            "en": "Self-attention without position information is permutation equivariant: permuting input token positions causes corresponding permutation of outputs. For images this is limiting because identical-looking top and bottom patches may differ semantically. Learned absolute positions or relative offsets introduce geometry. With new resolution, absolute 2D embeddings may be interpolated while checking grid correspondence. Classification uses one image vector from a class token, mean patch pooling or another reduction. Mean pooling does not explicitly preserve location; class token also depends on training and does not guarantee ideal integration. Segmentation requires spatial representations rather than one global vector.\n\n**Absolute position parameter count**\n\nA learned absolute position table stores D coordinates per position. Row count must include special tokens if they receive positional vectors. Relative schemes differ: parameters may be indexed by offsets rather than absolute coordinates. More table parameters do not establish higher recognition quality and may require new-resolution adaptation. For a resized image, do not simply crop the old position table without checking geometry. Validate grid shape and row order.\n\nA worked synthetic example provides grid positions including special: 197; embedding width: 192. Label inputs a, b, c and so on in displayed order. Apply a × b × …. Substitution yields 37824. The protocol requires at most 70000; this calculation passes the stated criterion.\n\n**Mean pooling coordinate**\n\nPooling over sequence computes each coordinate mean separately. Output remains D-dimensional regardless of patch count. Reducing the wrong axis produces one number per patch instead of an image-level vector. In padded sequences omit invalid positions: even their zero values change denominator. Mean vector need not have unit norm; normalize separately for cosine comparison. Valid patch counts can vary between inputs, so keep the mask with the representation.\n\nA worked synthetic example provides patch A coordinate: 2; patch B coordinate: 5; patch C coordinate: 8. Label inputs a, b, c and so on in displayed order. Apply sum of values / count. Substitution yields 5. The protocol requires at most 5; this calculation passes the stated criterion.\n\n**Relative position distance**\n\nEuclidean grid distance describes displacement length in patch units and ignores direction: left and right offsets with equal length coincide. Many relative position schemes preserve vertical and horizontal components separately, so distance cannot replace an offset index. With non-square patches physical lengths along axes can differ. Here patches are square with equal side and indices are zero-based. Distance can support a local attention criterion but does not independently describe semantic object relationships.\n\nA worked synthetic example provides row A: 0; column A: 0; row B: 3; column B: 4. Label inputs a, b, c and so on in displayed order. Apply sqrt((a − c)² + (b − d)²). Substitution yields 5. The protocol requires at most 4; this calculation does not pass the stated criterion."
           }
         }
       ],
@@ -709,7 +755,7 @@
     },
     {
       "id": "vision-transformers-contrastive",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Contrastive visual representations",
         "ru": "Контрастивные представления"
@@ -797,8 +843,20 @@
           "id": "vision-transformers-contrastive-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compare u=[1,0], v=[−2,0], w=[2,2]; cosine −1 and 1/√2. 2. Implement cosine, handle zero norm. 3. Transfer: scale both compatible vectors and compare the score. 4. Locally generate circles/squares with controlled augmentations, collect embeddings from a small trained encoder; plot positive-vs-negative cosine histograms. Compare a random encoder and trained one; do not equate all high scores with quality.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. u=[1,0], v=[−2,0], w=[2,2]; cosine −1 и 1/√2. 2. Реализуйте cosine, нулевая норма. 3. Перенос: масштабируйте оба вектора и сравните. 4. Локально фигуры с контролируемыми аугментациями, эмбеддинги малого encoder; гистограммы positive/negative cosine, сравнение random/trained. Высокие scores не равны качеству."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compare u=[1,0], v=[−2,0], w=[2,2]; cosine −1 and 1/√2. 2. Implement cosine, handle zero norm. 3. Transfer: scale both compatible vectors and compare the score. 4. Locally generate circles/squares with controlled augmentations, collect embeddings from a small trained encoder; plot positive-vs-negative cosine histograms. Compare a random encoder and trained one; do not equate all high scores with quality.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. u=[1,0], v=[−2,0], w=[2,2]; cosine −1 и 1/√2. 2. Реализуйте cosine, нулевая норма. 3. Перенос: масштабируйте оба вектора и сравните. 4. Локально фигуры с контролируемыми аугментациями, эмбеддинги малого encoder; гистограммы positive/negative cosine, сравнение random/trained. Высокие scores не равны качеству."
+          }
+        },
+        {
+          "id": "vision-transformers-contrastive-cv-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Устройство метода и разбор результатов",
+            "en": "Method mechanics and worked results"
+          },
+          "text": {
+            "ru": "Контрастивное обучение формирует пространство представлений, в котором связанные изображения или изображения и тексты имеют близкие векторы, а неродственные — менее близкие. Положительная пара определяется протоколом, например двумя корректными преобразованиями одного изображения. Ошибочное создание положительных и отрицательных пар может привести к неверным обучающим сигналам. При CLIP-подобном подходе изображения и тексты кодируются разными энкодерами и затем сопоставляются в общей размерности. Нормировка эмбеддингов и скалярное произведение дают косинусное сходство. Температура меняет резкость распределения логитов перед контрастивной функцией потерь. Высокое среднее сходство не доказывает способность переноситься на географические, языковые или визуальные режимы, отсутствовавшие в обучении. Проверка retrieval на независимом наборе должна учитывать направление поиска: картинка по тексту и текст по картинке могут иметь разную сложность и неодинаковое число корректных соответствий.\n\n**Косинус эмбеддингов**\n\nКосинус измеряет угол между ненулевыми векторами, нормируя скалярное произведение на произведение длин. Значение находится от −1 до 1; нулевой вектор делает операцию неопределённой. Умножение вектора на положительную константу не меняет косинус. Один высокий коэффициент описывает пару, но не вероятность её истинности: калибровка требует отдельной выборки. Для поиска ближайших представлений сравнивают запрос со всем допустимым набором и убеждаются, что векторы построены совместимыми моделями. Размерность и нормировка должны совпадать. При смене энкодера прежние эмбеддинги могут оказаться несопоставимыми.\n\nВ разобранном синтетическом примере даны вектор A x: 1; вектор A y: 0; вектор B x: 1; вектор B y: 1. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу (a × c + b × d) / sqrt((a² + b²) × (c² + d²)). После подстановки результат составляет 0.71. Условие протокола — не менее 0.9; расчёт не проходит данный критерий.\n\n**Масштаб температуры**\n\nТемпература должна быть положительной. Деление сходства на меньшее число увеличивает модуль логитов и делает softmax контрастнее, что влияет на градиенты. Но это не повышает само геометрическое сходство векторов: при фиксированных эмбеддингах оно не меняется. Большой логит нельзя воспринимать как вероятность; необходимо знать все конкурирующие пары. Крайне малые температуры требуют устойчивого численного вычисления функции потерь, а качество проверяют на отложенной выборке. Если в batch есть семантически близкие отрицательные пары, усиление их отталкивания может ухудшить представление.\n\nВ разобранном синтетическом примере даны cosine: 0.6; температура: 0.2. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a / b. После подстановки результат составляет 3. Условие протокола — не более 6; расчёт проходит данный критерий.\n\n**Охват корректных пар**\n\nПарная разметка проверяется на соответствие цели. Например, для классификации пород животных допустимое изменение фона может сохранить класс, но для распознавания сцены тот же приём может уничтожить важный сигнал. Не каждая аугментация сохраняет смысл, а одинаковая метка файла не доказывает корректность описания. Подсчёт проверенных пар требует уникальных идентификаторов, чтобы не удваивать один и тот же объект. Высокий процент говорит о полноте выбранной проверки, но сама проверка должна выявлять содержательные ошибки. Отдельно сохраняйте независимые данные для оценки retrieval.\n\nВ разобранном синтетическом примере даны сверенные положительные пары: 96; положительные пары в выборке: 100. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу 100 × a / b. После подстановки результат составляет 96. Условие протокола — не менее 98; расчёт не проходит данный критерий.",
+            "en": "Contrastive learning forms a representation space where related images or image-text pairs have close vectors, while unrelated examples are less close. Positive pairs are defined by protocol, such as two legitimate augmentations of one image. Incorrect positive or negative pairing produces faulty learning signals. CLIP-like models encode images and text with separate encoders projected into common width. Normalized embeddings and dot products yield cosine similarity. Temperature adjusts logit sharpness before contrastive loss. High average similarity does not establish transfer to geographic, linguistic or visual regimes missing from training. Independent retrieval evaluation should distinguish direction: image-from-text and text-from-image can differ in difficulty and number of valid matches.\n\n**Embedding cosine similarity**\n\nCosine measures an angle between nonzero vectors by normalizing dot product by product of lengths. Range is −1 to 1; a zero vector makes it undefined. Positive rescaling does not alter cosine. A high coefficient describes one pair, not its probability of being correct; calibration needs separate data. For nearest-neighbor retrieval compare against the allowed corpus and ensure compatible encoders. Dimension and normalization must match. Changing encoder may invalidate prior embeddings.\n\nA worked synthetic example provides vector A x: 1; vector A y: 0; vector B x: 1; vector B y: 1. Label inputs a, b, c and so on in displayed order. Apply (a × c + b × d) / sqrt((a² + b²) × (c² + d²)). Substitution yields 0.71. The protocol requires at least 0.9; this calculation does not pass the stated criterion.\n\n**Temperature-scaled similarity**\n\nTemperature must be positive. Dividing by a smaller value increases logit magnitude and sharpens softmax, affecting gradients. It does not change geometric cosine of fixed embeddings. A large logit is not probability; competing pairs are required. Very small temperatures need stable loss computation, and quality must be checked on held-out examples. If a batch contains semantically similar false-negative pairs, increasing repulsion may harm representation.\n\nA worked synthetic example provides cosine: 0.6; temperature: 0.2. Label inputs a, b, c and so on in displayed order. Apply a / b. Substitution yields 3. The protocol requires at most 6; this calculation passes the stated criterion.\n\n**Verified pair coverage**\n\nPair labeling must match task purpose. For animal breed classification a background change may preserve class, while scene recognition could lose useful information. Not every augmentation preserves meaning, and a filename label does not prove caption correctness. Count verified pairs with distinct IDs to avoid duplicates. A high percentage reports coverage of the selected checks, but checks must catch meaningful defects. Keep independent data for retrieval evaluation.\n\nA worked synthetic example provides verified positive pairs: 96; positive pairs in sample: 100. Label inputs a, b, c and so on in displayed order. Apply 100 × a / b. Substitution yields 96. The protocol requires at least 98; this calculation does not pass the stated criterion."
           }
         }
       ],
@@ -925,7 +983,7 @@
     },
     {
       "id": "vision-transformers-cost",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Scaling vision transformers",
         "ru": "Масштабирование ViT"
@@ -1020,8 +1078,8 @@
           "id": "vision-transformers-cost-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (45 min; theory 30 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. For (H,W)=(16,32), P=4, N=4×8=32, scores=1024. 2. Implement score_count; halve P and check factor 16. 3. Transfer non-square image. 4. Complete local ViT positional ablation with fixed seeds, then compare CPU latency and parameter count against CNN on the same generated shape split; plot accuracy/time and report failures, not guaranteed gains.",
-            "ru": "### Осознанная практика (45 мин; теория 30 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. (H,W)=(16,32),P=4,N=4×8=32,scores=1024. 2. Реализуйте score_count, при половине P фактор 16. 3. Перенос прямоугольника. 4. Полный локальный ViT positional ablation с seed, сравните CPU latency и параметры CNN на тех же синтетических splits; график accuracy/time и ошибки, не обещайте прирост."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. For (H,W)=(16,32), P=4, N=4×8=32, scores=1024. 2. Implement score_count; halve P and check factor 16. 3. Transfer non-square image. 4. Complete local ViT positional ablation with fixed seeds, then compare CPU latency and parameter count against CNN on the same generated shape split; plot accuracy/time and report failures, not guaranteed gains.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. (H,W)=(16,32),P=4,N=4×8=32,scores=1024. 2. Реализуйте score_count, при половине P фактор 16. 3. Перенос прямоугольника. 4. Полный локальный ViT positional ablation с seed, сравните CPU latency и параметры CNN на тех же синтетических splits; график accuracy/time и ошибки, не обещайте прирост."
           }
         },
         {
@@ -1030,6 +1088,18 @@
           "text": {
             "ru": "### Контролируемое сравнение\nНачальные веса энкодера, patch projection и головы совпадают; меняется только обучаемая позиционная таблица. Повторите на трёх random seeds, не выбирая лучший seed по test. В варианте без позиции перестановка токенов при mean pooling не меняет результат в точной арифметике: тестируйте эту гипотезу отдельно.",
             "en": "### Controlled comparison\nEncoder, patch projection and head weights share initialization; only the learned position table differs. Repeat with three seeds, not selecting the best test seed. Without position, token permutation under mean pooling is invariant in exact arithmetic; verify separately."
+          }
+        },
+        {
+          "id": "vision-transformers-cost-cv-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Устройство метода и разбор результатов",
+            "en": "Method mechanics and worked results"
+          },
+          "text": {
+            "ru": "Стоимость ViT зависит от длины последовательности N и ширины D. Плотное self-attention строит взаимодействия всех запросов со всеми ключами: число матричных позиций порядка N², а вычислительная стоимость произведений дополнительно зависит от D. Линейные проекции и MLP блоки масштабируются иначе, часто пропорционально N×D². Уменьшение патча при фиксированном разрешении увеличивает N, поэтому квадратичный компонент может вырасти быстрее размера картинки. Window attention ограничивает набор соседних ключей, но сужает прямое взаимодействие между окнами. Инженер сравнивает не только теоретические FLOPs, но latency, peak memory, качество и требования устройства. Реализации fused attention могут не материализовать полную матрицу в памяти, поэтому арифметическая оценка не заменяет профилирование. Оценка памяти должна отдельно учитывать буферы промежуточных слоёв и активированные объекты при обратном проходе: экономия памяти при инференсе не обязательно переносится на обучение. Для воспроизводимого сравнения фиксируйте точную версию ядра внимания.\n\n**Число пар плотного внимания**\n\nПри N токенах на каждую позицию запроса приходится N позиций ключа, поэтому число пар равно N² для одной головы и одного изображения. Это количество элементов логитов, а не число операций всей модели. Чтобы оценить все головы и batch, умножают на соответствующие числа; умножение на размерность ключа приблизит стоимость скалярных произведений. При causal mask половина связей может быть запрещена, однако конкретная реализация не обязана экономить вычисления на маскированных позициях. В Vision Transformer стандартное внимание двунаправленное и обрабатывает всю видимую картинку, если задача не задаёт другое ограничение.\n\nВ разобранном синтетическом примере даны число токенов: 196. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a². После подстановки результат составляет 38416. Условие протокола — не более 60000; расчёт проходит данный критерий.\n\n**Стоимость локальных окон**\n\nЕсли каждый запрос рассматривает M доступных ключей, число пар приблизительно N×M. Для одинаковых неперекрывающихся квадратных окон это точный простой подсчёт; границы и неодинаковые окна дают исключения. Shifted windows меняют разбиение между слоями и постепенно передают информацию через прежние границы, однако не эквивалентны одному полному attention. При оценке качества проверяйте объекты, проходящие через границы окон, и отношения дальних участков. Снижение числа пар само по себе не говорит об ускорении: перегруппировка токенов и дополнительные операции тоже стоят ресурсов.\n\nВ разобранном синтетическом примере даны число токенов: 196; ключи на токен: 49. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a × b × …. После подстановки результат составляет 9604. Условие протокола — не более 15000; расчёт проходит данный критерий.\n\n**Ускорение измеренного блока**\n\nОтношение длительностей корректно сравнивает одну работу при одинаковом типе данных, устройстве, размере входа и режиме batching. Прогрев и синхронизация устройства должны быть одинаковыми. Изменение разрешения может менять число объектов, видимых модели, поэтому контролируйте качество отдельно. Не путайте ускорение блока со скоростью всей системы: обработка изображения, передача тензоров и остальные слои могут доминировать. Для окончательного сравнения повторите измерения и зафиксируйте разброс, а также пиковую память.\n\nВ разобранном синтетическом примере даны время базового блока мс: 40; время изменённого блока мс: 20. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a / b. После подстановки результат составляет 2. Условие протокола — не менее 1.6; расчёт проходит данный критерий.",
+            "en": "ViT cost depends on sequence length N and width D. Dense self-attention compares every query to every key: matrix positions scale as N² and product cost also depends on D. Linear projections and MLP blocks scale differently, often proportional to N×D². Reducing patch size at fixed resolution increases N, so quadratic components grow faster than pixel count. Window attention restricts neighboring keys but limits direct interaction across windows. Engineers compare not only theoretical FLOPs but latency, peak memory, quality and device requirements. Fused implementations may not materialize the full attention matrix, so analytical estimates do not replace profiling. Account for intermediate layer buffers and retained activations in backward pass separately: inference memory savings do not necessarily carry over to training.\n\n**Dense attention pair count**\n\nN tokens give N key positions per query, so pair count equals N² for one head and image. This counts logits, not operations across the whole model. Multiply by heads and batch for all matrices; multiply by key width for approximate dot-product work. With a causal mask about half the links may be forbidden, but implementation need not skip masked computation. Standard ViT attention is bidirectional over visible image unless another task-specific constraint is defined.\n\nA worked synthetic example provides token count: 196. Label inputs a, b, c and so on in displayed order. Apply a². Substitution yields 38416. The protocol requires at most 60000; this calculation passes the stated criterion.\n\n**Window attention pair count**\n\nIf each query considers M permitted keys, pair count is approximately N×M. For equal nonoverlapping windows it is exact under simple counting; borders and unequal windows differ. Shifted windows change partition across layers and gradually transmit information across old borders, but are not equivalent to one global attention layer. Evaluate objects crossing window borders and long-range relationships. Fewer pairs alone do not establish speedup: token regrouping and other overhead consume resources.\n\nA worked synthetic example provides token count: 196; keys per token: 49. Label inputs a, b, c and so on in displayed order. Apply a × b × …. Substitution yields 9604. The protocol requires at most 15000; this calculation passes the stated criterion.\n\n**Measured block speedup**\n\nRuntime ratio compares the same work only under matching dtype, device, input size and batching. Warm-up and synchronization must match. Resolution changes may affect visible objects, so review quality independently. Block speedup is not complete system speedup: preprocessing, tensor transfer and remaining layers may dominate. Repeat measurements and record distribution and peak memory for final comparison.\n\nA worked synthetic example provides baseline block ms: 40; modified block ms: 20. Label inputs a, b, c and so on in displayed order. Apply a / b. Substitution yields 2. The protocol requires at least 1.6; this calculation passes the stated criterion."
           }
         }
       ],
@@ -1146,6 +1216,170 @@
           }
         ]
       }
+    },
+    {
+      "id": "vision-transformers-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: соберите патчи и маленький ViT",
+        "en": "Practicum: build patches and a tiny ViT"
+      },
+      "summary": {
+        "ru": "Реализуйте разбиение изображения и внимание, затем самостоятельно замените преобразователь патчей в обучении ViT.",
+        "en": "Implement image patching and attention, then independently replace the patch projector in a ViT training run."
+      },
+      "prerequisites": [
+        "vision-transformers-cost"
+      ],
+      "blocks": [
+        {
+          "id": "vision-transformers-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий порядок и проверка",
+            "en": "Workflow and verification"
+          },
+          "text": {
+            "ru": "В этом занятии перейдите от пространственной сетки к последовательности токенов, которую обрабатывает Vision Transformer. Сначала вернитесь к уроку о patch embedding и проверьте, как прямоугольное изображение разбивается на непересекающиеся квадратные области. В первом упражнении получите каждый патч как плоский список значений по строкам. Внешние циклы перечисляют позиции патчей по строкам, внутренние перечисляют содержимое каждого окна. Не смешивайте порядок патчей с порядком пикселей внутри патча. На несимметричной сетке сначала выпишите результат вручную. Проверьте изображение с одним патчем и изображение с несколькими строками патчей.\n\nВ независимой альтернативе реализуйте attention по заранее данным логитам и векторам values. Переведите оценки в веса устойчивым softmax, используя вычитание максимума. Затем вычислите взвешенную сумму каждой координаты. При одинаковых логитах результатом является среднее соответствующих значений. Число output координат равно ширине values, а не количеству патчей.\n\nДля локальной практики возьмите FashionMNIST — официальный пример PyTorch https://docs.pytorch.org/tutorials/beginner/basics/intro.html — с небольшим подмножеством официальной тренировочной части. Набор загружается на устройство пользователя или Colab. Изображения 28 на 28 делятся на патчи семь на семь, по четыре вдоль каждой оси. В коде ниже уже есть тренировочный цикл, embedding позиции и encoder. Самостоятельно замените готовую свёрточную patch projection эквивалентным unfolding с Linear, сравните формы и количество параметров. Затем сравните модель с позиционными признаками и без них при одинаковом числе шагов и split; оценивайте validation, не используя test для настройки.\n\nВыполните три числовых задачи до запуска модели, запишите число токенов, размер score matrix и параметров проектора. В отчёте отделите теоретический объём scores от фактического измерения памяти. Смысл занятия — понять и реализовать входную часть ViT, проверить её в работающем обучении; полный проект курса дополнительно сравнивает ViT с CNN.",
+            "en": "Move from spatial image grids to token sequences processed by Vision Transformer. First revisit patch embeddings and check how rectangular images split into nonoverlapping square regions. In the first exercise obtain each patch as a row-major flat list. Outer loops enumerate patch locations row-wise, inner loops enumerate pixels within patches. Do not confuse patch order with within-patch order. Write an asymmetric grid's result by hand first. Check one whole-image patch and an image with multiple patch rows.\n\nThe independent alternative implements attention from supplied logits and value vectors. Convert scores to weights with stable softmax using maximum subtraction. Then calculate a weighted sum for each value coordinate. Equal logits yield an average of their corresponding values. Output coordinate count equals value width, not patch count.\n\nFor local work use FashionMNIST from the official PyTorch example https://docs.pytorch.org/tutorials/beginner/basics/intro.html with a small subset of its official training portion. Download occurs locally or in Colab. Images of 28 by 28 divide into 7-by-7 patches, four along each axis. The code below supplies a training loop, positional embeddings and encoder. Independently replace convolutional patch projection with equivalent unfolding and Linear; compare dimensions and parameter counts. Compare with and without positional embeddings at matched update counts and split. Select via validation, not test.\n\nSolve three numeric tasks before running the model, record token count, attention score size and projector parameters. Distinguish theoretical score storage from measured memory. The goal is to understand and implement ViT input processing and verify it within real training. The broader course project separately compares ViT to CNN. Produce a concise report of the local variant you implemented and what remained fixed during its comparison."
+          }
+        },
+        {
+          "id": "vision-transformers-practicum-local-example",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "# LOCAL: PyTorch + torchvision, own device/Colab\nimport torch\nfrom torch import nn\nfrom torch.utils.data import DataLoader,Subset\nfrom torchvision.datasets import FashionMNIST\nfrom torchvision.transforms import ToTensor\ndata=FashionMNIST('data',train=True,download=True,transform=ToTensor())\nids=torch.randperm(len(data),generator=torch.Generator().manual_seed(51))\ntr,va=Subset(data,ids[:1000]),Subset(data,ids[1000:1250])\nclass TinyViT(nn.Module):\n    def __init__(self,pos=True):\n        super().__init__()\n        self.patch=nn.Conv2d(1,32,kernel_size=7,stride=7)\n        self.pos=nn.Parameter(torch.zeros(1,16,32)) if pos else None\n        self.encoder=nn.TransformerEncoderLayer(32,4,64,dropout=0.,batch_first=True)\n        self.head=nn.Linear(32,10)\n    def forward(self,x):\n        z=self.patch(x).flatten(2).transpose(1,2)\n        # TODO independent variant: unfold with kernel_size=7,stride=7,\n        # transpose to (B,16,49), then nn.Linear(49,32).\n        if self.pos is not None:z=z+self.pos\n        return self.head(self.encoder(z).mean(1))\nfor pos in (True,False):\n    torch.manual_seed(12);model=TinyViT(pos)\n    opt=torch.optim.Adam(model.parameters(),lr=.001)\n    print('params',sum(x.numel() for x in model.parameters()))\n    for _ in range(3):\n        model.train()\n        for x,y in DataLoader(tr,batch_size=32,shuffle=True):\n            opt.zero_grad();loss=nn.functional.cross_entropy(model(x),y)\n            loss.backward();opt.step()\n    model.eval();correct=total=0\n    with torch.no_grad():\n        for x,y in DataLoader(va,batch_size=64):\n            correct+=int((model(x).argmax(1)==y).sum());total+=len(y)\n    print('positions',pos,'validation',correct/total)\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Патчи по строкам",
+          "en": "Row-major patches"
+        },
+        "description": {
+          "ru": "patches(image,p), H,W кратны p>0; верните список плоских патчей по строкам.",
+          "en": "patches(image,p), H,W divisible by p>0; return row-major list of flattened patches."
+        },
+        "starter": "def patches(image,p):\n    raise NotImplementedError",
+        "solution": "def patches(image,p):\n    return [[image[y+a][x+b] for a in range(p) for b in range(p)] for y in range(0,len(image),p) for x in range(0,len(image[0]),p)]",
+        "hint": {
+          "ru": "Два уровня циклов: позиции и содержимое.",
+          "en": "Two loop levels: locations and contents."
+        },
+        "explanation": {
+          "ru": "Каждый пиксель используется один раз.",
+          "en": "Each pixel is used once."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "2×4",
+              "en": "2×4"
+            },
+            "expression": "patches([[1,2,3,4],[5,6,7,8]],2)==[[1,2,5,6],[3,4,7,8]]"
+          },
+          {
+            "label": {
+              "ru": "Один патч",
+              "en": "One patch"
+            },
+            "expression": "patches([[1,2],[3,4]],2)==[[1,2,3,4]]"
+          },
+          {
+            "label": {
+              "ru": "По пикселю",
+              "en": "Single-pixel patches"
+            },
+            "expression": "patches([[1,2],[3,4]],1)==[[1],[2],[3],[4]]"
+          },
+          {
+            "label": {
+              "ru": "Две строки патчей",
+              "en": "Two patch rows"
+            },
+            "expression": "patches([[1,2],[3,4],[5,6],[7,8]],2)==[[1,2,3,4],[5,6,7,8]]"
+          }
+        ],
+        "id": "vision-transformers-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Attention по оценкам",
+          "en": "Attention from scores"
+        },
+        "description": {
+          "ru": "weighted_values(scores,values): непустые scores и соответствующие векторы одинаковой длины, устойчивый softmax и сумма values.",
+          "en": "weighted_values(scores,values): nonempty scores and corresponding equal-width vectors, stable softmax and weighted sum."
+        },
+        "starter": "def weighted_values(scores,values):\n    raise NotImplementedError",
+        "solution": "import math\ndef weighted_values(scores,values):\n    m=max(scores);a=[math.exp(s-m) for s in scores];z=sum(a)\n    return [sum(w*v[i] for w,v in zip(a,values))/z for i in range(len(values[0]))]",
+        "hint": {
+          "ru": "Вычтите максимум из каждого score.",
+          "en": "Subtract the maximum score."
+        },
+        "explanation": {
+          "ru": "Нормируйте по кандидатам, суммируйте по координатам.",
+          "en": "Normalize candidates, sum each coordinate."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Равные веса",
+              "en": "Equal weights"
+            },
+            "expression": "weighted_values([0,0],[[2,4],[4,8]])==[3.0,6.0]"
+          },
+          {
+            "label": {
+              "ru": "Один кандидат",
+              "en": "One candidate"
+            },
+            "expression": "weighted_values([1000],[[2,3]])==[2.0,3.0]"
+          },
+          {
+            "label": {
+              "ru": "Большие логиты",
+              "en": "Large logits"
+            },
+            "expression": "weighted_values([1000,1000],[[1],[3]])==[2.0]"
+          },
+          {
+            "label": {
+              "ru": "Другой формат",
+              "en": "Different width"
+            },
+            "expression": "weighted_values([1,1,1],[[0,3,0],[3,0,0],[0,0,3]])==[1.0,1.0,1.0]"
+          }
+        ],
+        "id": "vision-transformers-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Что меняется при удвоении N при других фиксированных размерах?",
+          "en": "What happens when N doubles, other dimensions fixed?"
+        },
+        "choices": [
+          {
+            "ru": "Полная матрица оценок получает в 4 раза больше элементов",
+            "en": "Full score matrix grows fourfold"
+          },
+          {
+            "ru": "Параметры всех слоёв удваиваются",
+            "en": "All layer parameters double"
+          },
+          {
+            "ru": "Все logits становятся нулями",
+            "en": "All logits become zero"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Число пар пропорционально N².",
+          "en": "Pair count scales with N²."
+        }
+      }
     }
   ],
   "project": {
@@ -1160,16 +1394,36 @@
     },
     "steps": [
       {
-        "en": "Build patch projector, transformer blocks and pooling head.",
-        "ru": "Соберите проектор патчей, блоки трансформера и pooling head."
+        "ru": "Решите positional_patch_tokens checkpoint на маленьком несимметричном изображении, проверьте порядок координат и средние. Подготовьте локальный torch.",
+        "en": "Solve positional_patch_tokens checkpoint on a tiny asymmetric image and verify coordinate order and means. Set up local torch."
       },
       {
-        "en": "Train with the same splits and report parameter count, latency and accuracy.",
-        "ru": "Обучите на одинаковых сплитах и сообщите параметры, задержку и accuracy."
+        "ru": "Сгенерируйте квадрат слева/справа с одинаковым диапазоном размеров и интенсивности, шум σ=0,03, исключите пересечение центра. Сохраните ID, label, позицию, split. Все связанные с одним шаблоном преобразования оставьте в одной части.",
+        "en": "Generate left/right squares with matching size/intensity distributions, noise σ=0.03, and no center crossing. Save IDs, labels, position and split. Keep transforms of one template in one partition."
       },
       {
-        "en": "Ablate positional embeddings and patch size.",
-        "ru": "Проведите ablation позиционных признаков и размера патча."
+        "ru": "CNN baseline: Conv1→8,k3,p1, ReLU, Pool2, Conv8→16,k3,p1, ReLU, Pool2, flatten→Linear(16·8·8,2), чтобы baseline мог использовать позицию. Добавьте majority baseline.",
+        "en": "CNN baseline: Conv1→8,k3,p1, ReLU, Pool2, Conv8→16,k3,p1, ReLU, Pool2, flatten→Linear(16·8·8,2) so baseline can use location. Add majority baseline."
+      },
+      {
+        "ru": "ViT: разбейте на p=4 патчи, N=64, flatten each 16 pixels, Linear(16,32), learnable positional (1,64,32), один TransformerEncoderLayer d_model=32,nhead=4,dim_feedforward=64,batch_first=True, среднее токенов→Linear(32,2). Без causal mask для классификации. Probe B=4, формы (4,64,32)/(4,2).",
+        "en": "ViT: p=4 patches, N=64, flatten 16 pixels, Linear(16,32), learnable positional (1,64,32), one TransformerEncoderLayer d_model=32,nhead=4,dim_feedforward=64,batch_first=True, mean token pool→Linear(32,2). No causal mask for image classification. Probe B=4, shapes (4,64,32)/(4,2)."
+      },
+      {
+        "ru": "Обучите CNN и ViT Adam LR 0,001, batch 32, 40 эпох, seeds1/2/3. Проверяйте CE, validation accuracy; сравнение при равных данных и обновлениях, не утверждайте равные параметры, измерьте их.",
+        "en": "Train CNN and ViT with Adam LR0.001,batch32,40 epochs,seeds1/2/3. Track CE and validation accuracy; compare equal data and updates, do not claim identical parameter counts; measure them."
+      },
+      {
+        "ru": "Ablation: ViT без positional embeddings (пуллинг по среднему), затем ViT p=8 с N=16 и projector 64→32. Остальные условия сохраните. Объясните, почему без позиций порядок патчей с mean pooling не различается, и почему модель всё равно может использовать локальные признаки.",
+        "en": "Ablate ViT without positional embeddings (mean pooling), then p=8 ViT with N=16 and projector 64→32. Keep other settings fixed. Explain permutation invariance of mean-pooled position-free tokens and why local cues may still carry signals."
+      },
+      {
+        "ru": "Посчитайте B·heads·N²·bytes для полной матрицы attention, не называйте это потреблением GPU; замерьте latency на одном CPU при B=1/32 после прогрева. Если GPU — синхронизируйте. Выберите модель по validation, test однократно.",
+        "en": "Calculate B·heads·N²·bytes for a full attention matrix, not actual GPU consumption; measure same-machine latency at B=1/32 after warmup. Synchronize GPU if used. Select on validation and test once."
+      },
+      {
+        "ru": "Представьте сравнительную таблицу и ошибки левого/правого класса. При доступе UCI digits сделайте отдельное сравнение на 8×8, p=2 или4; проверяйте официальный test неизменным. Не сравнивайте абсолютные результаты двух задач напрямую.",
+        "en": "Deliver comparison table and left/right class errors. If UCI digits available, separately compare on 8×8 with p=2 or4; maintain official test. Do not directly compare absolute metrics across tasks."
       }
     ],
     "exercise": {
@@ -1218,21 +1472,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Генерируйте 300 изображений 32×32, два или три класса фигур, одинаковые train/val/test для CNN и ViT. Для ViT p=4, 64 patch-токена; сравните positional embeddings on/off.",
-        "en": "Generate 300 32×32 images with 2–3 shape classes; matching train/val/test for CNN and ViT. p=4 gives 64 patch tokens; compare positions on/off."
+        "ru": "300 серых изображений 32×32: один и тот же яркий квадрат 6×6 расположен слева либо справа от центра; 150 каждого класса. Позиция внутри своей половины, шум и яркость варьируются независимо от метки. Разбиение 180/60/60 по уникальным шаблонам и seed 42/43/44. Синтетический тест специально требует позиционной информации; опционально UCI digits (https://doi.org/10.24432/C50P49, CC BY 4.0) по официальным train/test и validation из train. Python, PyTorch, NumPy, matplotlib локально/Colab.",
+        "en": "300 grayscale 32×32 images: one bright 6×6 square on left or right half; 150 per class. Within-half position, noise and brightness vary independently of label. Split 180/60/60 by unique templates using seeds 42/43/44. Synthetic task deliberately requires positional information; optional UCI digits (https://doi.org/10.24432/C50P49, CC BY 4.0) official train/test with validation drawn from train. Local/Colab Python, PyTorch, NumPy, matplotlib."
       },
       "deliverables": {
-        "ru": "Код patch-embedding, маленький ViT и CNN с одинаковым бюджетом, формы B,N,D, число параметров, метрики и таблица абляции.",
-        "en": "Patch embedding, tiny ViT/CNN with matched budget, B,N,D shapes, parameter counts, metrics and ablation table."
+        "ru": "Генератор/manifest, patch-token checkpoint, CNN и ViT c/без positional embeddings, таблица B,N,D и параметров, validation/test, сравнение patch size, timing и теоретическая память scores.",
+        "en": "Generator/manifest, patch-token checkpoint, CNN and ViT with/without positions, B,N,D shapes, parameter count, validation/test metrics, patch-size comparison, timings and theoretical score storage."
       },
       "criteria": {
-        "ru": "Идентичный split, seed и число эпох; проверка порядка токенов; фиксируйте время/память собственного запуска, сравнивайте качество и расход ресурсов.",
-        "en": "Same split/seeds/epochs, verify patch order; record measured runtime/memory and compare quality/resource usage."
+        "ru": "Идентичные split и update budget, корректный row-major порядок патчей, все конфигурации/seed, выбор только validation. Требуется сравнить on/off, p4/p8 и CNN, не предполагая обязательного выигрыша ViT. Измерения времени на одной машине; theoretical memory явно не peak.",
+        "en": "Identical splits and update budgets, correct row-major patch order, all variants/seeds, validation-only selection. Compare positional on/off, p4/p8 and CNN without assuming ViT wins. Timing on same machine; theoretical storage explicitly not peak."
       },
       "lessons": [
-        "vision-transformers-cost",
+        "vision-transformers-patches",
+        "vision-transformers-attention",
         "vision-transformers-position",
-        "vision-transformers-patches"
+        "vision-transformers-cost"
       ]
     }
   }

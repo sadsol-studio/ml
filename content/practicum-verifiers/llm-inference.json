@@ -1,0 +1,91 @@
+{
+  "lessonId": "llm-inference-practicum",
+  "mode": "local",
+  "title": {
+    "ru": "Проверка итогового эксперимента",
+    "en": "Final experiment verification"
+  },
+  "instructions": {
+    "ru": "Проведите бенчмарк локальной SmolLM2 с cache и без. Проверка проверяет парность, повторы и формулу throughput; расхождения результатов следует объяснить, скорость не оценивается по произвольному порогу.",
+    "en": "Benchmark local SmolLM2 with and without cache. Verification checks paired repetitions and throughput arithmetic; explain divergences rather than treating an arbitrary speed threshold as success."
+  },
+  "starter": "import time, pandas as pd, torch\nfrom transformers import AutoTokenizer,AutoModelForCausalLM\ntorch.manual_seed(47)\nd=pd.read_parquet(\"validation.parquet\").sample(n=60,random_state=47)\ndevice=\"cuda\" if torch.cuda.is_available() else \"cpu\"\ntok=AutoTokenizer.from_pretrained(\"model\",local_files_only=True)\nm=AutoModelForCausalLM.from_pretrained(\"model\",local_files_only=True).to(device).eval()\ndef sync():\n    if device==\"cuda\":torch.cuda.synchronize()\ndef generation(ids,cache):\n    x=torch.tensor([ids],device=device)\n    with torch.no_grad():\n        return m.generate(x,max_new_tokens=4,do_sample=False,use_cache=cache,pad_token_id=tok.eos_token_id)[0,len(ids):].tolist()\nrows=[]\nfor length in (8,16,32):\n    candidates=[(i,s[:length]) for i,t in d.text.items() if len(s:=tok.encode(str(t),add_special_tokens=False))>=length][:4]\n    assert len(candidates)==4\n    for i,ids in candidates[:2]:\n        print(\"development agreement\",length,i,generation(ids,True)==generation(ids,False))\n    for cache in (False,True):\n        for _ in range(2):generation(candidates[2][1],cache)\n        for i,ids in candidates[2:]:\n            expected=generation(ids,False)\n            x=torch.tensor([ids],device=device)\n            for repeat in range(3):\n                if device==\"cuda\":torch.cuda.reset_peak_memory_stats()\n                sync();t=time.perf_counter()\n                with torch.no_grad():m(x,use_cache=cache)\n                sync();prefill=time.perf_counter()-t\n                sync();t=time.perf_counter();result=generation(ids,cache);sync()\n                elapsed=time.perf_counter()-t\n                peak=torch.cuda.max_memory_allocated() if device==\"cuda\" else None\n                rows.append(dict(id=i,length=length,cache=cache,repeat=repeat,prefill_ms=1000*prefill,generate_ms=1000*elapsed,tokens=len(result),tokens_per_s=len(result)/elapsed,matched=result==expected,expected_ids=\" \".join(map(str,expected)),result_ids=\" \".join(map(str,result)),peak_bytes=peak))\npd.DataFrame(rows).to_csv(\"timings.csv\",index=False)\nprint(pd.DataFrame(rows).groupby([\"length\",\"cache\"])[[\"prefill_ms\",\"generate_ms\",\"tokens_per_s\",\"matched\"]].mean())\n",
+  "validator": "\nimport math, statistics\nf=pd.DataFrame(rows)\ngroups=f.groupby(['length','cache','id'])\nchecks=[len(g)==3 and set(g.repeat)=={0,1,2} for _,g in groups]\nvalid_tps=all(math.isclose(float(r.tokens_per_s),1000*float(r.tokens)/float(r.generate_ms),rel_tol=1e-7) for r in f.itertuples())\npaired=all(len(g)==2 and set(g.cache)=={False,True} for _,g in f.groupby(['length','id','repeat']))\nevidence={'row_ids':[str(r.length)+':'+str(r.id)+':'+str(r.repeat)+':'+str(r.cache) for r in f.itertuples()], 'expected_sequences':f.expected_ids.tolist(), 'generated_sequences':f.result_ids.tolist() }\nresults={'rows':len(f),'repetitions':all(checks),'paired':paired,'tps_consistency':valid_tps,'positive_latency':bool((f.generate_ms>0).all() and (f.prefill_ms>0).all()),'valid_token_range':bool(f.tokens.between(1,4).all()),'agreement':float(f.matched.mean()),'context_lengths':len(set(f.length))}\n",
+  "rules": [
+    {
+      "id": "rows",
+      "label": {
+        "ru": "36 измерений (3 длины × 2 запроса × 2 режима × 3 повтора)",
+        "en": "36 measurements (3 lengths × 2 prompts × 2 modes × 3 repeats)"
+      },
+      "kind": "exact",
+      "expected": 36
+    },
+    {
+      "id": "repetitions",
+      "label": {
+        "ru": "Три повтора каждого случая",
+        "en": "Three repetitions per case"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "paired",
+      "label": {
+        "ru": "Оба режима на одинаковых ID",
+        "en": "Both modes on same IDs"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "tps_consistency",
+      "label": {
+        "ru": "Throughput согласован с длительностью и длиной",
+        "en": "Throughput matches duration and length"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "positive_latency",
+      "label": {
+        "ru": "Положительное измеренное время",
+        "en": "Positive measured time"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "valid_token_range",
+      "label": {
+        "ru": "Реальная длина результата 1–4",
+        "en": "Actual output length 1–4"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "agreement",
+      "label": {
+        "ru": "Совпадение выходных ID пересчитано",
+        "en": "Output-ID agreement recalculated"
+      },
+      "kind": "accuracy",
+      "actual": "expected_sequences",
+      "predicted": "generated_sequences",
+      "metric": "agreement",
+      "tolerance": 1e-08
+    },
+    {
+      "id": "context_lengths",
+      "label": {
+        "ru": "Три длины контекста",
+        "en": "Three context lengths"
+      },
+      "kind": "exact",
+      "expected": 3
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "id": "ml-engineer-delivery-errors",
+  "role": "ml-engineer",
+  "level": "foundation",
+  "title": {
+    "ru": "Модель прогноза доставки",
+    "en": "Delivery prediction model"
+  },
+  "brief": {
+    "ru": "На учебной выборке сравните прогноз времени доставки двух моделей с простым константным прогнозом. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare delivery time predictions from two models and a constant baseline on a training example. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "На учебной выборке сравните прогноз времени доставки двух моделей с простым константным прогнозом.\nCompare delivery time predictions from two models and a constant baseline on a training example.",
+      "localized": {
+        "ru": "На учебной выборке сравните прогноз времени доставки двух моделей с простым константным прогнозом. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare delivery time predictions from two models and a constant baseline on a training example. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: actual",
+        "en": "Input: actual"
+      },
+      "content": "actual = [12, 20, 16, 24, 18]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          12,
+          20,
+          16,
+          24,
+          18
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: pred_a",
+        "en": "Input: pred_a"
+      },
+      "content": "pred_a = [14, 19, 15, 20, 20]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          14,
+          19,
+          15,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: pred_b",
+        "en": "Input: pred_b"
+      },
+      "content": "pred_b = [11, 21, 16, 25, 18]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          11,
+          21,
+          16,
+          25,
+          18
+        ]
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: baseline",
+        "en": "Input: baseline"
+      },
+      "content": "baseline = [18, 18, 18, 18, 18]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          18,
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Ошибка в минутах; MAE — среднее абсолютных ошибок, MSE — среднее квадратов. Выбирайте меньшую MAE.\nErrors in minutes; MAE is mean absolute error, MSE is mean squared error. Select lower MAE.",
+      "localized": {
+        "ru": "Ошибка в минутах; MAE — среднее абсолютных ошибок, MSE — среднее квадратов. Выбирайте меньшую MAE.",
+        "en": "Errors in minutes; MAE is mean absolute error, MSE is mean squared error. Select lower MAE."
+      }
+    },
+    {
+      "id": "A07",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nsample_count: Sample count?\nbaseline_mae: Constant baseline MAE?\na_mae: Model A MAE?\nb_mae: Model B MAE?\na_mse: Model A MSE?\nb_mse: Model B MSE?\nbest: Best model by MAE, A or B?\nimprovement: Best MAE improvement over baseline?",
+      "localized": {
+        "ru": "Переменные результата:\nsample_count: Объектов в выборке?\nbaseline_mae: MAE константной модели?\na_mae: MAE модели A?\nb_mae: MAE модели B?\na_mse: MSE модели A?\nb_mse: MSE модели B?\nbest: Лучшая по MAE, A или B?\nimprovement: На сколько MAE лучшей ниже baseline?",
+        "en": "Result variables:\nsample_count: Sample count?\nbaseline_mae: Constant baseline MAE?\na_mae: Model A MAE?\nb_mae: Model B MAE?\na_mse: Model A MSE?\nb_mse: Model B MSE?\nbest: Best model by MAE, A or B?\nimprovement: Best MAE improvement over baseline?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "sample-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Объектов в выборке?",
+            "en": "Sample count?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление sample_count: len(actual). Для этих данных результат 5.",
+            "en": "Review sample_count: len(actual). On these data the result is 5."
+          }
+        },
+        {
+          "id": "baseline-mae",
+          "kind": "number",
+          "prompt": {
+            "ru": "MAE константной модели?",
+            "en": "Constant baseline MAE?"
+          },
+          "expected": "3.2",
+          "feedback": {
+            "ru": "Проверьте вычисление baseline_mae: mae(actual,baseline). Для этих данных результат 3.2.",
+            "en": "Review baseline_mae: mae(actual,baseline). On these data the result is 3.2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "a-mae",
+          "kind": "number",
+          "prompt": {
+            "ru": "MAE модели A?",
+            "en": "Model A MAE?"
+          },
+          "expected": "2.0",
+          "feedback": {
+            "ru": "Проверьте вычисление a_mae: mae(actual,pred_a). Для этих данных результат 2.0.",
+            "en": "Review a_mae: mae(actual,pred_a). On these data the result is 2.0."
+          }
+        },
+        {
+          "id": "b-mae",
+          "kind": "number",
+          "prompt": {
+            "ru": "MAE модели B?",
+            "en": "Model B MAE?"
+          },
+          "expected": "0.6",
+          "feedback": {
+            "ru": "Проверьте вычисление b_mae: mae(actual,pred_b). Для этих данных результат 0.6.",
+            "en": "Review b_mae: mae(actual,pred_b). On these data the result is 0.6."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "a-mse",
+          "kind": "number",
+          "prompt": {
+            "ru": "MSE модели A?",
+            "en": "Model A MSE?"
+          },
+          "expected": "5.2",
+          "feedback": {
+            "ru": "Проверьте вычисление a_mse: mse(actual,pred_a). Для этих данных результат 5.2.",
+            "en": "Review a_mse: mse(actual,pred_a). On these data the result is 5.2."
+          }
+        },
+        {
+          "id": "b-mse",
+          "kind": "number",
+          "prompt": {
+            "ru": "MSE модели B?",
+            "en": "Model B MSE?"
+          },
+          "expected": "0.6",
+          "feedback": {
+            "ru": "Проверьте вычисление b_mse: mse(actual,pred_b). Для этих данных результат 0.6.",
+            "en": "Review b_mse: mse(actual,pred_b). On these data the result is 0.6."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "best",
+          "kind": "text",
+          "prompt": {
+            "ru": "Лучшая по MAE, A или B?",
+            "en": "Best model by MAE, A or B?"
+          },
+          "expected": "B",
+          "feedback": {
+            "ru": "Проверьте вычисление best: \"A\" if a_mae<b_mae else \"B\". Для этих данных результат B.",
+            "en": "Review best: \"A\" if a_mae<b_mae else \"B\". On these data the result is B."
+          }
+        },
+        {
+          "id": "improvement",
+          "kind": "number",
+          "prompt": {
+            "ru": "На сколько MAE лучшей ниже baseline?",
+            "en": "Best MAE improvement over baseline?"
+          },
+          "expected": "2.6",
+          "feedback": {
+            "ru": "Проверьте вычисление improvement: baseline_mae-min(a_mae,b_mae). Для этих данных результат 2.6.",
+            "en": "Review improvement: baseline_mae-min(a_mae,b_mae). On these data the result is 2.6."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Составьте таблицу ошибок по объектам для трёх прогнозов. Сравните MAE и MSE, обоснуйте выбор по согласованной метрике и предложите проверить результат на новом временном периоде.",
+    "en": "Build a per-item error table for all three forecasts. Compare MAE and MSE, justify selection by the agreed metric, and propose testing on a new time period."
+  },
+  "exercise": {
+    "id": "ml-engineer-delivery-errors-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: sample_count, baseline_mae, a_mae, b_mae, a_mse, b_mse, best, improvement. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: sample_count, baseline_mae, a_mae, b_mae, a_mse, b_mse, best, improvement. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "actual = [12, 20, 16, 24, 18]\npred_a = [14, 19, 15, 20, 20]\npred_b = [11, 21, 16, 25, 18]\nbaseline = [18, 18, 18, 18, 18]\n\n# TODO: implement the requested computations.\nsample_count = None  # Sample count?\nbaseline_mae = None  # Constant baseline MAE?\na_mae = None  # Model A MAE?\nb_mae = None  # Model B MAE?\na_mse = None  # Model A MSE?\nb_mse = None  # Model B MSE?\nbest = None  # Best model by MAE, A or B?\nimprovement = None  # Best MAE improvement over baseline?\n",
+    "solution": "actual = [12, 20, 16, 24, 18]\npred_a = [14, 19, 15, 20, 20]\npred_b = [11, 21, 16, 25, 18]\nbaseline = [18, 18, 18, 18, 18]\ndef mae(y,p): return sum(abs(a-b) for a,b in zip(y,p))/len(y)\ndef mse(y,p): return sum((a-b)**2 for a,b in zip(y,p))/len(y)\nsample_count = len(actual)\nbaseline_mae = mae(actual,baseline)\na_mae = mae(actual,pred_a)\nb_mae = mae(actual,pred_b)\na_mse = mse(actual,pred_a)\nb_mse = mse(actual,pred_b)\nbest = \"A\" if a_mae<b_mae else \"B\"\nimprovement = baseline_mae-min(a_mae,b_mae)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Объектов в выборке?",
+          "en": "Sample count?"
+        },
+        "expression": "abs(sample_count - 5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "MAE константной модели?",
+          "en": "Constant baseline MAE?"
+        },
+        "expression": "abs(baseline_mae - 3.2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "MAE модели A?",
+          "en": "Model A MAE?"
+        },
+        "expression": "abs(a_mae - 2.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "MAE модели B?",
+          "en": "Model B MAE?"
+        },
+        "expression": "abs(b_mae - 0.6) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "MSE модели A?",
+          "en": "Model A MSE?"
+        },
+        "expression": "abs(a_mse - 5.2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "MSE модели B?",
+          "en": "Model B MSE?"
+        },
+        "expression": "abs(b_mse - 0.6) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Лучшая по MAE, A или B?",
+          "en": "Best model by MAE, A or B?"
+        },
+        "expression": "best == 'B'"
+      },
+      {
+        "label": {
+          "ru": "На сколько MAE лучшей ниже baseline?",
+          "en": "Best MAE improvement over baseline?"
+        },
+        "expression": "abs(improvement - 2.6) < 0.0001"
+      }
+    ]
+  }
+}

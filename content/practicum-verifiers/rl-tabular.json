@@ -1,0 +1,77 @@
+{
+  "lessonId": "rl-tabular-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Синхронная оценка и сравнение TD",
+    "en": "Synchronous values and TD comparison"
+  },
+  "instructions": {
+    "ru": "Реализуйте audit(n,gamma,sweeps,alpha,transitions). Линия 0..n−1, reward=1 при входе в последний state, иначе 0. Сохраните таблицу value iteration после каждого синхронного прохода (включая начальную), terminal V=0. Начальные Q двух агентов нулевые. transitions=(s,a,r,next_s,next_a,terminal), actions 0/1. Для каждой строки обновите SARSA по выбранному next_a и Q-learning по max; terminal без bootstrap. Верните (история V, Qsarsa, Qlearning, MAE финального V с точным oracle). Числа округляйте только в финальном отчёте до 4 знаков.",
+    "en": "Implement audit(n,gamma,sweeps,alpha,transitions). Line 0..n−1, reward=1 entering final state else 0. Save value iteration after each synchronous sweep including initial state, terminal V=0. Two agents start with zero Q. transitions=(s,a,r,next_s,next_a,terminal), actions 0/1. Update SARSA from chosen next_a and Q-learning from max; terminal no bootstrap. Return (V history, Qsarsa, Qlearning, final V MAE to exact oracle). Round only returned report to 4 decimals."
+  },
+  "exercise": {
+    "id": "rl-tabular-practicum-final",
+    "title": {
+      "ru": "Синхронная оценка и сравнение TD",
+      "en": "Synchronous values and TD comparison"
+    },
+    "description": {
+      "ru": "Реализуйте audit(n,gamma,sweeps,alpha,transitions). Линия 0..n−1, reward=1 при входе в последний state, иначе 0. Сохраните таблицу value iteration после каждого синхронного прохода (включая начальную), terminal V=0. Начальные Q двух агентов нулевые. transitions=(s,a,r,next_s,next_a,terminal), actions 0/1. Для каждой строки обновите SARSA по выбранному next_a и Q-learning по max; terminal без bootstrap. Верните (история V, Qsarsa, Qlearning, MAE финального V с точным oracle). Числа округляйте только в финальном отчёте до 4 знаков.",
+      "en": "Implement audit(n,gamma,sweeps,alpha,transitions). Line 0..n−1, reward=1 entering final state else 0. Save value iteration after each synchronous sweep including initial state, terminal V=0. Two agents start with zero Q. transitions=(s,a,r,next_s,next_a,terminal), actions 0/1. Update SARSA from chosen next_a and Q-learning from max; terminal no bootstrap. Return (V history, Qsarsa, Qlearning, final V MAE to exact oracle). Round only returned report to 4 decimals."
+    },
+    "starter": "def audit(n,gamma,sweeps,alpha,transitions):\n    return None\n",
+    "solution": "def audit(n,gamma,sweeps,alpha,transitions):\n    v=[0.0]*n; h=[v[:]]\n    for _ in range(sweeps):\n        new=[0.0]*n\n        for s in range(n-1):\n            nxt=[max(0,s-1),min(n-1,s+1)]\n            new[s]=max(1 if j==n-1 else gamma*v[j] for j in nxt)\n        v=new;h.append(v[:])\n    qs=[[0.0,0.0] for _ in range(n)];ql=[[0.0,0.0] for _ in range(n)]\n    for s,a,r,j,na,term in transitions:\n        ts=r if term else r+gamma*qs[j][na]\n        tl=r if term else r+gamma*max(ql[j])\n        qs[s][a]+=alpha*(ts-qs[s][a]);ql[s][a]+=alpha*(tl-ql[s][a])\n    oracle=[gamma**(n-2-i) for i in range(n-1)]+[0]\n    rd=lambda mat:[[round(x,4) for x in row] for row in mat]\n    return rd(h),rd(qs),rd(ql),round(sum(abs(a-b) for a,b in zip(v,oracle))/n,4)\n",
+    "checks": [
+      {
+        "label": {
+          "ru": "Полная VI история и разные TD цели",
+          "en": "Full VI history and distinct TD targets"
+        },
+        "expression": "audit(3,.5,2,1,[(1,1,1,2,0,True),(0,1,0,1,0,False)])==([[0,0,0],[0,1,0],[.5,1,0]],[[0,0],[0,1],[0,0]],[[0,.5],[0,1],[0,0]],0)"
+      },
+      {
+        "label": {
+          "ru": "Ноль проходов",
+          "en": "Zero sweeps"
+        },
+        "expression": "audit(4,.5,0,1,[])[0]==[[0,0,0,0]]"
+      },
+      {
+        "label": {
+          "ru": "Один проход",
+          "en": "One synchronous sweep"
+        },
+        "expression": "audit(4,.5,1,1,[])[0][-1]==[0,0,1,0]"
+      },
+      {
+        "label": {
+          "ru": "Нулевой learning rate",
+          "en": "Zero learning rate"
+        },
+        "expression": "audit(2,.9,1,0,[(0,1,1,1,0,True)])[1:3]==([[0,0],[0,0]],[[0,0],[0,0]])"
+      },
+      {
+        "label": {
+          "ru": "Terminal без successor",
+          "en": "Terminal without successor"
+        },
+        "expression": "audit(2,.9,1,.5,[(0,1,1,None,None,True)])[1][0]==[0,.5]"
+      },
+      {
+        "label": {
+          "ru": "MAE до oracle",
+          "en": "MAE against oracle"
+        },
+        "expression": "audit(4,.5,1,1,[])[3]==.1875"
+      }
+    ],
+    "hint": {
+      "ru": "Держите отдельные Q-таблицы; при VI создавайте новую таблицу для каждого прохода.",
+      "en": "Keep separate Q tables; create a new table each VI sweep."
+    },
+    "explanation": {
+      "ru": "Проверяются синхронная динамика, точный oracle, terminal и отличие SARSA от off-policy цели.",
+      "en": "Tests synchronous dynamics, exact oracle, terminal handling, and SARSA/off-policy distinction."
+    }
+  }
+}

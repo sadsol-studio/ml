@@ -1,0 +1,95 @@
+{
+  "lessonId": "time-series-statistical-practicum",
+  "mode": "local",
+  "title": {
+    "ru": "Итоговый практический эксперимент",
+    "en": "Final hands-on experiment"
+  },
+  "instructions": {
+    "ru": "Постройте сезонный baseline, ETS и две заранее заданные SARIMA на месячном CO₂. Сравните два окна validation, затем два окна test. Проверка независимо пересчитает MSE и покрытие интервалов. Если SARIMA не сошлась, укажите предупреждение в отчёте и не выдавайте его за успешную сходимость. Нужны statsmodels, pandas, NumPy, matplotlib.",
+    "en": "Build seasonal baseline, ETS and two prespecified SARIMA on monthly CO2. Compare two validation windows then two test windows. Verification independently recomputes MSE and interval coverage. Report convergence warnings rather than pretending convergence. Requires statsmodels, pandas, NumPy, matplotlib."
+  },
+  "starter": "import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport statsmodels.api as sm\nfrom statsmodels.tsa.statespace.sarimax import SARIMAX\nfrom statsmodels.tsa.holtwinters import ExponentialSmoothing\n\nraw=sm.datasets.co2.load_pandas().data['co2'].resample('MS').mean().sort_index()\nassert raw.index.is_unique and raw.index.is_monotonic_increasing\ntrain,val,test=raw.iloc[:-48],raw.iloc[-48:-24],raw.iloc[-24:]\nnames=['seasonal','ets','sarima_ar','sarima_ma']\norders={'sarima_ar':(1,1,0),'sarima_ma':(0,1,1)}\ndef forecast(name,history,dates):\n    # Forward-fill only in the history slice, never in evaluation targets.\n    x=history.ffill().dropna()\n    assert x.index.max()<dates.min()\n    if name=='seasonal':\n        return np.asarray(x.iloc[-12:],float),None,None\n    if name=='ets':\n        fit=ExponentialSmoothing(x,trend='add',seasonal='add',seasonal_periods=12,\n                                 initialization_method='estimated').fit()\n        return np.asarray(fit.forecast(12),float),None,None\n    fit=SARIMAX(x,order=orders[name],seasonal_order=(0,1,1,12),\n                enforce_stationarity=False,enforce_invertibility=False).fit(disp=False,maxiter=100)\n    fc=fit.get_forecast(steps=12)\n    ci=np.asarray(fc.conf_int(alpha=.05),float)\n    print(name,'origin',x.index.max(),'converged',fit.mle_retvals.get('converged'))\n    return np.asarray(fc.predicted_mean,float),ci[:,0],ci[:,1]\ndef evaluate(name,period):\n    rows=[]; windows=[]\n    for k in (0,12):\n        target=period.iloc[k:k+12]\n        history=raw.loc[raw.index<target.index.min()]\n        pred,low,high=forecast(name,history,target.index)\n        p=pd.DataFrame({'actual':target,'prediction':pred,'origin':history.index.max()})\n        if low is not None:p['lower']=low;p['upper']=high\n        p=p.dropna(subset=['actual','prediction'])\n        assert len(p)>0\n        err=p.actual-p.prediction\n        windows.append({'mae':float(err.abs().mean()),'rmse':float(np.sqrt((err**2).mean()))})\n        rows.append(p)\n    return pd.concat(rows),windows\nvalidation={name:evaluate(name,val) for name in names}\n# Compare candidates on the same valid dates; minimize mean squared error.\ncommon=validation[names[0]][0].index\nfor name in names:common=common.intersection(validation[name][0].index)\nassert len(common)>0\ndef val_mse(name):\n    f=validation[name][0].loc[common]\n    return float(np.mean((f.actual-f.prediction)**2))\nselected=min(names,key=val_mse)\nstat_selected=min(orders,key=val_mse)\ntesting,test_windows=evaluate(selected,test)\nstat_testing,stat_windows=evaluate(stat_selected,test)\nprint('Validation',[(name,val_mse(name),validation[name][1]) for name in names])\nprint('Selected',selected,test_windows,'statistical interval model',stat_selected)\nprint('Mean signed residual',float((testing.actual-testing.prediction).mean()))\ncoverage=((stat_testing.actual>=stat_testing.lower)&(stat_testing.actual<=stat_testing.upper)).mean()\nprint('95% interval empirical coverage',float(coverage))\ntesting.to_csv('monthly-co2-forecast.csv',index_label='date')\nstat_testing.to_csv('monthly-co2-intervals.csv',index_label='date')\ntesting[['actual','prediction']].plot(title='Monthly CO2 held-out forecast')\nplt.show()\n",
+  "validator": "def dates(x):return [str(t.date()) for t in x.index]\nactual=testing.actual.astype(float).tolist()\npred=testing.prediction.astype(float).tolist()\ninterval_hits=((stat_testing.actual>=stat_testing.lower)&(stat_testing.actual<=stat_testing.upper)).astype(int).tolist()\nevidence={'train_ids':dates(train),'val_ids':dates(val),'test_ids':dates(test),\n'y_true':actual,'y_pred':pred,'interval_inside':interval_hits,'interval_expected':[1]*len(interval_hits)}\nresults={'chronological':bool(train.index.max()<val.index.min()<val.index.max()<test.index.min()),\n'origins_past':all(bool((f.origin<f.index).all()) for f in [testing,stat_testing,*[v[0] for v in validation.values()]]),\n'raw_targets':bool(testing.index.isin(test.dropna().index).all() and np.allclose(testing.actual,raw.loc[testing.index])),\n'validation_choice':selected==min(names,key=val_mse),\n'intervals_ordered':bool((stat_testing.lower<=stat_testing.upper).all()),\n'mse':float(np.mean((testing.actual-testing.prediction)**2)),\n'coverage':float(np.mean(interval_hits))}\n",
+  "rules": [
+    {
+      "id": "train_val",
+      "label": {
+        "ru": "Train и validation не пересекаются",
+        "en": "Train and validation disjoint"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "val_ids"
+    },
+    {
+      "id": "chronological",
+      "label": {
+        "ru": "Три части в порядке времени",
+        "en": "Three chronological partitions"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "origins_past",
+      "label": {
+        "ru": "Каждый origin строго до прогнозируемых дат",
+        "en": "Every origin strictly precedes target dates"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "raw_targets",
+      "label": {
+        "ru": "Прогнозы оценены по подлинным измерениям",
+        "en": "Forecasts scored against genuine measurements"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "validation_choice",
+      "label": {
+        "ru": "Выбор модели по одинаковым датам validation",
+        "en": "Model choice on common validation dates"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "intervals_ordered",
+      "label": {
+        "ru": "Границы интервалов упорядочены",
+        "en": "Interval bounds ordered"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "mse",
+      "label": {
+        "ru": "MSE пересчитана по таблице",
+        "en": "MSE recomputed from table"
+      },
+      "kind": "mse",
+      "actual": "y_true",
+      "predicted": "y_pred",
+      "metric": "mse",
+      "tolerance": 1e-07
+    },
+    {
+      "id": "coverage",
+      "label": {
+        "ru": "Coverage пересчитана по точным попаданиям",
+        "en": "Coverage recomputed from exact interval hits"
+      },
+      "kind": "accuracy",
+      "actual": "interval_expected",
+      "predicted": "interval_inside",
+      "metric": "coverage",
+      "tolerance": 1e-07
+    }
+  ]
+}

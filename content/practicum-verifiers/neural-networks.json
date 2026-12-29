@@ -1,0 +1,77 @@
+{
+  "mode": "browser",
+  "title": {
+    "ru": "Обучите нейросеть без библиотек",
+    "en": "Train a neural network without libraries"
+  },
+  "instructions": {
+    "ru": "Реализуйте MLP 2→2→1: параметры w — две строки по три числа (вес x, вес y, bias), v — три числа (два выходных веса и bias). hidden=tanh. forward возвращает (h,p), gradients возвращает dw,dv для 0.5*(p−t)^2. fit копирует входные параметры и делает полный batch SGD 200 шагов. Не используйте готовое автоматическое дифференцирование; проверка охватывает вычисление градиентов, изменение параметров и независимые входы.",
+    "en": "Implement MLP 2→2→1: w has two rows of three values (x weight,y weight,bias); v has three values (two output weights,bias). hidden=tanh. forward returns (h,p); gradients returns dw,dv for 0.5*(p−t)^2. fit copies initial parameters and performs 200 full-batch SGD steps. Implement differentiation manually. Tests cover gradient computation, parameter updates and independent inputs."
+  },
+  "exercise": {
+    "id": "neural-networks-practicum-final",
+    "title": {
+      "ru": "Обучите нейросеть без библиотек",
+      "en": "Train a neural network without libraries"
+    },
+    "description": {
+      "ru": "Реализуйте MLP 2→2→1: параметры w — две строки по три числа (вес x, вес y, bias), v — три числа (два выходных веса и bias). hidden=tanh. forward возвращает (h,p), gradients возвращает dw,dv для 0.5*(p−t)^2. fit копирует входные параметры и делает полный batch SGD 200 шагов. Не используйте готовое автоматическое дифференцирование; проверка охватывает вычисление градиентов, изменение параметров и независимые входы.",
+      "en": "Implement MLP 2→2→1: w has two rows of three values (x weight,y weight,bias); v has three values (two output weights,bias). hidden=tanh. forward returns (h,p); gradients returns dw,dv for 0.5*(p−t)^2. fit copies initial parameters and performs 200 full-batch SGD steps. Implement differentiation manually. Tests cover gradient computation, parameter updates and independent inputs."
+    },
+    "starter": "import math\ndef forward(x,w,v): return [],0\ndef gradients(x,t,w,v): return [],[]\ndef fit(data,w,v,steps=200,lr=.1): return [],[]\n\nW=[[.5,.2,.1],[-.3,.4,.2]]\nV=[.7,-.2,.1]\nD=[((0,0),0),((1,0),1),((0,1),1),((1,1),2)]\n",
+    "hint": {
+      "ru": "Для скрытого нейрона производная tanh — 1−h². Усредняйте градиенты по batch.",
+      "en": "For a hidden unit tanh derivative is 1−h². Average gradients across batch."
+    },
+    "explanation": {
+      "ru": "Проверьте контракт всех частей, включая граничные случаи. Эталон реализует вычисления без подстановки ответов.",
+      "en": "Check the contract of every component, including boundary cases. Reference implements the calculations rather than hardcoding answers."
+    },
+    "solution": "import math\ndef forward(x,w,v):\n h=[math.tanh(row[0]*x[0]+row[1]*x[1]+row[2]) for row in w]\n return h,sum(a*b for a,b in zip(h,v))+v[2]\ndef gradients(x,t,w,v):\n h,p=forward(x,w,v); d=p-t\n return [[d*v[i]*(1-h[i]**2)*a for a in (*x,1)] for i in range(2)],[d*h[0],d*h[1],d]\ndef fit(data,w,v,steps=200,lr=.1):\n w=[r[:] for r in w];v=v[:]\n for _ in range(steps):\n  gw=[[0.]*3 for _ in w];gv=[0.]*3\n  for x,t in data:\n   dw,dv=gradients(x,t,w,v)\n   for i in range(2):\n    for j in range(3):gw[i][j]+=dw[i][j]/len(data)\n   for j in range(3):gv[j]+=dv[j]/len(data)\n  w=[[a-lr*b for a,b in zip(r,g)] for r,g in zip(w,gw)]\n  v=[a-lr*b for a,b in zip(v,gv)]\n return w,v\nW=[[.5,.2,.1],[-.3,.4,.2]]\nV=[.7,-.2,.1]\nD=[((0,0),0),((1,0),1),((0,1),1),((1,1),2)]\n",
+    "checks": [
+      {
+        "label": {
+          "ru": "Два скрытых выхода",
+          "en": "Two hidden outputs"
+        },
+        "expression": "len(forward((1,2),[[.5,0,0],[0,.5,0]],[1,1,0])[0])==2"
+      },
+      {
+        "label": {
+          "ru": "Нулевой вход и bias",
+          "en": "Zero input and bias"
+        },
+        "expression": "abs(forward((0,0),[[0,0,0],[0,0,0]],[2,3,.7])[1]-.7)<1e-10"
+      },
+      {
+        "label": {
+          "ru": "Градиент выходного bias",
+          "en": "Output bias gradient"
+        },
+        "expression": "abs(gradients((0,0),1,[[0,0,0],[0,0,0]],[2,3,.7])[1][-1]+.3)<1e-10"
+      },
+      {
+        "label": {
+          "ru": "Градиент скрытого веса",
+          "en": "Hidden weight gradient"
+        },
+        "expression": "abs(gradients((1,0),1,[[0,0,0],[0,0,0]],[2,3,0])[0][0][0]+2)<1e-10"
+      },
+      {
+        "label": {
+          "ru": "Обучение уменьшает ошибку",
+          "en": "Training reduces loss"
+        },
+        "expression": "sum((forward(x,*fit(D,W,V))[1]-t)**2 for x,t in D)<.15"
+      },
+      {
+        "label": {
+          "ru": "Параметры не изменяются на месте",
+          "en": "No in-place mutation"
+        },
+        "expression": "(lambda trained: len(trained[0])==2 and len(trained[1])==3 and W==[[.5,.2,.1],[-.3,.4,.2]] and V==[.7,-.2,.1])(fit(D,W,V))"
+      }
+    ]
+  },
+  "lessonId": "neural-networks-practicum"
+}

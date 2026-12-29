@@ -31,9 +31,19 @@
         "pytorch-practice-device",
         "pytorch-practice-checkpoint"
       ]
+    },
+    {
+      "id": "pytorch-practice-practicum",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "pytorch-practice-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "PyTorch in practice",
     "ru": "Практика PyTorch"
@@ -122,7 +132,7 @@
   "lessons": [
     {
       "id": "pytorch-practice-tensors",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Tensor shape and broadcasting",
         "ru": "Размерности и broadcasting"
@@ -227,6 +237,30 @@
           "text": {
             "en": "Write the expected shape before an operation. A surprising matrix output often means an unintended broadcast, and CPU/GPU mismatch requires explicitly moving tensors to the same device.",
             "ru": "Выпишите ожидаемую форму до операции. Неожиданная матрица часто означает непреднамеренный broadcasting; несовпадение CPU/GPU требует переноса тензоров на одно устройство."
+          }
+        },
+        {
+          "id": "pytorch-practice-tensors-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Порядок осей, представления и неявное расширение",
+            "en": "Axis order, views, and implicit broadcasting"
+          },
+          "text": {
+            "ru": "**Оси и индексы.** Форма тензора сообщает количество допустимых индексов на каждой оси, но не её смысл. Матрица размера (4,8) может обозначать четыре объекта с восемью признаками, а может восемь объектов, записанных по столбцам. До умножения или усреднения нужно установить соглашение. Обычно батч признаков имеет форму (B,D), изображение в PyTorch — (B,C,H,W). Операция mean по dim=0 для матрицы (B,D) возвращает D средних по объектам, тогда как mean по dim=1 возвращает B средних по признакам. Если B=D, неправильная ось не выдаёт ошибки формы. Проверяйте смысл индекса, а не только размеры.\n\n**Разобранный пример расширения.** Пусть X=[[1,2,3],[4,5,6]], форма (2,3), а v=[10,20,30], форма (3,). Broadcasting выравнивает формы справа: v рассматривается как (1,3), и его значения прибавляются к каждой строке. Получаем [[11,22,33],[14,25,36]]. Если требуется прибавить к первой строке 10, а ко второй 20, вектор должен иметь форму (2,1). Тогда [[10],[20]] расширяется вдоль признаков. Результат [[11,12,13],[24,25,26]]. Вектор формы (2,) не совместим с (2,3), потому что последние размеры 2 и 3 различны и ни один не равен единице. При B=D ошибочное применение вектора (B,) к строкам незаметно прибавило бы значения по столбцам.\n\n**Форма и размещение.** Операция transpose переставляет две оси, не переосмысливая сами числа. Тензор может быть представлением (view) общей памяти исходного тензора и иметь несмежный порядок элементов. reshape меняет форму при неизменном общем числе элементов; в зависимости от размещения может потребоваться копия. Например, матрицу (2,6) можно представить как (3,4), но это не означает, что каждая новая строка теперь соответствует прежнему объекту. Преобразования изображения из (H,W,C) в (C,H,W) требуют именно перестановки осей, а не произвольного reshape. Иначе значения каналов и пикселей смешаются при сохранении правильного числа элементов. При последующем изменении представления на месте исходные данные могут тоже измениться: учитывайте совместное владение памятью.\n\n**Матричное произведение.** Для A формы (B,D), W формы (H,D) линейный слой вычисляет A Wᵀ с результатом (B,H). Поэлементное умножение A*W не является заменой этой операции даже при совпадающих размерах. Оно перемножает соответствующие элементы, не выполняя сумму по D. Например, если строка A=(2,3) и строка веса w=(4,1), поэлементный результат (8,3), а скалярная оценка 11. Сумма выполняется именно по оси признаков.\n\n**Отладка.** До запуска большого батча создайте небольшой тензор, в котором значения однозначно отличают строки и столбцы. Проверьте индексирование, преобразование осей и ожидаемое число элементов. Сравните результат для одного объекта и для его позиции в батче. В интерпретаторе полезно выводить форму и несколько специально выбранных чисел: одна форма не обнаружит перестановки осей одинаковой длины. При этом используйте малые искусственные тензоры, а не распечатывайте огромные матрицы реальных данных.",
+            "en": "**Axes and indices.** A tensor shape gives the number of valid indices along each axis but does not establish its meaning. A (4,8) matrix might represent four objects with eight features, or eight objects in columns. Establish a convention before multiplying or averaging. Feature batches usually have shape (B,D), images in PyTorch use (B,C,H,W). For a (B,D) matrix, mean along dim=0 returns D means over objects, whereas dim=1 returns B means over features. When B=D the wrong axis can produce no shape error. Verify index meaning rather than merely dimensions.\n\n**Worked broadcasting example.** Let X=[[1,2,3],[4,5,6]] of shape (2,3) and v=[10,20,30] of shape (3,). Broadcasting aligns shapes from the right: v is treated as (1,3) and its values are added to each row. The result is [[11,22,33],[14,25,36]]. To add ten to the first row and twenty to the second, use shape (2,1). Then [[10],[20]] broadcasts across features, giving [[11,12,13],[24,25,26]]. A (2,) vector is not compatible with (2,3) because trailing dimensions two and three differ and neither equals one. When B=D mistakenly using a (B,) vector for row offsets silently adds values along columns.\n\n**Shape and storage.** Transpose exchanges two axes without reinterpreting numerical values. A tensor can be a view sharing backing storage with another tensor and have noncontiguous element layout. Reshape changes shape at the same total element count; some layouts require copying. For example, a (2,6) matrix can be reshaped to (3,4), but new rows no longer necessarily represent the original objects. Converting images from (H,W,C) to (C,H,W) requires permuting axes rather than arbitrary reshaping. Otherwise channel and pixel values become mixed while total element count stays correct. Subsequent in-place changes through a view may also modify original storage; take account of aliasing.\n\n**Matrix multiplication.** For A of shape (B,D) and W of shape (H,D), a linear layer computes A Wᵀ with outcome (B,H). Elementwise multiplication A*W is not equivalent even when shapes happen to match. It multiplies corresponding entries without summing over D. For example, A row (2,3) and weight row (4,1) yield elementwise values (8,3) and scalar score 11. The sum is over the feature axis.\n\n**Debugging.** Before running a large batch, construct a tiny tensor whose values distinguish rows and columns unambiguously. Check indexing, axis transformations, and expected element count. Compare the result for one object with its position in a batch. In an interpreter display shapes and a few carefully selected values: shape alone cannot detect permutation of equal-length axes. Use small artificial tensors rather than printing huge matrices of actual data."
+          }
+        },
+        {
+          "id": "pytorch-practice-tensors-calculation-check",
+          "type": "theory",
+          "heading": {
+            "ru": "Дополнительный числовой разбор",
+            "en": "Additional numerical example"
+          },
+          "text": {
+            "ru": "При сложении тензоров форм [2,1,3] и [4,3] вторая форма мысленно дополняется слева единицей, то есть [1,4,3]. Результат имеет форму [2,4,3]. Размеры справа совпадают, по средней оси расширяется первый тензор, по первой второй. Такое broadcasting допустимо, однако итог содержит 24 элемента, а не число элементов одного входа. Для проверки сопоставьте каждый выходной индекс с соответствующим индексом обоих аргументов.",
+            "en": "When adding shapes [2,1,3] and [4,3], align the latter as [1,4,3]. Output shape is [2,4,3]. The final dimensions match, the middle expands the first tensor and the first expands the second. This broadcast is valid, but output holds 24 elements rather than one input size. Verify mapping from each output index to both arguments."
           }
         },
         {
@@ -350,7 +384,7 @@
     },
     {
       "id": "pytorch-practice-autograd",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "PyTorch autograd",
         "ru": "Автодифференцирование PyTorch"
@@ -445,6 +479,30 @@
           "text": {
             "en": "Inspect requires_grad and grad on parameters. Tensor.item() extracts a Python scalar and breaks gradient flow; no_grad is intended for evaluation, not training.",
             "ru": "Проверьте requires_grad и grad параметров. Tensor.item() извлекает Python-скаляр и разрывает граф; no_grad используют для оценки, не обучения."
+          }
+        },
+        {
+          "id": "pytorch-practice-autograd-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Граф вычислений, редукция и градиенты параметров",
+            "en": "Computational graph, reduction, and parameter gradients"
+          },
+          "text": {
+            "ru": "**Листья и промежуточные величины.** В PyTorch тензор с requires_grad=True может участвовать в графе вычислений. Обучаемый параметр обычно является листом: он непосредственно хранится в модели, а не является результатом текущей операции. Промежуточный тензор, например результат умножения веса на вход, участвует в дифференцировании, но по умолчанию его поле grad может не храниться. Это не означает, что производная никогда не вычислялась. Для отладки промежуточной производной можно заранее запросить её сохранение. Постоянные входы могут не требовать собственных градиентов, однако их значения всё равно нужны для дифференцирования по весам.\n\n**Численный пример вектора.** Пусть обучаемый вектор w=(1,2), вход x=(3,−1), прогноз ŷ=w·x=1 и цель y=4. Для loss=(ŷ−y)²/2 получаем остаток −3 и градиент по w: (−9,3). Если другой пример имеет x=(2,2), y=0, то прогноз равен 6, остаток 6, градиент (12,12). Если функция потерь усредняет оба результата, математический градиент равен (1,5;7,5). Если она суммирует их, градиент равен (3,15). При отдельном вызове backward для каждого примера без очистки в grad накопится сумма, а не среднее. Для эквивалентности среднему батчу нужно разделить каждый вклад на число примеров или нормировать итог перед обновлением. При микробатчах разной длины одинаковое усреднение их средних даёт неверные веса отдельных примеров.\n\n**Скалярный выход.** Вызов backward без явного начального градиента естественен для скалярной функции потерь. Если выход имеет несколько элементов, нужно указать начальные чувствительности или явно свести их к скаляру. Например, w=2, выход [w²,3w]=[4,6]. Редукция sum даёт L=w²+3w и производную 2w+3=7; mean даёт производную 3,5. Передавая вектор начальных чувствительностей (2,1), получаем производную выражения 2w²+3w, равную 11. Во всех трёх случаях формы исходного параметра одинаковы, но оптимизируемые цели различаются.\n\n**Разрыв связей и наблюдение.** Если значение используется только для отображения, преобразование в Python-число уместно; оно не должно становиться частью вычисления loss. При создании фиксированной цели на основе выхода другой сети обычно намеренно исключают градиент по сети, формирующей цель. Если связь оборвана случайно, параметры этой ветви не получат градиент от loss. Не используйте одно только наличие grad для определения корректности: накопленный градиент мог остаться от предыдущего вычисления. Проверяйте свежий граф после очистки.\n\n**Жизненный цикл.** После обычного backward сохранённые промежуточные значения могут освобождаться. Для нового обучения выполняется новый forward, а не бессмысленное повторение старого backward. Удержание графа требует дополнительной памяти и оправдано только когда действительно необходимы несколько производных того же прохода. Сравнивайте экспериментальные градиенты с аналитическим примером и проверяйте, что веса не изменились до вызова оптимизатора. Если один параметр используется в двух разных потерях, можно сначала сложить потери с выбранными коэффициентами и затем дифференцировать полученную величину. В противном случае отдельные backward должны учитывать повторное использование графа. Запишите, какая комбинация потерь соответствует вашей задаче, прежде чем интерпретировать накопленные градиенты.",
+            "en": "**Leaves and intermediates.** In PyTorch a tensor with requires_grad=True can participate in the graph. A trainable parameter is normally a leaf directly stored in a model rather than the result of a current operation. An intermediate tensor, such as a weight multiplied by an input, participates in differentiation but its grad field is not necessarily retained by default. This does not prove that its derivative was never computed. For debugging intermediate derivatives, request retention in advance. Fixed inputs may not require their own gradients, yet their values are still needed to differentiate with respect to weights.\n\n**Worked vector example.** Let trainable vector w=(1,2), input x=(3,−1), prediction ŷ=w·x=1 and target y=4. For loss=(ŷ−y)²/2, residual is −3 and gradient with respect to w is (−9,3). Another example x=(2,2), y=0 has prediction six, residual six and gradient (12,12). Averaging both losses yields gradient (1.5,7.5). Summing yields (3,15). Separate backward calls for each example without clearing accumulate the sum rather than the mean. To reproduce mean batch loss, divide each contribution by the number of examples or normalize the total before updating. With different microbatch lengths, equally averaging their means incorrectly weights individual examples.\n\n**Scalar output.** Calling backward without an explicit initial gradient is natural for scalar loss. If the output has multiple elements, supply initial sensitivities or explicitly reduce to a scalar. For example, w=2 produces [w²,3w]=[4,6]. Sum reduction yields L=w²+3w and derivative 2w+3=7; mean yields derivative 3.5. Initial sensitivities (2,1) evaluate the derivative of 2w²+3w, namely 11. The original parameter has the same shape in all three cases, but optimized objectives are different.\n\n**Disconnecting and observing.** When a value is used only for display, converting to a Python number is appropriate; it must not become part of loss calculation. Creating a fixed target from another network's output may deliberately exclude gradients through the target-generating network. If the connection is broken accidentally, parameters on that branch receive no gradient from loss. Presence of grad alone does not establish correctness: an accumulated gradient might remain from previous work. Inspect a fresh graph after clearing gradients.\n\n**Lifecycle.** After an ordinary backward call retained intermediate values may be released. A new training iteration uses a new forward rather than repeating a stale backward. Retaining a graph consumes additional memory and is justified only when multiple derivatives of the same computation are genuinely needed. Compare experimental gradients with analytic examples and verify weights remain unchanged until the optimizer performs its update. Distinguish evaluation mode from differentiation mode because they alter separate aspects of execution."
+          }
+        },
+        {
+          "id": "pytorch-practice-autograd-calculation-check",
+          "type": "theory",
+          "heading": {
+            "ru": "Дополнительный числовой разбор",
+            "en": "Additional numerical example"
+          },
+          "text": {
+            "ru": "В PyTorch для вектора x=[1,2,3] и функции L=(x*x).sum() аналитический градиент равен [2,4,6]. Если вместо sum использовать mean, значения градиента становятся [2/3,4/3,2]. Смысл производной определяется точной скалярной целью, а не только операцией возведения в квадрат. Поэтому при сравнении ручного расчёта с autograd проверяйте reduction.",
+            "en": "For PyTorch vector x=[1,2,3] and L=(x*x).sum(), the analytical gradient is [2,4,6]. Using mean instead of sum changes gradients to [2/3,4/3,2]. The derivative is defined by the exact scalar objective, not only by squaring. Check reduction when comparing manual calculations with autograd."
           }
         },
         {
@@ -568,7 +626,7 @@
     },
     {
       "id": "pytorch-practice-modules",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "nn.Module",
         "ru": "Модули nn.Module"
@@ -663,6 +721,30 @@
           "text": {
             "en": "A plain Python list of modules may fail registration; use ModuleList or Sequential. Print named_parameters and count numel, then check a dummy batch before training.",
             "ru": "Обычный список модулей может не зарегистрировать параметры; используйте ModuleList или Sequential. Выведите named_parameters и numel, проверьте пробный батч перед обучением."
+          }
+        },
+        {
+          "id": "pytorch-practice-modules-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Регистрация состояния и повторное использование слоёв",
+            "en": "State registration and module reuse"
+          },
+          "text": {
+            "ru": "**Слой как объект.** Экземпляр nn.Module содержит зарегистрированные обучаемые параметры и дочерние модули. Создание двух экземпляров Linear с одинаковыми размерами обычно означает два независимых набора весов. Повторный вызов одного экземпляра использует те же параметры. Эта разница влияет на число обучаемых величин и на градиенты. Если слой используется дважды в разных ветках вычисления одной функции потерь, вклады этих веток накапливаются в одних весах. Если слои созданы независимо, градиенты идут к разным параметрам.\n\n**Пример размера.** Сеть состоит из Linear(4,3), активации ReLU и Linear(3,2). Первый слой хранит матрицу (3,4) и вектор (3,), всего 15 скаляров. Второй — (2,3) и (2,), всего 8, суммарно 23. ReLU не имеет обучаемых параметров. Для батча (5,4) формы после первого слоя (5,3), после ReLU та же, после второго (5,2). Размер батча меняет активации, но не количество зарегистрированных весов. Если отключить bias в обоих Linear, останется 18 параметров. Не следует считать активации частью state_dict как постоянные веса.\n\n**Обучаемые и постоянные величины.** Допустим, пользовательский слой вычитает из каждого входа сохранённый вектор средних, после чего применяет обучаемый множитель. Вектор средних получен на train и должен сохраняться вместе с моделью; если он не обучается градиентным методом, его уместно оформить как зарегистрированный буфер. Множитель должен быть nn.Parameter, чтобы оптимизатор увидел его в перечне параметров. Обычный тензор, присвоенный атрибуту, не обязательно регистрируется как параметр. Кроме того, model.to(device) обрабатывает зарегистрированные параметры и буферы, но не обещает переносить произвольные пользовательские атрибуты с тензорами. При восстановлении модели необходимо знать конфигурацию и посмотреть ожидаемые параметры и буферы отдельно.\n\n**Дочерние слои.** Для последовательной обработки удобно использовать Sequential, для выбора вложенных модулей в цикле — ModuleList. ModuleList регистрирует модули, но не реализует автоматически произвольную логику forward: она по-прежнему должна быть определена. Например, если три блока применяются в заданном порядке, цикл явно передаёт выход предыдущего блока следующему. Если каждый блок должен получать один исходный вход, не следует случайно заменить схему на последовательную.\n\n**Ревью модели.** До обучения выведите имена, размеры и число элементов зарегистрированных параметров. Сверьте их с формулой на бумаге. Включите маленький батч, проверьте выход и выполните один обратный проход. Слой, который присутствует в parameters(), но не участвует в вычислении loss, может не получить градиент. Слой, созданный внутри forward заново, может выполнять вычисление, но его параметры не образуют устойчивое обучаемое состояние. Оба дефекта требуют проверки графа и регистрации. После шага оптимизатора сравните ожидаемые параметры до и после по стабильным именам. Помните, что регистрация означает доступность параметра для управления моделью, но не доказывает его использование или изменение в конкретном вычислении. Если модуль заморожен, его параметры могут оставаться зарегистрированными, но requires_grad будет отключён. Оптимизатору не нужно обновлять их. Сравните имена замороженных параметров с намерением эксперимента: случайно отключённый выходной слой затруднит обучение, тогда как намеренно зафиксированный блок может служить извлекателем признаков.",
+            "en": "**A layer as an object.** An nn.Module instance contains registered trainable parameters and child modules. Creating two Linear objects with identical dimensions normally produces two independent sets of weights. Calling one instance twice uses the same parameters. This distinction affects parameter count and gradients. If a layer appears in two branches of a loss calculation, both branches contribute to the same weights. Independent layers receive gradients in different parameters.\n\n**Dimension example.** A network contains Linear(4,3), ReLU, and Linear(3,2). The first layer stores a (3,4) matrix and a (3,) vector, totaling fifteen scalars. The second stores (2,3) and (2,), totaling eight, for a network total of twenty-three. ReLU has no trainable parameters. For input batch (5,4) the first output is (5,3), after ReLU the shape is unchanged, and the second output is (5,2). Changing batch size changes activations but not registered weight count. Disabling biases in both Linear layers leaves eighteen parameters. Do not count transient activations in state_dict as permanent weights.\n\n**Trainable and persistent quantities.** Suppose a custom layer subtracts a stored mean vector before applying a trainable multiplier. The mean vector was estimated on training data and must be saved with the model. If it is not learned through gradient optimization, a registered buffer is appropriate. The multiplier must be nn.Parameter so that the optimizer sees it among parameters. Assigning an ordinary tensor attribute does not necessarily register it as a parameter. Furthermore, model.to(device) handles registered parameters and buffers but does not promise to move arbitrary user-defined tensor attributes. Restoration requires model configuration and independent inspection of expected parameters and buffers.\n\n**Child layers.** Sequential is convenient for sequential processing; ModuleList is convenient for selecting child modules inside a loop. ModuleList registers modules but does not automatically implement arbitrary forward logic, which must still be defined. For example, applying three blocks in order requires explicitly passing the previous output to the next. If each block must receive the original input, do not accidentally substitute sequential composition.\n\n**Reviewing the model.** Before training, display names, shapes and element counts of registered parameters. Compare against a paper calculation. Run a small batch, check the output and execute one backward pass. A layer present in parameters() that does not participate in loss may receive no gradient. A layer newly created every time forward runs may participate in computation but does not form persistent trainable state. Both defects require reviewing graph and registration. After an optimizer step compare intended parameters before and after using stable names. Registration makes a parameter available for model management, but it does not demonstrate that it was used or changed during a particular computation."
+          }
+        },
+        {
+          "id": "pytorch-practice-modules-calculation-check",
+          "type": "theory",
+          "heading": {
+            "ru": "Дополнительный числовой разбор",
+            "en": "Additional numerical example"
+          },
+          "text": {
+            "ru": "Список обычных Python объектов может содержать слои, но для автоматической регистрации используйте ModuleList либо присвоение слоёв атрибутам Module. Проверьте именованные параметры: два отдельных Linear по две координаты имеют собственные веса, если явно не разделяют один экземпляр.",
+            "en": "A regular Python list may contain layers, but use ModuleList or module attributes for automatic registration. Inspect named parameters: separate Linear layers have distinct weights unless they intentionally share one instance."
           }
         },
         {
@@ -786,7 +868,7 @@
     },
     {
       "id": "pytorch-practice-data",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Dataset and DataLoader",
         "ru": "Dataset и DataLoader"
@@ -889,6 +971,30 @@
           "text": {
             "en": "Confirm sample counts, disjoint IDs and aligned features/labels. For sequence or grouped data maintain chronological/group separation. An unexpectedly perfect validation score may indicate leakage rather than good learning.",
             "ru": "Подтвердите количество, непересекающиеся ID и соответствие признаков меткам. Для последовательностей или групп сохраняйте временное/групповое разделение. Неожиданно идеальная validation может означать утечку."
+          }
+        },
+        {
+          "id": "pytorch-practice-data-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Единица разделения и сборка батчей",
+            "en": "Split unit and batch assembly"
+          },
+          "text": {
+            "ru": "**Единица независимости.** Один индекс Dataset обычно соответствует одному объекту, однако это не гарантирует статистической независимости объектов. Например, набор может содержать несколько фотографий одного предмета, несколько временных фрагментов одной записи или разные страницы документа. Если модель оценивается на новых предметах, записях или документах, все связанные примеры одной группы должны входить в одну часть набора. Случайная разбивка отдельных строк может оставить почти одинаковые примеры в train и validation. Тогда результат на validation будет завышать способность работать с новыми группами.\n\n**Разобранное разделение.** Представим двенадцать изображений четырёх предметов, по три изображения на предмет. Назначаем предметы A и B в train, предмет C в validation, предмет D в test. Получаем шесть обучающих изображений, три валидационных и три тестовых. При batch_size=4 обучающий DataLoader обработает батчи из четырёх и двух изображений, если drop_last=False. Если включить drop_last=True, за эпоху используются только четыре изображения; при каждом перемешивании отбрасываемые могут меняться, но нельзя считать, что все шесть увидели градиент. Для validation три изображения должны быть учтены. Если test содержит только один предмет, вывод о качестве имеет большой статистический разброс даже при отсутствии утечки, поэтому также продумывают объём и разнообразие отложенных групп.\n\n**Коллация.** Пусть Dataset возвращает последовательности длины 2, 4 и 3. Стандартное объединение в прямоугольный тензор требует совместимости размеров. Можно дополнить до максимальной длины 4. Тогда три строки имеют форму (3,4), исходные элементы занимают 9 позиций, три позиции содержат дополнение. Маски при соглашении 1 для настоящего элемента и 0 для дополнения имеют строки [1,1,0,0], [1,1,1,1], [1,1,1,0]. Сумма маски равна 9. Если усреднять характеристики по всей длине четыре для каждой строки, короткая последовательность с нулевым дополнением получит уменьшенное среднее. Для настоящих элементов используйте маску и делите на реальную длину, обрабатывая пустой случай отдельно. Другие API могут использовать противоположное соглашение маски, сверяйтесь с конкретным контрактом.\n\n**Трансформации и случайность.** Случайная аугментация train выполняется при получении примеров или заранее по определённой процедуре. Validation обычно использует фиксированную обработку, чтобы сравнение эпох было воспроизводимым. Если нормализация использует средние признаки и масштаб, вычислите их только на train. Для батчей с несколькими пространственными или временными осями определите, какие оси агрегируются: нормализация канала изображения отличается от нормализации отдельного объекта. Валидационное изображение должно обрабатываться тем же согласованным способом.\n\n**Проверка перед обучением.** Выберите конкретные индексы и проверьте, что возвращаемые метки соответствуют сохраняемым ID. После сборки батча проверьте порядок осей и dtype целей. Для задачи классификации взаимоисключающих классов часто нужны целочисленные индексы классов, тогда как для регрессии — числовой тензор цели. Убедитесь, что последний батч и маски учитываются метриками. Запишите правило разделения, ID групп и количество примеров, чтобы последующие эксперименты сравнивались на одном и том же наборе.",
+            "en": "**Unit of independence.** One Dataset index usually corresponds to one example, but that does not guarantee statistical independence. A dataset may contain several photos of one item, time segments of one recording, or multiple document pages. If evaluation concerns new items, recordings or documents, all examples from each related group must stay in one split. Random row-level splitting might place nearly identical examples in training and validation, inflating the apparent ability to generalize to new groups.\n\n**Worked split.** Consider twelve images of four items, three images per item. Assign items A and B to training, C to validation and D to test. Training contains six images, validation three and test three. At batch_size=4, training DataLoader processes batches of four and two if drop_last=False. With drop_last=True only four images are used in one epoch; shuffled ordering can change which examples are dropped but cannot establish that all six contributed gradients during that epoch. Validation must count all three images. If test contains only one item, performance estimates have high statistical uncertainty despite the absence of leakage, so the size and diversity of held-out groups also deserve attention.\n\n**Collation.** Suppose Dataset returns sequences of lengths 2, 4, and 3. Combining into a rectangular tensor requires compatible dimensions. Pad to maximum length four. Three rows have shape (3,4), original elements occupy nine positions and padding occupies three. With convention one for real elements and zero for padding, mask rows are [1,1,0,0], [1,1,1,1], [1,1,1,0]. The mask sum is nine. Averaging over length four for every sequence decreases the apparent mean of shorter sequences if padding is zero. For genuine elements use the mask and divide by real length, handling an empty example separately. Other APIs can use the inverse mask convention, so follow the particular contract.\n\n**Transformations and randomness.** Random augmentation of training data occurs upon retrieval or through a predetermined procedure. Validation normally uses fixed preprocessing to compare epochs reproducibly. If normalization uses feature means and scales, estimate them from training data only. For batches with multiple spatial or temporal axes identify the reduction axes: normalizing an image channel differs from normalizing one entire object. Validation images must follow the same agreed preprocessing convention.\n\n**Before training.** Select specific indices and check returned labels against persistent IDs. After assembling a batch inspect axis order and target dtype. Mutually exclusive classification often requires integer class indices, whereas regression uses numerical targets. Confirm that the final batch and padding masks are included appropriately in metrics. Record splitting rules, group IDs, and counts so subsequent experiments compare against the same dataset. When changing the split, treat the results as a different evaluation rather than silently combining them with previous measurements."
+          }
+        },
+        {
+          "id": "pytorch-practice-data-calculation-check",
+          "type": "theory",
+          "heading": {
+            "ru": "Дополнительный числовой разбор",
+            "en": "Additional numerical example"
+          },
+          "text": {
+            "ru": "При длине набора десять и размере батча четыре DataLoader без drop_last возвращает батчи размеров 4,4,2. С drop_last последний батч исключается. Разница закономерно меняет число объектов эпохи и требует корректного знаменателя при измерении метрики.",
+            "en": "With ten records and batch size four, DataLoader without drop_last returns batches sized 4,4,2. With drop_last the final batch is omitted. This changes processed examples per epoch and therefore the evaluation denominator."
           }
         },
         {
@@ -1012,7 +1118,7 @@
     },
     {
       "id": "pytorch-practice-train",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Training loop and optimizers",
         "ru": "Цикл обучения и оптимизаторы"
@@ -1107,6 +1213,30 @@
           "text": {
             "en": "Debug from a tiny batch: overfit eight samples, compare parameter values before and after one step, inspect gradients and finite loss. If train loss decreases but validation rises, consider overfitting; if both high, investigate capacity, input scaling or optimizer.",
             "ru": "Отлаживайте малым батчем: переобучитесь на восьми примерах, сравните параметры до/после шага, проверьте градиенты и конечный loss. Если train падает, validation растёт — переобучение; если обе высокие — ёмкость, масштаб входа или оптимизатор."
+          }
+        },
+        {
+          "id": "pytorch-practice-train-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Итерация, учёт метрик и диагностический эксперимент",
+            "en": "Iteration, metric accounting, and diagnostic experiments"
+          },
+          "text": {
+            "ru": "**Состояния цикла.** Цикл обучения изменяет параметры модели и иногда состояние оптимизатора. Для простого SGD без momentum optimizer.step вычитает произведение скорости обучения и текущего градиента. Adam хранит дополнительные статистики градиентов, поэтому следующий шаг зависит и от истории. Градиенты, вычисленные до изменения параметров, относятся к старой модели. Для следующей итерации необходимо выполнить новый forward, сформировать loss и получить новые производные. Обнуление градиентов не сбрасывает сами параметры или состояние Adam. Оно очищает накопление в grad.\n\n**Разобранная итерация.** Возьмём модель ŷ=wx, w=1, батч x=[1,2], цели [2,3], среднюю половину квадратов ошибок. Прогнозы [1,2], остатки [−1,−1], loss=(1+1)/4=0,5. Производные отдельных половин квадратов по w равны −1 и −2, средняя −1,5. При η=0,2 SGD даёт w=1,3. На том же батче новые прогнозы [1,3;2,6], остатки [−0,7;−0,4], новая потеря (0,49+0,16)/4=0,1625. Такой тест позволяет проверить порядок forward, backward и step. Не ожидайте этого числа, если функция потерь использует MSE без множителя 1/2: обе потери и градиенты будут вдвое больше, поэтому при прежнем η изменится и обновление.\n\n**Учёт метрики.** Пусть validation содержит семь объектов. Первый батч из четырёх имеет среднюю потерю 0,2, второй из трёх — 0,8. Общая потеря равна (4·0,2+3·0,8)/7=3,2/7≈0,45714. Среднее двух батчевых средних равно 0,5 и не соответствует среднему по объектам. Если loss усредняет не по объектам, а по токенам или пикселям, вес батча должен соответствовать количеству включённых элементов, например сумме маски. Аналогично accuracy считают через общее число правильных прогнозов и общее число объектов; среднее accuracy батчей без весов может искажать результат.\n\n**Диагностический эксперимент.** Если модель не обучается, зафиксируйте малый чистый набор, отключите мешающую случайность и проверьте возможность снижения train loss. Сначала убедитесь в корректности форм, целей и функции потерь. Затем посмотрите значения параметров до и после первого шага и нормы градиентов. Если веса меняются, но loss растёт, проверьте масштабы и скорость; если не меняются, установите, зарегистрированы ли параметры и обновляет ли их optimizer. Если небольшой набор удаётся подогнать, это подтверждает некоторую работоспособность цепочки, но не гарантирует качество на новых данных. При сравнении моделей удерживайте split, предобработку и метрики неизменными. Фиксируйте, каким именно loss обучаете модель и какую независимую метрику используете для выбора лучшего чекпоинта. Сохраните также число обработанных объектов, количество итераций и текущую скорость обучения. Сравнение двух эпох по одному номеру эпохи недостаточно, если изменилась длина датасета или размер батча. Число шагов оптимизатора может отличаться при одинаковом количестве проходов по данным.",
+            "en": "**Loop states.** A training loop changes model parameters and sometimes optimizer state. Plain SGD without momentum subtracts learning rate multiplied by current gradient. Adam retains additional gradient statistics, so its next step also depends on history. Gradients obtained before parameter changes describe the previous model. The next iteration requires a fresh forward pass, loss, and new derivatives. Clearing gradients does not reset parameters or Adam state; it clears accumulation in grad.\n\n**Worked iteration.** Take model ŷ=wx, w=1, batch x=[1,2], targets [2,3], and mean half squared errors. Predictions are [1,2], residuals [−1,−1], loss=(1+1)/4=0.5. The two half-square derivatives with respect to w are −1 and −2, giving mean −1.5. With η=0.2, SGD gives w=1.3. On the same batch, new predictions are [1.3,2.6], residuals [−0.7,−0.4], and loss (0.49+0.16)/4=0.1625. This test checks ordering of forward, backward and step. Do not expect the same result if loss is MSE without the multiplier 1/2: losses and gradients then double, changing the update at the same learning rate.\n\n**Metric accounting.** Suppose validation has seven objects. A first batch of four has mean loss 0.2, a second batch of three has mean 0.8. Global loss equals (4·0.2+3·0.8)/7=3.2/7≈0.45714. The mean of two batch means is 0.5 and does not give the object-level mean. If loss averages over tokens or pixels instead of objects, batch weighting must match the number of included elements, such as mask sum. Similarly, accuracy is total correct predictions divided by total objects; unweighted averaging of batch accuracies can distort the result.\n\n**Diagnostic experiment.** If a model fails to learn, fix a tiny clean set, remove disturbing randomness and check whether training loss can decrease. First establish correct shapes, targets and loss. Inspect parameter values before and after the initial step and gradient norms. If weights change but loss grows, check scaling and learning rate; if weights do not change, establish whether parameters are registered and updated by the optimizer. Successfully fitting the small example provides evidence of a working computation chain but does not guarantee generalization. For comparison across models keep split, preprocessing, and metrics unchanged. Record exactly which loss is optimized and which independent metric selects the best checkpoint. Never report validation loss as the objective evaluated during training if it was computed on different data."
+          }
+        },
+        {
+          "id": "pytorch-practice-train-calculation-check",
+          "type": "theory",
+          "heading": {
+            "ru": "Дополнительный числовой разбор",
+            "en": "Additional numerical example"
+          },
+          "text": {
+            "ru": "Для gradient accumulation на двух микро-батчах одинакового размера выполните backward от половины средней потери каждого микро-батча, затем один optimizer.step. Суммарный градиент соответствует среднему по объединённому батчу при неизменных параметрах и отсутствии операций, зависящих от размера батча. Если обновлять веса после каждого микро-батча, это уже два различных шага оптимизации, а не накопление одного градиента.",
+            "en": "For gradient accumulation over two equal-size microbatches, backpropagate half of each mean loss, then perform one optimizer.step. The combined gradient matches the mean over the union under fixed parameters and no batch-dependent operations. Updating after each microbatch instead performs two optimization steps rather than accumulating one gradient."
           }
         },
         {
@@ -1260,7 +1390,7 @@
     },
     {
       "id": "pytorch-practice-device",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "GPU, precision and measurement",
         "ru": "GPU, точность и измерения"
@@ -1370,6 +1500,30 @@
           "text": {
             "en": "Never use a GPU-only call without testing availability. OOM can come from activations, gradients and optimizer state, not just parameters. Reduce batch size or model width, compare precision and final metrics, log whether CUDA was actually used.",
             "ru": "Не вызывайте GPU-only без проверки доступности. OOM связан с активациями, градиентами и optimizer state, не только параметрами. Уменьшите batch/model width, сравните точность/метрики, запишите использование CUDA."
+          }
+        },
+        {
+          "id": "pytorch-practice-device-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Память, числовая точность и честное измерение скорости",
+            "en": "Memory, numerical precision, and valid timing"
+          },
+          "text": {
+            "ru": "**Размещение вычислений.** Тензор хранит числа в памяти конкретного устройства. Модель может иметь параметры на GPU, но очередной батч по умолчанию оставаться на CPU. Вычисление между этими тензорами обычно требует явного согласования устройства. Дополнительный тензор, созданный внутри forward, также должен размещаться согласованно; например, фиксированная маска должна иметь устройство совместимое с входом. При этом перенос большого количества небольших тензоров между CPU и GPU во время вычисления способен замедлить работу. Лучше определить границы передачи данных и переносить готовые батчи понятным образом.\n\n**Расчёт памяти.** Один тензор из миллиона чисел float32 содержит четыре миллиона байт полезных данных, float16 — два миллиона. Это не полное потребление программы: есть служебные структуры, временные буферы и промежуточные активации. Для модели с миллионом параметров в float32 веса занимают примерно четыре мегабайта в десятичной системе, а градиенты того же типа ещё четыре. Adam обычно поддерживает два массива моментов такого же размера, ещё примерно восемь мегабайт. Итого только эти четыре вида массивов дают около шестнадцати мегабайт, без активаций, временных буферов и дополнительных копий. Если во время обучения сохраняются выходы каждого слоя, рост batch_size может увеличить пик памяти, хотя число параметров не изменится.\n\n**Числовая точность.** float16 использует меньше памяти и может ускорять поддерживаемые операции, но имеет ограниченный диапазон и меньше значащих разрядов. При смешанной точности операции выполняются в выбранных для них форматах: чувствительные редукции или состояния оптимизатора могут сохранять более широкую точность. Масштабирование loss для float16 помогает маленьким градиентам не исчезнуть из-за underflow. Например, при математическом градиенте 0,000001 масштаб 1024 увеличивает вычисляемый градиент до 0,001024. Перед обновлением его возвращают к исходному масштабу. Масштаб — инструмент численной стабильности, а не изменение желаемой функции или скорости обучения. Проверка неконечных градиентов и корректное снятие масштаба существенны. В других форматах и устройствах необходимость масштабировщика может отличаться.\n\n**Измерение времени.** Запуск GPU-операции может вернуться в Python до её полного выполнения. Измерение только времени Python-вызова тогда покажет постановку работы в очередь, а не завершение. Для сравнения измеряйте завершённую последовательность операций с согласованными точками синхронизации. Предварительные прогревочные итерации уменьшают влияние первичной подготовки. Фиксируйте состав измеряемого участка: только forward, полный train step или перенос данных плюс вычисление. Если CPU обрабатывает 1000 объектов за 0,5 секунды, пропускная способность 2000 объектов/с. Если GPU выполняет тот же объём за 0,2 секунды с учётом одинакового участка, его throughput равен 5000 объектов/с и ускорение 2,5 раза. Задержка одного маленького батча и общая пропускная способность различаются.\n\n**Диагностика.** При недостатке памяти сначала измерьте используемый объём для одного и затем нескольких батчей на фиксированной архитектуре. Уменьшение батча снижает память активаций, но меняет статистику градиентов; накопление микробатчей может приблизить среднее при согласованном масштабировании. При смене точности сравните не только время, но и значения loss, отсутствие NaN и качество на одном наборе. Если результат изменился, укажите диапазон допустимого отклонения. Отчёт о скорости без информации об устройстве, формате и размере батча недостаточен. При сравнении скорости проверьте, что обе реализации вычисляют одинаковую задачу и получают одинаковое число результатов. Например, исключение последнего неполного батча ускоряет эпоху, но уменьшает число обработанных объектов. При фиксированной пропускной способности увеличение объёма данных закономерно увеличит длительность полного прохода. Указывайте обе величины.",
+            "en": "**Placement.** A tensor stores numbers in memory of a particular device. A model may have GPU parameters while the incoming batch remains on CPU by default. Computing between these tensors generally requires explicit device alignment. Additional tensors created inside forward must also be placed consistently; a fixed mask, for instance, needs a device compatible with inputs. Transferring many small tensors between CPU and GPU during computation can slow execution. Define transfer boundaries and move assembled batches coherently.\n\n**Memory calculation.** One million float32 numbers represent four million bytes of data; float16 represents two million. This is not total program memory: metadata, temporary buffers, and intermediate activations also contribute. A model with a million float32 parameters needs about four decimal megabytes for weights, plus four for gradients of the same dtype. Adam normally keeps two moment arrays of the same size, adding about eight megabytes. These four array categories total approximately sixteen megabytes before activations, temporary buffers and additional copies. If outputs of layers are retained during training, increasing batch_size can increase peak memory even when parameter count is fixed.\n\n**Numerical precision.** Float16 uses less memory and can accelerate supported operations, but has limited range and fewer significant digits. Mixed precision uses appropriate formats for different operations: sensitive reductions or optimizer states may remain in a wider format. Loss scaling for float16 prevents some small gradients from underflowing. For example, a mathematical gradient of 0.000001 scaled by 1024 becomes 0.001024 during differentiation. Before updating, restore the original scale. Scaling is a numerical-stability technique rather than a change to intended loss or learning rate. Nonfinite gradient checks and correct unscaling are essential. Other formats and devices may differ in their need for scaling.\n\n**Timing.** Launching a GPU operation can return to Python before the operation completes. Timing the Python call alone may measure enqueueing rather than completion. Compare a completed sequence of operations with consistent synchronization points. Warmup iterations reduce initial preparation effects. State what is timed: forward only, a full training step, or transfer plus computation. If CPU handles 1000 objects in 0.5 seconds, throughput is 2000 objects/s. If GPU performs the same work in 0.2 seconds under equivalent conditions, its throughput is 5000 objects/s and speedup 2.5. Small-batch latency and overall throughput are distinct properties.\n\n**Diagnostics.** When memory is insufficient, first measure use for one batch and then several batch sizes at fixed architecture. Reducing batch size reduces activation storage but alters gradient statistics; microbatch accumulation can approximate their mean with appropriate scaling. On changing precision compare not only runtime but also loss values, absence of NaN and quality on the same dataset. If a result changes, specify an acceptable tolerance. Timing without device, numerical format, and batch size is insufficient. Separate actual measured memory from theoretical array storage when explaining your findings. Verify that both measurements perform identical work. Dropping an incomplete final batch reduces epoch time by processing fewer objects; this is not a like-for-like speedup. Report duration as well as the number of processed objects."
+          }
+        },
+        {
+          "id": "pytorch-practice-device-calculation-check",
+          "type": "theory",
+          "heading": {
+            "ru": "Дополнительный числовой разбор",
+            "en": "Additional numerical example"
+          },
+          "text": {
+            "ru": "Размер тензора 1000×1000 в float16 составляет два миллиона байтов только для значений; состояние оптимизатора считается отдельно.",
+            "en": "A 1000×1000 float16 tensor stores two million value bytes alone; optimizer state is additional."
           }
         },
         {
@@ -1493,7 +1647,7 @@
     },
     {
       "id": "pytorch-practice-checkpoint",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Checkpoints and hooks",
         "ru": "Контрольные точки и hooks"
@@ -1603,6 +1757,30 @@
           "text": {
             "en": "Loading a differently shaped layer should fail rather than silently randomize missing weights. Compare original/restored predictions in eval mode with identical preprocessing. Never load arbitrary unknown pickle checkpoints.",
             "ru": "Загрузка слоя другой формы должна завершаться ошибкой, а не незаметно случайно заполнить веса. Сравните исходный/восстановленный прогноз в eval с одинаковой предобработкой. Не загружайте неизвестные pickle checkpoint."
+          }
+        },
+        {
+          "id": "pytorch-practice-checkpoint-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Контракт сохранения, воспроизводимость и наблюдение форм",
+            "en": "Checkpoint contract, reproducibility, and shape observation"
+          },
+          "text": {
+            "ru": "**Два назначения сохранения.** Для использования обученной модели в режиме инференса обычно нужны архитектура, веса, постоянные буферы, параметры предобработки и описание результата. Для точного продолжения тренировки дополнительно требуется состояние оптимизатора, номер этапа и при необходимости состояние расписания скорости обучения, масштабировщика градиентов и генераторов случайных чисел. Один и тот же набор весов может давать одинаковый прогноз сейчас, но после следующего шага модели будут отличаться, если состояние optimizer различно. Не обещайте точное воспроизведение запуска только по наличию state_dict модели.\n\n**Численный пример.** Рассмотрим простую модель ŷ=wx+b с w=2 и b=1. На x=3 исходный прогноз 7. Если при восстановлении передан только w, а b остаётся начальным нулём, прогноз становится 6. Форма выхода не меняется, и проверка только формы не заметит дефект. Если веса и смещение восстановлены, но при подготовке входа используется новое среднее и x меняется с 3 на 2, прогноз равен 5. Поэтому тест восстановления фиксирует искусственный контрольный вход до и после предобработки, ожидаемый выход и режим вычисления. Совпадение на одной точке необходимо, но недостаточно для утверждения об эквивалентности всех функций.\n\n**Имена и размерности.** Представим архитектуру Linear(3,4), затем Linear(4,2). Первый слой имеет weight (4,3) и bias (4,), второй — weight (2,4) и bias (2,). Сохранённый объект содержит именованные тензоры. Если второй слой новой архитектуры имеет три выхода, его weight ожидается (3,4), а bias (3,). Это несовместимое изменение, даже если имена совпадают. При допустимом переносе части весов на новую задачу необходимо явно определить, какие слои загружаются, какие инициализируются заново и какие ожидания относятся к новой модели. Нельзя называть это точным восстановлением. Проверьте список отсутствующих и неожиданных ключей, а также размеры соответствующих тензоров.\n\n**Наблюдение промежуточных вычислений.** Forward hook получает доступ к входу и выходу выбранного модуля при обычном вызове model(x). Для задачи проверки формы удобно сохранять в журнале только размерности и некоторые небольшие агрегаты, например минимум, максимум и долю конечных значений. Если сохранять целые активации каждого батча в списке, они могут удерживать большую память, а тензоры с графом — и связанные промежуточные вычисления. После диагностики удалите зарегистрированный наблюдатель. Не используйте hook как случайный способ изменять результат слоя: тогда проверяемая модель перестаёт быть той моделью, для которой сформулирован эксперимент.\n\n**Согласованный эксперимент.** Сохраните известную модель, сформируйте новый экземпляр по той же архитектуре и восстановите доверенные веса. Выполните оба прогона в одинаковом режиме eval с одинаковым dtype и preprocessing. Для чисел с плавающей запятой используйте заранее выбранные абсолютный и относительный допуски, учитывая возможные различия устройств. При проверке продолжения обучения сравнивайте также параметры после следующего шага с теми же входами и состоянием оптимизатора. Не смешивайте проверку корректной загрузки с проверкой переносимости между разными архитектурами или версиями среды. В отчёте указывайте версию checkpoint, конфигурацию, данные контрольного запуска и количественный результат сравнения. Сохраняйте только необходимые сведения; включение всех тренировочных данных в файл весов не требуется для проверки. Если модель ожидает конкретный порядок признаков или словарь классов, опишите и сохраните этот порядок. Изменение соответствия индексов классам может оставить формы и значения логитов прежними, но изменить их прикладной смысл. Проверяйте правильность декодирования результата на контрольных примерах наряду с равенством чисел. Это отдельное прикладное условие выпуска модели.",
+            "en": "**Two saving purposes.** Inference with a trained model normally requires architecture, weights, persistent buffers, preprocessing parameters, and output meaning. Exact training continuation additionally requires optimizer state, stage number and, when applicable, learning rate schedule, gradient scaler and random generator state. Two models with identical weights may predict identically now but differ after the next update if optimizer states differ. Do not promise exact training reproducibility solely because model state_dict is available.\n\n**Worked numerical example.** Consider ŷ=wx+b with w=2 and b=1. For x=3 the original prediction is seven. If restoration loads w but leaves b at initial zero, prediction is six. Output shape remains unchanged, so shape-only checks miss this defect. If weights and bias restore correctly but preprocessing uses a different mean such that x changes from three to two, prediction becomes five. A restoration test therefore fixes a synthetic control input before and after preprocessing, expected output and execution mode. Agreement at one point is necessary but insufficient to establish equivalence of every function.\n\n**Names and dimensions.** Imagine Linear(3,4) followed by Linear(4,2). The first layer has weight (4,3) and bias (4,), the second weight (2,4) and bias (2,). A checkpoint stores named tensors. If a new second layer has three outputs, expected weight is (3,4) and bias (3,). This is an incompatible change regardless of matching names. When transferring a subset of weights to a new task, explicitly define loaded layers, newly initialized layers, and objectives for the new model. Do not call this exact restoration. Inspect missing and unexpected keys and corresponding tensor dimensions.\n\n**Observing intermediate computations.** A forward hook observes input and output of a selected module during an ordinary model(x) call. To inspect shapes, log only dimensions and small aggregates such as minimum, maximum and fraction of finite values. Storing complete activation tensors for each batch in a list may retain considerable memory; tensors with graphs can retain associated computation as well. Remove the registered observer after diagnosis. Do not accidentally use a hook to change a layer's output: the tested model would no longer match the specified experiment.\n\n**A consistent experiment.** Save a known model, construct a new instance with the same architecture, and restore trusted weights. Execute both in the same eval mode using the same dtype and preprocessing. For floating point numbers choose absolute and relative tolerances in advance, taking possible device differences into account. For training continuation, also compare parameters after the next update with identical inputs and optimizer state. Distinguish correct restoration from transfer between architectures or environment versions. In the report identify checkpoint version, configuration, probe data and quantitative comparison result. Save only necessary information; embedding every training example inside the weights file is unnecessary for these checks. Preserve and test the architecture configuration separately rather than assuming it is implicit in weight names. Record the feature order and class-index mapping as part of the inference contract. Matching logits can still have different application meaning if class names are assigned to different indices."
+          }
+        },
+        {
+          "id": "pytorch-practice-checkpoint-calculation-check",
+          "type": "theory",
+          "heading": {
+            "ru": "Дополнительный числовой разбор",
+            "en": "Additional numerical example"
+          },
+          "text": {
+            "ru": "Для воспроизводимого сравнения после загрузки используйте один и тот же входной тензор и eval-режим, исключающий случайность dropout в прогнозе.",
+            "en": "For reproducible comparison after loading, use the same input tensor and eval mode, which removes dropout randomness in prediction."
           }
         },
         {
@@ -1723,6 +1901,170 @@
           }
         ]
       }
+    },
+    {
+      "id": "pytorch-practice-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: соберите обучение и validation",
+        "en": "Practicum: assemble training and validation"
+      },
+      "summary": {
+        "ru": "Проверьте агрегацию батчей, затем обучите маленькую регрессию с сохранением весов.",
+        "en": "Check batch aggregation, then train a small regression model and preserve weights."
+      },
+      "prerequisites": [
+        "pytorch-practice-checkpoint"
+      ],
+      "blocks": [
+        {
+          "id": "pytorch-practice-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий порядок и проверка",
+            "en": "Workflow and verification"
+          },
+          "text": {
+            "ru": "Начните с контрольных принципов Dataset, DataLoader и режима evaluation. Практикум строится вокруг одного маленького эксперимента, где от входов до сохранённого результата можно проследить каждое вычисление. В редакторе не требуется GPU: упражнения проверяют правильный подсчёт среднего и арифметические свойства batch. В первом задании список содержит пары «средняя ошибка батча, число объектов». Сумма по всем объектам вычисляется умножением каждой средней на соответствующее число, затем делится на общий объём. В альтернативном задании разбейте последовательность ID на батчи, сохранив последнее неполное окно. Проверьте случай размера батча больше набора.\n\nЛокально откройте пример ниже в Python с установленным PyTorch или в Colab. Генератор создаёт 80 точек на фиксированном интервале, цель задаётся линейной функцией с небольшим синтетическим шумом. Перестановку ID генерируют отдельно, первые 60 объектов образуют train, оставшиеся 20 validation. Отдельно сравните constant baseline, который предсказывает среднее train, с маленькой моделью.\n\nВ коде есть законченный пример одного обучающего цикла. Сначала воспроизведите его. Затем замените Linear на собственную сеть из двух слоёв и ReLU. Прежде чем обучать, выведите форму logits на batch из нескольких значений и вручную посчитайте MSE. Оставьте те же данные и seed. Следите за validation в eval и no_grad, учитывайте каждый объект.\n\nПри завершении восстановите веса модели в новом экземпляре такой же архитектуры и сопоставьте validation predictions. Изменение размера скрытого слоя требует нового экземпляра соответствующей конфигурации. Подготовьте небольшую таблицу MSE baseline, linear и MLP, указав число обновлений и не утверждая, что validation является независимым test. Три самостоятельных задания дополняют проверку подсчёта и сохранения. Полный проект курса использует отдельную тестовую часть и более сложный сигнал.",
+            "en": "Begin with Dataset, DataLoader and evaluation-mode principles. This practicum focuses on one small experiment where every operation from input to stored output can be traced. Browser exercises require no GPU: they check correct aggregation and batch arithmetic. In the first exercise the list contains pairs of batch mean and object count. Multiply means by their counts, sum and divide by the total. The alternative splits a sequence of IDs into batches while retaining the final incomplete group. Test a batch size larger than the dataset.\n\nLocally run the example below with PyTorch or in Colab. The generator produces 80 points within a fixed interval, with targets following a linear function with small synthetic noise. A separate permutation of IDs assigns 60 examples to training and 20 to validation. Compare constant predictor using mean training target to the tiny model.\n\nThe code contains a complete example of one training loop. Reproduce it first. Then replace Linear with your own two-layer ReLU network. Before training display output shape on a small batch and calculate MSE manually. Preserve the same data and seed. Evaluate in eval and no_grad, counting every example.\n\nAt the end restore model weights into a new instance with identical architecture and compare validation predictions. Changing hidden width requires restoring to its corresponding architecture. Make a small report of baseline, linear and MLP MSE, update counts, and clarify that validation is not an independent test. The three standalone tasks supplement checks of accounting and persistence. The full course project has a separate test split and more challenging signal."
+          }
+        },
+        {
+          "id": "pytorch-practice-practicum-local-example",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "# LOCAL: Python + torch; CPU is sufficient\nimport torch\nfrom torch import nn\nfrom torch.utils.data import DataLoader, TensorDataset\ntorch.manual_seed(12)\nx=torch.linspace(-2,2,80).reshape(-1,1)\ny=2*x+0.3+0.05*torch.randn_like(x)\nids=torch.randperm(80,generator=torch.Generator().manual_seed(45))\ntr,va=ids[:60],ids[60:]\nmodel=nn.Linear(1,1) # independently replace with Linear(1,8)->ReLU->Linear(8,1)\nopt=torch.optim.Adam(model.parameters(),lr=.05)\nloader=DataLoader(TensorDataset(x[tr],y[tr]),batch_size=12,shuffle=True,\n                  generator=torch.Generator().manual_seed(14))\nfor epoch in range(40):\n    model.train()\n    for xb,yb in loader:\n        loss=nn.functional.mse_loss(model(xb),yb)\n        opt.zero_grad(); loss.backward(); opt.step()\nmodel.eval()\nwith torch.no_grad():\n    pred=model(x[va]); score=nn.functional.mse_loss(pred,y[va])\n    baseline=nn.functional.mse_loss(y[tr].mean().expand_as(y[va]),y[va])\n    print('validation',float(score),'constant',float(baseline))\ntorch.save(model.state_dict(),'practicum-linear.pt')\nrestored=nn.Linear(1,1) # if you change architecture, update this too\nrestored.load_state_dict(torch.load('practicum-linear.pt',map_location='cpu',weights_only=True))\nrestored.eval()\nwith torch.no_grad():\n    print('reload max error',float((restored(x[va])-pred).abs().max()))\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Средняя потеря объектов",
+          "en": "Object-weighted mean loss"
+        },
+        "description": {
+          "ru": "weighted_loss(pairs): пары (mean_loss,count), хотя бы один объект, верните среднюю по объектам.",
+          "en": "weighted_loss(pairs): pairs (mean_loss,count), at least one object; return object mean."
+        },
+        "starter": "def weighted_loss(pairs):\n    raise NotImplementedError",
+        "solution": "def weighted_loss(pairs):\n    return sum(m*n for m,n in pairs)/sum(n for m,n in pairs)",
+        "hint": {
+          "ru": "Умножьте среднюю на count.",
+          "en": "Multiply each mean by count."
+        },
+        "explanation": {
+          "ru": "Взвешенная редукция учитывает неполный батч.",
+          "en": "Weighted reduction counts the incomplete batch."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Неравные батчи",
+              "en": "Unequal batches"
+            },
+            "expression": "weighted_loss([(1,3),(5,1)])==2"
+          },
+          {
+            "label": {
+              "ru": "Равные батчи",
+              "en": "Equal batches"
+            },
+            "expression": "weighted_loss([(2,2),(4,2)])==3"
+          },
+          {
+            "label": {
+              "ru": "Один батч",
+              "en": "Single batch"
+            },
+            "expression": "weighted_loss([(0.5,7)])==0.5"
+          },
+          {
+            "label": {
+              "ru": "Нулевая потеря",
+              "en": "Zero loss"
+            },
+            "expression": "weighted_loss([(0,1),(0,4)])==0"
+          }
+        ],
+        "id": "pytorch-practice-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Сборка индексов",
+          "en": "Batch index assembly"
+        },
+        "description": {
+          "ru": "make_batches(ids,size) возвращает список списков в исходном порядке и сохраняет неполный последний батч; size>0.",
+          "en": "make_batches(ids,size) returns list of lists in original order, retaining final short batch; size>0."
+        },
+        "starter": "def make_batches(ids,size):\n    raise NotImplementedError",
+        "solution": "def make_batches(ids,size):\n    return [list(ids[i:i+size]) for i in range(0,len(ids),size)]",
+        "hint": {
+          "ru": "Используйте шаг size в range.",
+          "en": "Use size as range step."
+        },
+        "explanation": {
+          "ru": "Каждый ID попадает ровно в одну последовательную порцию.",
+          "en": "Each ID belongs to one ordered group."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Короткий хвост",
+              "en": "Short tail"
+            },
+            "expression": "make_batches([1,2,3,4,5],2)==[[1,2],[3,4],[5]]"
+          },
+          {
+            "label": {
+              "ru": "Размер больше набора",
+              "en": "Large batch"
+            },
+            "expression": "make_batches([7,8],5)==[[7,8]]"
+          },
+          {
+            "label": {
+              "ru": "Пустой набор",
+              "en": "Empty input"
+            },
+            "expression": "make_batches([],3)==[]"
+          },
+          {
+            "label": {
+              "ru": "Единичные порции",
+              "en": "Singleton batches"
+            },
+            "expression": "make_batches([9,3],1)==[[9],[3]]"
+          }
+        ],
+        "id": "pytorch-practice-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Как правильно считать validation MSE по батчам разной длины?",
+          "en": "How to aggregate validation MSE over unequal batches?"
+        },
+        "choices": [
+          {
+            "ru": "Среднее batch means без весов",
+            "en": "Unweighted batch means"
+          },
+          {
+            "ru": "Взвешивать по числу объектов",
+            "en": "Weight by object count"
+          },
+          {
+            "ru": "Игнорировать последний batch",
+            "en": "Ignore last batch"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "ru": "Каждый объект должен иметь одинаковый вклад.",
+          "en": "Every object must contribute equally."
+        }
+      }
     }
   ],
   "project": {
@@ -1737,24 +2079,36 @@
     },
     "steps": [
       {
-        "en": "Create a fixed-seed dataset, split before training, and build data loaders.",
-        "ru": "Создайте данные с фиксированным seed, выполните разбиение и создайте loaders."
+        "ru": "Создайте папку, зафиксируйте версии Python/PyTorch, запустите checkpoint чистым Python, затем убедитесь в доступности torch и работы простого тензора. GPU необязателен.",
+        "en": "Create a folder, record Python/PyTorch versions, run pure Python checkpoint, then verify torch and a simple tensor. GPU optional."
       },
       {
-        "en": "Train a two-layer MLP using Adam and report validation MSE; run on GPU if available.",
-        "ru": "Обучите двухслойный MLP с Adam и измерьте MSE на валидации; используйте GPU при наличии."
+        "ru": "Генерируйте x,y,ID по указанной формуле и сохраните CSV и IDs разбиения. Все характеристики нормализации вычислите на train, например среднее x и std; один преобразователь используйте далее.",
+        "en": "Generate x,y,ID as specified, save CSV and split IDs. Fit normalization statistics on train only, then reuse one transform."
       },
       {
-        "en": "Save the state_dict, restore it, and verify identical predictions on a held-out batch.",
-        "ru": "Сохраните state_dict, восстановите и проверьте совпадение предсказаний на отложенном батче."
+        "ru": "Постройте константный baseline по среднему y_train и линейную регрессию на train; вычислите validation MSE/MAE. Не обращайтесь к test при выборе.",
+        "en": "Fit constant training-target mean and linear regression baselines on training data; calculate validation MSE/MAE, without using test for selection."
       },
       {
-        "en": "Generate 300 points y=sin(2x)+Gaussian noise, x uniformly in [−2,2], with a fixed seed. Split 60/20/20 before computing train normalization statistics. Compare against mean predictor and linear regression, both fit on train only.",
-        "ru": "Сгенерируйте 300 точек y=sin(2x)+гауссов шум, x равномерно в [−2,2], с seed. Разбейте 60/20/20 до вычисления статистик train. Сравните с константой и линейной регрессией, обученными только на train."
+        "ru": "Соберите Dataset, DataLoader batch_size=32, drop_last=False; shuffle только train. MLP Linear(1,16)→ReLU→Linear(16,1), MSELoss, Adam LR 0,01. Сверьте формы B×1 и один ручной MSE.",
+        "en": "Build Dataset and DataLoader batch_size=32, drop_last=False; shuffle train only. MLP Linear(1,16)→ReLU→Linear(16,1), MSELoss, Adam LR 0.01. Check B×1 shapes and one manual MSE."
       },
       {
-        "en": "Print shapes and loss for a single batch; overfit 8 train examples as a sanity test, then reset and use validation to select hidden width and epoch. Report test MSE once after selection; restored checkpoint predictions must agree with original within tolerance.",
-        "ru": "Распечатайте формы и loss одного батча, переобучитесь на 8 train примерах для sanity check, затем сбросьте и подберите ширину/эпоху по validation. Измерьте test MSE после выбора; восстановленный checkpoint должен совпадать с исходным в пределах допуска."
+        "ru": "Сделайте контролируемый sanity check на восьми train примерах. Если loss не падает, проверьте target dtype, формы, zero_grad, backward, step; затем начните новый эксперимент с исходных весов.",
+        "en": "Run a sanity check on eight train examples. If loss fails to decrease, check target dtype, shapes, zero_grad, backward, step; then restart final experiment from original initialization."
+      },
+      {
+        "ru": "Обучите полную модель до 100 эпох, фиксируя seed 1,2,3; для ablation измените ширину 16→32 при равном числе шагов. В eval/no_grad считайте loss по всем объектам, а не среднее неодинаковых батчей. Выберите вариант и эпоху по validation.",
+        "en": "Train full model for up to 100 epochs with seeds 1,2,3; ablate width 16→32 with matching update budget. In eval/no_grad compute object-weighted loss, not unequal batch means. Select variant and epoch using validation."
+      },
+      {
+        "ru": "Сохраните state_dict выбранной модели, архитектуру, normalization, seed, epoch и версии. Новый экземпляр восстановите из собственного checkpoint и на фиксированном validation probe проверьте допуск.",
+        "en": "Save selected own state_dict, architecture, normalization, seed, epoch and versions. Restore in a new instance and check tolerance on a fixed validation probe."
+      },
+      {
+        "ru": "Однократно оцените выбранную конфигурацию и фиксированные baselines на test, укажите показатели и график предсказаний. Приложите train.py/evaluate.py, команды повторного запуска и таблицу различий ширины/seed; если baseline лучше, объясните результат.",
+        "en": "Evaluate selected configuration and fixed baselines once on test, report metrics and predictions plot. Include train/evaluate scripts, repeat commands and width/seed table; explain if baseline wins."
       }
     ],
     "exercise": {
@@ -1803,18 +2157,19 @@
     },
     "brief": {
       "data": {
-        "ru": "Сгенерируйте 300 примеров x из [-2,2], y=sin(x)+0.1·ε, ε — нормальный шум. Разбиение 180/60/60, seed=42.",
-        "en": "Generate 300 examples x in [-2,2], y=sin(x)+0.1·ε with Gaussian noise. Split 180/60/60, seed=42."
+        "ru": "300 x ~ Uniform[-2,2], y=sin(2x)+0,1ε и ε~N(0,1); генератор seed 42, случайная перестановка seed 43; split 180/60/60 по уникальным ID. Локально Python, PyTorch CPU/GPU или Colab, matplotlib; официальный учебник https://docs.pytorch.org/tutorials/beginner/basics/intro.html.",
+        "en": "300 x ~ Uniform[-2,2], y=sin(2x)+0.1ε, ε~N(0,1); data seed 42, permutation seed 43; split 180/60/60 by unique IDs. Local Python, PyTorch CPU/GPU or Colab, matplotlib; official tutorial https://docs.pytorch.org/tutorials/beginner/basics/intro.html."
       },
       "deliverables": {
-        "ru": "Dataset/DataLoader, MLP, train/validation loop, checkpoint, графики функции и прогнозов, loss/MAE и отдельный скрипт повторной загрузки.",
-        "en": "Dataset/DataLoader, MLP, train/validation loop, checkpoint, function/prediction plots, loss/MAE and reload script."
+        "ru": "data.csv и split IDs, train.py, config, Dataset/DataLoader, график y и prediction, CSV loss, MAE, MSE, baseline, выбранный собственный checkpoint и evaluate.py, ablation.",
+        "en": "data.csv and split IDs, train.py, config, Dataset/DataLoader, y-versus-prediction plot, CSV loss, MAE/MSE, baselines, selected own checkpoint and evaluate.py, ablation."
       },
       "criteria": {
-        "ru": "Не меняйте test при настройке. В eval отключите градиенты, повторная загрузка восстанавливает прогнозы с указанным допуском, сравните с константной моделью.",
-        "en": "Do not tune on test. Disable gradients in eval, reload reproduces predictions within stated tolerance; compare to constant baseline."
+        "ru": "Checkpoint выполняется отдельно; ID всех split попарно не пересекаются, форма prediction и target равна (B,1). Validation учитывает каждый объект. Сохранённая модель воспроизводит предсказания: max абсолютное расхождение ≤1e−5 на одном CPU и dtype. Для успешного обучения MSE test ниже хотя бы константы; если нет, приложите диагностику и не заявляйте выигрыш.",
+        "en": "Checkpoint separate; split IDs pairwise disjoint, predictions and targets shape (B,1). Validation counts every object. Saved model reproduces predictions with max absolute difference ≤1e−5 on same CPU and dtype. Successful training has lower test MSE than at least the constant baseline; otherwise include failure diagnosis without claiming gain."
       },
       "lessons": [
+        "pytorch-practice-data",
         "pytorch-practice-train",
         "pytorch-practice-device",
         "pytorch-practice-checkpoint"

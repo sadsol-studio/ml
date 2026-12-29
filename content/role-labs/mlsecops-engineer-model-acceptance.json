@@ -1,0 +1,307 @@
+{
+  "id": "mlsecops-engineer-model-acceptance",
+  "role": "mlsecops-engineer",
+  "level": "advanced",
+  "title": {
+    "ru": "Приёмка защитных свойств модели",
+    "en": "Model protective control review"
+  },
+  "brief": {
+    "ru": "Оцените предоставленные результаты защитных проверок разных версий. Никаких действий над внешними системами. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Evaluate supplied protective verification records for distinct versions; no external system actions. Round fractional answers to four decimal places."
+  },
+  "minutes": 100,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Оцените предоставленные результаты защитных проверок разных версий. Никаких действий над внешними системами.\nEvaluate supplied protective verification records for distinct versions; no external system actions.",
+      "localized": {
+        "ru": "Оцените предоставленные результаты защитных проверок разных версий. Никаких действий над внешними системами. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Evaluate supplied protective verification records for distinct versions; no external system actions. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: mandatory",
+        "en": "Input: mandatory"
+      },
+      "content": "mandatory = ['authorization', 'data_schema', 'quality', 'review']"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: checks",
+        "en": "Input: checks"
+      },
+      "content": "checks = [('authorization', 'V8', 'PASS'), ('data_schema', 'V8', 'PASS'), ('quality', 'V8', 'FAIL'), ('review', 'V7', 'PASS')]"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: target_version",
+        "en": "Input: target_version"
+      },
+      "content": "target_version = 'V8'"
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Отсутствие доказательства не означает FAIL и не означает PASS. Решение по текущей версии.\nMissing evidence is UNKNOWN, not FAIL nor PASS. Evaluate current version only.",
+      "localized": {
+        "ru": "Отсутствие доказательства не означает FAIL и не означает PASS. Решение по текущей версии.",
+        "en": "Missing evidence is UNKNOWN, not FAIL nor PASS. Evaluate current version only."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nrequirements: Mandatory controls?\ncurrent_evidence: Current-version records?\npassed_controls: PASS controls?\nfailed_controls: FAIL controls?\nunknown_controls: UNKNOWN controls?\ncoverage: Fraction with current evidence?\nunknown_id: Control without current evidence?\ngate: PASS if all PASS, otherwise HOLD?",
+      "localized": {
+        "ru": "Переменные результата:\nrequirements: Обязательных контролей?\ncurrent_evidence: Записей текущей версии?\npassed_controls: Контролей PASS?\nfailed_controls: Контролей FAIL?\nunknown_controls: Контролей UNKNOWN?\ncoverage: Доля контролей с записью текущей версии?\nunknown_id: Имя контроля без актуального доказательства?\ngate: PASS, если всё PASS, иначе HOLD?",
+        "en": "Result variables:\nrequirements: Mandatory controls?\ncurrent_evidence: Current-version records?\npassed_controls: PASS controls?\nfailed_controls: FAIL controls?\nunknown_controls: UNKNOWN controls?\ncoverage: Fraction with current evidence?\nunknown_id: Control without current evidence?\ngate: PASS if all PASS, otherwise HOLD?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "requirements",
+          "kind": "number",
+          "prompt": {
+            "ru": "Обязательных контролей?",
+            "en": "Mandatory controls?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление requirements: len(mandatory). Для этих данных результат 4.",
+            "en": "Review requirements: len(mandatory). On these data the result is 4."
+          }
+        },
+        {
+          "id": "current-evidence",
+          "kind": "number",
+          "prompt": {
+            "ru": "Записей текущей версии?",
+            "en": "Current-version records?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление current_evidence: sum(v==target_version for _,v,_ in checks). Для этих данных результат 3.",
+            "en": "Review current_evidence: sum(v==target_version for _,v,_ in checks). On these data the result is 3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "passed-controls",
+          "kind": "number",
+          "prompt": {
+            "ru": "Контролей PASS?",
+            "en": "PASS controls?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление passed_controls: sum(v==\"PASS\" for v in status.values()). Для этих данных результат 2.",
+            "en": "Review passed_controls: sum(v==\"PASS\" for v in status.values()). On these data the result is 2."
+          }
+        },
+        {
+          "id": "failed-controls",
+          "kind": "number",
+          "prompt": {
+            "ru": "Контролей FAIL?",
+            "en": "FAIL controls?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление failed_controls: sum(v==\"FAIL\" for v in status.values()). Для этих данных результат 1.",
+            "en": "Review failed_controls: sum(v==\"FAIL\" for v in status.values()). On these data the result is 1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "unknown-controls",
+          "kind": "number",
+          "prompt": {
+            "ru": "Контролей UNKNOWN?",
+            "en": "UNKNOWN controls?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление unknown_controls: sum(v==\"UNKNOWN\" for v in status.values()). Для этих данных результат 1.",
+            "en": "Review unknown_controls: sum(v==\"UNKNOWN\" for v in status.values()). On these data the result is 1."
+          }
+        },
+        {
+          "id": "coverage",
+          "kind": "number",
+          "prompt": {
+            "ru": "Доля контролей с записью текущей версии?",
+            "en": "Fraction with current evidence?"
+          },
+          "expected": "0.75",
+          "feedback": {
+            "ru": "Проверьте вычисление coverage: 1-unknown_controls/requirements. Для этих данных результат 0.75.",
+            "en": "Review coverage: 1-unknown_controls/requirements. On these data the result is 0.75."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "unknown-id",
+          "kind": "text",
+          "prompt": {
+            "ru": "Имя контроля без актуального доказательства?",
+            "en": "Control without current evidence?"
+          },
+          "expected": "review",
+          "feedback": {
+            "ru": "Проверьте вычисление unknown_id: next(k for k,v in status.items() if v==\"UNKNOWN\"). Для этих данных результат review.",
+            "en": "Review unknown_id: next(k for k,v in status.items() if v==\"UNKNOWN\"). On these data the result is review."
+          }
+        },
+        {
+          "id": "gate",
+          "kind": "text",
+          "prompt": {
+            "ru": "PASS, если всё PASS, иначе HOLD?",
+            "en": "PASS if all PASS, otherwise HOLD?"
+          },
+          "expected": "HOLD",
+          "feedback": {
+            "ru": "Проверьте вычисление gate: \"PASS\" if all(v==\"PASS\" for v in status.values()) else \"HOLD\". Для этих данных результат HOLD.",
+            "en": "Review gate: \"PASS\" if all(v==\"PASS\" for v in status.values()) else \"HOLD\". On these data the result is HOLD."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Составьте матрицу защитных требований по актуальной версии, отделите неизвестные результаты от провалов. Обоснуйте решение и перечислите необходимые подтверждения для повторной приёмки.",
+    "en": "Build a protective-control matrix for current version, distinguish unknowns from failures. Justify the decision and list evidence needed for acceptance."
+  },
+  "exercise": {
+    "id": "mlsecops-engineer-model-acceptance-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: requirements, current_evidence, passed_controls, failed_controls, unknown_controls, coverage, unknown_id, gate. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: requirements, current_evidence, passed_controls, failed_controls, unknown_controls, coverage, unknown_id, gate. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "mandatory = ['authorization', 'data_schema', 'quality', 'review']\nchecks = [('authorization', 'V8', 'PASS'), ('data_schema', 'V8', 'PASS'), ('quality', 'V8', 'FAIL'), ('review', 'V7', 'PASS')]\ntarget_version = 'V8'\n\n# TODO: implement the requested computations.\nrequirements = None  # Mandatory controls?\ncurrent_evidence = None  # Current-version records?\npassed_controls = None  # PASS controls?\nfailed_controls = None  # FAIL controls?\nunknown_controls = None  # UNKNOWN controls?\ncoverage = None  # Fraction with current evidence?\nunknown_id = None  # Control without current evidence?\ngate = None  # PASS if all PASS, otherwise HOLD?\n",
+    "solution": "mandatory = ['authorization', 'data_schema', 'quality', 'review']\nchecks = [('authorization', 'V8', 'PASS'), ('data_schema', 'V8', 'PASS'), ('quality', 'V8', 'FAIL'), ('review', 'V7', 'PASS')]\ntarget_version = 'V8'\nstatus={}\nfor control in mandatory:\n matched=[s for c,v,s in checks if c==control and v==target_version]\n status[control]=matched[-1] if matched else \"UNKNOWN\"\nrequirements = len(mandatory)\ncurrent_evidence = sum(v==target_version for _,v,_ in checks)\npassed_controls = sum(v==\"PASS\" for v in status.values())\nfailed_controls = sum(v==\"FAIL\" for v in status.values())\nunknown_controls = sum(v==\"UNKNOWN\" for v in status.values())\ncoverage = 1-unknown_controls/requirements\nunknown_id = next(k for k,v in status.items() if v==\"UNKNOWN\")\ngate = \"PASS\" if all(v==\"PASS\" for v in status.values()) else \"HOLD\"\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Обязательных контролей?",
+          "en": "Mandatory controls?"
+        },
+        "expression": "abs(requirements - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Записей текущей версии?",
+          "en": "Current-version records?"
+        },
+        "expression": "abs(current_evidence - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Контролей PASS?",
+          "en": "PASS controls?"
+        },
+        "expression": "abs(passed_controls - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Контролей FAIL?",
+          "en": "FAIL controls?"
+        },
+        "expression": "abs(failed_controls - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Контролей UNKNOWN?",
+          "en": "UNKNOWN controls?"
+        },
+        "expression": "abs(unknown_controls - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Доля контролей с записью текущей версии?",
+          "en": "Fraction with current evidence?"
+        },
+        "expression": "abs(coverage - 0.75) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Имя контроля без актуального доказательства?",
+          "en": "Control without current evidence?"
+        },
+        "expression": "unknown_id == 'review'"
+      },
+      {
+        "label": {
+          "ru": "PASS, если всё PASS, иначе HOLD?",
+          "en": "PASS if all PASS, otherwise HOLD?"
+        },
+        "expression": "gate == 'HOLD'"
+      }
+    ]
+  }
+}

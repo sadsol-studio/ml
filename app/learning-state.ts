@@ -112,8 +112,13 @@ export function useLearningState(accountId: string | null = null) {
     return update((current) => mergeProgress(current, value));
   }
 
-  function clearProgress() {
-    return update(() => emptyProgress);
+  async function clearProgress() {
+    await update(() => emptyProgress);
+    try {
+      const identity=encodeURIComponent(accountId??"guest");
+      const prefix="sadsol.ml.applied.v1:"+identity+":";
+      for(const key of Object.keys(localStorage))if(key.startsWith(prefix)||key==="sadsol.ml.professional.v1:"+identity)localStorage.removeItem(key);
+    }catch{}
   }
 
   async function exportProgress() {

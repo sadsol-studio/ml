@@ -1,0 +1,77 @@
+{
+  "lessonId": "research-methods-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Итоговый воспроизводимый парный анализ",
+    "en": "Integrated reproducible paired analysis"
+  },
+  "instructions": {
+    "ru": "Реализуйте report(expected,rows,min_effect,budget_equal). expected — непустые уникальные seed. rows=(seed,A,B) с полными данными. Вычислите sorted_missing, sorted_duplicate_seed, mean_effect и positive_count для всех фактически представленных строк (если rows пуст mean_effect=None). Верните {\"missing\":[…],\"duplicates\":[…],\"mean_effect\":...,\"positive_count\":...,\"gate\":\"SUPPORTED\"/\"INCONCLUSIVE\"}. SUPPORTED при точном совпадении множества seed с ожидаемым, отсутствии повторов, одинаковом бюджете и среднем B−A≥min_effect. Неполные или лишние seed не подтверждают результат. Среднее при невалидном наборе только описательное, не доказательство.",
+    "en": "Implement report(expected,rows,min_effect,budget_equal). expected nonempty unique seeds; rows=(seed,A,B) with complete values. Compute sorted_missing, sorted_duplicate_seed, mean_effect and positive_count across supplied rows (empty means None). Return {\"missing\":[…],\"duplicates\":[…],\"mean_effect\":...,\"positive_count\":...,\"gate\":\"SUPPORTED\"/\"INCONCLUSIVE\"}. SUPPORTED only exact seed-set match, no duplicates, equivalent compute budget, mean B−A≥min_effect. Missing or extra seeds do not establish conclusion. Mean on invalid data merely descriptive, not evidence of superiority."
+  },
+  "exercise": {
+    "id": "research-methods-practicum-final",
+    "title": {
+      "ru": "Итоговый воспроизводимый парный анализ",
+      "en": "Integrated reproducible paired analysis"
+    },
+    "description": {
+      "ru": "Реализуйте report(expected,rows,min_effect,budget_equal). expected — непустые уникальные seed. rows=(seed,A,B) с полными данными. Вычислите sorted_missing, sorted_duplicate_seed, mean_effect и positive_count для всех фактически представленных строк (если rows пуст mean_effect=None). Верните {\"missing\":[…],\"duplicates\":[…],\"mean_effect\":...,\"positive_count\":...,\"gate\":\"SUPPORTED\"/\"INCONCLUSIVE\"}. SUPPORTED при точном совпадении множества seed с ожидаемым, отсутствии повторов, одинаковом бюджете и среднем B−A≥min_effect. Неполные или лишние seed не подтверждают результат. Среднее при невалидном наборе только описательное, не доказательство.",
+      "en": "Implement report(expected,rows,min_effect,budget_equal). expected nonempty unique seeds; rows=(seed,A,B) with complete values. Compute sorted_missing, sorted_duplicate_seed, mean_effect and positive_count across supplied rows (empty means None). Return {\"missing\":[…],\"duplicates\":[…],\"mean_effect\":...,\"positive_count\":...,\"gate\":\"SUPPORTED\"/\"INCONCLUSIVE\"}. SUPPORTED only exact seed-set match, no duplicates, equivalent compute budget, mean B−A≥min_effect. Missing or extra seeds do not establish conclusion. Mean on invalid data merely descriptive, not evidence of superiority."
+    },
+    "starter": "def report(expected,rows,min_effect,budget_equal):\n    return None",
+    "solution": "def report(expected,rows,min_effect,budget_equal):\n    ids=[s for s,a,b in rows]; need=set(expected)\n    missing=sorted(need-set(ids)); duplicates=sorted({s for s in ids if ids.count(s)>1})\n    diffs=[b-a for s,a,b in rows]\n    mean=sum(diffs)/len(diffs) if diffs else None\n    ok=bool(rows) and set(ids)==need and not duplicates and budget_equal and mean>=min_effect\n    return {\"missing\":missing,\"duplicates\":duplicates,\"mean_effect\":mean,\"positive_count\":sum(v>0 for v in diffs),\"gate\":\"SUPPORTED\" if ok else \"INCONCLUSIVE\"}",
+    "hint": {
+      "ru": "Идентификатор seed определяет пару; не удаляйте отрицательные эффекты.",
+      "en": "Seed defines pair; do not discard negative effects."
+    },
+    "explanation": {
+      "ru": "Точный протокол и величина эффекта обязательны, а не только среднее.",
+      "en": "Exact protocol and effect threshold both required."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Полный парный протокол",
+          "en": "Complete paired protocol"
+        },
+        "expression": "report([1,2],[(2,70,72),(1,80,84)],3,True)=={\"missing\":[],\"duplicates\":[],\"mean_effect\":3.0,\"positive_count\":2,\"gate\":\"SUPPORTED\"}"
+      },
+      {
+        "label": {
+          "ru": "Дубли и пропуски",
+          "en": "Duplicate and missing"
+        },
+        "expression": "report([1,2],[(1,80,90),(1,70,73)],2,True)=={\"missing\":[2],\"duplicates\":[1],\"mean_effect\":6.5,\"positive_count\":2,\"gate\":\"INCONCLUSIVE\"}"
+      },
+      {
+        "label": {
+          "ru": "Отрицательный эффект сохранён",
+          "en": "Negative effect retained"
+        },
+        "expression": "report([1,2],[(1,80,84),(2,85,83)],2,True)=={\"missing\":[],\"duplicates\":[],\"mean_effect\":1.0,\"positive_count\":1,\"gate\":\"INCONCLUSIVE\"}"
+      },
+      {
+        "label": {
+          "ru": "Лишний seed",
+          "en": "Unexpected seed"
+        },
+        "expression": "report([1],[(1,1,5),(2,1,5)],1,True)[\"gate\"]==\"INCONCLUSIVE\""
+      },
+      {
+        "label": {
+          "ru": "Несопоставимый бюджет",
+          "en": "Mismatched budget"
+        },
+        "expression": "report([1],[(1,80,85)],2,False)[\"gate\"]==\"INCONCLUSIVE\""
+      },
+      {
+        "label": {
+          "ru": "Нет результатов",
+          "en": "No results"
+        },
+        "expression": "report([3],[],1,True)=={\"missing\":[3],\"duplicates\":[],\"mean_effect\":None,\"positive_count\":0,\"gate\":\"INCONCLUSIVE\"}"
+      }
+    ]
+  }
+}

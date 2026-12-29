@@ -1,0 +1,1587 @@
+[
+  {
+    "id": "ml-distributed-training-card-parallel-1-calculate",
+    "lessonId": "ml-distributed-training-parallel",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Глобальный размер батча. Новые данные: реплики=9, локальный батч=32. По формуле a × b × … вычислите показатель (до двух знаков после запятой).",
+      "en": "Global batch size. New observations: replicas=9, local batch=32. Use a × b × … to compute metric (round to two decimals)."
+    },
+    "answer": {
+      "ru": "288",
+      "en": "288"
+    },
+    "explanation": {
+      "ru": "Подставляем значения в a × b × …; результат 288. Формула предполагает одинаковый размер локальных батчей и один шаг обновления.",
+      "en": "Insert observations into a × b × …; result 288. Assumes equally sized local batches and one optimizer update."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-parallel-1-compare",
+    "lessonId": "ml-distributed-training-parallel",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Глобальный размер батча: сравните независимые сценарии A (реплики=10, локальный батч=32) и B (реплики=11, локальный батч=32). Критерий не более 336.0 включительно, формула a × b × …. Какие проходят?",
+      "en": "Global batch size: compare independent scenarios A (replicas=10, local batch=32) and B (replicas=11, local batch=32). Criterion at most 336.0, inclusive; formula a × b × …. Which pass?"
+    },
+    "answer": {
+      "ru": "Только A",
+      "en": "A only"
+    },
+    "explanation": {
+      "ru": "A=320.0000, B=352.0000. Сопоставляем каждое с условием.",
+      "en": "A=320.0000, B=352.0000. Compare each to criterion."
+    },
+    "choices": [
+      {
+        "ru": "Только A",
+        "en": "A only"
+      },
+      {
+        "ru": "Только B",
+        "en": "B only"
+      },
+      {
+        "ru": "Оба",
+        "en": "Both"
+      },
+      {
+        "ru": "Ни один",
+        "en": "Neither"
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-parallel-1-interpret",
+    "lessonId": "ml-distributed-training-parallel",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Глобальный размер батча. Какое утверждение корректно интерпретирует это измерение?",
+      "en": "Global batch size. Which statement correctly interprets this measurement?"
+    },
+    "answer": {
+      "ru": "Формула предполагает одинаковый размер локальных батчей и один шаг обновления.",
+      "en": "Assumes equally sized local batches and one optimizer update."
+    },
+    "explanation": {
+      "ru": "Формула предполагает одинаковый размер локальных батчей и один шаг обновления.",
+      "en": "Assumes equally sized local batches and one optimizer update."
+    },
+    "choices": [
+      {
+        "ru": "Произведение точно измеряет фактическое время выполнения даже при параллелизме.",
+        "en": "Product exactly measures elapsed runtime even with parallel execution."
+      },
+      {
+        "ru": "Множители не обязаны иметь согласованные единицы и значения.",
+        "en": "Factors need not have consistent units or values."
+      },
+      {
+        "ru": "Формула предполагает одинаковый размер локальных батчей и один шаг обновления.",
+        "en": "Assumes equally sized local batches and one optimizer update."
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-parallel-2-calculate",
+    "lessonId": "ml-distributed-training-parallel",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Дисбаланс реплик. Новые данные: время реплики 1 мс=42.4, реплика 2 мс=58.24, реплика 3 мс=53.1. По формуле максимум ряда вычислите показатель (до двух знаков после запятой).",
+      "en": "Replica imbalance. New observations: replica 1 ms=42.4, replica 2 ms=58.24, replica 3 ms=53.1. Use maximum of the series to compute metric (round to two decimals)."
+    },
+    "answer": {
+      "ru": "58.24",
+      "en": "58.24"
+    },
+    "explanation": {
+      "ru": "Подставляем значения в максимум ряда; результат 58.24. При синхронном шаге ожидают самую медленную реплику, даже если остальные готовы.",
+      "en": "Insert observations into maximum of the series; result 58.24. A synchronous update waits for the slowest replica."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-parallel-2-compare",
+    "lessonId": "ml-distributed-training-parallel",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Дисбаланс реплик: сравните независимые сценарии A (время реплики 1 мс=44.8, реплика 2 мс=61.36, реплика 3 мс=55.8) и B (время реплики 1 мс=47.2, реплика 2 мс=64.48, реплика 3 мс=58.5). Критерий не более 50 включительно, формула максимум ряда. Какие проходят?",
+      "en": "Replica imbalance: compare independent scenarios A (replica 1 ms=44.8, replica 2 ms=61.36, replica 3 ms=55.8) and B (replica 1 ms=47.2, replica 2 ms=64.48, replica 3 ms=58.5). Criterion at most 50, inclusive; formula maximum of the series. Which pass?"
+    },
+    "answer": {
+      "ru": "Ни один",
+      "en": "Neither"
+    },
+    "explanation": {
+      "ru": "A=61.3600, B=64.4800. Сопоставляем каждое с условием.",
+      "en": "A=61.3600, B=64.4800. Compare each to criterion."
+    },
+    "choices": [
+      {
+        "ru": "Только A",
+        "en": "A only"
+      },
+      {
+        "ru": "Только B",
+        "en": "B only"
+      },
+      {
+        "ru": "Оба",
+        "en": "Both"
+      },
+      {
+        "ru": "Ни один",
+        "en": "Neither"
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-parallel-2-interpret",
+    "lessonId": "ml-distributed-training-parallel",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Дисбаланс реплик. Какое утверждение корректно интерпретирует это измерение?",
+      "en": "Replica imbalance. Which statement correctly interprets this measurement?"
+    },
+    "answer": {
+      "ru": "При синхронном шаге ожидают самую медленную реплику, даже если остальные готовы.",
+      "en": "A synchronous update waits for the slowest replica."
+    },
+    "explanation": {
+      "ru": "При синхронном шаге ожидают самую медленную реплику, даже если остальные готовы.",
+      "en": "A synchronous update waits for the slowest replica."
+    },
+    "choices": [
+      {
+        "ru": "Максимум независимых последовательных стадий всегда равен общей длительности.",
+        "en": "Maximum serial stage duration always equals total duration."
+      },
+      {
+        "ru": "Максимум всех наблюдений гарантирует верхнюю границу будущих значений.",
+        "en": "Observed maximum guarantees an upper bound on future values."
+      },
+      {
+        "ru": "При синхронном шаге ожидают самую медленную реплику, даже если остальные готовы.",
+        "en": "A synchronous update waits for the slowest replica."
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-parallel-3-calculate",
+    "lessonId": "ml-distributed-training-parallel",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Число разделов. Новые данные: примеры=1807, примеры на раздел=280. По формуле ceil(a / b) вычислите показатель (до двух знаков после запятой).",
+      "en": "Dataset shard count. New observations: examples=1807, examples per shard=280. Use ceil(a / b) to compute metric (round to two decimals)."
+    },
+    "answer": {
+      "ru": "7",
+      "en": "7"
+    },
+    "explanation": {
+      "ru": "Подставляем значения в ceil(a / b); результат 7. Последний раздел может быть неполным; правило распределения должно описывать остаток.",
+      "en": "Insert observations into ceil(a / b); result 7. Final shard may be incomplete; partition policy must describe the remainder."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-parallel-3-compare",
+    "lessonId": "ml-distributed-training-parallel",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Число разделов: сравните независимые сценарии A (примеры=1810, примеры на раздел=281) и B (примеры=1813, примеры на раздел=282). Критерий не более 7 включительно, формула ceil(a / b). Какие проходят?",
+      "en": "Dataset shard count: compare independent scenarios A (examples=1810, examples per shard=281) and B (examples=1813, examples per shard=282). Criterion at most 7, inclusive; formula ceil(a / b). Which pass?"
+    },
+    "answer": {
+      "ru": "Оба",
+      "en": "Both"
+    },
+    "explanation": {
+      "ru": "A=7.0000, B=7.0000. Сопоставляем каждое с условием.",
+      "en": "A=7.0000, B=7.0000. Compare each to criterion."
+    },
+    "choices": [
+      {
+        "ru": "Только A",
+        "en": "A only"
+      },
+      {
+        "ru": "Только B",
+        "en": "B only"
+      },
+      {
+        "ru": "Оба",
+        "en": "Both"
+      },
+      {
+        "ru": "Ни один",
+        "en": "Neither"
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-parallel-3-interpret",
+    "lessonId": "ml-distributed-training-parallel",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Число разделов. Какое утверждение корректно интерпретирует это измерение?",
+      "en": "Dataset shard count. Which statement correctly interprets this measurement?"
+    },
+    "answer": {
+      "ru": "Последний раздел может быть неполным; правило распределения должно описывать остаток.",
+      "en": "Final shard may be incomplete; partition policy must describe the remainder."
+    },
+    "explanation": {
+      "ru": "Последний раздел может быть неполным; правило распределения должно описывать остаток.",
+      "en": "Final shard may be incomplete; partition policy must describe the remainder."
+    },
+    "choices": [
+      {
+        "ru": "Последний раздел может быть неполным; правило распределения должно описывать остаток.",
+        "en": "Final shard may be incomplete; partition policy must describe the remainder."
+      },
+      {
+        "ru": "Последний неполный пакет не занимает отдельного шага, независимо от политики.",
+        "en": "Last partial batch never consumes a step regardless of policy."
+      },
+      {
+        "ru": "Число пакетов не зависит от размера группы.",
+        "en": "Batch count independent of batch size."
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-parallel-concept-1",
+    "lessonId": "ml-distributed-training-parallel",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Модель целиком копируется на два устройства, данные разделены. DATA или MODEL parallel?",
+      "en": "Entire model copied onto two devices, data split. DATA or MODEL parallel?"
+    },
+    "answer": {
+      "ru": "DATA",
+      "en": "DATA"
+    },
+    "explanation": {
+      "ru": "Каждое устройство работает со своими примерами.",
+      "en": "Each device handles own examples."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-parallel-concept-2",
+    "lessonId": "ml-distributed-training-parallel",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Часть слоёв на первом устройстве, остальные на втором. DATA или MODEL parallel?",
+      "en": "Some layers on first device, remaining on second. DATA or MODEL parallel?"
+    },
+    "answer": {
+      "ru": "MODEL",
+      "en": "MODEL"
+    },
+    "explanation": {
+      "ru": "Параметры/вычисления разделены.",
+      "en": "Parameters/computation split."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-parallel-term-1",
+    "lessonId": "ml-distributed-training-parallel",
+    "kind": "term",
+    "prompt": {
+      "ru": "Что такое data parallelism?",
+      "en": "Define data parallelism."
+    },
+    "answer": {
+      "ru": "Репликация модели и распределение примеров между устройствами с согласованием обновлений.",
+      "en": "Model replication and sharding examples with coordinated updates."
+    },
+    "explanation": {
+      "ru": "Репликация модели и распределение примеров между устройствами с согласованием обновлений.",
+      "en": "Model replication and sharding examples with coordinated updates."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-parallel-term-2",
+    "lessonId": "ml-distributed-training-parallel",
+    "kind": "term",
+    "prompt": {
+      "ru": "Что такое model parallelism?",
+      "en": "Define model parallelism."
+    },
+    "answer": {
+      "ru": "Распределение параметров или вычислительных частей одной модели между устройствами.",
+      "en": "Partitioning model parameters or computation over devices."
+    },
+    "explanation": {
+      "ru": "Распределение параметров или вычислительных частей одной модели между устройствами.",
+      "en": "Partitioning model parameters or computation over devices."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-allreduce-1-calculate",
+    "lessonId": "ml-distributed-training-allreduce",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Среднее равных реплик. Новые данные: градиент A=0.636, градиент B=1.008, градиент C=1.77. По формуле сумма значений / количество вычислите показатель (до двух знаков после запятой).",
+      "en": "Equal-size gradient mean. New observations: gradient A=0.636, gradient B=1.008, gradient C=1.77. Use sum of values / count to compute metric (round to two decimals)."
+    },
+    "answer": {
+      "ru": "1.14",
+      "en": "1.14"
+    },
+    "explanation": {
+      "ru": "Подставляем значения в сумма значений / количество; результат 1.14. Одинаковый размер локального батча позволяет усреднять локальные средние напрямую.",
+      "en": "Insert observations into sum of values / count; result 1.14. Equal local batch sizes allow direct averaging of local means."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-allreduce-1-compare",
+    "lessonId": "ml-distributed-training-allreduce",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Среднее равных реплик: сравните независимые сценарии A (градиент A=0.672, градиент B=1.062, градиент C=1.86) и B (градиент A=0.708, градиент B=1.116, градиент C=1.95). Критерий не более 1.228 включительно, формула сумма значений / количество. Какие проходят?",
+      "en": "Equal-size gradient mean: compare independent scenarios A (gradient A=0.672, gradient B=1.062, gradient C=1.86) and B (gradient A=0.708, gradient B=1.116, gradient C=1.95). Criterion at most 1.228, inclusive; formula sum of values / count. Which pass?"
+    },
+    "answer": {
+      "ru": "Только A",
+      "en": "A only"
+    },
+    "explanation": {
+      "ru": "A=1.1980, B=1.2580. Сопоставляем каждое с условием.",
+      "en": "A=1.1980, B=1.2580. Compare each to criterion."
+    },
+    "choices": [
+      {
+        "ru": "Только A",
+        "en": "A only"
+      },
+      {
+        "ru": "Только B",
+        "en": "B only"
+      },
+      {
+        "ru": "Оба",
+        "en": "Both"
+      },
+      {
+        "ru": "Ни один",
+        "en": "Neither"
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-allreduce-1-interpret",
+    "lessonId": "ml-distributed-training-allreduce",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Среднее равных реплик. Какое утверждение корректно интерпретирует это измерение?",
+      "en": "Equal-size gradient mean. Which statement correctly interprets this measurement?"
+    },
+    "answer": {
+      "ru": "Одинаковый размер локального батча позволяет усреднять локальные средние напрямую.",
+      "en": "Equal local batch sizes allow direct averaging of local means."
+    },
+    "explanation": {
+      "ru": "Одинаковый размер локального батча позволяет усреднять локальные средние напрямую.",
+      "en": "Equal local batch sizes allow direct averaging of local means."
+    },
+    "choices": [
+      {
+        "ru": "Среднее само описывает разброс и хвосты выборки.",
+        "en": "Mean by itself describes variation and tails."
+      },
+      {
+        "ru": "Одинаковый размер локального батча позволяет усреднять локальные средние напрямую.",
+        "en": "Equal local batch sizes allow direct averaging of local means."
+      },
+      {
+        "ru": "Среднее групп одинаково для любых размеров групп.",
+        "en": "Average of group means is valid regardless of group sizes."
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-allreduce-2-calculate",
+    "lessonId": "ml-distributed-training-allreduce",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Неравные локальные батчи. Новые данные: градиент A=2.03, число A=3, градиент B=4.0, число B=4. По формуле (a × b + c × d) / (b + d) вычислите показатель (до двух знаков после запятой).",
+      "en": "Unequal local batch means. New observations: gradient A=2.03, count A=3, gradient B=4.0, count B=4. Use (a × b + c × d) / (b + d) to compute metric (round to two decimals)."
+    },
+    "answer": {
+      "ru": "3.16",
+      "en": "3.16"
+    },
+    "explanation": {
+      "ru": "Подставляем значения в (a × b + c × d) / (b + d); результат 3.16. Вес каждой реплики равен числу примеров, а не единице.",
+      "en": "Insert observations into (a × b + c × d) / (b + d); result 3.16. Weight by each replica sample count rather than giving every replica weight one."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-allreduce-2-compare",
+    "lessonId": "ml-distributed-training-allreduce",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Неравные локальные батчи: сравните независимые сценарии A (градиент A=2.06, число A=4, градиент B=3.98, число B=5) и B (градиент A=2.09, число A=5, градиент B=3.96, число B=6). Критерий не более 3 включительно, формула (a × b + c × d) / (b + d). Какие проходят?",
+      "en": "Unequal local batch means: compare independent scenarios A (gradient A=2.06, count A=4, gradient B=3.98, count B=5) and B (gradient A=2.09, count A=5, gradient B=3.96, count B=6). Criterion at most 3, inclusive; formula (a × b + c × d) / (b + d). Which pass?"
+    },
+    "answer": {
+      "ru": "Ни один",
+      "en": "Neither"
+    },
+    "explanation": {
+      "ru": "A=3.1267, B=3.1100. Сопоставляем каждое с условием.",
+      "en": "A=3.1267, B=3.1100. Compare each to criterion."
+    },
+    "choices": [
+      {
+        "ru": "Только A",
+        "en": "A only"
+      },
+      {
+        "ru": "Только B",
+        "en": "B only"
+      },
+      {
+        "ru": "Оба",
+        "en": "Both"
+      },
+      {
+        "ru": "Ни один",
+        "en": "Neither"
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-allreduce-2-interpret",
+    "lessonId": "ml-distributed-training-allreduce",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Неравные локальные батчи. Какое утверждение корректно интерпретирует это измерение?",
+      "en": "Unequal local batch means. Which statement correctly interprets this measurement?"
+    },
+    "answer": {
+      "ru": "Вес каждой реплики равен числу примеров, а не единице.",
+      "en": "Weight by each replica sample count rather than giving every replica weight one."
+    },
+    "explanation": {
+      "ru": "Вес каждой реплики равен числу примеров, а не единице.",
+      "en": "Weight by each replica sample count rather than giving every replica weight one."
+    },
+    "choices": [
+      {
+        "ru": "Среднее каждой группы получает одинаковый вес, даже если размеры различны.",
+        "en": "Every group mean has equal weight regardless of size."
+      },
+      {
+        "ru": "Взвешенное среднее доказывает, что каждая группа достигла порога.",
+        "en": "Weighted mean proves every group reached threshold."
+      },
+      {
+        "ru": "Вес каждой реплики равен числу примеров, а не единице.",
+        "en": "Weight by each replica sample count rather than giving every replica weight one."
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-allreduce-3-calculate",
+    "lessonId": "ml-distributed-training-allreduce",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Длительность синхронного обновления. Новые данные: вычисление мс=47.7, коллектив мс=13.44, обновление мс=5.9. По формуле a + b + … вычислите показатель (до двух знаков после запятой).",
+      "en": "Synchronous update duration. New observations: compute ms=47.7, collective ms=13.44, update ms=5.9. Use a + b + … to compute metric (round to two decimals)."
+    },
+    "answer": {
+      "ru": "67.04",
+      "en": "67.04"
+    },
+    "explanation": {
+      "ru": "Подставляем значения в a + b + …; результат 67.04. Здесь нет перекрытия вычислений и коммуникации; если оно есть, простая сумма завышает время.",
+      "en": "Insert observations into a + b + …; result 67.04. Here communication and computation do not overlap; with overlap summation overestimates elapsed time."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-allreduce-3-compare",
+    "lessonId": "ml-distributed-training-allreduce",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Длительность синхронного обновления: сравните независимые сценарии A (вычисление мс=50.4, коллектив мс=14.16, обновление мс=6.2) и B (вычисление мс=53.1, коллектив мс=14.88, обновление мс=6.5). Критерий не более 72.62 включительно, формула a + b + …. Какие проходят?",
+      "en": "Synchronous update duration: compare independent scenarios A (compute ms=50.4, collective ms=14.16, update ms=6.2) and B (compute ms=53.1, collective ms=14.88, update ms=6.5). Criterion at most 72.62, inclusive; formula a + b + …. Which pass?"
+    },
+    "answer": {
+      "ru": "Только A",
+      "en": "A only"
+    },
+    "explanation": {
+      "ru": "A=70.7600, B=74.4800. Сопоставляем каждое с условием.",
+      "en": "A=70.7600, B=74.4800. Compare each to criterion."
+    },
+    "choices": [
+      {
+        "ru": "Только A",
+        "en": "A only"
+      },
+      {
+        "ru": "Только B",
+        "en": "B only"
+      },
+      {
+        "ru": "Оба",
+        "en": "Both"
+      },
+      {
+        "ru": "Ни один",
+        "en": "Neither"
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-allreduce-3-interpret",
+    "lessonId": "ml-distributed-training-allreduce",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Длительность синхронного обновления. Какое утверждение корректно интерпретирует это измерение?",
+      "en": "Synchronous update duration. Which statement correctly interprets this measurement?"
+    },
+    "answer": {
+      "ru": "Здесь нет перекрытия вычислений и коммуникации; если оно есть, простая сумма завышает время.",
+      "en": "Here communication and computation do not overlap; with overlap summation overestimates elapsed time."
+    },
+    "explanation": {
+      "ru": "Здесь нет перекрытия вычислений и коммуникации; если оно есть, простая сумма завышает время.",
+      "en": "Here communication and computation do not overlap; with overlap summation overestimates elapsed time."
+    },
+    "choices": [
+      {
+        "ru": "Здесь нет перекрытия вычислений и коммуникации; если оно есть, простая сумма завышает время.",
+        "en": "Here communication and computation do not overlap; with overlap summation overestimates elapsed time."
+      },
+      {
+        "ru": "Все параллельные стадии обязательно складываются как последовательные.",
+        "en": "All parallel stage durations must be added as if serial."
+      },
+      {
+        "ru": "Сумма автоматически исключает повторный учёт пересекающихся величин.",
+        "en": "Summation automatically prevents double-counting overlapping quantities."
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-allreduce-concept-1",
+    "lessonId": "ml-distributed-training-allreduce",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Локальные градиенты являются средними по 2 и 8 примерам. SIMPLE или WEIGHTED mean?",
+      "en": "Local gradients are means over 2 and 8 samples. SIMPLE or WEIGHTED mean?"
+    },
+    "answer": {
+      "ru": "WEIGHTED",
+      "en": "WEIGHTED"
+    },
+    "explanation": {
+      "ru": "Вес пропорционален числу примеров.",
+      "en": "Weight proportional to sample count."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-allreduce-concept-2",
+    "lessonId": "ml-distributed-training-allreduce",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Два устройства получили сумму градиентов, локальные батчи равны. Что ещё нужно для общего среднего: DIVIDE_BY_2 или MULTIPLY_BY_2?",
+      "en": "Two devices obtained gradient sum, same local batch sizes. For global mean: DIVIDE_BY_2 or MULTIPLY_BY_2?"
+    },
+    "answer": {
+      "ru": "DIVIDE_BY_2",
+      "en": "DIVIDE_BY_2"
+    },
+    "explanation": {
+      "ru": "Сумма двух локальных средних делится на два.",
+      "en": "Sum of two local means divided by two."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-allreduce-term-1",
+    "lessonId": "ml-distributed-training-allreduce",
+    "kind": "term",
+    "prompt": {
+      "ru": "Что такое all-reduce?",
+      "en": "Define all-reduce."
+    },
+    "answer": {
+      "ru": "Коллективная операция объединения значений с возвратом результата всем участникам.",
+      "en": "Collective operation combining values and returning result to all participants."
+    },
+    "explanation": {
+      "ru": "Коллективная операция объединения значений с возвратом результата всем участникам.",
+      "en": "Collective operation combining values and returning result to all participants."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-allreduce-term-2",
+    "lessonId": "ml-distributed-training-allreduce",
+    "kind": "term",
+    "prompt": {
+      "ru": "Что такое синхронное обновление?",
+      "en": "Define synchronous update."
+    },
+    "answer": {
+      "ru": "Участники согласовывают градиенты и выполняют обновление по общей итерации.",
+      "en": "Participants reconcile gradients and update within one coordinated iteration."
+    },
+    "explanation": {
+      "ru": "Участники согласовывают градиенты и выполняют обновление по общей итерации.",
+      "en": "Participants reconcile gradients and update within one coordinated iteration."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-communication-1-calculate",
+    "lessonId": "ml-distributed-training-communication",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Ускорение фиксированной задачи. Новые данные: одно устройство секунды=406.8, группа секунды=130.8. По формуле a / b вычислите показатель (до двух знаков после запятой).",
+      "en": "Fixed workload speedup. New observations: one device seconds=406.8, group seconds=130.8. Use a / b to compute metric (round to two decimals)."
+    },
+    "answer": {
+      "ru": "3.11",
+      "en": "3.11"
+    },
+    "explanation": {
+      "ru": "Подставляем значения в a / b; результат 3.11. Сравнимы объём данных, алгоритм и критерий окончания задачи.",
+      "en": "Insert observations into a / b; result 3.11. Data volume, algorithm and completion criterion must match."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-communication-1-compare",
+    "lessonId": "ml-distributed-training-communication",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Ускорение фиксированной задачи: сравните независимые сценарии A (одно устройство секунды=421.2, группа секунды=133.2) и B (одно устройство секунды=435.6, группа секунды=135.6). Критерий не менее 3.1873 включительно, формула a / b. Какие проходят?",
+      "en": "Fixed workload speedup: compare independent scenarios A (one device seconds=421.2, group seconds=133.2) and B (one device seconds=435.6, group seconds=135.6). Criterion at least 3.1873, inclusive; formula a / b. Which pass?"
+    },
+    "answer": {
+      "ru": "Только B",
+      "en": "B only"
+    },
+    "explanation": {
+      "ru": "A=3.1622, B=3.2124. Сопоставляем каждое с условием.",
+      "en": "A=3.1622, B=3.2124. Compare each to criterion."
+    },
+    "choices": [
+      {
+        "ru": "Только A",
+        "en": "A only"
+      },
+      {
+        "ru": "Только B",
+        "en": "B only"
+      },
+      {
+        "ru": "Оба",
+        "en": "Both"
+      },
+      {
+        "ru": "Ни один",
+        "en": "Neither"
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-communication-1-interpret",
+    "lessonId": "ml-distributed-training-communication",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Ускорение фиксированной задачи. Какое утверждение корректно интерпретирует это измерение?",
+      "en": "Fixed workload speedup. Which statement correctly interprets this measurement?"
+    },
+    "answer": {
+      "ru": "Сравнимы объём данных, алгоритм и критерий окончания задачи.",
+      "en": "Data volume, algorithm and completion criterion must match."
+    },
+    "explanation": {
+      "ru": "Сравнимы объём данных, алгоритм и критерий окончания задачи.",
+      "en": "Data volume, algorithm and completion criterion must match."
+    },
+    "choices": [
+      {
+        "ru": "Отношение можно сравнить с обратным отношением без проверки единиц.",
+        "en": "Ratio can be compared to its inverse without checking units."
+      },
+      {
+        "ru": "Величина отношения описывает и разброс отдельных наблюдений.",
+        "en": "Ratio also describes variability of individual observations."
+      },
+      {
+        "ru": "Сравнимы объём данных, алгоритм и критерий окончания задачи.",
+        "en": "Data volume, algorithm and completion criterion must match."
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-communication-2-calculate",
+    "lessonId": "ml-distributed-training-communication",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Эффективность масштабирования. Новые данные: ускорение=5.65, число устройств=8.72. По формуле a / b вычислите показатель (до двух знаков после запятой).",
+      "en": "Scaling efficiency. New observations: speedup=5.65, device count=8.72. Use a / b to compute metric (round to two decimals)."
+    },
+    "answer": {
+      "ru": "0.65",
+      "en": "0.65"
+    },
+    "explanation": {
+      "ru": "Подставляем значения в a / b; результат 0.65. Значение 0,75 означает 75% идеального линейного ускорения в выбранном эксперименте.",
+      "en": "Insert observations into a / b; result 0.65. A value of 0.75 means 75% of ideal linear speedup in the stated experiment."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-communication-2-compare",
+    "lessonId": "ml-distributed-training-communication",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Эффективность масштабирования: сравните независимые сценарии A (ускорение=6.65, число устройств=8.88) и B (ускорение=7.65, число устройств=9.04). Критерий не менее 0.75 включительно, формула a / b. Какие проходят?",
+      "en": "Scaling efficiency: compare independent scenarios A (speedup=6.65, device count=8.88) and B (speedup=7.65, device count=9.04). Criterion at least 0.75, inclusive; formula a / b. Which pass?"
+    },
+    "answer": {
+      "ru": "Только B",
+      "en": "B only"
+    },
+    "explanation": {
+      "ru": "A=0.7489, B=0.8462. Сопоставляем каждое с условием.",
+      "en": "A=0.7489, B=0.8462. Compare each to criterion."
+    },
+    "choices": [
+      {
+        "ru": "Только A",
+        "en": "A only"
+      },
+      {
+        "ru": "Только B",
+        "en": "B only"
+      },
+      {
+        "ru": "Оба",
+        "en": "Both"
+      },
+      {
+        "ru": "Ни один",
+        "en": "Neither"
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-communication-2-interpret",
+    "lessonId": "ml-distributed-training-communication",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Эффективность масштабирования. Какое утверждение корректно интерпретирует это измерение?",
+      "en": "Scaling efficiency. Which statement correctly interprets this measurement?"
+    },
+    "answer": {
+      "ru": "Значение 0,75 означает 75% идеального линейного ускорения в выбранном эксперименте.",
+      "en": "A value of 0.75 means 75% of ideal linear speedup in the stated experiment."
+    },
+    "explanation": {
+      "ru": "Значение 0,75 означает 75% идеального линейного ускорения в выбранном эксперименте.",
+      "en": "A value of 0.75 means 75% of ideal linear speedup in the stated experiment."
+    },
+    "choices": [
+      {
+        "ru": "Отношение можно сравнить с обратным отношением без проверки единиц.",
+        "en": "Ratio can be compared to its inverse without checking units."
+      },
+      {
+        "ru": "Величина отношения описывает и разброс отдельных наблюдений.",
+        "en": "Ratio also describes variability of individual observations."
+      },
+      {
+        "ru": "Значение 0,75 означает 75% идеального линейного ускорения в выбранном эксперименте.",
+        "en": "A value of 0.75 means 75% of ideal linear speedup in the stated experiment."
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-communication-3-calculate",
+    "lessonId": "ml-distributed-training-communication",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Доля связи. Новые данные: связь мс=39, полный шаг мс=147. По формуле 100 × a / b вычислите показатель (до двух знаков после запятой).",
+      "en": "Communication fraction. New observations: communication ms=39, total step ms=147. Use 100 × a / b to compute metric (round to two decimals)."
+    },
+    "answer": {
+      "ru": "26.53",
+      "en": "26.53"
+    },
+    "explanation": {
+      "ru": "Подставляем значения в 100 × a / b; результат 26.53. Время связи, перекрывающее вычисления, не обязательно можно убрать из критического пути.",
+      "en": "Insert observations into 100 × a / b; result 26.53. Communication overlapping computation may not be removable from the critical path."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-communication-3-compare",
+    "lessonId": "ml-distributed-training-communication",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Доля связи: сравните независимые сценарии A (связь мс=37, полный шаг мс=150) и B (связь мс=40, полный шаг мс=153). Критерий не более 25.4052 включительно, формула 100 × a / b. Какие проходят?",
+      "en": "Communication fraction: compare independent scenarios A (communication ms=37, total step ms=150) and B (communication ms=40, total step ms=153). Criterion at most 25.4052, inclusive; formula 100 × a / b. Which pass?"
+    },
+    "answer": {
+      "ru": "Только A",
+      "en": "A only"
+    },
+    "explanation": {
+      "ru": "A=24.6667, B=26.1438. Сопоставляем каждое с условием.",
+      "en": "A=24.6667, B=26.1438. Compare each to criterion."
+    },
+    "choices": [
+      {
+        "ru": "Только A",
+        "en": "A only"
+      },
+      {
+        "ru": "Только B",
+        "en": "B only"
+      },
+      {
+        "ru": "Оба",
+        "en": "Both"
+      },
+      {
+        "ru": "Ни один",
+        "en": "Neither"
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-communication-3-interpret",
+    "lessonId": "ml-distributed-training-communication",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Доля связи. Какое утверждение корректно интерпретирует это измерение?",
+      "en": "Communication fraction. Which statement correctly interprets this measurement?"
+    },
+    "answer": {
+      "ru": "Время связи, перекрывающее вычисления, не обязательно можно убрать из критического пути.",
+      "en": "Communication overlapping computation may not be removable from the critical path."
+    },
+    "explanation": {
+      "ru": "Время связи, перекрывающее вычисления, не обязательно можно убрать из критического пути.",
+      "en": "Communication overlapping computation may not be removable from the critical path."
+    },
+    "choices": [
+      {
+        "ru": "Время связи, перекрывающее вычисления, не обязательно можно убрать из критического пути.",
+        "en": "Communication overlapping computation may not be removable from the critical path."
+      },
+      {
+        "ru": "Знаменателем всегда является количество сообщений, даже если объекты повторяются.",
+        "en": "Denominator is always message count, even with duplicates."
+      },
+      {
+        "ru": "Процент автоматически доказывает качество всех индивидуальных результатов.",
+        "en": "Percentage automatically establishes quality of every individual result."
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-communication-concept-1",
+    "lessonId": "ml-distributed-training-communication",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Размер задачи фиксирован, число устройств растёт. STRONG или WEAK scaling?",
+      "en": "Workload fixed; device count increases. STRONG or WEAK scaling?"
+    },
+    "answer": {
+      "ru": "STRONG",
+      "en": "STRONG"
+    },
+    "explanation": {
+      "ru": "Постоянный общий объём.",
+      "en": "Fixed total workload."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-communication-concept-2",
+    "lessonId": "ml-distributed-training-communication",
+    "kind": "problem",
+    "prompt": {
+      "ru": "На каждое новое устройство добавляется прежний объём работы. STRONG или WEAK scaling?",
+      "en": "Each new device adds same amount of work. STRONG or WEAK scaling?"
+    },
+    "answer": {
+      "ru": "WEAK",
+      "en": "WEAK"
+    },
+    "explanation": {
+      "ru": "Работа на устройство постоянна.",
+      "en": "Work per device fixed."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-communication-term-1",
+    "lessonId": "ml-distributed-training-communication",
+    "kind": "term",
+    "prompt": {
+      "ru": "Что такое эффективность масштабирования?",
+      "en": "Define scaling efficiency."
+    },
+    "answer": {
+      "ru": "Отношение общего ускорения фиксированной задачи к числу используемых устройств.",
+      "en": "Ratio of fixed-workload speedup to number of devices."
+    },
+    "explanation": {
+      "ru": "Отношение общего ускорения фиксированной задачи к числу используемых устройств.",
+      "en": "Ratio of fixed-workload speedup to number of devices."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-communication-term-2",
+    "lessonId": "ml-distributed-training-communication",
+    "kind": "term",
+    "prompt": {
+      "ru": "Что такое коммуникационные накладные расходы?",
+      "en": "Define communication overhead."
+    },
+    "answer": {
+      "ru": "Дополнительная стоимость передачи и согласования данных между участниками вычисления.",
+      "en": "Additional cost of exchanging and coordinating data across workers."
+    },
+    "explanation": {
+      "ru": "Дополнительная стоимость передачи и согласования данных между участниками вычисления.",
+      "en": "Additional cost of exchanging and coordinating data across workers."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-accumulation-1-calculate",
+    "lessonId": "ml-distributed-training-accumulation",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Эффективный батч. Новые данные: реплики=5, микробатч=16, накопление=8. По формуле a × b × … вычислите показатель (до двух знаков после запятой).",
+      "en": "Effective batch. New observations: replicas=5, microbatch=16, accumulation=8. Use a × b × … to compute metric (round to two decimals)."
+    },
+    "answer": {
+      "ru": "640",
+      "en": "640"
+    },
+    "explanation": {
+      "ru": "Подставляем значения в a × b × …; результат 640. Предполагаются одинаковые размеры микробатчей и синхронный шаг.",
+      "en": "Insert observations into a × b × …; result 640. Assumes equal microbatch sizes and a synchronized update."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-accumulation-1-compare",
+    "lessonId": "ml-distributed-training-accumulation",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Эффективный батч: сравните независимые сценарии A (реплики=6, микробатч=16, накопление=8) и B (реплики=7, микробатч=16, накопление=8). Критерий не более 832.0 включительно, формула a × b × …. Какие проходят?",
+      "en": "Effective batch: compare independent scenarios A (replicas=6, microbatch=16, accumulation=8) and B (replicas=7, microbatch=16, accumulation=8). Criterion at most 832.0, inclusive; formula a × b × …. Which pass?"
+    },
+    "answer": {
+      "ru": "Только A",
+      "en": "A only"
+    },
+    "explanation": {
+      "ru": "A=768.0000, B=896.0000. Сопоставляем каждое с условием.",
+      "en": "A=768.0000, B=896.0000. Compare each to criterion."
+    },
+    "choices": [
+      {
+        "ru": "Только A",
+        "en": "A only"
+      },
+      {
+        "ru": "Только B",
+        "en": "B only"
+      },
+      {
+        "ru": "Оба",
+        "en": "Both"
+      },
+      {
+        "ru": "Ни один",
+        "en": "Neither"
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-accumulation-1-interpret",
+    "lessonId": "ml-distributed-training-accumulation",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Эффективный батч. Какое утверждение корректно интерпретирует это измерение?",
+      "en": "Effective batch. Which statement correctly interprets this measurement?"
+    },
+    "answer": {
+      "ru": "Предполагаются одинаковые размеры микробатчей и синхронный шаг.",
+      "en": "Assumes equal microbatch sizes and a synchronized update."
+    },
+    "explanation": {
+      "ru": "Предполагаются одинаковые размеры микробатчей и синхронный шаг.",
+      "en": "Assumes equal microbatch sizes and a synchronized update."
+    },
+    "choices": [
+      {
+        "ru": "Предполагаются одинаковые размеры микробатчей и синхронный шаг.",
+        "en": "Assumes equal microbatch sizes and a synchronized update."
+      },
+      {
+        "ru": "Множители не обязаны иметь согласованные единицы и значения.",
+        "en": "Factors need not have consistent units or values."
+      },
+      {
+        "ru": "Произведение точно измеряет фактическое время выполнения даже при параллелизме.",
+        "en": "Product exactly measures elapsed runtime even with parallel execution."
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-accumulation-2-calculate",
+    "lessonId": "ml-distributed-training-accumulation",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Число обновлений. Новые данные: число примеров=2711, эффективный батч=140. По формуле ceil(a / b) вычислите показатель (до двух знаков после запятой).",
+      "en": "Optimizer update count. New observations: example count=2711, effective batch=140. Use ceil(a / b) to compute metric (round to two decimals)."
+    },
+    "answer": {
+      "ru": "20",
+      "en": "20"
+    },
+    "explanation": {
+      "ru": "Подставляем значения в ceil(a / b); результат 20. Округление вверх подразумевает выполнение неполного последнего шага, без drop_last.",
+      "en": "Insert observations into ceil(a / b); result 20. Ceiling assumes a final partial update is performed rather than drop_last."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-accumulation-2-compare",
+    "lessonId": "ml-distributed-training-accumulation",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Число обновлений: сравните независимые сценарии A (число примеров=2714, эффективный батч=141) и B (число примеров=2717, эффективный батч=142). Критерий не более 20 включительно, формула ceil(a / b). Какие проходят?",
+      "en": "Optimizer update count: compare independent scenarios A (example count=2714, effective batch=141) and B (example count=2717, effective batch=142). Criterion at most 20, inclusive; formula ceil(a / b). Which pass?"
+    },
+    "answer": {
+      "ru": "Оба",
+      "en": "Both"
+    },
+    "explanation": {
+      "ru": "A=20.0000, B=20.0000. Сопоставляем каждое с условием.",
+      "en": "A=20.0000, B=20.0000. Compare each to criterion."
+    },
+    "choices": [
+      {
+        "ru": "Только A",
+        "en": "A only"
+      },
+      {
+        "ru": "Только B",
+        "en": "B only"
+      },
+      {
+        "ru": "Оба",
+        "en": "Both"
+      },
+      {
+        "ru": "Ни один",
+        "en": "Neither"
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-accumulation-2-interpret",
+    "lessonId": "ml-distributed-training-accumulation",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Число обновлений. Какое утверждение корректно интерпретирует это измерение?",
+      "en": "Optimizer update count. Which statement correctly interprets this measurement?"
+    },
+    "answer": {
+      "ru": "Округление вверх подразумевает выполнение неполного последнего шага, без drop_last.",
+      "en": "Ceiling assumes a final partial update is performed rather than drop_last."
+    },
+    "explanation": {
+      "ru": "Округление вверх подразумевает выполнение неполного последнего шага, без drop_last.",
+      "en": "Ceiling assumes a final partial update is performed rather than drop_last."
+    },
+    "choices": [
+      {
+        "ru": "Округление вверх подразумевает выполнение неполного последнего шага, без drop_last.",
+        "en": "Ceiling assumes a final partial update is performed rather than drop_last."
+      },
+      {
+        "ru": "Последний неполный пакет не занимает отдельного шага, независимо от политики.",
+        "en": "Last partial batch never consumes a step regardless of policy."
+      },
+      {
+        "ru": "Число пакетов не зависит от размера группы.",
+        "en": "Batch count independent of batch size."
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-accumulation-3-calculate",
+    "lessonId": "ml-distributed-training-accumulation",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Масштаб усреднения. Новые данные: сумма локальных средних=5.42, число микробатчей=6.54. По формуле a / b вычислите показатель (до двух знаков после запятой).",
+      "en": "Accumulation normalization. New observations: sum of microbatch means=5.42, microbatch count=6.54. Use a / b to compute metric (round to two decimals)."
+    },
+    "answer": {
+      "ru": "0.83",
+      "en": "0.83"
+    },
+    "explanation": {
+      "ru": "Подставляем значения в a / b; результат 0.83. При равных размерах батчей среднее локальных средних корректно; для разных нужна взвешенная сумма.",
+      "en": "Insert observations into a / b; result 0.83. Mean of batch means works for equal sizes; unequal sizes need weighted aggregation."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-accumulation-3-compare",
+    "lessonId": "ml-distributed-training-accumulation",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Масштаб усреднения: сравните независимые сценарии A (сумма локальных средних=6.42, число микробатчей=6.66) и B (сумма локальных средних=7.42, число микробатчей=6.78). Критерий не более 1.0292 включительно, формула a / b. Какие проходят?",
+      "en": "Accumulation normalization: compare independent scenarios A (sum of microbatch means=6.42, microbatch count=6.66) and B (sum of microbatch means=7.42, microbatch count=6.78). Criterion at most 1.0292, inclusive; formula a / b. Which pass?"
+    },
+    "answer": {
+      "ru": "Только A",
+      "en": "A only"
+    },
+    "explanation": {
+      "ru": "A=0.9640, B=1.0944. Сопоставляем каждое с условием.",
+      "en": "A=0.9640, B=1.0944. Compare each to criterion."
+    },
+    "choices": [
+      {
+        "ru": "Только A",
+        "en": "A only"
+      },
+      {
+        "ru": "Только B",
+        "en": "B only"
+      },
+      {
+        "ru": "Оба",
+        "en": "Both"
+      },
+      {
+        "ru": "Ни один",
+        "en": "Neither"
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-accumulation-3-interpret",
+    "lessonId": "ml-distributed-training-accumulation",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Масштаб усреднения. Какое утверждение корректно интерпретирует это измерение?",
+      "en": "Accumulation normalization. Which statement correctly interprets this measurement?"
+    },
+    "answer": {
+      "ru": "При равных размерах батчей среднее локальных средних корректно; для разных нужна взвешенная сумма.",
+      "en": "Mean of batch means works for equal sizes; unequal sizes need weighted aggregation."
+    },
+    "explanation": {
+      "ru": "При равных размерах батчей среднее локальных средних корректно; для разных нужна взвешенная сумма.",
+      "en": "Mean of batch means works for equal sizes; unequal sizes need weighted aggregation."
+    },
+    "choices": [
+      {
+        "ru": "При равных размерах батчей среднее локальных средних корректно; для разных нужна взвешенная сумма.",
+        "en": "Mean of batch means works for equal sizes; unequal sizes need weighted aggregation."
+      },
+      {
+        "ru": "Величина отношения описывает и разброс отдельных наблюдений.",
+        "en": "Ratio also describes variability of individual observations."
+      },
+      {
+        "ru": "Отношение можно сравнить с обратным отношением без проверки единиц.",
+        "en": "Ratio can be compared to its inverse without checking units."
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-accumulation-concept-1",
+    "lessonId": "ml-distributed-training-accumulation",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Выполнено 4 микробатча до одного optimizer.step. Сколько обновлений оптимизатора?",
+      "en": "Four microbatches then one optimizer.step. How many updates?"
+    },
+    "answer": {
+      "ru": "1",
+      "en": "1"
+    },
+    "explanation": {
+      "ru": "Обновление происходит один раз.",
+      "en": "One optimizer update."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-accumulation-concept-2",
+    "lessonId": "ml-distributed-training-accumulation",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Большой batch заменён микробатчами с накоплением. BatchNorm видит весь эффективный batch одновременно? Введите YES или NO.",
+      "en": "Large batch replaced by microbatches with accumulation. BatchNorm observes whole effective batch simultaneously? YES or NO."
+    },
+    "answer": {
+      "ru": "NO",
+      "en": "NO"
+    },
+    "explanation": {
+      "ru": "Статистика зависит от локального микробатча.",
+      "en": "Statistics depend on local microbatch."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-accumulation-term-1",
+    "lessonId": "ml-distributed-training-accumulation",
+    "kind": "term",
+    "prompt": {
+      "ru": "Что такое effective batch size?",
+      "en": "Define effective batch size."
+    },
+    "answer": {
+      "ru": "Количество примеров, градиенты которых участвуют в одном обновлении оптимизатора.",
+      "en": "Number of examples contributing gradients to one optimizer update."
+    },
+    "explanation": {
+      "ru": "Количество примеров, градиенты которых участвуют в одном обновлении оптимизатора.",
+      "en": "Number of examples contributing gradients to one optimizer update."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-accumulation-term-2",
+    "lessonId": "ml-distributed-training-accumulation",
+    "kind": "term",
+    "prompt": {
+      "ru": "Что такое gradient accumulation?",
+      "en": "Define gradient accumulation."
+    },
+    "answer": {
+      "ru": "Накопление вкладов нескольких микробатчей до обновления параметров.",
+      "en": "Accumulate contributions of several microbatches before parameter update."
+    },
+    "explanation": {
+      "ru": "Накопление вкладов нескольких микробатчей до обновления параметров.",
+      "en": "Accumulate contributions of several microbatches before parameter update."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-checkpoint-1-calculate",
+    "lessonId": "ml-distributed-training-checkpoint",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Повторная работа. Новые данные: шаг сбоя=7345, последний подтверждённый шаг=7045. По формуле a − b вычислите показатель (до двух знаков после запятой).",
+      "en": "Repeat work estimate. New observations: failure step=7345, last verified step=7045. Use a − b to compute metric (round to two decimals)."
+    },
+    "answer": {
+      "ru": "300",
+      "en": "300"
+    },
+    "explanation": {
+      "ru": "Подставляем значения в a − b; результат 300. Разница даёт объём повторяемых шагов при восстановлении, не потерянные исходные данные.",
+      "en": "Insert observations into a − b; result 300. Difference gives repeated training steps on restoration, not lost source data."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-checkpoint-1-compare",
+    "lessonId": "ml-distributed-training-checkpoint",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Повторная работа: сравните независимые сценарии A (шаг сбоя=7390, последний подтверждённый шаг=7045) и B (шаг сбоя=7435, последний подтверждённый шаг=7045). Критерий не более 367.5 включительно, формула a − b. Какие проходят?",
+      "en": "Repeat work estimate: compare independent scenarios A (failure step=7390, last verified step=7045) and B (failure step=7435, last verified step=7045). Criterion at most 367.5, inclusive; formula a − b. Which pass?"
+    },
+    "answer": {
+      "ru": "Только A",
+      "en": "A only"
+    },
+    "explanation": {
+      "ru": "A=345.0000, B=390.0000. Сопоставляем каждое с условием.",
+      "en": "A=345.0000, B=390.0000. Compare each to criterion."
+    },
+    "choices": [
+      {
+        "ru": "Только A",
+        "en": "A only"
+      },
+      {
+        "ru": "Только B",
+        "en": "B only"
+      },
+      {
+        "ru": "Оба",
+        "en": "Both"
+      },
+      {
+        "ru": "Ни один",
+        "en": "Neither"
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-checkpoint-1-interpret",
+    "lessonId": "ml-distributed-training-checkpoint",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Повторная работа. Какое утверждение корректно интерпретирует это измерение?",
+      "en": "Repeat work estimate. Which statement correctly interprets this measurement?"
+    },
+    "answer": {
+      "ru": "Разница даёт объём повторяемых шагов при восстановлении, не потерянные исходные данные.",
+      "en": "Difference gives repeated training steps on restoration, not lost source data."
+    },
+    "explanation": {
+      "ru": "Разница даёт объём повторяемых шагов при восстановлении, не потерянные исходные данные.",
+      "en": "Difference gives repeated training steps on restoration, not lost source data."
+    },
+    "choices": [
+      {
+        "ru": "Разность двух процентов всегда равна относительному изменению в процентах.",
+        "en": "Difference of two percentages always equals relative percentage change."
+      },
+      {
+        "ru": "Знаки и порядок вычитания не влияют на интерпретацию.",
+        "en": "Sign and subtraction order do not affect interpretation."
+      },
+      {
+        "ru": "Разница даёт объём повторяемых шагов при восстановлении, не потерянные исходные данные.",
+        "en": "Difference gives repeated training steps on restoration, not lost source data."
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-checkpoint-2-calculate",
+    "lessonId": "ml-distributed-training-checkpoint",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Стоимость сохранения. Новые данные: количество сохранений=25, секунды на сохранение=12. По формуле a × b × … вычислите показатель (до двух знаков после запятой).",
+      "en": "Checkpoint overhead. New observations: checkpoint count=25, seconds per checkpoint=12. Use a × b × … to compute metric (round to two decimals)."
+    },
+    "answer": {
+      "ru": "300",
+      "en": "300"
+    },
+    "explanation": {
+      "ru": "Подставляем значения в a × b × …; результат 300. Оценка предполагает последовательные сохранения без перекрытия с вычислением.",
+      "en": "Insert observations into a × b × …; result 300. Estimate assumes synchronous saves without overlap with computation."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-checkpoint-2-compare",
+    "lessonId": "ml-distributed-training-checkpoint",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Стоимость сохранения: сравните независимые сценарии A (количество сохранений=26, секунды на сохранение=12) и B (количество сохранений=27, секунды на сохранение=12). Критерий не более 280 включительно, формула a × b × …. Какие проходят?",
+      "en": "Checkpoint overhead: compare independent scenarios A (checkpoint count=26, seconds per checkpoint=12) and B (checkpoint count=27, seconds per checkpoint=12). Criterion at most 280, inclusive; formula a × b × …. Which pass?"
+    },
+    "answer": {
+      "ru": "Ни один",
+      "en": "Neither"
+    },
+    "explanation": {
+      "ru": "A=312.0000, B=324.0000. Сопоставляем каждое с условием.",
+      "en": "A=312.0000, B=324.0000. Compare each to criterion."
+    },
+    "choices": [
+      {
+        "ru": "Только A",
+        "en": "A only"
+      },
+      {
+        "ru": "Только B",
+        "en": "B only"
+      },
+      {
+        "ru": "Оба",
+        "en": "Both"
+      },
+      {
+        "ru": "Ни один",
+        "en": "Neither"
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-checkpoint-2-interpret",
+    "lessonId": "ml-distributed-training-checkpoint",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Стоимость сохранения. Какое утверждение корректно интерпретирует это измерение?",
+      "en": "Checkpoint overhead. Which statement correctly interprets this measurement?"
+    },
+    "answer": {
+      "ru": "Оценка предполагает последовательные сохранения без перекрытия с вычислением.",
+      "en": "Estimate assumes synchronous saves without overlap with computation."
+    },
+    "explanation": {
+      "ru": "Оценка предполагает последовательные сохранения без перекрытия с вычислением.",
+      "en": "Estimate assumes synchronous saves without overlap with computation."
+    },
+    "choices": [
+      {
+        "ru": "Множители не обязаны иметь согласованные единицы и значения.",
+        "en": "Factors need not have consistent units or values."
+      },
+      {
+        "ru": "Произведение точно измеряет фактическое время выполнения даже при параллелизме.",
+        "en": "Product exactly measures elapsed runtime even with parallel execution."
+      },
+      {
+        "ru": "Оценка предполагает последовательные сохранения без перекрытия с вычислением.",
+        "en": "Estimate assumes synchronous saves without overlap with computation."
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-checkpoint-3-calculate",
+    "lessonId": "ml-distributed-training-checkpoint",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Полнота восстановления. Новые данные: проверенные компоненты=15, требуемые компоненты=15. По формуле 100 × a / b вычислите показатель (до двух знаков после запятой).",
+      "en": "Restore evidence coverage. New observations: verified components=15, required components=15. Use 100 × a / b to compute metric (round to two decimals)."
+    },
+    "answer": {
+      "ru": "100",
+      "en": "100"
+    },
+    "explanation": {
+      "ru": "Подставляем значения в 100 × a / b; результат 100. Проверка всех компонентов требуется для точного продолжения, но не гарантирует идентичное аппаратное округление.",
+      "en": "Insert observations into 100 × a / b; result 100. All components must be checked for exact resumption, but hardware rounding may still differ."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-checkpoint-3-compare",
+    "lessonId": "ml-distributed-training-checkpoint",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Полнота восстановления: сравните независимые сценарии A (проверенные компоненты=17, требуемые компоненты=18) и B (проверенные компоненты=21, требуемые компоненты=21). Критерий не менее 97.2222 включительно, формула 100 × a / b. Какие проходят?",
+      "en": "Restore evidence coverage: compare independent scenarios A (verified components=17, required components=18) and B (verified components=21, required components=21). Criterion at least 97.2222, inclusive; formula 100 × a / b. Which pass?"
+    },
+    "answer": {
+      "ru": "Только B",
+      "en": "B only"
+    },
+    "explanation": {
+      "ru": "A=94.4444, B=100.0000. Сопоставляем каждое с условием.",
+      "en": "A=94.4444, B=100.0000. Compare each to criterion."
+    },
+    "choices": [
+      {
+        "ru": "Только A",
+        "en": "A only"
+      },
+      {
+        "ru": "Только B",
+        "en": "B only"
+      },
+      {
+        "ru": "Оба",
+        "en": "Both"
+      },
+      {
+        "ru": "Ни один",
+        "en": "Neither"
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-checkpoint-3-interpret",
+    "lessonId": "ml-distributed-training-checkpoint",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Полнота восстановления. Какое утверждение корректно интерпретирует это измерение?",
+      "en": "Restore evidence coverage. Which statement correctly interprets this measurement?"
+    },
+    "answer": {
+      "ru": "Проверка всех компонентов требуется для точного продолжения, но не гарантирует идентичное аппаратное округление.",
+      "en": "All components must be checked for exact resumption, but hardware rounding may still differ."
+    },
+    "explanation": {
+      "ru": "Проверка всех компонентов требуется для точного продолжения, но не гарантирует идентичное аппаратное округление.",
+      "en": "All components must be checked for exact resumption, but hardware rounding may still differ."
+    },
+    "choices": [
+      {
+        "ru": "Знаменателем всегда является количество сообщений, даже если объекты повторяются.",
+        "en": "Denominator is always message count, even with duplicates."
+      },
+      {
+        "ru": "Процент автоматически доказывает качество всех индивидуальных результатов.",
+        "en": "Percentage automatically establishes quality of every individual result."
+      },
+      {
+        "ru": "Проверка всех компонентов требуется для точного продолжения, но не гарантирует идентичное аппаратное округление.",
+        "en": "All components must be checked for exact resumption, but hardware rounding may still differ."
+      }
+    ]
+  },
+  {
+    "id": "ml-distributed-training-card-checkpoint-concept-1",
+    "lessonId": "ml-distributed-training-checkpoint",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Веса сохранены, optimizer и scheduler отсутствуют. Код INFERENCE_ONLY или EXACT_RESUME?",
+      "en": "Weights saved, optimizer and scheduler missing. INFERENCE_ONLY or EXACT_RESUME?"
+    },
+    "answer": {
+      "ru": "INFERENCE_ONLY",
+      "en": "INFERENCE_ONLY"
+    },
+    "explanation": {
+      "ru": "Состояние точного продолжения неполно.",
+      "en": "Exact resume state incomplete."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-checkpoint-concept-2",
+    "lessonId": "ml-distributed-training-checkpoint",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Модель checkpoint шага 100, optimizer шага 120. VALID или MISMATCH?",
+      "en": "Model checkpoint step 100, optimizer step 120. VALID or MISMATCH?"
+    },
+    "answer": {
+      "ru": "MISMATCH",
+      "en": "MISMATCH"
+    },
+    "explanation": {
+      "ru": "Компоненты относятся к разным шагам.",
+      "en": "Components refer to different steps."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-checkpoint-term-1",
+    "lessonId": "ml-distributed-training-checkpoint",
+    "kind": "term",
+    "prompt": {
+      "ru": "Что такое checkpoint?",
+      "en": "Define checkpoint."
+    },
+    "answer": {
+      "ru": "Согласованный снимок параметров и состояний для восстановления.",
+      "en": "Coherent snapshot of parameters and state for restoration."
+    },
+    "explanation": {
+      "ru": "Согласованный снимок параметров и состояний для восстановления.",
+      "en": "Coherent snapshot of parameters and state for restoration."
+    }
+  },
+  {
+    "id": "ml-distributed-training-card-checkpoint-term-2",
+    "lessonId": "ml-distributed-training-checkpoint",
+    "kind": "term",
+    "prompt": {
+      "ru": "Что такое restore test?",
+      "en": "Define restore test."
+    },
+    "answer": {
+      "ru": "Проверка возможности загрузить сохранённое состояние и продолжить ожидаемую работу.",
+      "en": "Test of reloading saved state and resuming expected operation."
+    },
+    "explanation": {
+      "ru": "Проверка возможности загрузить сохранённое состояние и продолжить ожидаемую работу.",
+      "en": "Test of reloading saved state and resuming expected operation."
+    }
+  }
+]

@@ -1,0 +1,307 @@
+{
+  "id": "ml-mathematics-quadratic-gradient",
+  "role": "ml-mathematics",
+  "level": "intermediate",
+  "title": {
+    "ru": "Оптимизация квадратичной функции",
+    "en": "Optimize a quadratic function"
+  },
+  "brief": {
+    "ru": "Вычислите два шага градиентного спуска на f(x)=(x−3)^2 и сравните значение функции. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compute two gradient descent steps on f(x)=(x−3)^2 and compare loss values. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Вычислите два шага градиентного спуска на f(x)=(x−3)^2 и сравните значение функции.\nCompute two gradient descent steps on f(x)=(x−3)^2 and compare loss values.",
+      "localized": {
+        "ru": "Вычислите два шага градиентного спуска на f(x)=(x−3)^2 и сравните значение функции. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compute two gradient descent steps on f(x)=(x−3)^2 and compare loss values. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: x0",
+        "en": "Input: x0"
+      },
+      "content": "x0 = 0"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: target",
+        "en": "Input: target"
+      },
+      "content": "target = 3"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: lr",
+        "en": "Input: lr"
+      },
+      "content": "lr = 0.2"
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Используйте только предоставленные входы, округляйте итоговые дроби до 4 знаков после запятой.\nUse supplied inputs only; round final decimals to four places.",
+      "localized": {
+        "ru": "Используйте только предоставленные входы, округляйте итоговые дроби до 4 знаков после запятой.",
+        "en": "Use supplied inputs only; round final decimals to four places."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\ninitial_loss: f(x0)?\ninitial_gradient: f prime(x0)?\nfirst_x: x1?\nfirst_loss: f(x1)?\nsecond_gradient: f prime(x1)?\nsecond_x: x2?\nsecond_loss: f(x2)?\ndistance: Distance from x2 to minimum?",
+      "localized": {
+        "ru": "Переменные результата:\ninitial_loss: f(x0)?\ninitial_gradient: f’(x0)?\nfirst_x: x1?\nfirst_loss: f(x1)?\nsecond_gradient: f’(x1)?\nsecond_x: x2?\nsecond_loss: f(x2)?\ndistance: Расстояние x2 до минимума?",
+        "en": "Result variables:\ninitial_loss: f(x0)?\ninitial_gradient: f prime(x0)?\nfirst_x: x1?\nfirst_loss: f(x1)?\nsecond_gradient: f prime(x1)?\nsecond_x: x2?\nsecond_loss: f(x2)?\ndistance: Distance from x2 to minimum?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "initial-loss",
+          "kind": "number",
+          "prompt": {
+            "ru": "f(x0)?",
+            "en": "f(x0)?"
+          },
+          "expected": "9",
+          "feedback": {
+            "ru": "Проверьте вычисление initial_loss: f(x0). Для этих данных результат 9.",
+            "en": "Review initial_loss: f(x0). On these data the result is 9."
+          }
+        },
+        {
+          "id": "initial-gradient",
+          "kind": "number",
+          "prompt": {
+            "ru": "f’(x0)?",
+            "en": "f prime(x0)?"
+          },
+          "expected": "-6",
+          "feedback": {
+            "ru": "Проверьте вычисление initial_gradient: grad(x0). Для этих данных результат -6.",
+            "en": "Review initial_gradient: grad(x0). On these data the result is -6."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "first-x",
+          "kind": "number",
+          "prompt": {
+            "ru": "x1?",
+            "en": "x1?"
+          },
+          "expected": "1.2",
+          "feedback": {
+            "ru": "Проверьте вычисление first_x: round(x1,4). Для этих данных результат 1.2.",
+            "en": "Review first_x: round(x1,4). On these data the result is 1.2."
+          }
+        },
+        {
+          "id": "first-loss",
+          "kind": "number",
+          "prompt": {
+            "ru": "f(x1)?",
+            "en": "f(x1)?"
+          },
+          "expected": "3.24",
+          "feedback": {
+            "ru": "Проверьте вычисление first_loss: round(f(x1),4). Для этих данных результат 3.24.",
+            "en": "Review first_loss: round(f(x1),4). On these data the result is 3.24."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "second-gradient",
+          "kind": "number",
+          "prompt": {
+            "ru": "f’(x1)?",
+            "en": "f prime(x1)?"
+          },
+          "expected": "-3.6",
+          "feedback": {
+            "ru": "Проверьте вычисление second_gradient: round(grad(x1),4). Для этих данных результат -3.6.",
+            "en": "Review second_gradient: round(grad(x1),4). On these data the result is -3.6."
+          }
+        },
+        {
+          "id": "second-x",
+          "kind": "number",
+          "prompt": {
+            "ru": "x2?",
+            "en": "x2?"
+          },
+          "expected": "1.92",
+          "feedback": {
+            "ru": "Проверьте вычисление second_x: round(x2,4). Для этих данных результат 1.92.",
+            "en": "Review second_x: round(x2,4). On these data the result is 1.92."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "second-loss",
+          "kind": "number",
+          "prompt": {
+            "ru": "f(x2)?",
+            "en": "f(x2)?"
+          },
+          "expected": "1.1664",
+          "feedback": {
+            "ru": "Проверьте вычисление second_loss: round(f(x2),4). Для этих данных результат 1.1664.",
+            "en": "Review second_loss: round(f(x2),4). On these data the result is 1.1664."
+          }
+        },
+        {
+          "id": "distance",
+          "kind": "number",
+          "prompt": {
+            "ru": "Расстояние x2 до минимума?",
+            "en": "Distance from x2 to minimum?"
+          },
+          "expected": "1.08",
+          "feedback": {
+            "ru": "Проверьте вычисление distance: round(abs(x2-target),4). Для этих данных результат 1.08.",
+            "en": "Review distance: round(abs(x2-target),4). On these data the result is 1.08."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Покажите значения градиента, параметры и потери двух итераций. Объясните направление шага и предложите сравнить разные learning rates.",
+    "en": "Show gradients, parameters and loss over two iterations. Explain step direction and compare learning rates."
+  },
+  "exercise": {
+    "id": "ml-mathematics-quadratic-gradient-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: initial_loss, initial_gradient, first_x, first_loss, second_gradient, second_x, second_loss, distance. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: initial_loss, initial_gradient, first_x, first_loss, second_gradient, second_x, second_loss, distance. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "x0 = 0\ntarget = 3\nlr = 0.2\n\n# TODO: implement the requested computations.\ninitial_loss = None  # f(x0)?\ninitial_gradient = None  # f prime(x0)?\nfirst_x = None  # x1?\nfirst_loss = None  # f(x1)?\nsecond_gradient = None  # f prime(x1)?\nsecond_x = None  # x2?\nsecond_loss = None  # f(x2)?\ndistance = None  # Distance from x2 to minimum?\n",
+    "solution": "x0 = 0\ntarget = 3\nlr = 0.2\ndef f(x):return (x-target)**2\ndef grad(x):return 2*(x-target)\nx1=x0-lr*grad(x0);x2=x1-lr*grad(x1)\ninitial_loss = f(x0)\ninitial_gradient = grad(x0)\nfirst_x = round(x1,4)\nfirst_loss = round(f(x1),4)\nsecond_gradient = round(grad(x1),4)\nsecond_x = round(x2,4)\nsecond_loss = round(f(x2),4)\ndistance = round(abs(x2-target),4)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "f(x0)?",
+          "en": "f(x0)?"
+        },
+        "expression": "abs(initial_loss - 9) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "f’(x0)?",
+          "en": "f prime(x0)?"
+        },
+        "expression": "abs(initial_gradient - -6) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "x1?",
+          "en": "x1?"
+        },
+        "expression": "abs(first_x - 1.2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "f(x1)?",
+          "en": "f(x1)?"
+        },
+        "expression": "abs(first_loss - 3.24) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "f’(x1)?",
+          "en": "f prime(x1)?"
+        },
+        "expression": "abs(second_gradient - -3.6) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "x2?",
+          "en": "x2?"
+        },
+        "expression": "abs(second_x - 1.92) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "f(x2)?",
+          "en": "f(x2)?"
+        },
+        "expression": "abs(second_loss - 1.1664) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Расстояние x2 до минимума?",
+          "en": "Distance from x2 to minimum?"
+        },
+        "expression": "abs(distance - 1.08) < 0.0001"
+      }
+    ]
+  }
+}

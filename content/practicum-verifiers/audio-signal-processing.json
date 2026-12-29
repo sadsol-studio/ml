@@ -1,0 +1,77 @@
+{
+  "lessonId": "audio-signal-processing-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Отчёт числовых сигналов",
+    "en": "Numerical signal report"
+  },
+  "instructions": {
+    "ru": "Создайте report(cases,L,H), где cases — словарь ID→(signal,noise), массивы одинаковой длины. Для каждого ID верните (количество полных кадров, список RMS полезного сигнала по кадрам с округлением до 4 знаков, SNR всего массива в дБ до 4 знаков или None при нулевой мощности, мощность сигнала). Отчёт включает все ID; пустой массив имеет мощность 0. Не создавайте звук.",
+    "en": "Implement report(cases,L,H), cases maps ID to (signal,noise), equal-length arrays. Return for every ID (complete frame count, list of signal RMS per frame rounded to 4 places, full-array SNR dB to 4 places or None for zero power, signal power). Include all IDs; empty array power is zero. Do not generate audio."
+  },
+  "exercise": {
+    "id": "audio-signal-processing-practicum-final",
+    "title": {
+      "ru": "Отчёт числовых сигналов",
+      "en": "Numerical signal report"
+    },
+    "description": {
+      "ru": "Создайте report(cases,L,H), где cases — словарь ID→(signal,noise), массивы одинаковой длины. Для каждого ID верните (количество полных кадров, список RMS полезного сигнала по кадрам с округлением до 4 знаков, SNR всего массива в дБ до 4 знаков или None при нулевой мощности, мощность сигнала). Отчёт включает все ID; пустой массив имеет мощность 0. Не создавайте звук.",
+      "en": "Implement report(cases,L,H), cases maps ID to (signal,noise), equal-length arrays. Return for every ID (complete frame count, list of signal RMS per frame rounded to 4 places, full-array SNR dB to 4 places or None for zero power, signal power). Include all IDs; empty array power is zero. Do not generate audio."
+    },
+    "starter": "def report(cases,L,H):\n    return None\n",
+    "solution": "import math\ndef report(cases,L,H):\n    out={}\n    for k,(signal,noise) in cases.items():\n        frames=[signal[i:i+L] for i in range(0,len(signal)-L+1,H)]\n        rms=[round(math.sqrt(sum(x*x for x in f)/L),4) for f in frames]\n        power=sum(x*x for x in signal)/len(signal) if signal else 0\n        noise_power=sum(x*x for x in noise)/len(noise) if noise else 0\n        snr=round(10*math.log10(power/noise_power),4) if power and noise_power else None\n        out[k]=(len(frames),rms,snr,power)\n    return out\n",
+    "checks": [
+      {
+        "label": {
+          "ru": "Несколько массивов и перекрытие",
+          "en": "Multiple arrays and overlap"
+        },
+        "expression": "report({'a':([2,2,2,2],[1,1,1,1]),'b':([1,1,1],[1,1,1])},2,1)=={'a':(3,[2.0,2.0,2.0],6.0206,4.0),'b':(2,[1.0,1.0],0.0,1.0)}"
+      },
+      {
+        "label": {
+          "ru": "Нулевой шум",
+          "en": "Zero noise"
+        },
+        "expression": "report({'z':([3,3],[0,0])},2,1)=={'z':(1,[3.0],None,9.0)}"
+      },
+      {
+        "label": {
+          "ru": "Нулевой сигнал",
+          "en": "Zero signal"
+        },
+        "expression": "report({'z':([0,0],[1,1])},2,1)=={'z':(1,[0.0],None,0.0)}"
+      },
+      {
+        "label": {
+          "ru": "Короткий массив",
+          "en": "Short array"
+        },
+        "expression": "report({'s':([1],[1])},2,1)=={'s':(0,[],0.0,1.0)}"
+      },
+      {
+        "label": {
+          "ru": "Пустой массив",
+          "en": "Empty array"
+        },
+        "expression": "report({'e':([],[])},2,1)=={'e':(0,[],None,0)}"
+      },
+      {
+        "label": {
+          "ru": "Полные кадры без padding",
+          "en": "Complete frames without padding"
+        },
+        "expression": "report({'f':([1,1,1,9,9],[1]*5)},3,3)['f'][:2]==(1,[1.0])"
+      }
+    ],
+    "hint": {
+      "ru": "Вычислите мощность один раз по всему массиву, а RMS — отдельно по каждому срезу.",
+      "en": "Calculate full-array power once; RMS independently for each slice."
+    },
+    "explanation": {
+      "ru": "Так проверяются одновременно кадрирование, RMS, отношение мощностей и граничные случаи.",
+      "en": "This checks framing, RMS, power ratio, and boundary conditions together."
+    }
+  }
+}

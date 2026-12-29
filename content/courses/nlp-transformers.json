@@ -6,7 +6,7 @@
     "deep-architectures"
   ],
   "module": "nlp-transformers-module",
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Transformers",
     "ru": "Трансформеры"
@@ -65,7 +65,7 @@
   "lessons": [
     {
       "id": "nlp-transformers-attention",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Scaled dot-product attention",
         "ru": "Масштабированное внимание на основе скалярного произведения"
@@ -129,6 +129,18 @@
           }
         },
         {
+          "id": "nlp-transformers-attention-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Внимание удобно понимать как операцию чтения из набора значений по запросу. Если матрица входных представлений имеет форму L×d_model, линейные преобразования W_Q, W_K и W_V строят запросы Q, ключи K и значения V. Каждый запрос сравнивается с каждым ключом через скалярное произведение. Матрица QKᵀ имеет размер L_q×L_k; строка соответствует одному запросу, столбец одному доступному ключу. Softmax применяется по строке, то есть по альтернативным ключам для данного запроса. Затем матрица весов умножается на V, и получается одно новое представление для каждого запроса. В cross-attention запросы и ключи могут исходить из разных последовательностей, но количество строк K и V обязано совпадать.\n\nВозьмём d_k=2, запрос q=[√2,0], ключи k1=[1,0], k2=[0,1]. После деления скалярного произведения на √2 логиты равны 1 и 0. Их softmax даёт e/(e+1)≈0,731 и 1/(e+1)≈0,269. Пусть v1=[2,0], v2=[0,4]. Тогда результат для запроса около [1,462,1,076]. Обратите внимание: ключ только участвует в выборе веса, значение переносит информацию. Если заменить v1 на [0,0], веса не изменятся, однако итоговое представление изменится. Это позволяет сети независимо определять, какие отношения считать важными и какие признаки передавать.\n\nМножитель 1/√d_k помогает стабилизировать масштаб логитов. Если компоненты q и k приблизительно независимы, имеют нулевое среднее и единичную дисперсию, дисперсия их скалярного произведения приблизительно d_k. Деление на √d_k возвращает дисперсию к порядку единицы. Без масштаба при больших размерностях логиты могут иметь очень большие различия, softmax становится почти one-hot, а градиенты насыщаются. Это рассуждение приближённое: фактические переменные обучаемой сети зависимы, поэтому масштаб не обеспечивает одинаковое распределение для любых данных. Для вычисления softmax устойчиво вычитают максимум логитов в каждой строке перед возведением в экспоненту. Значения нормализованных весов при этом математически не меняются.\n\nМатрица весов для полного self-attention на L токенах имеет L² ячеек на голову. Это отличается от числа параметров проекций: параметры зависят от ширины представления, а вычислительная и временная память зависят от длины контекста. Удвоение L увеличивает число пар в четыре раза. Реализации блочного внимания могут сократить используемую память, не сохраняя всю матрицу баллов сразу. Однако это не устраняет все издержки длинного контекста. При диагностике внимания полезно проверять не только формы, но и суммы весов по каждой строке, допустимость масок и числовую устойчивость при экстремальных логитах.\n\nВеса внимания показывают, как компонент агрегирует значения, но интерпретация их как полной причины предсказания неверна. Следующие проекции, остаточные связи и MLP также определяют выход. Чтобы проверить необходимость конкретного входа, экспериментально меняют разрешённые синтетические данные и сравнивают ответы; одной красивой тепловой карты недостаточно. Начните с двух запросов и двух ключей, где результат можно рассчитать вручную, прежде чем проверять батчи и многоголовую архитектуру.",
+            "en": "Attention can be understood as reading from a collection of values using a query. If input representations have shape L×d_model, linear projections W_Q, W_K and W_V construct queries Q, keys K and values V. Each query is compared with each key through a dot product. Matrix QKᵀ has shape L_q×L_k; a row corresponds to one query and a column to an accessible key. Softmax is taken along each row, over alternative keys for that query. The weight matrix is then multiplied by V to produce a new representation for every query. In cross-attention queries and keys may originate in different sequences, but K and V must have the same number of rows.\n\nTake d_k=2, query q=[√2,0], keys k1=[1,0], k2=[0,1]. Dividing dot products by √2 produces logits 1 and 0. Softmax gives e/(e+1)≈0.731 and 1/(e+1)≈0.269. Let v1=[2,0], v2=[0,4]. The resulting representation is approximately [1.462,1.076]. Notice that keys only participate in selecting weights, while values carry information. Replacing v1 with [0,0] leaves weights unchanged but changes the output. The model can thus determine independently which relations matter and which features are transferred.\n\nThe factor 1/√d_k helps stabilize logit scale. When q and k components are approximately independent, with zero mean and unit variance, dot-product variance is roughly d_k. Dividing by √d_k restores variance on the order of one. Without scaling, large dimensions may yield large differences between logits, softmax becomes nearly one-hot, and gradients saturate. This argument is approximate: trained network variables are dependent, so scaling does not ensure identical distributions for arbitrary inputs. A stable softmax subtracts each row's maximum before exponentiation. Normalized weights remain mathematically unchanged by the subtraction.\n\nFull self-attention on L tokens has L² score cells per head. This differs from the number of projection parameters: parameter count depends on representation width while computation and temporary memory depend on context length. Doubling L quadruples the number of pairs. Blocked attention implementations can reduce memory usage by avoiding materialization of the entire score matrix at once. This does not eliminate all long-context costs. When diagnosing attention, check tensor shapes, per-row weight sums, mask validity and numerical stability under extreme logits.\n\nAttention weights show how one component aggregates values, but interpreting them as the complete cause of a prediction is incorrect. Subsequent projections, residual connections and MLP layers also determine outputs. To investigate whether a particular input is necessary, make controlled changes to synthetic inputs and compare predictions; a colorful heatmap alone is insufficient. Start with two queries and two keys whose results can be computed manually before testing batches and multi-head layers."
+          }
+        },
+        {
           "id": "nlp-transformers-attention-worked-example",
           "type": "markdown",
           "text": {
@@ -189,14 +201,6 @@
           "language": "python",
           "runtime": "browser",
           "code": "import math\nq=[1,0]; keys=[[1,0],[0,1]]; values=[[2,0],[0,4]]\nscores=[sum(a*b for a,b in zip(q,k))/math.sqrt(len(q)) for k in keys]\nexp=[math.exp(s-max(scores)) for s in scores]\nweights=[e/sum(exp) for e in exp]\noutput=[sum(w*v[j] for w,v in zip(weights,values)) for j in range(2)]\nprint([round(w,3) for w in weights], [round(v,3) for v in output])\n"
-        },
-        {
-          "id": "nlp-transformers-attention-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
-          }
         }
       ],
       "quiz": {
@@ -315,7 +319,7 @@
     },
     {
       "id": "nlp-transformers-masking",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Causal and padding masks",
         "ru": "Каузальные маски и дополнение последовательностей"
@@ -373,6 +377,18 @@
           }
         },
         {
+          "id": "nlp-transformers-masking-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Маска внимания является частью определения допустимых связей между запросами и ключами. Она не равна метке токена и обычно строится из позиции элемента и сведений о длине последовательности. При языковом моделировании decoder не должен учитывать токены будущих позиций, потому что в режиме генерации эти токены ещё не известны. Causal mask разрешает для позиции i только ключи j≤i. Такая договорённость соответствует схеме, где выход после позиции i прогнозирует следующий токен i+1. Если задача иначе выравнивает выход и целевой токен, следует проверить сдвиг отдельно: правильная треугольная маска не исправит ошибочно подготовленные цели.\n\nДля четырёх позиций с индексами 0–3 булева матрица разрешений, где 1 означает доступ, содержит строки [1,0,0,0], [1,1,0,0], [1,1,1,0], [1,1,1,1]. Всего 1+2+3+4=10 разрешённых пар из шестнадцати. Если все четыре исходных логита равны нулю, первый запрос получает вес 1 на ключе 0, а второй — по 1/2 на ключах 0 и 1, остальные веса нулевые. Для последнего запроса все четыре допустимые веса равны 1/4. Добавление будущего токена не должно изменять предыдущее представление в чистом decoder: такую проверку полезно автоматизировать.\n\nПрактически запрещённые логиты заменяются минус бесконечностью или соответствующим безопасным отрицательным значением до softmax. Умножение необработанных логитов на ноль — ошибка: нулевой логит после экспоненты даёт единицу и получает ненулевой вес. Если в строке разрешены два логита 0 и ln2, а третий запрещён, веса первых двух равны 1/3 и 2/3, третьего нулю. Если занулить третий логит вместо маскирования, знаменатель станет 1+2+1=4, и веса изменятся на 1/4, 1/2 и 1/4. Это создаёт зависимость от элемента, который должен был быть исключён.\n\nPadding mask нужна для последовательностей различной длины в батче. Например, длины двух документов равны 2 и 4, общий размер равен 4. В первой строке ключи на позициях 2 и 3 — PAD, во второй все четыре ключа реальны. При совмещении causal и padding mask допустимая пара должна удовлетворять обоим условиям. Отдельно нужно исключить целевые PAD из функции потерь; маска внимания управляет доступом к ключам, но сама по себе не убирает вклад ошибок предсказания дополненных токенов. Ещё одна маска или специальный ignore_index сообщает функции потерь, какие позиции не должны участвовать в среднем.\n\nГраничный случай возникает, когда у запроса нет ни одного разрешённого ключа. Softmax на строке из минус бесконечностей приводит к неопределённому отношению 0/0 и может дать NaN. В реальных настраиваемых реализациях такие запросы либо полностью пропускают, либо задают специальное безопасное поведение, например нулевое представление без участия в функции потерь. Нельзя просто считать, что библиотека автоматически обработает любой случай: документация и тесты должны подтвердить выбранную политику.\n\nФормы и соглашения масок различаются. Где-то True означает разрешённый элемент, где-то True означает запрет. Перед использованием новой функции возьмите маленькую матрицу с одним запретом и проверьте результат. При broadcast по батчу и головам одна маска может автоматически повторяться, но неожиданное совпадение размеров иногда скрывает неправильную ось. Проверьте две последовательности разной длины и две головы; сравните их с расчётом отдельно. Это позволяет обнаружить утечки будущего и влияние PAD ещё до полного обучения.\n\nПри отладке сохраните визуальное представление небольшой матрицы разрешений с подписями осей. Для одного конкретного запроса выпишите доступные ключи вручную. Отдельно сравните количество действительных целевых токенов с знаменателем среднего loss; два показателя отвечают за разные части вычисления.",
+            "en": "An attention mask defines which relationships between queries and keys are permitted. It is not a token label and is usually derived from positions and sequence lengths. During decoder language modeling, future token positions must not contribute because these tokens are not known during generation. A causal mask permits key j≤i for query position i. This convention fits the arrangement where output after position i predicts the next token i+1. If a formulation uses a different output-target alignment, check the shift separately: a correct triangular mask does not fix improperly aligned targets.\n\nFor four positions indexed 0–3, a Boolean permission matrix where one means access has rows [1,0,0,0], [1,1,0,0], [1,1,1,0], and [1,1,1,1]. There are 1+2+3+4=10 allowed pairs out of sixteen. If all four original logits are zero, the first query has weight one on key zero, and the second query has weights 1/2 on keys zero and one, with remaining weights zero. The final query has four allowed weights of 1/4. Adding a future token should not change earlier representations in a purely causal decoder; automate such a check.\n\nIn practice, forbidden logits are replaced with negative infinity or an appropriate safely negative value before softmax. Multiplying raw logits by zero is a mistake: a zero logit exponentiates to one and receives positive weight. If two allowed logits are zero and ln2, and a third is forbidden, the first weights are 1/3 and 2/3 and the third zero. If the third logit is merely multiplied by zero, the denominator becomes 1+2+1=4, so weights change to 1/4, 1/2 and 1/4. This creates dependence on an element that should have been excluded.\n\nPadding masks handle sequences of different lengths in a batch. For example, two document lengths are two and four, with padded size four. In the first row, keys at positions two and three are PAD; in the second all four are real. Combining causal and padding masks requires both conditions to be satisfied. Additionally exclude target PAD from the loss; attention masks govern key visibility, but do not by themselves remove prediction loss for padded targets. A separate mask or special ignore_index tells the loss which positions to omit from averaging.\n\nA boundary case occurs when a query has no allowed keys. Softmax over all negative-infinity logits creates undefined 0/0 and may yield NaN. Implementations that handle this explicitly either omit such queries or choose a safe behavior, such as a zero representation excluded from the loss. Do not assume that a library automatically handles every case: consult its documented behavior and check with tests.\n\nMask shapes and conventions differ. Some APIs interpret True as a permitted element, others as prohibited. Before using an unfamiliar function, test a small matrix with one forbidden entry and inspect the result. Broadcasting a mask across batch and head dimensions may automatically repeat it, but accidental matching sizes can conceal an incorrect axis. Check two distinct sequence lengths and two heads and compare against separate calculations. This catches future information leakage and padding influence before full training."
+          }
+        },
+        {
           "id": "nlp-transformers-masking-math",
           "type": "math",
           "latex": "M_{ij}=\\begin{cases}0&j\\le i\\\\-\\infty&j>i\\end{cases}"
@@ -408,14 +424,6 @@
           "language": "python",
           "runtime": "browser",
           "code": "import math\ndef attention(q,k,v,causal=False):\n    out=[]\n    for i,qi in enumerate(q):\n        scores=[sum(a*b for a,b in zip(qi,kj))/math.sqrt(len(qi))\n                if not causal or j<=i else -math.inf\n                for j,kj in enumerate(k)]\n        m=max(scores)\n        weights=[math.exp(s-m) for s in scores]\n        weights=[w/sum(weights) for w in weights]\n        out.append([sum(w*row[d] for w,row in zip(weights,v)) for d in range(len(v[0]))])\n    return out\nq=k=[[1.,0.],[0.,1.]]\nv=[[2.,4.],[8.,6.]]\nfirst=attention(q,k,v,True)\nchanged=attention(q,k,[[2.,4.],[800.,600.]],True)\nprint(\"causal\",first)\nprint(\"unmasked\",attention(q,k,v))\nassert first[0]==changed[0] and first[1]!=changed[1]\n"
-        },
-        {
-          "id": "nlp-transformers-masking-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
-          }
         },
         {
           "id": "nlp-transformers-masking-video-guide",
@@ -554,7 +562,7 @@
     },
     {
       "id": "nlp-transformers-positions",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Positions and multiple heads",
         "ru": "Позиции и несколько голов"
@@ -612,6 +620,18 @@
           }
         },
         {
+          "id": "nlp-transformers-positions-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Внутри внимания запросы и ключи образуются из представлений токенов. Если сами представления не содержат информации о позиции, одинаковые токены на разных местах могут выглядеть одинаково. Без позиционного сигнала и без маски self-attention эквивариантно перестановке входных строк: переставив вход, мы соответствующим образом переставим выход. Само вычисление скалярных произведений не сообщает, какой токен был первым, а какой последним. В языковых задачах порядок критичен: «кошка догнала птицу» и «птица догнала кошку» содержат одинаковые слова, но описывают разную ситуацию.\n\nОдин подход — добавлять обучаемый позиционный вектор к токеновому эмбеддингу. Пусть для двух одинаковых токенов вектор e=[1,2], а позиции 0 и 1 имеют p0=[0,1], p1=[1,0]. Входные представления становятся [1,3] и [2,2], хотя токен один и тот же. Если позиционная таблица содержит только сто строк, нельзя без дополнительного механизма обратиться к позиции сто и выше. Такой подход удобен при фиксированной длине, но требует продуманного поведения за пределами обучения.\n\nДругой вариант — синусоидальные позиции, определяемые формулой у разных частот. Преимущество состоит в возможности вычислять представление для позиции без обучаемой строки. Однако вычислимость не гарантирует, что модель надёжно использует позиции за пределами знакомых длин. Rotary Positional Embedding (RoPE) изменяет запросы и ключи вращением пар координат с углами, связанными с позицией. Для двумерного вектора [1,0] вращение на угол π/2 даёт [0,1]. Норма до и после равна единице. Скалярное произведение двух векторов, вращённых на разные углы, зависит от относительной разницы углов. В модельном attention это позволяет кодировать относительное смещение позиций через вычисление баллов, не прибавляя отдельный positional embedding к каждому значению. Различные частоты для пар координат создают разные масштабы различимости.\n\nМногоголовое внимание проецирует представление в несколько независимых наборов Q,K,V. Пусть d_model=8, число голов равно 2, размерность каждой головы 4. Каждая независимо вычисляет свои баллы и получает выход размера L×4. После объединения по признаковой оси выход имеет L×8, затем применяется матрица выходной проекции. Это не среднее двух голов, а конкатенация их представлений. Головам доступны разные обучаемые проекции, поэтому они могут выделять различные статистические зависимости. Но не следует присваивать одной голове фиксированную функцию «грамматика», другой «смысл» только на основании нескольких примеров. Некоторые головы могут быть избыточны или действовать совместно.\n\nПри фиксированной ширине число параметров проекций обычно не увеличивается пропорционально числу голов: если все головы вместе покрывают d_model, суммарная размерность остаётся прежней. Однако размер матрицы весов на голове равен L×L, а суммарное число таких элементов зависит от количества голов. Порядок осей в реализациях часто [batch,heads,sequence,head_dim]. Перевод из исходной формы [batch,sequence,d_model] требует преобразования и перестановки осей, а после вычисления важно восстановить порядок токенов. Ошибка может смешать головы и позиции без явного исключения, если размеры совпадают.\n\nПроверьте модель на последовательностях, состоящих из одинаковых токенов в разных позициях, и на переставленных парах. Затем отдельно проверьте поведение на длинах, которых не было в обучении. Для RoPE следите за размерностью чётных пар и за согласованным назначением индексов при кэшировании: новый токен должен получить следующую абсолютную позицию, а не начать счёт заново. Позиционный сигнал следует оценивать по задаче, где именно порядок определяет правильный ответ.\n\nДля проверки поворота на простом векторе полезно сравнить норму и скалярное произведение после одинакового вращения обоих векторов. Ортогональный поворот сохранит обе величины. Разные вращения изменят скалярное произведение в зависимости от относительного угла.",
+            "en": "Within attention, queries and keys are constructed from token representations. Without positional information, identical tokens at different positions may look identical. With neither positional signals nor masks, self-attention is permutation-equivariant: permuting input rows permutes output rows accordingly. Dot products alone do not tell which token arrived first or last. Order is essential in language tasks: “the cat chased the bird” and “the bird chased the cat” contain the same words but describe different events.\n\nOne approach adds a learned position vector to the token embedding. Suppose identical tokens have e=[1,2], with positions zero and one using p0=[0,1] and p1=[1,0]. Input representations become [1,3] and [2,2], even though the token is the same. If the position table has only one hundred rows, position one hundred and higher cannot be accessed without an additional mechanism. Learned positions are convenient for fixed lengths, but require a plan for operation beyond the training range.\n\nAnother option uses sinusoidal functions at different frequencies. This permits computing a representation without a learned row. However, computability does not guarantee reliable generalization to positions outside training lengths. Rotary Positional Embedding (RoPE) changes queries and keys by rotating coordinate pairs through position-related angles. Rotating the 2D vector [1,0] through π/2 gives [0,1]; both norms equal one. The dot product of two vectors rotated by different angles depends on their relative angle difference. In attention this encodes relative position displacement through score calculation rather than adding a separate positional embedding to each value. Different frequencies across coordinate pairs provide multiple positional scales.\n\nMulti-head attention projects representations into multiple independent sets of Q,K,V. Suppose d_model=8, two heads, each dimension four. Each head computes independent scores and obtains output shape L×4. Concatenating along the feature axis produces L×8 before output projection. This combines head representations rather than averaging them. Heads have different learned projections, so they can capture different statistical dependencies. But assigning one head a fixed role such as “grammar” and another “meaning” based on a handful of examples is unjustified. Some heads may be redundant or work together.\n\nWith fixed width, projection parameter count does not generally increase proportionally to head count: if the heads collectively span d_model, total dimension remains fixed. The score matrix per head nevertheless has shape L×L, and total score elements depend on head count. Implementations frequently order axes as [batch,heads,sequence,head_dim]. Transforming from [batch,sequence,d_model] requires both reshaping and permuting axes, and token order must be restored after attention. Errors can silently mix heads and positions when dimensions happen to match.\n\nTest the model on sequences of identical tokens at different positions and on swapped pairs. Then evaluate independently on lengths not seen during training. With RoPE, keep even coordinate pairs and consistent position indexes during caching: a new token should receive the next absolute position rather than restarting from zero. Evaluate positional information using a task where order determines the correct outcome."
+          }
+        },
+        {
           "id": "nlp-transformers-positions-math",
           "type": "math",
           "latex": "R_\\theta=\\left(\\begin{smallmatrix}\\cos\\theta&-\\sin\\theta\\\\\\sin\\theta&\\cos\\theta\\end{smallmatrix}\\right)"
@@ -631,14 +651,6 @@
           "title": {
             "en": "Further study: LLM Course",
             "ru": "Дополнительное изучение: LLM Course"
-          }
-        },
-        {
-          "id": "nlp-transformers-positions-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -778,7 +790,7 @@
     },
     {
       "id": "nlp-transformers-blocks",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Residual paths, MLP and normalization",
         "ru": "Остаточные связи, MLP и нормализация"
@@ -836,6 +848,18 @@
           }
         },
         {
+          "id": "nlp-transformers-blocks-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Transformer-блок преобразует представление каждого токена, сочетая обмен информацией между позициями с независимыми нелинейными преобразованиями признаков. Self-attention рассчитывает взвешенные комбинации значений других токенов. MLP, или feed-forward network, применяется к каждой позиции с общими параметрами и не смешивает последовательность по временной оси. Обычно ширина внутреннего слоя больше d_model, а затем сокращается до исходной ширины. Остаточные связи добавляют вход к результату преобразования, чтобы сохранить возможность передачи исходных признаков напрямую. При таком сложении формы слагаемых должны совпадать.\n\nРассмотрим один упрощённый residual-переход. Вход x=[1,2], attention-подслой f(x)=[-0,5,1]. Результат x+f(x)=[0,5,3]. Если f(x) близко к нулю на начале обучения, блок ведёт себя близко к тождественному преобразованию. При обратном распространении градиент по x содержит прямой вклад от сложения и вклад через f, что помогает строить более глубокие модели. Это не гарантирует отсутствия градиентных проблем: сложение преобразований, их нормы и инициализация по-прежнему влияют на стабильность.\n\nLayerNorm нормирует признаки внутри представления отдельного токена. Для вектора x=[1,3] среднее μ=2, дисперсия с делением на два равна 1, нормированные координаты равны [-1,1] при пренебрежимо малом epsilon. Затем применяются обучаемые scale γ и bias β отдельно по координатам. При γ=[2,1], β=[0,0,5] получим [-2,1,5]. Epsilon добавляется к дисперсии под корнем для устойчивости при почти одинаковых координатах. Не следует нормировать по всей последовательности, если реализуется стандартная LayerNorm по признаковой оси: иначе одно слово влияет на статистику другого и поведение зависит от длины батча. RMSNorm измеряет среднеквадратичную величину признаков без обязательного вычитания среднего; это другая операция.\n\nРасположение нормализации может меняться. В pre-norm варианте одна из форм подслоя выглядит x+F(Norm(x)), в post-norm — Norm(x+F(x)). Pre-norm сохраняет прямой residual-путь вне нормализации, что часто упрощает оптимизацию глубоких сетей. Post-norm также используется и имеет свои свойства. Сравнивая две схемы, важно не менять одновременно инициализацию, learning rate и количество слоёв, если цель — изучить влияние нормализации. Нельзя просто добавить вторую дополнительную нормализацию в произвольное место и ожидать эквивалентной модели.\n\nПодсчитаем параметры MLP с d_model=4 и внутренней шириной 8. Первый линейный переход 4→8 имеет 32 веса и 8 смещений, второй 8→4 — 32 веса и 4 смещения. Всего 76 параметров при данной архитектуре. Между ними требуется нелинейная функция, например GELU. Без нелинейности композиция двух линейных преобразований с bias снова линейна и увеличение ширины не даёт такого же класса функций. В некоторых моделях используются gated-MLP с несколькими проекциями, поэтому приведённый подсчёт не переносится на них напрямую. MLP не общается с соседними токенами; эта способность появляется из attention и последующего прохождения многих блоков.\n\nПри диагностике проверьте две вещи: формы после каждого подслоя и числовые статистики активаций. Если residual сложение даёт неожиданное broadcasting, модель может смешивать координаты без явной ошибки формы. Если дисперсия мала, epsilon особенно важен. При экспериментах с глубиной смотрите на нормы градиентов, потери на обучении и валидации, а также сравнивайте вычислительную стоимость. Для корректности блока сначала создайте маленький детерминированный вход и отключите случайные операции, например dropout в режиме оценки, чтобы ручной расчёт можно было сравнить с результатом реализации.",
+            "en": "A Transformer block transforms token representations by combining communication between positions with independent nonlinear feature transformations. Self-attention computes weighted combinations of values from other tokens. The feed-forward network or MLP is applied to each position with shared parameters and does not mix the sequence axis. Its internal width usually exceeds d_model and then contracts to the original width. Residual connections add the input to the transformation's output, preserving a direct route for original features. The two tensors must have matching shapes for this addition.\n\nConsider a simplified residual transition. Input x=[1,2] and attention sublayer f(x)=[-0.5,1]. The result x+f(x)=[0.5,3]. If f(x) is close to zero early in training, the block acts close to the identity. Backpropagation with respect to x has a direct contribution via addition as well as another through f, which helps construct deeper models. This does not guarantee freedom from gradient problems: the combination of transformations, their scales and initialization still affect stability.\n\nLayerNorm normalizes features within an individual token representation. For x=[1,3], mean μ=2 and variance dividing by two is one. Normalized coordinates are [-1,1] when epsilon is negligible. Learned scale γ and bias β then apply per coordinate. With γ=[2,1], β=[0,0.5], the result is [-2,1.5]. Epsilon is added to variance under the square root for stability with nearly constant coordinates. Do not normalize across the whole sequence when implementing standard feature-wise LayerNorm: that makes one token affect another's statistics and causes dependence on batch length. RMSNorm measures root-mean-square magnitude without necessarily subtracting the mean; it is a different operation.\n\nNormalization can be placed differently. A pre-norm sublayer may be written x+F(Norm(x)); post-norm is Norm(x+F(x)). Pre-norm retains the direct residual route outside normalization, often simplifying optimization of deep networks. Post-norm also has legitimate uses. When comparing these schemes, do not simultaneously change initialization, learning rate and layer count if the goal is to study normalization placement. Arbitrarily adding a second normalization cannot be assumed to produce an equivalent model.\n\nCount parameters for an MLP with d_model=4 and inner width eight. First affine transition 4→8 has 32 weights and eight biases; second 8→4 has 32 weights and four biases. Total is 76 parameters in this architecture. A nonlinear activation such as GELU is required between them. Without nonlinearity, two affine maps compose into another affine map, so wider layers do not offer the same class of functions. Some models use gated MLPs with additional projections, so this count does not transfer directly. The MLP itself does not communicate between tokens; that capability comes from attention and sequential application of blocks.\n\nFor diagnostics, check shapes after each sublayer and numeric activation statistics. Unexpected broadcasting in a residual addition can mix dimensions without a shape error. When variance is small, epsilon matters especially. During depth experiments monitor gradient norms, training and validation losses, and computation costs. To check correctness of a block, use small deterministic input and disable stochastic operations such as dropout in evaluation mode so that a manual calculation can be compared to implementation output."
+          }
+        },
+        {
           "id": "nlp-transformers-blocks-math",
           "type": "math",
           "latex": "\\operatorname{RMSNorm}(x)=x/\\sqrt{\\frac1d\\sum_i x_i^2+\\epsilon}"
@@ -855,14 +879,6 @@
           "title": {
             "en": "Further study: Stanford CS224N",
             "ru": "Дополнительное изучение: Stanford CS224N"
-          }
-        },
-        {
-          "id": "nlp-transformers-blocks-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -1002,7 +1018,7 @@
     },
     {
       "id": "nlp-transformers-families",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "BERT, GPT and encoder-decoder",
         "ru": "BERT, GPT и encoder-decoder"
@@ -1060,6 +1076,18 @@
           }
         },
         {
+          "id": "nlp-transformers-families-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Три распространённых семейства Transformer отличаются допустимым направлением обмена информацией и способом формирования цели. Encoder-only модель обрабатывает весь доступный вход и получает контекстное представление каждого токена. Decoder-only модель использует causal attention, поэтому представление позиции не зависит от будущих токенов. Encoder-decoder модель комбинирует двунаправленную обработку источника с причинным decoder, который дополнительно обращается к представлениям источника через cross-attention. Это различие относится к архитектурной структуре, а не только к названию модели.\n\nBERT обучался в том числе с masked language modeling. Часть входных токенов заменяется либо скрывается, и модель предсказывает их исходные значения с использованием доступного контекста слева и справа. Например, для входа [сегодня,MASK,дождь] задача может потребовать восстановить слово идёт. Если предсказать слово на MASK, доступ к слову дождь допустим. Для обычной авторегрессионной модели, которая строит текст с начала, доступ к будущему дождь при предсказании следующего слова был бы нарушением постановки. Masked language modeling требует распределения только по специально выбранным позициям; не каждая позиция обязана участвовать в этой функции потерь. Для классификации документов к encoder можно присоединить небольшой классификационный head и обучать его вместе с моделью либо с замороженными представлениями.\n\nУ decoder-only модели обучающий пример представляет цепочку предсказаний следующего токена. Для [BOS,A,B,EOS] вход [BOS,A,B] порождает три цели [A,B,EOS]. Вероятность полной последовательности при заданном начале равна произведению условных вероятностей. Если P(A|BOS)=0,5, P(B|BOS,A)=0,4, P(EOS|BOS,A,B)=0,8, общая вероятность 0,16. Такая факторизация непосредственно годится для генерации, поскольку на каждом шаге используется только уже существующий префикс. Decoder-only модель может решать и задачи классификации, например формируя ответ в виде метки, но это иной интерфейс, чем специальный классификационный head, и требует правила проверки результатов.\n\nEncoder-decoder удобен, когда источник и цель образуют отдельные последовательности. Рассмотрим источник длиной 5 и цель длиной 3. Encoder имеет пять выходных представлений. В decoder на каждом шаге cross-attention может сравнивать запрос с пятью ключами источника, поэтому для трёх запросов получается пятнадцать баллов на голову. Causal self-attention decoder формирует шесть допустимых пар для трёх позиций с доступом к себе. Эта схема не означает, что decoder видит будущую правильную цель: её запрещает собственная causal mask. Двунаправленный encoder видит полный вход, что подходит для перевода и других преобразований известного источника.\n\nВыбор архитектуры следует делать по целевой задаче и ограничениям. Если нужен компактный вектор документа или разметка сущностей, encoder часто удобен, поскольку получает весь текст за один проход. Если требуется потоковая генерация, decoder-only естественно определяет вероятность следующего токена. Если задаётся структурированный источник с отдельной целевой последовательностью, encoder-decoder позволяет разделить обе части. Это не универсальные исключения: разные архитектуры могут решить одну и ту же задачу через разные интерфейсы. Сравнивайте время, память, качество и требования к обучающим данным. При переносе моделей убедитесь, какой специальный токен представляет начало, конец и дополнение, как head интерпретирует выходные логиты, и на каких позициях вычисляется потеря. Даже одинаковый размер словаря не гарантирует, что ID токенов двух моделей совпадают.\n\nВ тестах проверьте соответствие входов и целей на одном игрушечном примере, затем отдельно проверьте допустимость будущих позиций. Если encoder-only модель внезапно оценивается как полноценный авторегрессионный decoder, высокий балл может быть обусловлен неправильно поставленной задачей, а не способностью генерировать текст.",
+            "en": "Three common Transformer families differ in permitted information flow and target construction. Encoder-only models process the available input and produce a contextual representation of each token. Decoder-only models use causal attention, so representations cannot depend on future tokens. Encoder-decoder models combine bidirectional source processing with a causal decoder that additionally attends to source states via cross-attention. This is an architectural difference rather than simply a difference in model names.\n\nBERT was trained in part using masked language modeling. Some input tokens are replaced or obscured, and the model predicts their original values using available left and right context. For input [today,MASK,rain], the task may require recovering the word “brings”. While predicting MASK, access to rain is allowed. In an ordinary autoregressive model that constructs text from the beginning, access to the future token rain when predicting the next token would violate the task. Masked language modeling only requires predictions at selected positions; not every token necessarily contributes to this loss. For document classification, attach a classification head to an encoder and train it jointly or with frozen representations.\n\nA decoder-only training example is a sequence of next-token predictions. For [BOS,A,B,EOS], input [BOS,A,B] produces three targets [A,B,EOS]. Full sequence probability given the start is the product of conditional probabilities. If P(A|BOS)=0.5, P(B|BOS,A)=0.4 and P(EOS|BOS,A,B)=0.8, full probability is 0.16. This factorization naturally supports generation because every step uses only the existing prefix. A decoder-only model may also solve classification, for example by generating a label, but that interface differs from a dedicated classifier head and requires a result-parsing rule.\n\nEncoder-decoder is useful when source and target are separate sequences. Consider source length five and target length three. The encoder has five output states. Decoder cross-attention may compare each query with five source keys, yielding fifteen scores for three queries per head. Decoder causal self-attention has six accessible pairs across three positions including self. This does not mean the decoder sees future target values: its own causal mask prohibits them. A bidirectional encoder sees the complete observed source, which suits translation and other transformations of known inputs.\n\nChoose architecture according to the task and constraints. For compact document vectors or entity labels, an encoder is often suitable because it sees the full text in one pass. For streaming generation, decoder-only naturally defines a next-token distribution. With a structured source and separate target sequence, encoder-decoder separates both parts. These are not exclusive rules: architectures can solve overlapping tasks via different interfaces. Compare time, memory, quality and data requirements. When transferring models, check special token identities for start, end and padding, how the head interprets logits and which positions contribute to loss. Identical vocabulary sizes do not guarantee matching token identities.\n\nTests should check input-target alignment on a toy example and then verify access to future positions independently. If an encoder-only model is accidentally evaluated as an autoregressive decoder, a high score may reflect an incorrect task definition rather than the ability to generate text."
+          }
+        },
+        {
           "id": "nlp-transformers-families-lab",
           "type": "markdown",
           "text": {
@@ -1107,14 +1135,6 @@
           "author": "Stanford Online",
           "language": "en",
           "source": "https://cme295.stanford.edu/syllabus/"
-        },
-        {
-          "id": "nlp-transformers-families-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
-          }
         }
       ],
       "quiz": {
@@ -1233,7 +1253,7 @@
     },
     {
       "id": "nlp-transformers-hf-practice",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "Transformers: model inputs, outputs and masks",
         "ru": "Transformers: входы, выходы и маски"
@@ -1291,6 +1311,18 @@
           }
         },
         {
+          "id": "nlp-transformers-hf-practice-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "При работе с готовой Transformer-моделью важно различать уровень текста, токенов и тензоров. Tokenizer преобразует исходные строки в последовательности целочисленных input_ids согласно конкретному словарю. Специальные tokens могут обозначать границы последовательности, маску или дополнение; правила зависят от модели. Tokenizer также часто возвращает attention_mask, например единицу для содержательных позиций и ноль для PAD. По этой маске модель определяет доступность ключей, но функция потерь может требовать отдельного labels с ignore_index. Нельзя переносить словарь либо специальные ID из другой модели даже при одинаковой длине словаря, потому что номера могут обозначать разные элементы.\n\nРассмотрим два входа в учебной модели с PAD=0. Первый имеет ID [4,7], второй [4,8,9,6]. После padding справа получаем input_ids [[4,7,0,0],[4,8,9,6]], attention_mask [[1,1,0,0],[1,1,1,1]]. Форма обеих матриц [2,4], где первый размер соответствует двум текстам, второй длине. Сумма первой маски равна двум, второй четырём. Дополнение нужно, чтобы представить батч единым прямоугольным тензором, но не считается смысловой частью исходной строки. У некоторых decoder моделей используется padding слева при пакетной генерации. Тогда позиция последнего реального токена может совпадать для всех последовательностей, однако правила position_ids и маски необходимо согласовать с моделью.\n\nВыбор класса модели зависит от желаемого выхода. Базовая encoder-модель часто возвращает last_hidden_state с размерностью batch×sequence×hidden. При классификации последовательностей выходные logits имеют размер batch×число классов. При авторегрессионном моделировании выход имеет batch×sequence×размер словаря. Например, batch=2, sequence=4, hidden=6, словарь=10. Скрытая матрица содержит 48 чисел, LM logits — 80 чисел. Для выбора распределения следующего токена нужно указать нужную временную позицию, а не применять softmax по всему батчу. У обычного causal LM выход на позиции i соответствует условному распределению следующего токена после i. При padding справа надо корректно определить последний реальный токен каждого входа.\n\nЛогиты не являются вероятностями. Если три класса имеют logits [0,ln2,ln3], то после softmax получим [1/6,2/6,3/6]. Наибольший балл у класса с индексом 2. Чтобы показать человеку понятное название, нужно использовать таблицу соответствия меток, сохранённую с классификатором. Произвольная сортировка классов по алфавиту после обучения может перевернуть смысл результата. В многометочной задаче вероятности часто вычисляются отдельными сигмоидами по классам, потому что несколько меток могут быть истинны одновременно. Применять стандартный softmax к многометочной модели без проверки контракта нельзя.\n\nВоспроизводимый локальный эксперимент начинается с фиксирования версии tokenizer, конфигурации модели, случайного seed и режима работы. Во время оценки dropout выключают с помощью соответствующего режима, а построение графа градиентов не требуется, если параметры не обновляются. Эти две вещи различны: отключение градиентов само по себе не выключает dropout. Для начинающего полезно сначала увидеть размеры тензоров и вывести декодирование нескольких input_ids обратно в токены. Затем измените один элемент маски и сравните, как меняется разрешённая моделью информация. Не рассчитывайте, что параметр truncation всегда обрезает нужную сторону или сохраняет все важные фрагменты; для задачи пар текстов могут существовать разные стратегии.\n\nПеред сравнением качества проверьте, что тексты не пересекают границы установленной максимальной длины неожиданно. Запишите долю усечённых примеров и оцените их отдельно. При работе с локальным учебным набором не отправляйте исходные приватные тексты внешнему сервису без необходимости; эксперимент с синтетическими строками полностью подходит для проверки форм, масок и интерпретации выходов.",
+            "en": "When using a pretrained Transformer, distinguish text, token and tensor levels. A tokenizer maps source strings to integer input_ids using its specific vocabulary. Special tokens may denote sequence boundaries, masking or padding; exact rules depend on the model. Tokenizers often return attention_mask, for example one for meaningful positions and zero for PAD. The mask governs key visibility, while loss computation may require separate labels using ignore_index. Do not transfer vocabulary or special IDs from another model merely because vocabulary sizes match: those numbers can denote different elements.\n\nConsider two teaching inputs with PAD=0. The first has IDs [4,7], the second [4,8,9,6]. Right padding gives input_ids [[4,7,0,0],[4,8,9,6]] and attention_mask [[1,1,0,0],[1,1,1,1]]. Both matrices have shape [2,4], with batch size two and sequence length four. The first mask sums to two; the second to four. Padding provides a rectangular batch tensor but is not a meaningful part of the original string. Some decoder models use left padding during batched generation. The last real token can then occupy the same position for all sequences, but position_ids and mask rules must agree with the model.\n\nThe choice of model class determines output format. A base encoder frequently returns last_hidden_state shaped batch×sequence×hidden. Sequence classification returns logits shaped batch×class_count. Autoregressive modeling has batch×sequence×vocabulary_size. For batch=2, sequence=4, hidden=6 and vocabulary=10, hidden output holds 48 values, while LM logits hold 80. To select a next-token distribution, identify the relevant time position rather than softmaxing across the batch. For a typical causal LM, output at position i corresponds to the distribution of the next token after i. With right padding, identify the final real token correctly for each input.\n\nLogits are not probabilities. If three classes have logits [0,ln2,ln3], softmax yields [1/6,2/6,3/6]. Class index two is highest. Displaying a human-readable label requires the mapping saved with the classifier. Alphabetically resorting classes after training can reverse meanings. Multi-label tasks often use independent sigmoids per class, because several labels can be true simultaneously. Do not apply standard softmax to multi-label models without checking their contract.\n\nA reproducible local experiment records tokenizer version, model configuration, random seed and operating mode. Evaluation disables dropout through the appropriate mode, while gradient graph construction is unnecessary if weights are not updated. These are distinct: disabling gradients alone does not turn off dropout. Beginners should inspect tensor sizes and decode some input_ids back to tokens first. Then change one mask element and observe which information is allowed. Do not assume truncation always removes the desired side or retains every important span; paired-text tasks may have different truncation policies.\n\nBefore comparing quality, check whether examples exceed maximum sequence length unexpectedly. Record the fraction of truncated samples and evaluate them separately. For local instructional experiments, avoid sending private text to external services without need; synthetic strings are sufficient for checking shapes, masks and output interpretation."
+          }
+        },
+        {
           "id": "nlp-transformers-hf-practice-formula",
           "type": "math",
           "latex": "\\mathrm{shape}(H)=(B,T,d_{model})"
@@ -1317,14 +1349,6 @@
           "title": {
             "en": "Hugging Face Transformers documentation",
             "ru": "Hugging Face Transformers documentation"
-          }
-        },
-        {
-          "id": "nlp-transformers-hf-practice-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 40 minutes; then spend 60 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.\n\n**Extended local/Colab experiment:** Run existing local BertConfig example; change batch length and hidden size, print IDs/mask/output shape and pooled valid vectors. With an independently available licensed local encoder, compare cosine nearest neighbors of five invented sentences; report random model versus pretrained distinction. No external API or download in script.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 40 минут; затем 60 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается.\n\n**Расширенный локальный/Colab эксперимент:** Выполните локальный пример BertConfig; измените длину батча и hidden size, выведите ID/маску/форму и pooled-векторы. При наличии лицензированного локального энкодера сравните cosine-соседей пяти вымышленных фраз; укажите в отчёте отличие случайной модели от предобученной. Без API и загрузки в скрипте."
           }
         },
         {
@@ -1476,6 +1500,188 @@
           }
         ]
       }
+    },
+    {
+      "id": "nlp-transformers-practicum",
+      "kind": "practicum",
+      "minutes": 130,
+      "title": {
+        "ru": "Практикум: контекстные признаки и маски DistilBERT",
+        "en": "Practicum: contextual features and DistilBERT masks"
+      },
+      "summary": {
+        "ru": "Независимый практикум: выполните расчёты, затем локальный эксперимент и оформите проверяемый результат.",
+        "en": "Independent practicum: complete calculations, run a local experiment, and deliver verifiable results."
+      },
+      "prerequisites": [
+        "nlp-transformers-hf-practice"
+      ],
+      "blocks": [
+        {
+          "id": "nlp-transformers-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Практическая работа: данные, эксперимент, отчёт",
+            "en": "Hands-on work: data, experiment, report"
+          },
+          "text": {
+            "ru": "Этот практикум проверяет, как контекстные представления Transformer отличаются от признаков мешка слов на независимых отзывах. Используйте SST-2 (ссылка Stanford NLP ниже), где есть предложение и двоичная метка тональности. В отличие от классического практикума, здесь baseline — разреженные признаки TF-IDF, затем сравнение с контекстными hidden states замороженного DistilBERT. Для предобученной модели используйте карточку distilbert/distilbert-base-uncased из дополнительной ссылки. Это базовый encoder, не готовый классификатор тональности: выходной классификатор обучаете сами на небольшом train. Скачайте модель вручную в папку encoder и файлы train/validation parquet рядом с ноутбуком после проверки условий использования. Пример загружает только локальные файлы; без модели на VPS ничего не запускается.\n\nЗафиксируйте seed 43, возьмите 150 строк каждого класса из train. Из них выделите по 30 на development и 120 на train. Возьмите по 50 размеченных строк каждого класса из validation как test; удалите нормализованные дубли с train/development. Сохраните ID до обучения. Сравните две модели на одном split: TF-IDF+LogisticRegression и DistilBERT mean pooling+LogisticRegression. Взамен обучения всех Transformer-весов используйте frozen encoder в eval/no_grad: это позволит выполнить работу локально на CPU. В hidden states не должны участвовать PAD; умножьте векторы на attention_mask и поделите на число действительных позиций. В checkpoint ниже вы реализуете masked mean и проверку треугольной маски на маленьких числах; causal mask для BERT не применяется, поскольку encoder видит весь разрешённый вход.\n\nВыберите параметры C=0.1 либо 1 для обеих моделей по development macro-F1. После фиксации оцените на test. Измерьте accuracy/F1 и время преобразования 100 текстов. Дополнительно проверьте, что pooling одной и той же строки в двух батчах с разным количеством PAD даёт близкие векторы при одинаковой токенизации, eval и допуске 1e−4. Разберите пять ошибочных или расходящихся прогнозов, например отрицание и неоднозначный смысл. Отчёт должен содержать ID, эталон, результат обеих моделей, метрики, длительность, число параметров обучаемой головы и вывод; не делайте вывод о causal объяснении по одной карте внимания. Если разрешённых локальных весов нет, получите их самостоятельно перед локальной частью либо завершите первый браузерный этап и отмечайте эксперимент как не выполненный, а не заменяйте эмбеддинги выдуманными значениями.",
+            "en": "This practicum compares contextual Transformer representations with bag-of-words features on independent reviews. Use SST-2 (Stanford NLP link below), where sentences have binary sentiment labels. Unlike the classical practicum, compare TF-IDF features with contextual hidden states from frozen DistilBERT. The additional link identifies distilbert/distilbert-base-uncased. It is a base encoder, not a ready-made sentiment classifier: you fit the output head on a small training subset. Manually acquire the model into encoder and train/validation parquet files beside the notebook under source terms. The example loads local files only; nothing runs on the hosting VPS.\n\nFix seed 43, take 150 rows per class from train. Allocate 30 per class to development and 120 per class to training. Sample fifty labeled official validation rows per class as test, removing normalized duplicates from training/development. Preserve IDs before fitting. Compare TF-IDF+LogisticRegression and DistilBERT mean pooling+LogisticRegression on the same split. Rather than tuning all Transformer weights, use a frozen encoder under eval/no_grad, permitting CPU work. PAD tokens must not contribute to hidden-state mean: mask vectors and divide by the count of real positions. Browser checkpoints implement masked mean and triangular-mask checks on small numbers; BERT does not use a causal mask because it sees the complete permitted input.\n\nChoose C from 0.1 and 1 for each head using development macro-F1, then freeze and evaluate test. Measure accuracy/F1 and transformation time for 100 texts. Also compare pooled vectors of the same text in batches with differing PAD lengths under identical tokenization, eval and tolerance 1e−4. Inspect five incorrect or differing predictions, such as negation or ambiguity. Submit ID, gold, both predictions, metrics, time, trainable head parameter count and interpretation; an attention heatmap alone is not causal evidence. If permitted local encoder weights are missing, acquire them manually before the local experiment or complete the first browser stage and mark the experiment not run rather than inventing embeddings."
+          }
+        },
+        {
+          "id": "nlp-transformers-practicum-dataset",
+          "type": "link",
+          "href": "https://huggingface.co/datasets/stanfordnlp/sst2",
+          "title": {
+            "ru": "SST-2 — исходный набор",
+            "en": "SST-2 — source dataset"
+          }
+        },
+        {
+          "id": "nlp-transformers-practicum-local-demo",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import time, pandas as pd, torch, numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import f1_score,accuracy_score\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom transformers import AutoTokenizer,AutoModel\ndef sample(path,n):\n    d=pd.read_parquet(path);d=d[d.label.isin([0,1])].copy()\n    d[\"norm\"]=d.sentence.str.casefold().str.split().str.join(\" \")\n    return pd.concat([g.sample(n,random_state=43) for _,g in d.drop_duplicates(\"norm\").groupby(\"label\")])\na=sample(\"train.parquet\",150);tr,dev=train_test_split(a,test_size=.2,stratify=a.label,random_state=43)\nte=sample(\"validation.parquet\",50);te=te[~te.norm.isin(a.norm)]\ntok=AutoTokenizer.from_pretrained(\"encoder\",local_files_only=True)\nenc=AutoModel.from_pretrained(\"encoder\",local_files_only=True).eval()\n@torch.no_grad()\ndef vectors(texts):\n    result=[]\n    for i in range(0,len(texts),8):\n        inputs=tok(list(texts[i:i+8]),padding=True,truncation=True,max_length=128,return_tensors=\"pt\")\n        h=enc(**inputs).last_hidden_state\n        mask=inputs[\"attention_mask\"][...,None]\n        result.append(((h*mask).sum(1)/mask.sum(1).clamp(min=1)).cpu().numpy())\n    return np.concatenate(result)\nassert np.allclose(vectors([\"good film\"])[0],vectors([\"good film\",\"a longer sentence for this test\"])[0],atol=1e-4)\nvec=TfidfVectorizer().fit(tr.sentence)\nfor name,fn in [(\"tfidf\",lambda ts:vec.transform(ts)),(\"encoder\",vectors)]:\n    t=time.perf_counter();x=fn(tr.sentence.tolist());v=fn(dev.sentence.tolist());z=fn(te.sentence.tolist());elapsed=time.perf_counter()-t\n    options=[LogisticRegression(C=c,max_iter=500).fit(x,tr.label) for c in (.1,1)]\n    m=max(options,key=lambda m:f1_score(dev.label,m.predict(v),average=\"macro\"))\n    pred=m.predict(z)\n    print(name,\"seconds\",elapsed,\"accuracy\",accuracy_score(te.label,pred),\"F1\",f1_score(te.label,pred,average=\"macro\"),\"head params\",m.coef_.size+m.intercept_.size)\n    print(\"error IDs\",te.loc[pred!=te.label,\"idx\"].head(5).tolist())\n"
+        },
+        {
+          "id": "nlp-transformers-practicum-model-link",
+          "type": "link",
+          "href": "https://huggingface.co/distilbert/distilbert-base-uncased",
+          "title": {
+            "ru": "DistilBERT — карточка модели",
+            "en": "DistilBERT model card"
+          }
+        }
+      ],
+      "exercise": {
+        "id": "nlp-transformers-practicum-pool",
+        "title": {
+          "ru": "Среднее с маской",
+          "en": "Masked mean pooling"
+        },
+        "description": {
+          "ru": "Реализуйте pool(rows,mask) для непустых одинаковых векторов и бинарной маски той же длины. Верните среднее по разрешённым строкам, при нуле разрешённых — нулевой вектор той же ширины.",
+          "en": "Implement pool(rows,mask) for nonempty equal-width vectors and matching binary mask. Average allowed rows; if none, return same-width zeros."
+        },
+        "starter": "def pool(rows,mask):\n    return []",
+        "solution": "def pool(rows,mask):\n    n=sum(mask)\n    return [sum(row[j]*m for row,m in zip(rows,mask))/n if n else 0 for j in range(len(rows[0]))]",
+        "hint": {
+          "ru": "Нормируйте по sum(mask).",
+          "en": "Normalize by sum(mask)."
+        },
+        "explanation": {
+          "ru": "PAD не влияет на сумму или знаменатель.",
+          "en": "PAD affects neither sum nor denominator."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "PAD",
+              "en": "PAD"
+            },
+            "expression": "pool([[2,4],[100,200]],[1,0])==[2,4]"
+          },
+          {
+            "label": {
+              "ru": "Среднее",
+              "en": "Mean"
+            },
+            "expression": "pool([[2,4],[4,6]],[1,1])==[3,5]"
+          },
+          {
+            "label": {
+              "ru": "Ноль",
+              "en": "Zero"
+            },
+            "expression": "pool([[9]],[0])==[0]"
+          },
+          {
+            "label": {
+              "ru": "Три строки",
+              "en": "Three rows"
+            },
+            "expression": "pool([[1],[9],[3]],[1,0,1])==[2]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "nlp-transformers-practicum-mask",
+        "title": {
+          "ru": "Маска видимости",
+          "en": "Visibility mask"
+        },
+        "description": {
+          "ru": "Реализуйте visible(length,real,causal): матрица length×length из 0/1. Ключ j разрешён если j<real и (не causal либо j<=i). Запросы с i>=real имеют всю строку 0.",
+          "en": "Implement visible(length,real,causal): length×length 0/1 matrix. Key j allowed if j<real and (not causal or j<=i). Queries i>=real have all-zero rows."
+        },
+        "starter": "def visible(length,real,causal):\n    return []",
+        "solution": "def visible(length,real,causal):\n    return [[int(i<real and j<real and (not causal or j<=i)) for j in range(length)] for i in range(length)]",
+        "hint": {
+          "ru": "Объедините условия позиции, padding и causal.",
+          "en": "Combine position, padding and causal conditions."
+        },
+        "explanation": {
+          "ru": "Encoder получает полный реальный вход; decoder только префикс.",
+          "en": "Encoder sees full real input; decoder sees prefix only."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Encoder",
+              "en": "Encoder"
+            },
+            "expression": "visible(3,2,False)==[[1,1,0],[1,1,0],[0,0,0]]"
+          },
+          {
+            "label": {
+              "ru": "Decoder",
+              "en": "Decoder"
+            },
+            "expression": "visible(3,2,True)==[[1,0,0],[1,1,0],[0,0,0]]"
+          },
+          {
+            "label": {
+              "ru": "Нет токенов",
+              "en": "No tokens"
+            },
+            "expression": "visible(2,0,True)==[[0,0],[0,0]]"
+          },
+          {
+            "label": {
+              "ru": "Один",
+              "en": "One"
+            },
+            "expression": "visible(1,1,False)==[[1]]"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Зачем encoder использует padding mask?",
+          "en": "Why does encoder use padding mask?"
+        },
+        "choices": [
+          {
+            "ru": "Чтобы исключить искусственное дополнение",
+            "en": "To exclude artificial padding"
+          },
+          {
+            "ru": "Чтобы всегда запретить будущее",
+            "en": "To always forbid future tokens"
+          },
+          {
+            "ru": "Чтобы назначить метки train",
+            "en": "To assign train labels"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Двунаправленный encoder видит реальные токены.",
+          "en": "Bidirectional encoder sees real tokens."
+        }
+      }
     }
   ],
   "project": {
@@ -1490,16 +1696,36 @@
     },
     "steps": [
       {
-        "en": "Compute a tiny attention matrix by hand and Python.",
-        "ru": "Вычислите маленькую матрицу attention вручную и в Python."
+        "ru": "Сначала задайте Q=K=[(1,0),(0,1),(1,1),(0,0)], V=[(2,0),(0,2),(1,1),(3,3)] и вручную вычислите хотя бы первую и третью строки scaled attention с causal mask. Выполните встроенную задачу attend и сравните Python-эталон с ручным результатом.",
+        "en": "Start with Q=K=[(1,0),(0,1),(1,1),(0,0)], V=[(2,0),(0,2),(1,1),(3,3)]. Manually compute at least the first and third scaled-attention rows with causal masking. Complete the attend checkpoint and compare Python to hand calculation."
       },
       {
-        "en": "Compare masked and unmasked weights.",
-        "ru": "Сравните веса с маской и без."
+        "ru": "Сравните без маски, causal-mask и padding-mask на том же примере. Проверьте, что строка допустимых весов суммируется в единицу, запрещённые веса равны нулю; при отсутствии допустимых ключей явно обработайте строку. Выведите таблицу/тепловую карту.",
+        "en": "Compare unmasked, causal and padding masks on the same example. Check allowed weights sum to one, masked weights zero; explicitly handle a row with no permitted keys. Display a table or heatmap."
       },
       {
-        "en": "Use pretrained encoder locally for a semantic search baseline.",
-        "ru": "Локально используйте предобученный энкодер для поиска."
+        "ru": "Создайте синтетическую задачу классификации: каждая последовательность начинается A или B (метки 0/1), затем содержит 6–12 случайных символов X/Y/Z, независимых от класса. С seed=42 генерируйте 200 уникальных последовательностей, 100 на класс; последовательно отберите 140/30/30 стратифицированно, без дублей, сохраните split.",
+        "en": "Create synthetic classification: every sequence starts with A or B (labels 0/1), followed by 6–12 random X/Y/Z tokens independent of class. With seed 42 generate 200 distinct sequences, 100 per class; stratified split 140/30/30 without duplicates and retain manifest."
+      },
+      {
+        "ru": "Зафиксируйте словарь A,B,X,Y,Z,PAD и baseline: большинство train и последний реальный токен через простой линейный классификатор, не видящий начало. Учитывайте PAD только как дополнение, не категорию признаков.",
+        "en": "Freeze vocabulary A,B,X,Y,Z,PAD and baselines: train-majority and a simple linear classifier on the last real token that does not see the beginning. Treat PAD only as padding, not a meaningful feature."
+      },
+      {
+        "ru": "В локальном PyTorch/Colab обучите мини-encoder: embedding width 8, positional vectors, один блок с двумя головами, MLP 16, classifier logits=2 из pooled реальных состояний. Mask PAD и ограничьте эксперимент 20 эпохами, Adam lr=0.01, batch 8, seed=42. Обучайте baseline и модель на одном split, выбирайте checkpoint по validation.",
+        "en": "In local PyTorch/Colab train a tiny encoder: embedding width 8, positional vectors, one two-head block, MLP 16, 2-logit classifier on pooled real states. Mask PAD and cap at 20 epochs, Adam lr=0.01, batch 8, seed 42. Use matched splits and select checkpoints on validation."
+      },
+      {
+        "ru": "Оцените обе модели по accuracy и confusion matrix на test, а также отдельно по длинам 7–9 и 10–13; запишите размеры подвыборок, время и параметры. Не требуется заранее заданное улучшение.",
+        "en": "Evaluate both learned models on test using accuracy/confusion matrix, separately for lengths 7–9 and 10–13; report subset sizes, time and parameter counts. No predetermined improvement required."
+      },
+      {
+        "ru": "Разберите минимум три ошибочных предсказания либо все при меньшем числе. Дополнительно сравните пары с одинаковым суффиксом и заменённым A↔B; ожидаемая метка меняется. Сравните выход при корректной маске и добавлении лишнего PAD. Тепловая карта — диагностическое наблюдение, не доказательство причины.",
+        "en": "Inspect at least three errors or all if fewer. Also compare matched suffix pairs with A↔B, changing expected label. Compare outputs with valid masks after appending extra PAD. Heatmaps are diagnostic observations, not causal proof."
+      },
+      {
+        "ru": "Сдайте notebook, CSV с последовательностями, train log, predictions.csv и маленький демонстрационный классификатор со строкой токенов, классом и визуализацией attention на известной последовательности. README опишите baseline, формы, masks и результаты контрфактических проверок.",
+        "en": "Submit notebook, sequence CSV, train log, predictions.csv and a tiny classifier demo accepting a token sequence, returning class and showing attention for a known sequence. README describes baselines, shapes, masks and controlled checks."
       }
     ],
     "exercise": {
@@ -1548,16 +1774,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Возьмите матрицу из четырёх токенов с заданными Q,K,V из урока attention. Затем создайте небольшую синтетическую последовательностную задачу с классом, зависящим от раннего токена.",
-        "en": "Use the four-token Q,K,V attention example. Then create a small synthetic sequence-classification task whose label depends on an early token."
+        "ru": "Фиксированные Q/K/V и 200 синтетических последовательностей из A/B + X/Y/Z; метка определяется первым токеном. Стратифицированное разделение 140/30/30, один seed и проверка уникальности.",
+        "en": "Fixed Q/K/V and 200 synthetic sequences A/B plus X/Y/Z, first token determines label. Stratified 140/30/30 split, fixed seed and uniqueness check."
       },
       "deliverables": {
-        "ru": "Ручная и программная attention-матрица, тест причинной/padding маски, маленькая локальная модель и сравнение с/без внимания на одном split.",
-        "en": "Manual and programmatic attention matrices, causal/padding-mask tests, tiny local model and matched attention/no-attention comparison."
+        "ru": "Ручной расчёт и heatmap, тесты causal/PAD, baseline и мини-encoder с checkpoint, predictions, метрики по длинам, мини-демо классификации, отчёт с конкретными ошибками.",
+        "en": "Manual calculation and heatmap, causal/PAD checks, baseline and tiny encoder with checkpoint, predictions, length-wise metrics, small classification demo and error report."
       },
       "criteria": {
-        "ru": "Вес запрещённых позиций равен нулю, разрешённые веса суммируются в единицу, logits конечны. Результаты обучения и параметры честно измерены.",
-        "en": "Masked weights are zero, allowed weights sum to one, logits finite. Measure training outcome and parameters honestly."
+        "ru": "Маски и формы проверены на конкретных числах, сравнение одинаковых данных и меток, padding не участвует в pooling, checkpoint выбран на validation. Проверки замены первого токена и добавления PAD зафиксированы независимо от результата.",
+        "en": "Masks/shapes tested numerically; matched data and labels; PAD excluded from pooling; validation-only selection. Record first-token swap and extra-PAD checks regardless of outcome."
       },
       "lessons": [
         "nlp-transformers-hf-practice",
@@ -1580,6 +1806,16 @@
         "nlp-transformers-blocks",
         "nlp-transformers-families",
         "nlp-transformers-hf-practice"
+      ]
+    },
+    {
+      "id": "nlp-transformers-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "nlp-transformers-practicum"
       ]
     }
   ]

@@ -1,0 +1,835 @@
+{
+  "ml-feature-engineering-missing": [
+    {
+      "id": "ml-feature-engineering-missing-applied-1",
+      "title": {
+        "ru": "Train median",
+        "en": "Train median"
+      },
+      "brief": {
+        "ru": "Train [2,None,10,4]; validation [None,80].",
+        "en": "Train [2,None,10,4]; validation [None,80]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Чем заменить validation None по train median?",
+            "en": "Validation fill from train median?"
+          },
+          "expected": "4",
+          "explanation": {
+            "ru": "Отсортированы 2,4,10.",
+            "en": "Sorted 2,4,10."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Объясните, почему 80 не участвует.",
+            "en": "Explain why 80 excluded."
+          },
+          "explanation": {
+            "ru": "Fit только train.",
+            "en": "Fit on train only."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-feature-engineering-missing-applied-2",
+      "title": {
+        "ru": "Индикатор",
+        "en": "Indicator"
+      },
+      "brief": {
+        "ru": "Input [None,2,None,5].",
+        "en": "Input [None,2,None,5]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько единиц missing flag?",
+            "en": "Number of missing flags equal1?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "Первая и третья.",
+            "en": "First and third."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Запишите вектор флагов.",
+            "en": "Write flags."
+          },
+          "explanation": {
+            "ru": "[1,0,1,0].",
+            "en": "[1,0,1,0]."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-feature-engineering-missing-applied-3",
+      "title": {
+        "ru": "Среднее",
+        "en": "Mean"
+      },
+      "brief": {
+        "ru": "Train [1,3,None,8].",
+        "en": "Train [1,3,None,8]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Fill по среднему?",
+            "en": "Mean fill?"
+          },
+          "expected": "4",
+          "explanation": {
+            "ru": "(1+3+8)/3=4.",
+            "en": "(1+3+8)/3=4."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сравните с медианой и объясните отличие.",
+            "en": "Compare median and why different."
+          },
+          "explanation": {
+            "ru": "Медиана3, среднее чувствительно к 8.",
+            "en": "Median3, mean influenced by8."
+          }
+        }
+      ]
+    }
+  ],
+  "ml-feature-engineering-encoding": [
+    {
+      "id": "ml-feature-engineering-encoding-applied-1",
+      "title": {
+        "ru": "One-hot",
+        "en": "One-hot"
+      },
+      "brief": {
+        "ru": "Vocab [A,B,C], drop отсутствует.",
+        "en": "Vocab [A,B,C], no drop."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько выходных столбцов?",
+            "en": "Output column count?"
+          },
+          "expected": "3",
+          "explanation": {
+            "ru": "Одна координата на уровень.",
+            "en": "One coordinate per level."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Запишите код B и неизвестной при ignore.",
+            "en": "Encode B and unknown with ignore."
+          },
+          "explanation": {
+            "ru": "[0,1,0]; [0,0,0].",
+            "en": "[0,1,0];[0,0,0]."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-feature-engineering-encoding-applied-2",
+      "title": {
+        "ru": "Редкие уровни",
+        "en": "Rare levels"
+      },
+      "brief": {
+        "ru": "A 8, B 2, C 4. Объединить уровни <3 как other.",
+        "en": "A8 B2 C4. Merge levels <3 as other."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какой ID заменяется other?",
+            "en": "Which level becomes other?"
+          },
+          "expected": "B",
+          "explanation": {
+            "ru": "2<3.",
+            "en": "2<3."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Укажите итоговый словарь.",
+            "en": "State final vocabulary."
+          },
+          "explanation": {
+            "ru": "A,C,other.",
+            "en": "A,C,other."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-feature-engineering-encoding-applied-3",
+      "title": {
+        "ru": "Новый уровень",
+        "en": "Unseen level"
+      },
+      "brief": {
+        "ru": "Train словарь X,Y. Validation содержит X,Z,Y. Unknown→all zero.",
+        "en": "Train vocab X,Y. Validation X,Z,Y. Unknown all-zero."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число неизвестных строк?",
+            "en": "Unknown row count?"
+          },
+          "expected": "1",
+          "explanation": {
+            "ru": "Z не в словаре.",
+            "en": "Z absent."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Объясните неизменность размерности.",
+            "en": "Explain fixed dimensions."
+          },
+          "explanation": {
+            "ru": "Два столбца, не добавлять Z.",
+            "en": "Two columns, no Z addition."
+          }
+        }
+      ]
+    }
+  ],
+  "ml-feature-engineering-scaling": [
+    {
+      "id": "ml-feature-engineering-scaling-applied-1",
+      "title": {
+        "ru": "Standardize",
+        "en": "Standardize"
+      },
+      "brief": {
+        "ru": "Mean 8,std2,x=14.",
+        "en": "Mean8,std2,x14."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "z?",
+            "en": "z?"
+          },
+          "expected": "3",
+          "explanation": {
+            "ru": "(14−8)/2=3.",
+            "en": "(14-8)/2=3."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Укажите обратное преобразование.",
+            "en": "State inverse."
+          },
+          "explanation": {
+            "ru": "8+2×3=14.",
+            "en": "8+2*3=14."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-feature-engineering-scaling-applied-2",
+      "title": {
+        "ru": "Min-max",
+        "en": "Min-max"
+      },
+      "brief": {
+        "ru": "Train min2,max6; x=0.",
+        "en": "Train min2,max6,x0."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Scaled value?",
+            "en": "Scaled value?"
+          },
+          "expected": "-0.5",
+          "explanation": {
+            "ru": "(0−2)/4=−.5.",
+            "en": "(0-2)/4=-.5."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Объяснить значение вне диапазона.",
+            "en": "Explain out of range."
+          },
+          "explanation": {
+            "ru": "Ниже train min; не refit на test.",
+            "en": "Below train min; no test refit."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-feature-engineering-scaling-applied-3",
+      "title": {
+        "ru": "Robust",
+        "en": "Robust"
+      },
+      "brief": {
+        "ru": "Median10,Q1=6,Q3=14,x=18.",
+        "en": "Median10,Q1=6,Q3=14,x18."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Robust z?",
+            "en": "Robust z?"
+          },
+          "expected": "1",
+          "explanation": {
+            "ru": "IQR8, (18−10)/8=1.",
+            "en": "IQR8,(18-10)/8=1."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Объяснить обработку IQR0.",
+            "en": "Explain zero IQR handling."
+          },
+          "explanation": {
+            "ru": "Не делить на 0, явная политика.",
+            "en": "Explicit policy, no division by zero."
+          }
+        }
+      ]
+    }
+  ],
+  "ml-feature-engineering-features": [
+    {
+      "id": "ml-feature-engineering-features-applied-1",
+      "title": {
+        "ru": "Цена единицы",
+        "en": "Unit price"
+      },
+      "brief": {
+        "ru": "Total 84, quantity 7.",
+        "en": "Total84,quantity7."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Price per item?",
+            "en": "Price per item?"
+          },
+          "expected": "12",
+          "explanation": {
+            "ru": "84/7=12.",
+            "en": "84/7=12."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Опишите случай quantity0.",
+            "en": "Describe quantity0."
+          },
+          "explanation": {
+            "ru": "Неопределено; согласованное правило.",
+            "en": "Undefined; explicit policy."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-feature-engineering-features-applied-2",
+      "title": {
+        "ru": "Счётчик до cutoff",
+        "en": "Pre-cutoff count"
+      },
+      "brief": {
+        "ru": "События дни [1,5,7,11]. Cutoff=8, включаем события ≤8.",
+        "en": "Events days1,5,7,11, cutoff8 inclusive."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число доступных событий?",
+            "en": "Available event count?"
+          },
+          "expected": "3",
+          "explanation": {
+            "ru": "1,5,7.",
+            "en": "1,5,7."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Посчитайте recency.",
+            "en": "Compute recency."
+          },
+          "explanation": {
+            "ru": "8−7=1.",
+            "en": "8−7=1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-feature-engineering-features-applied-3",
+      "title": {
+        "ru": "Отбор",
+        "en": "Selection"
+      },
+      "brief": {
+        "ru": "A 4 признака val F1 .70; B 7 признаков .75; C 10 .72.",
+        "en": "A4 features val F1 .70; B7 .75; C10 .72."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "ID лучшего по F1?",
+            "en": "Best F1 candidate ID?"
+          },
+          "expected": "B",
+          "explanation": {
+            "ru": ".75 максимум.",
+            "en": ".75 maximum."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Объясните, когда использовать test.",
+            "en": "Explain final test timing."
+          },
+          "explanation": {
+            "ru": "После фиксации выбора.",
+            "en": "After completely fixing choice."
+          }
+        }
+      ]
+    }
+  ],
+  "ml-feature-engineering-pipelines": [
+    {
+      "id": "ml-feature-engineering-pipelines-applied-1",
+      "title": {
+        "ru": "Число колонок",
+        "en": "Column count"
+      },
+      "brief": {
+        "ru": "3 numeric и one-hot cat с 4 уровнями, drop=None.",
+        "en": "3 numeric plus 4-level one-hot, no drop."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размерность выхода?",
+            "en": "Output feature count?"
+          },
+          "expected": "7",
+          "explanation": {
+            "ru": "3+4=7.",
+            "en": "3+4=7."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Какие параметры хранит pipeline?",
+            "en": "Which parameters persisted?"
+          },
+          "explanation": {
+            "ru": "Шкала, словарь и predictor.",
+            "en": "Scale, vocabulary and predictor."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-feature-engineering-pipelines-applied-2",
+      "title": {
+        "ru": "Transform",
+        "en": "Transform"
+      },
+      "brief": {
+        "ru": "Mean 5,std2; категориальный vocab [X,Y]. Вход x9,Y.",
+        "en": "Mean5,std2; vocab X,Y; input x9,Y."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Standardized x?",
+            "en": "Standardized x?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "(9−5)/2=2.",
+            "en": "(9-5)/2=2."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Запишите итоговую строку по порядку numeric,X,Y.",
+            "en": "Write full row numeric,X,Y."
+          },
+          "explanation": {
+            "ru": "[2,0,1].",
+            "en": "[2,0,1]."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-feature-engineering-pipelines-applied-3",
+      "title": {
+        "ru": "Fit по фолдам",
+        "en": "Fold fit"
+      },
+      "brief": {
+        "ru": "Fold train [1,5], val=[9,15].",
+        "en": "Fold train [1,5], val [9,15]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Параметр центрирования?",
+            "en": "Centering parameter?"
+          },
+          "expected": "3",
+          "explanation": {
+            "ru": "(1+5)/2=3.",
+            "en": "(1+5)/2=3."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Преобразуйте val без refit.",
+            "en": "Transform val without refit."
+          },
+          "explanation": {
+            "ru": "[6,12].",
+            "en": "[6,12]."
+          }
+        }
+      ]
+    }
+  ],
+  "ml-feature-engineering-imbalance": [
+    {
+      "id": "ml-feature-engineering-imbalance-applied-1",
+      "title": {
+        "ru": "Oversampling",
+        "en": "Oversampling"
+      },
+      "brief": {
+        "ru": "Train 90 negatives,10 positives; positive повторяют до90.",
+        "en": "Train90 negatives,10 positives; repeat positives to90."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Всего строк после?",
+            "en": "Training rows afterward?"
+          },
+          "expected": "180",
+          "explanation": {
+            "ru": "90+90=180.",
+            "en": "90+90=180."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему независимых positive по-прежнему 10?",
+            "en": "Why only ten independent positives?"
+          },
+          "explanation": {
+            "ru": "Повторения не новые измерения.",
+            "en": "Duplicates not new observations."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-feature-engineering-imbalance-applied-2",
+      "title": {
+        "ru": "Взвешивание",
+        "en": "Weighted loss"
+      },
+      "brief": {
+        "ru": "FP=3,FN=2; cost FP=1,FN=4.",
+        "en": "FP3 FN2; costs FP1 FN4."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Суммарная стоимость?",
+            "en": "Total cost?"
+          },
+          "expected": "11",
+          "explanation": {
+            "ru": "3+8=11.",
+            "en": "3+8=11."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему выбор по accuracy может отличаться?",
+            "en": "Why may accuracy selection differ?"
+          },
+          "explanation": {
+            "ru": "Ошибки имеют разную стоимость.",
+            "en": "Unequal error costs."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-feature-engineering-imbalance-applied-3",
+      "title": {
+        "ru": "Тест",
+        "en": "Test prevalence"
+      },
+      "brief": {
+        "ru": "Test positive20, negative180; TP15,FN5.",
+        "en": "Test positive20,negative180; TP15,FN5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Recall (%)?",
+            "en": "Recall percent?"
+          },
+          "expected": "75",
+          "explanation": {
+            "ru": "15/20=75%.",
+            "en": "15/20=75%."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Объясните почему тест не балансируют.",
+            "en": "Explain why keep test distribution."
+          },
+          "explanation": {
+            "ru": "Оценка реальной частоты и нагрузки.",
+            "en": "Preserves prevalence/workload."
+          }
+        }
+      ]
+    }
+  ],
+  "ml-feature-engineering-practicum": [
+    {
+      "title": {
+        "ru": "Медиана",
+        "en": "Median"
+      },
+      "brief": {
+        "ru": "Train 2,8,12,None; test None,100.",
+        "en": "Train 2,8,12,None; test None,100."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Заполнитель пропуска test",
+            "en": "Test imputation value"
+          },
+          "expected": "8",
+          "explanation": {
+            "ru": "Медиана train 8.",
+            "en": "Training median 8."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему 100 не учитывается?",
+            "en": "Why exclude 100?"
+          },
+          "explanation": {
+            "ru": "Test не участвует в fit.",
+            "en": "Test never enters fit."
+          }
+        }
+      ],
+      "id": "ml-feature-engineering-practicum-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Ширина",
+        "en": "Width"
+      },
+      "brief": {
+        "ru": "4 числа, один indicator пропуска, 2 категории A,B; других признаков нет.",
+        "en": "4 numeric features, one missingness indicator, 2 categories A,B; no other features."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число выходных столбцов",
+            "en": "Output feature count"
+          },
+          "expected": "7",
+          "explanation": {
+            "ru": "4+1+2=7.",
+            "en": "4+1+2=7."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Как изменится ширина при NEW?",
+            "en": "How does width change with NEW?"
+          },
+          "explanation": {
+            "ru": "Не изменится, one-hot блок нулевой.",
+            "en": "Unchanged; one-hot block all zero."
+          }
+        }
+      ],
+      "id": "ml-feature-engineering-practicum-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Выбор конвейера",
+        "en": "Pipeline selection"
+      },
+      "brief": {
+        "ru": "Validation F1 numeric 0,89, mixed 0,86.",
+        "en": "Validation F1 numeric .89, mixed .86."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Разница numeric−mixed",
+            "en": "Numeric−mixed difference"
+          },
+          "expected": "0.03",
+          "explanation": {
+            "ru": "0,89−0,86=0,03.",
+            "en": ".89−.86=.03."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Можно ли объявить source вредным всегда?",
+            "en": "Can source be declared always harmful?"
+          },
+          "explanation": {
+            "ru": "Нет; это результат конкретной искусственной симуляции и разбиения.",
+            "en": "No; this is one simulation and split."
+          }
+        }
+      ],
+      "id": "ml-feature-engineering-practicum-applied-3"
+    }
+  ]
+}

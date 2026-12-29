@@ -6,7 +6,7 @@
     "neural-networks"
   ],
   "module": "nlp-neural-module",
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Neural NLP",
     "ru": "Нейросетевой NLP"
@@ -55,7 +55,7 @@
   "lessons": [
     {
       "id": "nlp-neural-embeddings",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Embeddings and semantic similarity",
         "ru": "Эмбеддинги и сходство"
@@ -119,6 +119,18 @@
           }
         },
         {
+          "id": "nlp-neural-embeddings-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Эмбеддинг — плотный вектор, который служит представлением объекта и подаётся следующим компонентам модели. В отличие от one-hot, где каждому слову соответствует единственная ненулевая координата размерности словаря, плотная таблица содержит несколько чисел на слово. Если словарь включает 10 000 токенов и размерность равна 64, таблица имеет 640 000 обучаемых чисел. В float32 только значения займут 2 560 000 байт, без состояния оптимизатора и градиентов. Получение вектора по индексу называют lookup: умножение one-hot на таблицу математически эквивалентно выбору строки, однако нет необходимости создавать огромный разреженный вектор.\n\nПлотные координаты не имеют заранее заданных имён: первая координата не обязана обозначать эмоцию, а вторая вид объекта. Значения выучиваются из целевой задачи. При обучении с помощью градиентного спуска векторы получают изменения, которые уменьшают функцию потерь на выбранных примерах. Слово, встречавшееся в близких контекстах, может получить близкое представление, но это свойство зависит от способа обучения и корпуса. Синонимы и антонимы порой имеют близкие векторы из-за одинаковых контекстов. Поэтому близость следует трактовать как статистический сигнал, а не доказательство совпадения значения.\n\nРассмотрим учебные векторы A=[2,0], B=[1,1], C=[-2,0]. Скалярное произведение A с B равно 2, нормы равны 2 и √2. Косинусное сходство A и B равно 1/√2≈0,707, A и C равно -1. Евклидово расстояние A до B равно √2, до C — 4. Если вектора A и B умножить на разные положительные числа, косинус останется неизменным, а расстояние изменится. Скалярное произведение без нормализации учитывает и направление, и величину. Это полезно, если норма действительно кодирует уверенность или активность, но при сравнении смысловых направлений может давать нежелательное предпочтение большим нормам.\n\nНормированный вектор a/||a|| имеет единичную длину. Для единичных векторов квадрат евклидова расстояния равен 2−2cos(a,b), следовательно, ранжирование по косинусу эквивалентно ранжированию по возрастанию расстояния. При нулевой норме деление не определено. Нужна явная политика: например, не включать нулевой вектор в индекс и фиксировать проблему. У неизвестного токена в статическом словаре может быть одна специальная строка, либо представление, вычисляемое из субслов. Первый вариант объединяет все неизвестные формы, второй использует известные части; ни один не гарантирует правильного смысла для опечаток и новых терминов.\n\nПри проектировании эксперимента сначала фиксируют набор запросов и подходящие по задаче результаты. На них сравнивают разные размеры вектора и метрики. Если модель путает близкие слова, изучите обучающие контексты и наличие многозначности. Одно статическое представление для слова «ключ» не различает инструмент и родник, тогда как контекстная модель формирует вектор для конкретного употребления. Нельзя напрямую сравнивать значения координат вектора из двух независимо обученных моделей: их системы координат могут отличаться. Даже поворот всего пространства сохраняет расстояния, хотя сами координаты становятся другими.\n\nДля практической проверки полезно взять маленький набор векторов с заранее известными геометрическими свойствами, посчитать попарные сходства вручную, а затем проверить программную реализацию. Убедитесь, что норма считается по правильной оси матрицы: если строки соответствуют объектам, нормировать следует каждую строку, а не столбец. Некорректная ось меняет направление каждого объекта и тем самым искажает результаты поиска.",
+            "en": "An embedding is a dense vector representing an object for downstream model components. Unlike a one-hot vector with one nonzero coordinate in a vocabulary-sized space, a dense lookup table stores multiple values per word. If the vocabulary has 10,000 tokens and dimension 64, the table contains 640,000 trainable numbers. In float32 the values alone occupy 2,560,000 bytes, excluding optimizer state and gradients. Retrieving a vector by ID is called lookup: multiplying a one-hot vector by the embedding table is mathematically equivalent to selecting its row, but there is no need to construct the large sparse vector.\n\nDense coordinates do not have predetermined names: the first coordinate need not represent emotion and the second need not indicate object category. Values are learned from the target task. In gradient-based training the vectors receive updates that reduce the loss on selected examples. Words occurring in similar contexts may develop nearby embeddings, but this depends on training procedure and corpus. Synonyms and antonyms sometimes have nearby embeddings because their contexts are similar. Treat proximity as a statistical signal rather than proof of interchangeable meaning.\n\nConsider teaching vectors A=[2,0], B=[1,1], C=[-2,0]. The dot product of A with B is 2; their norms are 2 and √2. Cosine similarity A to B is 1/√2≈0.707 and A to C is -1. Euclidean distance from A to B is √2 and from A to C is 4. Multiplying A and B by different positive scalars preserves cosine similarity but changes distance. An unnormalized dot product incorporates both magnitude and direction. This may help when norm genuinely encodes confidence or activity, but it can favor large norms when comparing semantic directions.\n\nThe normalized vector a/||a|| has unit length. For unit vectors, squared Euclidean distance equals 2−2cos(a,b); consequently, ranking by cosine is equivalent to ranking by ascending distance. Division by zero norm is undefined. Define an explicit policy such as excluding zero vectors from the index and logging the issue. Unknown tokens in static vocabularies can share a special embedding row, or receive representations computed from subwords. The first approach merges all unfamiliar forms, while the second reuses known parts; neither guarantees correct meaning for a misspelling or new term.\n\nFor an experiment, first fix a set of queries and task-relevant results. Compare dimensions and scoring metrics on this set. If a model confuses close words, inspect training contexts and ambiguity. A single static representation of “bank” cannot distinguish a financial institution from a river bank, while a contextual model computes a representation for a particular occurrence. Do not directly compare coordinate values from two independently trained models: their coordinate systems may differ. A rotation of the entire space preserves distances even though coordinate values change.\n\nFor a practical verification, use small vectors with known geometric properties, compute pairwise similarities by hand and then compare with the implementation. Make sure the norm is computed over the correct matrix axis: if rows represent objects, normalize each row, not each column. A wrong axis changes each object's direction and distorts search results."
+          }
+        },
+        {
           "id": "nlp-neural-embeddings-math",
           "type": "math",
           "latex": "\\cos(a,b)=\\frac{a^Tb}{\\|a\\|\\|b\\|}"
@@ -159,14 +171,6 @@
           "author": "Stanford Online",
           "language": "en",
           "source": "https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1246/"
-        },
-        {
-          "id": "nlp-neural-embeddings-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
-          }
         }
       ],
       "quiz": {
@@ -285,7 +289,7 @@
     },
     {
       "id": "nlp-neural-word2vec",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "Word2Vec, GloVe and subwords",
         "ru": "Word2Vec, GloVe и субслова"
@@ -343,6 +347,18 @@
           }
         },
         {
+          "id": "nlp-neural-word2vec-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Обучение представлений слов через соседство превращает необработанный текст в набор локальных контекстов. Для Word2Vec существуют две базовые постановки. Skip-gram предсказывает соседние слова по выбранному центральному слову, а Continuous Bag of Words (CBOW) предсказывает центр по агрегированным соседям. Контекстное окно ширины k включает до k токенов слева и справа, но у края документа оно короче. Не нужно соединять конец одного независимого документа с началом другого: такие пары создавали бы искусственные контексты.\n\nПусть токены документа имеют порядок [ветер, качает, ветку, тихо], окно равно одному. Для skip-gram перечислим направленные пары: ветер→качает, качает→ветер, качает→ветку, ветку→качает, ветку→тихо, тихо→ветку. Всего шесть положительных пар. Центральному слову обычно соответствует строка входной таблицы, контекстному — строка выходной таблицы. Их скалярное произведение является баллом совместимости. Обучение стремится увеличивать баллы характерных пар и уменьшать баллы пар с искусственно выбранными контекстами, которые выступают в роли отрицательных примеров. Выходные и входные таблицы могут иметь одинаковую размерность, но это разные параметры.\n\nДля полной softmax по всему словарю пришлось бы вычислять баллы центра относительно всех возможных контекстов. При словаре в десятки тысяч элементов это дорого для каждой пары. Negative sampling заменяет данную задачу несколькими бинарными сравнениями. Сигмоида положительного балла s даёт σ(s)=1/(1+exp(-s)); для отрицательной пары используется σ(-s). Например, если положительный балл ln3, то σ=0,75. Если отрицательный балл равен нулю, σ(-0)=0,5. Потеря для одной положительной и одной отрицательной пары равна -ln(0,75)-ln(0,5)= -ln(0,375)≈0,981. Улучшение обоих баллов в нужном направлении уменьшает эту потерю. Однако величина здесь не является нормированной вероятностью следующего слова: sampled loss оптимизирует другой критерий.\n\nВ GloVe используется глобальная матрица совместных встречаемостей. Для центра i и контекста j обозначим X_ij числом их взвешенных совместных наблюдений. Модель приближает логарифм X_ij через скалярное произведение векторов и смещения. Большие и очень малые счётчики обрабатывают весовой функцией, чтобы частые пары не полностью подавляли редкие, а единичный случай не получал чрезмерного влияния. Отсутствие наблюдения X_ij=0 не позволяет вычислить ln0; при стандартной постановке такие пары не включают как обычные наблюдавшиеся значения. Word2Vec строит обучающие пары по окнам текста, GloVe работает с агрегированными статистиками; в обоих случаях смысловые свойства возникают косвенно из распределения контекстов.\n\nПодход с субсловами формирует представление из частей слова. Например, для условной строки ABC выделим символьные биграммы AB и BC. Если их векторы [1,0] и [0,2], сумма равна [1,2], а среднее [0,5,1]. Это иллюстрация механизма, не полная реализация FastText. Для реальных слов обычно добавляют специальные границы и используют диапазон размеров n-грамм. Благодаря этому неизвестное слово может получить представление на основе уже изученных компонентов. Однако похожее написание не гарантирует одинаковый смысл, а для коротких слов частей может не хватить.\n\nОценивать эмбеддинги следует на целевой задаче: поиск похожих понятий, классификация, перенос на новые формы. Результат на нескольких популярных аналогиях недостаточен. Окно, размерность, частотный порог и стратегия отрицательных примеров влияют на геометрию. Убедитесь, что модель не использует контрольный корпус для обучения статистик, а пары разных запусков воспроизводятся при фиксированном состоянии генератора случайных чисел.\n\nЧастые слова могут образовывать чрезмерное число пар почти во всех контекстах. В обучающих системах иногда прореживают их появления по частоте. Это меняет распределение обучающих пар, поэтому необходимо записывать использованное правило и не сравнивать эксперименты без учёта различий в данных.",
+            "en": "Learning word representations through co-occurrence converts raw text into local contexts. Word2Vec has two basic formulations. Skip-gram predicts nearby words from a selected center, while Continuous Bag of Words (CBOW) predicts the center from an aggregate of nearby words. A context window of width k includes up to k tokens on each side, but is shorter at document boundaries. Do not join the end of one independent document to the start of another, as that would create artificial contexts.\n\nSuppose the tokens are [wind, moves, branch, softly], with window one. Directed skip-gram pairs are wind→moves, moves→wind, moves→branch, branch→moves, branch→softly, softly→branch. There are six positive pairs. The center generally corresponds to a row of an input table, the context to a row of an output table. Their dot product is a compatibility score. Training increases characteristic pair scores and lowers scores for artificially chosen contexts serving as negative examples. Input and output tables can have the same dimension but are distinct parameters.\n\nFull softmax over the vocabulary would calculate a center's scores against all possible contexts. With tens of thousands of vocabulary entries this is expensive per pair. Negative sampling replaces it with several binary comparisons. The sigmoid of a positive score s is σ(s)=1/(1+exp(-s)); negative pairs use σ(-s). For example, a positive score ln3 gives σ=0.75, while a negative score zero gives σ(-0)=0.5. The loss for one positive and one negative pair is -ln(0.75)-ln(0.5)=-ln(0.375)≈0.981. Improving both scores in the appropriate direction decreases this loss. This quantity is not a normalized next-word probability: sampled loss optimizes a different criterion.\n\nGloVe uses a global co-occurrence matrix. For center i and context j, X_ij denotes the weighted number of observed co-occurrences. The model approximates log X_ij using vector dot products and biases. Large and very small counts use a weighting function, so frequent pairs do not overwhelm rare ones and isolated observations do not receive excessive influence. When X_ij=0, ln0 is undefined; standard GloVe does not treat such pairs as ordinary observed values. Word2Vec constructs training pairs from text windows while GloVe works with aggregated statistics; both learn semantic properties indirectly through distributions of contexts.\n\nSubword approaches encode a word using parts of its surface form. For example, the toy string ABC contains character bigrams AB and BC. If their vectors are [1,0] and [0,2], their sum is [1,2] and average [0.5,1]. This illustrates the mechanism rather than implementing full FastText. In practice special boundary markers and multiple n-gram lengths are often used. Consequently an unfamiliar word may obtain a representation based on previously learned components. Similar spelling does not ensure similar meaning, however, and short words may have too few parts.\n\nEvaluate embeddings on a target task: retrieval of related concepts, classification or transfer to unfamiliar forms. Several popular analogies alone are insufficient. Window width, dimension, frequency threshold and negative sampling strategy influence the geometry. Ensure that the held-out corpus does not affect learned statistics and that sampling can be reproduced when random generator state is fixed. Record both the experimental corpus and its preprocessing, because changing tokenization changes the set of possible context pairs."
+          }
+        },
+        {
           "id": "nlp-neural-word2vec-lab",
           "type": "markdown",
           "text": {
@@ -365,14 +381,6 @@
           "title": {
             "en": "Further study: MIT 6.S191",
             "ru": "Дополнительное изучение: MIT 6.S191"
-          }
-        },
-        {
-          "id": "nlp-neural-word2vec-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 40 minutes; then spend 60 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.\n\n**Extended local/Colab experiment:** Train a small locally installed gensim Word2Vec on at least 20 invented sentences about transport and plants. Hold out five distinct sentences, inspect five nearest neighbors for three words, compare repeated seeds and report unstable neighbors; do not interpret the toy corpus as real-world semantics.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 40 минут; затем 60 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается.\n\n**Расширенный локальный/Colab эксперимент:** Обучите небольшой gensim Word2Vec локально на минимум 20 вымышленных предложениях о транспорте и растениях. Отложите пять разных предложений, изучите по пять ближайших соседей трёх слов, сравните два seed и опишите нестабильность; не делайте выводов о реальной семантике."
           }
         },
         {
@@ -519,7 +527,7 @@
     },
     {
       "id": "nlp-neural-rnn",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "Recurrent networks and language models",
         "ru": "RNN и языковые модели"
@@ -577,6 +585,18 @@
           }
         },
         {
+          "id": "nlp-neural-rnn-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Рекуррентная сеть обрабатывает последовательность по одному шагу, сохраняя промежуточное состояние. В простейшем варианте h_t=tanh(W_x x_t+W_h h_{t−1}+b). Вектор x_t представляет текущий токен, h_t — память модели после его обработки. Матрицы W_x и W_h одинаковы для всех шагов; поэтому сеть способна применять одно правило к последовательностям разной длины. Если вход имеет размер d, скрытое состояние размер H, то W_x содержит H×d параметров, W_h — H×H, а смещение H. Число параметров не растёт с длиной последовательности, однако вычисления выполняются последовательно, поскольку следующий шаг зависит от предыдущего.\n\nРазберём числовую иллюстрацию без tanh, чтобы арифметика была прозрачной. Состояние скалярное, h_t=0,5h_{t−1}+x_t, начальное h_0=0. Для входов [2,0,1] получаем h_1=2, h_2=1, h_3=1,5. Для перестановки [1,0,2] состояния равны 1, 0,5, 2,25. Суммарный вход одинаков, но итоговое состояние различается. Вес влияния каждого предыдущего значения на текущее состояние уменьшается геометрически: после трёх шагов вклад первого входа умножается на 0,25. В реальной сети нелинейность и матрицы усложняют зависимость, но последовательная структура остаётся.\n\nДля языковой модели сеть предсказывает следующий токен после каждого входного. Например, обучающая последовательность [начало, кот, спит, конец] образует вход [начало, кот, спит] и целевые метки [кот, спит, конец]. После обработки каждого шага скрытое состояние преобразуется в вектор логитов по словарю. Softmax даёт распределение вероятностей; функция потерь сравнивает распределение со следующим истинным токеном. Нельзя подавать предсказываемый токен в сеть до вычисления его распределения: это была бы ошибка сдвига входов и целей. На тренировке используется известный предыдущий токен, при генерации следующий вход определяется моделью, поэтому ошибки могут накапливаться.\n\nВычисление градиентов обратным распространением через время означает, что развёрнутая цепочка операций рассматривается как одна вычислительная диаграмма. Изменение раннего скрытого состояния влияет на позднюю потерю через произведение последовательных производных. Если их масштабы устойчиво меньше единицы, градиент затухает; если больше единицы, растёт. У tanh производная ограничена единицей, однако матрица рекуррентных весов тоже участвует в произведении. Отсечение слишком большой нормы градиента помогает при взрыве, но не решает исчезновение сигнала при длинных зависимостях. LSTM и GRU созданы в частности для улучшения потока информации и градиентов.\n\nПри подготовке батчей последовательности разной длины часто дополняют специальным PAD. Необходимо исключить PAD из функции потерь и не позволять дополнению менять финальное представление реального текста при задачах классификации. Входные размеры обычно представляют батч, время и признаки; некоторые реализации требуют иной порядок. Проверьте этот порядок на маленьком примере. Если перепутать ось батча и времени, модель может сохранять состояния между независимыми документами. При начале нового независимого документа состояния должны быть сброшены либо установлены явно. Переносить состояние можно только там, где фрагменты действительно продолжают одну последовательность. Оценку проводят на отдельных текстах с тем же сдвигом целей и маской дополнения.\n\nПри усечённом обратном распространении градиент через длинный текст обрывают на границе фрагментов, сохраняя состояние как числовой вход. Это экономит память вычислительного графа, но ограничивает прямое обучение зависимостей, пересекающих границу. Размер фрагмента следует выбирать с учётом реальной длины зависимости.",
+            "en": "A recurrent network processes a sequence one step at a time and preserves an intermediate state. In its simplest form h_t=tanh(W_x x_t+W_h h_{t−1}+b). Vector x_t represents the current token, while h_t is memory after processing it. Matrices W_x and W_h are shared among all steps, so the network can apply one rule to sequences of different lengths. If input dimension is d and hidden dimension is H, W_x contains H×d parameters, W_h contains H×H, and the bias contains H. Parameter count does not grow with sequence length, though computation is sequential because each step depends on its predecessor.\n\nUse a numerical illustration without tanh to keep arithmetic transparent. The state is scalar, h_t=0.5h_{t−1}+x_t, initial h_0=0. For inputs [2,0,1], h_1=2, h_2=1 and h_3=1.5. Reordering as [1,0,2] gives 1, 0.5 and 2.25. Total input is unchanged but the final state differs. The impact of earlier values decreases geometrically in this example: after three steps, the first input is multiplied by 0.25. Real networks include nonlinearity and matrices, but the sequential dependence remains.\n\nA language model predicts the next token at each step. For instance, training sequence [start, cat, sleeps, end] yields input [start, cat, sleeps] and targets [cat, sleeps, end]. After each step, the hidden state maps to vocabulary logits. Softmax provides a probability distribution; the loss compares it with the actual next token. Do not feed the target token before computing its distribution: this would be an input-target shifting error. Training uses the known previous token while generation chooses the next input from model predictions, allowing errors to accumulate.\n\nBackpropagation through time treats the unrolled series of operations as a computation graph. Changes to early hidden states affect late losses through a product of successive derivatives. When their scales are consistently below one, the gradient vanishes; above one, it grows. The derivative of tanh is bounded by one, but recurrent weight matrices also participate in the product. Clipping excessively large gradient norms addresses exploding gradients but does not solve missing signals in long dependencies. LSTM and GRU were designed in part to improve the flow of information and gradients.\n\nBatching variable-length sequences commonly introduces a PAD token. Exclude PAD from loss and prevent padding from changing the final representation of real text in classification tasks. Input dimensions usually represent batch, time and features, though implementations may use a different order. Verify that order on a tiny example. Swapping batch and time axes may cause state to propagate among independent documents. At the beginning of a new independent document, reset state or initialize it explicitly. Carrying state across chunks is appropriate only when those chunks really continue one sequence. Evaluate on held-out texts using the same target alignment and padding masks."
+          }
+        },
+        {
           "id": "nlp-neural-rnn-math",
           "type": "math",
           "latex": "h_t=\\tanh(W_hh_{t-1}+W_xx_t+b)"
@@ -604,14 +624,6 @@
           "title": {
             "en": "Further study: Neural Networks: Zero to Hero",
             "ru": "Дополнительное изучение: Neural Networks: Zero to Hero"
-          }
-        },
-        {
-          "id": "nlp-neural-rnn-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 40 minutes; then spend 60 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.\n\n**Extended local/Colab experiment:** Local PyTorch CPU: train a tiny GRU or RNN to predict the next character on invented sequences, compare the bigram baseline on an untouched sequence split. Report tensor shapes, epoch train/validation loss, hidden size and three generated examples; do not use server APIs.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 40 минут; затем 60 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается.\n\n**Расширенный локальный/Colab эксперимент:** Локальный PyTorch CPU: обучите маленькую GRU/RNN предсказывать следующий символ вымышленных последовательностей, сравните биграммную базу на независимом split. Сдайте формы, train/validation loss эпох, hidden size и три генерации; без серверных API."
           }
         },
         {
@@ -759,7 +771,7 @@
     },
     {
       "id": "nlp-neural-lstm",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "LSTM and GRU gates",
         "ru": "Управляющие механизмы LSTM и GRU"
@@ -817,6 +829,18 @@
           }
         },
         {
+          "id": "nlp-neural-lstm-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Долгая зависимость в последовательности означает, что позднее решение может зависеть от информации, полученной много шагов назад. Обычная рекуррентная ячейка многократно преобразует всё скрытое состояние с одной нелинейностью, что усложняет сохранение такого сигнала. LSTM разделяет память ячейки c_t и скрытое состояние h_t. Управляющие механизмы или gates вычисляют коэффициенты между нулём и единицей через sigmoid, позволяя выбирать степень сохранения, записи и выдачи информации. Это обучаемые непрерывные числа, а не жёсткие логические условия.\n\nПри стандартной записи forget gate f_t определяет, какую долю прежней памяти оставить, input gate i_t регулирует величину новой записи, а g_t=tanh(…) задаёт кандидата для этой записи. Обновление c_t=f_t⊙c_{t−1}+i_t⊙g_t выполняется поэлементно. Output gate o_t определяет h_t=o_t⊙tanh(c_t). Каждый gate зависит от текущего входа и прошлого скрытого состояния через обучаемые матрицы и смещение. Отдельная память не обязана соответствовать конкретному языковому правилу; интерпретировать открытый gate как точное решение «запомнить субъект предложения» без независимой проверки нельзя.\n\nРассчитаем один условный шаг для скалярной памяти. Предыдущее c=2, forget gate 0,8, input gate 0,5, кандидат 0,4. Тогда новое c=0,8×2+0,5×0,4=1,8. Если выходной gate равен 0,5, h=0,5×tanh(1,8)≈0,473. Различие между памятью и видимым состоянием существенно: c остаётся 1,8, хотя выход меньше единицы. Пусть следующий шаг имеет forget gate 1, input gate 0. В идеализированном примере память полностью сохранится, но реальная sigmoid при конечном аргументе даёт значения строго между нулём и единицей. Вклад прямой ветви памяти может затухать медленнее, чем в обычной RNN, если f близко к единице. Это не обещает идеального сохранения на любых длинах последовательности.\n\nGRU вместо отдельного c использует одно состояние. Обновляющий gate z смешивает прежнее состояние с новым кандидатом. В одной распространённой конвенции h_t=(1−z_t)⊙h_{t−1}+z_t⊙candidate; другие библиотеки описывают вес прежнего состояния как z. При сравнении реализаций всегда уточняйте формулу, иначе одинаковые числа интерпретируются противоположно. Reset gate влияет на то, какая часть прошлого состояния учитывается при формировании кандидата. В условном скалярном случае при h_old=0,8, candidate=0,2, z=0,25 в указанной конвенции h_new=0,65. Если z близко к нулю, состояние почти не меняется, если к единице — приближается к кандидату.\n\nЧисло параметров также помогает выбрать архитектуру. Для входной размерности d и скрытой H один affine-переход с одной группой смещений содержит H(d+H+1) параметров. LSTM использует четыре таких группы, GRU три. При d=3, H=2 это 4×2×6=48 параметров LSTM против 36 у GRU в данной упрощённой записи. Некоторые реализации имеют два набора смещений для входной и рекуррентной частей, поэтому точное число слегка отличается. При проектировании всегда сверяйте формы весов с конкретной моделью.\n\nПри сравнениях LSTM и GRU используйте одинаковое разбиение данных, размерность, способ обработки масок и независимые метрики. Для проверки памяти создайте искусственную задачу с ранним сигналом и изменяемой задержкой до ответа. Измеряйте качество для разных длин отдельно: улучшение на коротких примерах не говорит о сохранении длинных зависимостей. Отсутствие сброса состояния между независимыми документами и неверное применение PAD приводят к ошибочному измерению возможностей памяти.\n\nДля контроля насыщения gates соберите распределения их значений на нескольких длинах последовательностей. Сигмоида с большим по модулю входом имеет малую производную, поэтому почти закрытые или открытые управляющие механизмы могут меняться медленно. Наблюдение распределения не отменяет проверки фактических предсказаний.",
+            "en": "A long-range dependency means a late decision can rely on information obtained many steps earlier. Ordinary recurrent cells repeatedly transform the entire hidden state through one nonlinearity, making this signal difficult to preserve. LSTM separates cell memory c_t from hidden state h_t. Gates compute coefficients between zero and one using sigmoid, selecting how much information to retain, write and expose. These are learned continuous values, not hard logical branches.\n\nIn the standard notation, forget gate f_t determines which fraction of previous memory to retain, input gate i_t controls new writing, and g_t=tanh(…) specifies a candidate update. Updating c_t=f_t⊙c_{t−1}+i_t⊙g_t is elementwise. Output gate o_t defines h_t=o_t⊙tanh(c_t). Every gate depends on the current input and previous hidden state through learned weights and a bias. Separate memory channels need not correspond to specific language rules; interpreting an open gate as a definite decision to remember a sentence subject requires independent investigation.\n\nCalculate a hypothetical scalar memory step. Previous c=2, forget gate 0.8, input gate 0.5 and candidate 0.4. New c=0.8×2+0.5×0.4=1.8. With output gate 0.5, h=0.5×tanh(1.8)≈0.473. The distinction between memory and exposed state matters: c remains 1.8 while output is below one. Suppose the next step has forget gate one and input gate zero. In this idealized situation the memory is perfectly retained, although a real sigmoid with finite input gives strictly intermediate values. The direct memory branch may decay more slowly than an ordinary RNN if f is near one. This does not promise perfect retention at arbitrary sequence lengths.\n\nGRU instead uses a single state. The update gate z mixes old state and a new candidate. One common convention is h_t=(1−z_t)⊙h_{t−1}+z_t⊙candidate; other libraries denote the previous-state coefficient by z. Always state the formula when comparing implementations, or the same numbers can have opposite interpretations. A reset gate influences the contribution of old state to candidate formation. For scalar h_old=0.8, candidate=0.2 and z=0.25 in the stated convention, h_new=0.65. With z near zero, state changes little; near one, it approaches the candidate.\n\nParameter counts also inform architecture selection. For input size d and hidden H, one affine transition with a single bias group contains H(d+H+1) parameters. LSTM uses four such groups and GRU three. With d=3 and H=2, this gives 4×2×6=48 for LSTM versus 36 for GRU under that simplified notation. Some implementations have separate bias groups for input and recurrent parts, so exact totals differ slightly. Inspect the model's actual weight shapes during design.\n\nWhen comparing LSTM and GRU, use the same data split, hidden dimension, masking convention and held-out metrics. To test memory, construct a synthetic task with an early cue and a variable delay until prediction. Measure accuracy separately across sequence lengths: improvement on short examples does not establish long-range retention. Forgetting to reset state between independent documents or applying PAD incorrectly leads to misleading measurements of memory capacity.\n\nInspect gate-value distributions on several sequence lengths. A sigmoid at a large-magnitude input has a small derivative, so almost-open or almost-closed gates may update slowly. Statistics of gate saturation do not replace evaluation of actual predictions."
+          }
+        },
+        {
           "id": "nlp-neural-lstm-math",
           "type": "math",
           "latex": "c_t=f_t c_{t-1}+i_t\\tilde{c}_t"
@@ -836,14 +860,6 @@
           "title": {
             "en": "Further study: Stanford CS224N",
             "ru": "Дополнительное изучение: Stanford CS224N"
-          }
-        },
-        {
-          "id": "nlp-neural-lstm-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -983,7 +999,7 @@
     },
     {
       "id": "nlp-neural-seq2seq",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Sequence-to-sequence and decoding",
         "ru": "Seq2seq и декодирование"
@@ -1041,6 +1057,18 @@
           }
         },
         {
+          "id": "nlp-neural-seq2seq-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "В задачах последовательность-в-последовательность вход и выход могут иметь разные длины. Например, короткая команда пользователя превращается в развернутое структурированное описание, а предложение на одном языке — в предложение на другом. Encoder читает входную последовательность и формирует её представление. Decoder генерирует выход, опираясь на это представление и уже доступные выходные токены. В ранних рекуррентных моделях encoder мог передавать один итоговый вектор, но этот вектор должен был сохранить всю важную информацию о предложении произвольной длины. Такое узкое место особенно неприятно для длинных последовательностей: сведения о начале входа могут потеряться.\n\nВнимание позволяет decoder обращаться к нескольким состояниям encoder. Для текущего состояния запроса вычисляются баллы совместимости с каждым входным состоянием. Softmax превращает баллы в неотрицательные веса, сумма которых равна единице. Контекст — взвешенная сумма входных представлений. Например, encoder выдал два вектора v1=[2,0], v2=[0,4]. Если баллы равны ln3 и 0, их экспоненты 3 и 1, веса 3/4 и 1/4. Контекст равен [1,5,1]. Если на следующем шаге баллы меняются местами, контекст становится [0,5,3]. Это помогает получать разную информацию на разных шагах вывода. Веса внимания сами по себе не доказывают объяснение решения: сеть может использовать и другие компоненты, и одинаковый выход иногда получается при разных распределениях весов.\n\nУчебные цели decoder сдвигаются на одну позицию. Для целевой последовательности [BOS, A, B, EOS] вход decoder на тренировке [BOS,A,B], цели [A,B,EOS]. Такой режим, когда предыдущие истинные токены известны, называют teacher forcing. Он облегчает оптимизацию, поскольку на каждом шаге сравнивается предсказание с эталоном при корректном префиксе. Во время генерации истинный префикс неизвестен. Decoder стартует с BOS и использует собственный выбранный токен как следующий вход. Возникает различие между тренировкой и реальным применением: ошибка в одном слове меняет последующий контекст. Для оценки качества необходимо отдельно проверять свободную генерацию, а не ограничиваться потерей при истинном префиксе.\n\nПростейшая стратегия декодирования выбирает наиболее вероятный токен на каждом шаге. Но локальный выбор не всегда даёт последовательность с максимальной общей вероятностью. Предположим, на первом шаге P(A)=0,6, P(B)=0,4. После A вероятность EOS равна 0,3, после B — 0,9. Среди двух соответствующих последовательностей A EOS имеет вероятность 0,18, B EOS — 0,36. Несмотря на меньшую начальную вероятность B, второй полный вариант вероятнее. Это иллюстрирует идею beam search: поддерживать несколько лучших неполных гипотез, развивать их и сравнивать накопленные логарифмические баллы. Большой beam увеличивает вычислительную нагрузку и не гарантирует улучшение смыслового качества. Поскольку произведение вероятностей уменьшается с длиной, политика сравнения завершённых гипотез и нормирование длины могут менять результат.\n\nВвод и вывод должны иметь ограничения длины. EOS завершает генерацию, PAD нужен для формирования одинаковых размеров батча и не является целевым содержательным токеном. Если после достижения предела EOS не встретился, результат считается усечённым; его нельзя безусловно принимать за полноценный ответ. Для attention маска исходного PAD не позволяет распределять вес на дополнение. Необходимо проверять выравнивание входных и выходных батчей, особенно если данные сортируются по длине для ускорения. Перестановка только одной стороны превращает обучение в задачу со случайными соответствиями.\n\nДля оценки перевода либо суммаризации используют несколько источников информации: совпадение с эталоном, сохранение важных фактов и ручную проверку типичных ошибок. Одно число не показывает, потерян ли смысл, перепутано ли число или вывод завершился раньше времени. На небольшом искусственном наборе сначала убедитесь, что decoder умеет воспроизводить простое детерминированное преобразование последовательности, затем увеличивайте длину и неоднозначность.",
+            "en": "Sequence-to-sequence tasks allow different input and output lengths. A short user command may become a longer structured description, or a sentence in one language may be translated into another. An encoder reads the input sequence and forms a representation. A decoder produces output using that representation and the preceding available output tokens. Early recurrent architectures sometimes passed only one final encoder vector, which then had to preserve all information about a sentence of arbitrary length. This bottleneck particularly harms long sequences, when information near the start can be lost.\n\nAttention allows a decoder to access several encoder states. For its current query state, compute compatibility scores with each input state. Softmax converts the scores into nonnegative weights summing to one. The context is a weighted sum of input representations. For example, encoder states are v1=[2,0], v2=[0,4]. With scores ln3 and 0, exponentials are 3 and 1, yielding weights 3/4 and 1/4. Context is [1.5,1]. If the scores exchange places at the next step, context becomes [0.5,3]. Different output steps can access different information. Attention weights alone do not establish a causal explanation for the decision, because the network has other components and different distributions can occasionally yield the same output.\n\nDecoder training targets shift one position. For target sequence [BOS,A,B,EOS], decoder input is [BOS,A,B] and targets [A,B,EOS]. Providing previous gold tokens is called teacher forcing. It helps optimization because each step is compared with ground truth under a correct prefix. During generation, the true prefix is unknown. The decoder starts with BOS and feeds its own selected token as the next input. There is a gap between training and deployment: an error in one token changes later context. Therefore evaluate free generation separately instead of relying solely on loss with gold prefixes.\n\nThe simplest decoding strategy chooses the highest-probability token at every step. But the best local choice need not give the most probable complete sequence. Suppose first-step P(A)=0.6 and P(B)=0.4. After A, EOS probability is 0.3, while after B it is 0.9. Among these two sequences A EOS has probability 0.18 and B EOS 0.36. Despite B having lower initial probability, its complete sequence is more probable. This illustrates beam search: keep several best partial hypotheses, extend them and compare accumulated log-probability scores. Larger beams increase computation and do not guarantee improved semantic quality. Because multiplying probabilities reduces scores with length, comparison policy for completed hypotheses and length normalization can change the selected result.\n\nInputs and outputs require length limits. EOS terminates generation; PAD makes batch dimensions align and is not meaningful target content. If the maximum length is reached without EOS, mark the result as truncated; it cannot be automatically accepted as a complete answer. An attention mask for source PAD prevents weights being assigned to padding. Verify the alignment of source and target batches, particularly when sorting examples by length for efficiency. Sorting only one side transforms training into arbitrary pairings.\n\nTranslation and summarization evaluation should incorporate several sources of evidence: reference similarity, preservation of important facts and manual inspection of recurring errors. One score cannot show whether meaning changed, a number was copied incorrectly or output ended prematurely. On a small artificial dataset, first verify the decoder can reproduce a simple deterministic sequence transformation, then increase length and ambiguity."
+          }
+        },
+        {
           "id": "nlp-neural-seq2seq-math",
           "type": "math",
           "latex": "s(y)=\\frac{\\log P(y)}{|y|}"
@@ -1060,14 +1088,6 @@
           "title": {
             "en": "Further study: MIT 6.S191",
             "ru": "Дополнительное изучение: MIT 6.S191"
-          }
-        },
-        {
-          "id": "nlp-neural-seq2seq-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -1204,6 +1224,179 @@
           }
         ]
       }
+    },
+    {
+      "id": "nlp-neural-practicum",
+      "kind": "practicum",
+      "minutes": 130,
+      "title": {
+        "ru": "Практикум: символьный прогноз на TinyStories",
+        "en": "Practicum: character prediction on TinyStories"
+      },
+      "summary": {
+        "ru": "Независимый практикум: выполните расчёты, затем локальный эксперимент и оформите проверяемый результат.",
+        "en": "Independent practicum: complete calculations, run a local experiment, and deliver verifiable results."
+      },
+      "prerequisites": [
+        "nlp-neural-seq2seq"
+      ],
+      "blocks": [
+        {
+          "id": "nlp-neural-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Практическая работа: данные, эксперимент, отчёт",
+            "en": "Hands-on work: data, experiment, report"
+          },
+          "text": {
+            "ru": "В этом практикуме вы самостоятельно сравните простую языковую модель с рекуррентной сетью на небольшом срезе авторского открытого исследовательского корпуса TinyStories. Карточка авторов по ссылке ниже описывает синтетические англоязычные истории и отдельные обучающие/валидационные файлы. Для работы загрузите вручную один parquet-shard train и parquet validation, соблюдая условия источника; назовите их train.parquet и validation.parquet. Не копируйте рассказы в публичный отчёт. Нужны локальные pandas, pyarrow и PyTorch; вычисления выполняются на CPU вашего устройства или в вашей среде Colab. Платформа не отправляет документы на сторонние сервисы.\n\nВернитесь к урокам Word2Vec и RNN: пары символов формируются внутри одной строки, hidden state нельзя переносить через независимые истории. Встроенные задачи ниже сначала проверяют счётчик биграмм и сглаженный прогноз. Для реального эксперимента выберите 120 историй из train и 40 из validation с seed=42, сохраните индексы. Из каждой возьмите первые 100 Unicode-символов после нормализации пробелов. Удалите пустые и совпадающие нормализованные фрагменты; разделите 120 обучающих историй на 100 train и 20 development. Из официальной validation исключите дубли, затем оцените оставшееся как test. Зафиксируйте фактические количества и алфавит из train с специальными BOS/EOS/UNK. PAD не нужен, если обрабатываете истории отдельно.\n\nВ локальном шаблоне используется символьная GRU ширины 24 с четырьмя короткими эпохами и биграммная таблица со сглаживанием. Это ограниченный, но настоящий эксперимент, а не обучение полноценной модели. Сохраните параметры, число целей, NLL и perplexity на train/development; выберите лучший checkpoint по development. После этого посчитайте PPL биграммы и сети на одном test. Для анализа сравните прогнозы следующего символа на десяти фиксированных позициях, где сеть отличается от baseline. Отдельно измерьте долю UNK. Сгенерируйте по три продолжения с seed 7,13,42, лимит 30 символов и остановка EOS. Отметьте обрывы, повторения и потерю связности. Не утверждайте, что падение loss гарантирует связный текст. Сдайте код, split IDs, таблицу метрик, десять сравнений с позициями и объяснениями без перепубликации рассказов, сохранённые веса мини-GRU и собственные сгенерированные примеры. Подготовьте короткий вывод о том, где рекуррентное состояние помогает относительно локальной биграммы.",
+            "en": "In this practicum independently compare a simple language model and recurrent network on a small slice of the authors' publicly available TinyStories research corpus. The linked card describes synthetic English stories with training and validation files. Manually obtain one train parquet shard and validation parquet under source terms, naming them train.parquet and validation.parquet. Do not republish source stories in a public report. The environment needs local pandas, pyarrow and PyTorch; computation runs on your CPU or in your Colab environment. The platform does not send documents to external services.\n\nReturn to the Word2Vec and RNN lessons: character pairs remain inside one story, and hidden state cannot persist across independent texts. The checkpoints below first test bigram counts and smoothed prediction. For the experiment sample 120 training stories and 40 validation stories with seed 42 and save indexes. Use each story's first 100 Unicode characters after whitespace normalization. Remove empty and duplicate normalized fragments; partition the 120 training stories into 100 train and 20 development. Remove overlapping excerpts from official validation and use remaining rows as test. Record actual counts and the train-only alphabet with BOS/EOS/UNK. PAD is unnecessary when processing stories individually.\n\nThe local template uses a character GRU with hidden width 24 and four short epochs, alongside a smoothed bigram table. This is a limited but real experiment, not full-scale model training. Save config, target counts, NLL and perplexity on train/development; choose the minimum-development-loss checkpoint. Then compute PPL of bigram and GRU on the same test. Compare next-character predictions at ten fixed positions where GRU and baseline differ. Report UNK fraction separately. Generate three continuations with seeds 7,13,42, thirty-character limit and EOS stopping. Inspect truncation, repetition and coherence failures. Do not claim falling loss guarantees coherent text. Submit code, split IDs, metrics, ten position-based comparisons and explanations without reproducing source stories, saved GRU weights and original generated samples. Draw a short conclusion about where recurrent state helps relative to local bigrams."
+          }
+        },
+        {
+          "id": "nlp-neural-practicum-dataset",
+          "type": "link",
+          "href": "https://huggingface.co/datasets/roneneldan/TinyStories",
+          "title": {
+            "ru": "TinyStories — карточка авторов",
+            "en": "TinyStories — authors’ dataset card"
+          }
+        },
+        {
+          "id": "nlp-neural-practicum-local-demo",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import copy, math, pandas as pd, torch\nfrom collections import Counter\nfrom torch import nn\ntorch.manual_seed(42)\ndef sample(path,n):\n    df=pd.read_parquet(path)\n    return [(i,\" \".join(str(t).split())[:100]) for i,t in df.sample(n=n,random_state=42).text.items()]\ndef unique(rows,seen):\n    out=[]\n    for idx,t in rows:\n        if t and t not in seen:out.append((idx,t));seen.add(t)\n    return out\nseen=set()\na=unique(sample(\"train.parquet\",120),seen)\ntr,dev=a[:100],a[100:]\nte=unique(sample(\"validation.parquet\",40),seen)\nassert tr and dev and te\nvocab={c:i+3 for i,c in enumerate(sorted(set(\"\".join(t for _,t in tr))))}\nV=len(vocab)+3\ndef seq(t):return [0]+[vocab.get(c,2) for c in t]+[1]\ncounts=Counter((u,v) for _,t in tr for u,v in zip(seq(t),seq(t)[1:]))\ntotals=Counter()\nfor (u,v),c in counts.items():totals[u]+=c\ndef baseline(rows):\n    n=loss=0\n    for _,t in rows:\n        s=seq(t)\n        for u,v in zip(s,s[1:]):\n            loss-=math.log((counts[u,v]+1)/(totals[u]+V));n+=1\n    return loss/n\nclass GRU(nn.Module):\n    def __init__(self):\n        super().__init__();self.emb=nn.Embedding(V,12);self.rnn=nn.GRU(12,24,batch_first=True);self.out=nn.Linear(24,V)\n    def forward(self,x):return self.out(self.rnn(self.emb(x))[0])\nmodel=GRU();opt=torch.optim.Adam(model.parameters(),lr=.01)\ndef evaluate(rows,training=False):\n    model.train(training);total=n=0\n    with torch.set_grad_enabled(training):\n        for _,t in rows:\n            s=torch.tensor(seq(t));x=s[:-1][None];y=s[1:]\n            loss=nn.functional.cross_entropy(model(x)[0],y,reduction=\"sum\")\n            if training:opt.zero_grad();(loss/len(y)).backward();opt.step()\n            total+=loss.item();n+=len(y)\n    return total/n\nbest=None\nfor epoch in range(4):\n    train_loss=evaluate(tr,True);val_loss=evaluate(dev)\n    if best is None or val_loss<best[0]:best=(val_loss,copy.deepcopy(model.state_dict()))\n    print(epoch,train_loss,val_loss)\nmodel.load_state_dict(best[1])\nprint(\"size\",len(tr),len(dev),len(te),\"PPL\",math.exp(baseline(te)),math.exp(evaluate(te)))\ntorch.save({\"weights\":model.state_dict(),\"vocab\":vocab},\"char_gru.pt\")\n"
+        }
+      ],
+      "exercise": {
+        "id": "nlp-neural-practicum-pairs",
+        "title": {
+          "ru": "Пары без перехода между строками",
+          "en": "Pairs without cross-line transitions"
+        },
+        "description": {
+          "ru": "Реализуйте char_pairs(lines): словарь упорядоченная пара символов → число появлений только внутри каждой строки.",
+          "en": "Implement char_pairs(lines): ordered character pair → count within each line."
+        },
+        "starter": "def char_pairs(lines):\n    return {}",
+        "solution": "def char_pairs(lines):\n    out={}\n    for t in lines:\n        for a,b in zip(t,t[1:]):\n            out[a,b]=out.get((a,b),0)+1\n    return out",
+        "hint": {
+          "ru": "Внутренний zip запускается для каждой строки отдельно.",
+          "en": "Run zip per line."
+        },
+        "explanation": {
+          "ru": "Межстрочных пар нет.",
+          "en": "No cross-line pairs."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Повтор",
+              "en": "Repeat"
+            },
+            "expression": "char_pairs([\"aaa\"])=={(\"a\",\"a\"):2}"
+          },
+          {
+            "label": {
+              "ru": "Граница",
+              "en": "Boundary"
+            },
+            "expression": "char_pairs([\"ab\",\"cd\"])=={(\"a\",\"b\"):1,(\"c\",\"d\"):1}"
+          },
+          {
+            "label": {
+              "ru": "Пустые",
+              "en": "Empty"
+            },
+            "expression": "char_pairs([\"\",\"x\"])=={}"
+          },
+          {
+            "label": {
+              "ru": "Две строки",
+              "en": "Two lines"
+            },
+            "expression": "char_pairs([\"ab\",\"ab\"])=={(\"a\",\"b\"):2}"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "nlp-neural-practicum-smoothed",
+        "title": {
+          "ru": "Сглаженный прогноз",
+          "en": "Smoothed prediction"
+        },
+        "description": {
+          "ru": "Реализуйте probability(counts,alphabet,prev,nxt) со сглаживанием add-one: (count(prev,nxt)+1)/(всего продолжений prev в alphabet + len(alphabet)). Алфавит непустой, nxt входит в него.",
+          "en": "Implement add-one probability(counts,alphabet,prev,nxt): (count(prev,nxt)+1)/(sum of observed continuations in alphabet + alphabet size). Alphabet is nonempty and nxt is in it."
+        },
+        "starter": "def probability(counts,alphabet,prev,nxt):\n    return 0",
+        "solution": "def probability(counts,alphabet,prev,nxt):\n    total=sum(counts.get((prev,x),0) for x in alphabet)\n    return (counts.get((prev,nxt),0)+1)/(total+len(alphabet))",
+        "hint": {
+          "ru": "Суммируйте только продолжения для prev.",
+          "en": "Sum only continuations of prev."
+        },
+        "explanation": {
+          "ru": "Ненаблюдавшиеся пары остаются возможны.",
+          "en": "Unobserved pairs remain possible."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Незнакомый",
+              "en": "Unseen"
+            },
+            "expression": "probability({},[\"x\",\"y\"],\"a\",\"x\")==.5"
+          },
+          {
+            "label": {
+              "ru": "Частый",
+              "en": "Frequent"
+            },
+            "expression": "probability({(\"a\",\"x\"):2},[\"x\",\"y\"],\"a\",\"x\")==.75"
+          },
+          {
+            "label": {
+              "ru": "Редкий",
+              "en": "Rare"
+            },
+            "expression": "probability({(\"a\",\"x\"):2},[\"x\",\"y\"],\"a\",\"y\")==.25"
+          },
+          {
+            "label": {
+              "ru": "Сумма",
+              "en": "Sum"
+            },
+            "expression": "abs(sum(probability({(\"a\",\"x\"):9},[\"x\",\"y\",\"z\"],\"a\",x) for x in [\"x\",\"y\",\"z\"])-1)<1e-9"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Почему нельзя соединять независимые истории?",
+          "en": "Why not concatenate independent stories?"
+        },
+        "choices": [
+          {
+            "ru": "Создаст искусственные пары на границах",
+            "en": "Creates artificial boundary pairs"
+          },
+          {
+            "ru": "Уменьшит словарь автоматически",
+            "en": "Automatically shrinks vocabulary"
+          },
+          {
+            "ru": "Вызовет ошибку типа всегда",
+            "en": "Always triggers a type error"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Соседство должно соответствовать реальным последовательностям.",
+          "en": "Co-occurrence must reflect real sequences."
+        }
+      }
     }
   ],
   "project": {
@@ -1218,16 +1411,36 @@
     },
     "steps": [
       {
-        "en": "Build character pairs and split distinct texts.",
-        "ru": "Создайте пары символов и разделите тексты."
+        "ru": "Создайте 200 уникальных коротких строк о вымышленных событиях: десять различных грамматических шаблонов по двадцать вариаций. Например, изменяйте условные имена, предметы и действия, но шаблоны должны различаться и порядком слов. Присвойте каждой строке ID и template_id.",
+        "en": "Create 200 unique short fictional event lines: ten distinct grammar templates × twenty variations. Vary fictional names, objects and actions, but also vary word order across templates. Assign line ID and template_id."
       },
       {
-        "en": "Train a bigram predictor and compare to a recurrent model locally.",
-        "ru": "Обучите биграммную модель, локально сравните с рекуррентной."
+        "ru": "При seed=42 перемешайте 10 template_id и назначьте 7 групп в train, 1 в validation, 2 в test (140/20/40 строк). Заморозьте алфавит train; добавьте BOS/EOS/UNK/PAD и сохраните manifest. Не соединяйте независимые строки в одну последовательность через границу.",
+        "en": "With seed=42 shuffle ten template IDs and allocate 7 to train, 1 validation, 2 test (140/20/40). Freeze train alphabet; add BOS/EOS/UNK/PAD and save manifest. Never connect separate lines across boundaries."
       },
       {
-        "en": "Report perplexity and generated samples.",
-        "ru": "Укажите в отчёте перплексию и примеры генерации."
+        "ru": "Посчитайте пары символов внутри строк и выполните контрольную next_chars. Превратите таблицу соседств в сглаженный bigram baseline: для каждого контекста добавьте alpha=1 к счётчикам и нормируйте; неизвестные контексты используют равномерное распределение.",
+        "en": "Count within-line character pairs and complete next_chars checkpoint. Turn counts into a smoothed bigram baseline: add alpha=1 per candidate and normalize; unknown contexts use uniform distribution."
+      },
+      {
+        "ru": "Постройте небольшую RNN или GRU с embedding ширины 8, hidden size 16 и выходом по алфавиту. Используйте локальный PyTorch или Colab, если нужно; на CPU малый эксперимент достаточен. Выходной токен — следующий символ; loss исключает PAD и BOS как цель. Начальное состояние сбрасывается перед независимой строкой.",
+        "en": "Build a small RNN or GRU with embedding width 8, hidden size 16 and alphabet output. Use local PyTorch or Colab if needed; CPU is sufficient for tiny training. Target is next character; loss excludes PAD and BOS targets. Reset initial state between independent lines."
+      },
+      {
+        "ru": "Обучайте с Adam, learning rate 0.01, batch=8 до 20 эпох, seed=42. Записывайте NLL по реальным токенам train/validation; сохраните checkpoint с минимальным validation NLL. Не подбирайте параметры на test.",
+        "en": "Train with Adam, learning rate 0.01, batch size 8, up to 20 epochs, seed 42. Log valid-token train/validation NLL, choose minimum-validation-loss checkpoint. Do not tune on test."
+      },
+      {
+        "ru": "Оцените bigram и GRU/RNN на одном test, одинаковых целевых токенах и фиксированном алфавите. Сравните NLL, perplexity, число параметров и время. Отдельно выведите долю UNK; не сравнивайте разные знаменатели.",
+        "en": "Evaluate bigram and GRU/RNN on the same test targets and frozen alphabet. Compare NLL, perplexity, parameter counts and time. Report UNK rate separately; never compare different denominators."
+      },
+      {
+        "ru": "Дообучение закончено: сгенерируйте по пять строк из каждого метода для трёх заданных seed (7,13,42), лимит 40 символов, остановка на EOS. Выберите минимум три ошибки структуры, повторения или усечения, сравните вероятности ожидаемого и выбранного продолжения; при отсутствии конкретного типа ошибки так и отметьте.",
+        "en": "After training, generate five strings per method for seeds 7,13,42, maximum 40 characters and stop at EOS. Analyze at least three observed structural, repetition or truncation failures, comparing expected versus chosen continuations when defined; explicitly note absent error types."
+      },
+      {
+        "ru": "Сдайте lines.csv, manifest, alphabet.json, ноутбук, веса мини-модели, loss.csv и мини-генератор, который принимает начальный символ или BOS и выдаёт продолжение с фиксированным seed. README описывает сравнение, сброс состояния и ограничения корпуса.",
+        "en": "Submit lines.csv, manifest, alphabet.json, notebook, tiny model weights, loss.csv and a mini-generator with an initial character or BOS and fixed seed. README describes comparison, state reset and corpus limitations."
       }
     ],
     "exercise": {
@@ -1276,16 +1489,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Создайте вымышленные короткие строки с повторяющимися грамматическими шаблонами, не менее 200 строк. Отложите шаблоны или группы до обучения; отдельные последовательности не пересекаются.",
-        "en": "Create at least 200 fictional short lines with recurring grammar templates. Hold out templates/groups before training; no sequence overlap."
+        "ru": "200 собственных строк из десяти грамматических шаблонов с вымышленными данными, 140/20/40 по целым шаблонам; алфавит и нормализация только train.",
+        "en": "200 original fictional lines from ten grammar templates, group split 140/20/40; fit alphabet and normalization on train only."
       },
       "deliverables": {
-        "ru": "Алфавит и ID, bigram baseline, небольшая RNN или GRU, NLL/perplexity по split, примеры генерации с несколькими seed и анализ ошибок.",
-        "en": "Alphabet/IDs, bigram baseline, small RNN or GRU, split NLL/perplexity, generated examples across seeds and error analysis."
+        "ru": "Корпус, manifest, alphabet, биграммная и небольшая рекуррентная модель, checkpoint, график NLL, таблица test perplexity, примеры генерации и разбор наблюдаемых ошибок.",
+        "en": "Corpus, manifest, alphabet, bigram and small recurrent model, checkpoint, NLL plot, test perplexity table, generation examples and observed error analysis."
       },
       "criteria": {
-        "ru": "Сравните модели по одинаковой нормализации и токенам. Учитывайте padding/неизвестные символы; не дообучайте на test.",
-        "en": "Compare on same normalization and tokens; handle padding/unknown characters; do not train on test."
+        "ru": "Одинаковые токены и маски оценки; сглаживание и границы определены; выбор checkpoint только validation; генерация воспроизводима с seed и ограничением длины; честно показывает ограничения синтетического корпуса.",
+        "en": "Common evaluation tokens and masks; defined smoothing and boundaries; validation-only checkpoint selection; reproducible seeded bounded generation; honest limitations of synthetic corpus."
       },
       "lessons": [
         "nlp-neural-word2vec",
@@ -1306,6 +1519,16 @@
         "nlp-neural-rnn",
         "nlp-neural-lstm",
         "nlp-neural-seq2seq"
+      ]
+    },
+    {
+      "id": "nlp-neural-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "nlp-neural-practicum"
       ]
     }
   ]

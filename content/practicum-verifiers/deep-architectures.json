@@ -1,0 +1,77 @@
+{
+  "mode": "browser",
+  "title": {
+    "ru": "Свёрточно-рекуррентный анализ",
+    "en": "Convolutional-recurrent analysis"
+  },
+  "instructions": {
+    "ru": "Реализуйте две функции: conv(image,kernel) возвращает valid correlation без переворота; run(sequence,kernel,a,b) вычисляет карты, берёт среднее каждой карты и последовательно обновляет h=a*h+b*mean, начиная с нуля. Возвратите список h всех кадров. Поддержите произвольные прямоугольные окна и кадры; не меняйте входы.",
+    "en": "Implement two functions: conv(image,kernel) returns valid cross-correlation without reversal; run(sequence,kernel,a,b) computes each feature map mean and updates h=a*h+b*mean from zero. Return all h states. Support rectangular frames and kernels; do not mutate inputs."
+  },
+  "exercise": {
+    "id": "deep-architectures-practicum-final",
+    "title": {
+      "ru": "Свёрточно-рекуррентный анализ",
+      "en": "Convolutional-recurrent analysis"
+    },
+    "description": {
+      "ru": "Реализуйте две функции: conv(image,kernel) возвращает valid correlation без переворота; run(sequence,kernel,a,b) вычисляет карты, берёт среднее каждой карты и последовательно обновляет h=a*h+b*mean, начиная с нуля. Возвратите список h всех кадров. Поддержите произвольные прямоугольные окна и кадры; не меняйте входы.",
+      "en": "Implement two functions: conv(image,kernel) returns valid cross-correlation without reversal; run(sequence,kernel,a,b) computes each feature map mean and updates h=a*h+b*mean from zero. Return all h states. Support rectangular frames and kernels; do not mutate inputs."
+    },
+    "starter": "def conv(image,kernel): return []\ndef run(sequence,kernel,a,b): return []\n",
+    "hint": {
+      "ru": "Среднее рассчитывайте после пространственного оператора, затем обновляйте recurrent state.",
+      "en": "Average after spatial operation, then update recurrent state."
+    },
+    "explanation": {
+      "ru": "Проверьте контракт всех частей, включая граничные случаи. Эталон реализует вычисления без подстановки ответов.",
+      "en": "Check the contract of every component, including boundary cases. Reference implements the calculations rather than hardcoding answers."
+    },
+    "solution": "def conv(image,kernel):\n h,w=len(kernel),len(kernel[0])\n return [[sum(image[y+i][x+j]*kernel[i][j] for i in range(h) for j in range(w)) for x in range(len(image[0])-w+1)] for y in range(len(image)-h+1)]\ndef run(sequence,kernel,a,b):\n h=0; out=[]\n for im in sequence:\n  m=conv(im,kernel); avg=sum(map(sum,m))/sum(map(len,m))\n  h=a*h+b*avg;out.append(h)\n return out\n",
+    "checks": [
+      {
+        "label": {
+          "ru": "Прямоугольное окно",
+          "en": "Rectangular kernel"
+        },
+        "expression": "conv([[1,2,3],[4,5,6]],[[1,2]])==[[5,8],[14,17]]"
+      },
+      {
+        "label": {
+          "ru": "Вертикальный фильтр",
+          "en": "Vertical filter"
+        },
+        "expression": "conv([[1,3],[4,7]],[[1],[-1]])==[[-3,-4]]"
+      },
+      {
+        "label": {
+          "ru": "Скалярная корреляция",
+          "en": "Scalar correlation"
+        },
+        "expression": "conv([[3]],[[2]])==[[6]]"
+      },
+      {
+        "label": {
+          "ru": "Три временных шага",
+          "en": "Three time steps"
+        },
+        "expression": "run([[[2]],[[4]],[[6]]],[[1]],.5,1)==[2,5,8.5]"
+      },
+      {
+        "label": {
+          "ru": "Смена прямоугольных кадров",
+          "en": "Rectangular frames"
+        },
+        "expression": "run([[[1,3]],[[4,0]]],[[1]],1,2)==[4,8]"
+      },
+      {
+        "label": {
+          "ru": "Нулевой сигнал",
+          "en": "Zero signal"
+        },
+        "expression": "run([[[0,0]],[[0,0]]],[[2]],.9,1)==[0,0]"
+      }
+    ]
+  },
+  "lessonId": "deep-architectures-practicum"
+}

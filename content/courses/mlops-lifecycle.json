@@ -20,9 +20,19 @@
         "mlops-lifecycle-drift",
         "mlops-lifecycle-release"
       ]
+    },
+    {
+      "id": "mlops-lifecycle-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "mlops-lifecycle-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "MLOps lifecycle and monitoring",
     "ru": "Жизненный цикл MLOps и мониторинг"
@@ -99,7 +109,7 @@
         "en": "Implement select_best(runs).",
         "ru": "Записывайте параметры и метрики экспериментов и выбирайте модель по отложенной валидационной выборке."
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [],
       "blocks": [
         {
@@ -213,6 +223,18 @@
           "runtime": "browser",
           "code": "import json\nfrom hashlib import sha256\ndata = [(x, 3*x+2) for x in range(10)]\ntrain, val, test = data[:6], data[6:8], data[8:]\ndef error(params, rows):\n    w,b = params\n    return sum(abs(w*x+b-y) for x,y in rows)/len(rows)\nmx = sum(x for x,y in train)/len(train)\nmy = sum(y for x,y in train)/len(train)\nw = sum((x-mx)*(y-my) for x,y in train)/sum((x-mx)**2 for x,y in train)\nversion=sha256(json.dumps(train).encode()).hexdigest()[:8]\nruns=[]\nfor name,params in [(\"constant\",(0,my)),(\"linear\",(w,my-w*mx))]:\n    runs.append({\"name\":name,\"params\":params,\"data\":version,\"val_mae\":error(params,val)})\nselected=min(runs,key=lambda r:r[\"val_mae\"])\nprint(\"runs:\",len(runs))\nprint(\"selected:\",selected[\"name\"])\nprint(\"test MAE:\",round(error(selected[\"params\"],test),3))",
           "expectedOutput": "runs: 2\nselected: linear\ntest MAE: 0.0"
+        },
+        {
+          "id": "mlops-lifecycle-tracking-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Эксперимент состоит из связанных данных, конфигурации, кода, метрик и артефактов. MLflow организует записи в experiments и runs; параметры описывают намеренные условия, метрики измеряют результаты, артефакты содержат файлы. Идентификатор прогона должен связать результаты с конкретной версией данных и кода. Для честного сравнения используют одинаковое разбиение, метрику и бюджет обучения. Выбор по тестовой метрике многократно превращает тест в часть настройки. Сохраняйте историю неудачных запусков, не только лучший run.\n\n**Полнота происхождения запусков.** Без идентификатора датасета или кода нельзя однозначно повторить результат. В учебном примере исходные наблюдения таковы: связанные записи: 19; все прогоны: 20. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 95. Порог для данного примера установлен заранее: не менее 100. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Сравнение качества по seed.** Среднее по одинаковым протоколам не описывает разброс; храните отдельные значения. В учебном примере исходные наблюдения таковы: точность seed 1: 0.81; точность seed 2: 0.83; точность seed 3: 0.85. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: сумма значений / количество. Подстановка этих данных даёт 0.83. Порог для данного примера установлен заранее: не менее 0.8. Следовательно, измерение удовлетворяет этому количественному условию. Среднее даёт одно значение центра выборки и предполагает, что каждый элемент получает одинаковый вес. Оно чувствительно к крайним наблюдениям и не описывает разброс. Если наблюдения относятся к группам разной численности, среднее групповых средних может быть неверным; вес должен соответствовать единице анализа. Повторные измерения одного объекта не считаются автоматически независимыми объектами. Сохраняйте исходный ряд, объём выборки и отдельно показатели вариации. При отсутствии наблюдений среднее неопределено. Округлять отдельные элементы до вычисления не следует, поскольку ошибки округления могут накапливаться. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Стоимость серии экспериментов.** GPU-часы учитывают время устройств, а не календарную длительность параллельных прогонов. В учебном примере исходные наблюдения таковы: GPU-часы запуск 1: 4; GPU-часы запуск 2: 6; GPU-часы запуск 3: 3. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b + …. Подстановка этих данных даёт 13. Порог для данного примера установлен заранее: не более 18. Следовательно, измерение удовлетворяет этому количественному условию. Сумма имеет смысл, только когда слагаемые выражены в совместимых единицах и не пересекаются в отношении учитываемого ресурса. Времена последовательных стадий складываются, а для параллельных стадий требуется учитывать перекрытие. При сложении объёмов памяти важно, удерживаются ли буферы одновременно. Количество уникальных записей разных групп складывается без повторного счёта. Суммарный бюджет не гарантирует выполнение каждого отдельного ограничения; итоговое решение может требовать дополнительных критериев. Поэтому полезно сохранить вклад каждого слагаемого, чтобы увидеть, какая составляющая определяет итог. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "An experiment links data, configuration, code, metrics and artifacts. MLflow organizes runs within experiments; parameters describe intended conditions, metrics measure outcomes, artifacts hold files. A run ID should link outcomes to a specific data and code revision. Fair comparison uses the same split, metric and training budget. Repeated selection on test metrics converts the test set into part of tuning. Keep failed runs as well as the best run.\n\n**Run provenance completeness.** Without data or code revision a result cannot be reproduced unambiguously. In a worked synthetic example, the observations are: linked records: 19; all runs: 20. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 95. The predefined threshold for this illustration is at least 100. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Seed-level quality comparison.** Mean over common protocols does not describe variability; preserve individual values. In a worked synthetic example, the observations are: accuracy seed 1: 0.81; accuracy seed 2: 0.83; accuracy seed 3: 0.85. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is sum of values / count. Substitution gives 0.83. The predefined threshold for this illustration is at least 0.8. Therefore the measurement satisfies this quantitative criterion. A mean summarizes a sample center and gives every element equal weight. It is sensitive to extremes and does not describe dispersion. If observations represent groups of different sizes, averaging group means may be wrong; weights must match the unit of analysis. Repeated measurements of one item are not automatically independent entities. Preserve raw observations, sample size and separate variability metrics. Without observations mean is undefined. Avoid rounding individual elements before computing because rounding errors may accumulate. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Experiment budget.** GPU-hours count device time, not wall-clock duration of concurrent runs. In a worked synthetic example, the observations are: GPU-hours run 1: 4; GPU-hours run 2: 6; GPU-hours run 3: 3. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b + …. Substitution gives 13. The predefined threshold for this illustration is at most 18. Therefore the measurement satisfies this quantitative criterion. A sum is meaningful when terms have compatible units and are nonoverlapping in the resource being counted. Sequential durations add; parallel durations require overlap analysis. When adding memory buffers, determine whether they are live concurrently. Counts of distinct groups add without double counting. A total budget does not ensure every individual constraint holds; additional gates may apply. Preserve the contribution of every term to identify what drives the total. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
+          }
         }
       ],
       "exercise": {
@@ -353,7 +375,7 @@
         "en": "Write same_content(a,b) for two bytes objects.",
         "ru": "Версионируйте данные и проверяйте неизменность содержимого по хешу SHA-256."
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [
         "mlops-lifecycle-tracking"
       ],
@@ -421,6 +443,18 @@
           "text": {
             "en": "Follow how Git tracks a reference to a particular data version with DVC. No cloud setup is required here: compare local hashes and manifests to check version identity.",
             "ru": "В уроке DVC проследите, как Git хранит указатель на конкретную версию данных. Не настраивайте облако для этой задачи: сравните локальные хэши и манифесты, чтобы проверить совпадение версий."
+          }
+        },
+        {
+          "id": "mlops-lifecycle-dvc-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "DVC хранит описания версий наборов и файлов, а сами большие объекты помещаются в локальное или удалённое хранилище. Правильный checkout означает совпадение содержимого с версией, а не наличие файла с ожидаемым именем. Pipeline stage связывает входы, параметры, команду и выходы, позволяя определить необходимость повторной сборки. Не следует включать секреты и реальные персональные данные в учебные артефакты. Удаление объекта в рабочей папке не гарантирует удаления его копий из кеша и хранилища.\n\n**Восстановимость версии.** Версию можно считать восстановленной только после проверки всех необходимых объектов. В учебном примере исходные наблюдения таковы: объекты с проверенной суммой: 199; требуемые объекты: 200. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 99.5. Порог для данного примера установлен заранее: не менее 100. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Объём новых данных.** Дедупликация уменьшает хранение одинаковых объектов, но метаданные также занимают место. В учебном примере исходные наблюдения таковы: новые блоки МБ: 350; новые метаданные МБ: 12. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b + …. Подстановка этих данных даёт 362. Порог для данного примера установлен заранее: не более 750. Следовательно, измерение удовлетворяет этому количественному условию. Сумма имеет смысл, только когда слагаемые выражены в совместимых единицах и не пересекаются в отношении учитываемого ресурса. Времена последовательных стадий складываются, а для параллельных стадий требуется учитывать перекрытие. При сложении объёмов памяти важно, удерживаются ли буферы одновременно. Количество уникальных записей разных групп складывается без повторного счёта. Суммарный бюджет не гарантирует выполнение каждого отдельного ограничения; итоговое решение может требовать дополнительных критериев. Поэтому полезно сохранить вклад каждого слагаемого, чтобы увидеть, какая составляющая определяет итог. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Доля повторной сборки.** Изменение входа не обязательно затрагивает независимые стадии; проверяйте граф зависимостей. В учебном примере исходные наблюдения таковы: затронутые стадии: 2; все стадии: 8. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 25. Порог для данного примера установлен заранее: не более 30. Следовательно, измерение удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "DVC tracks dataset and file versions while large objects reside in local or remote storage. Correct checkout means content matches the version, not merely a filename exists. Pipeline stages associate inputs, parameters, commands and outputs to determine whether reruns are needed. Keep secrets and personal data out of educational artifacts. Deleting a working file does not establish deletion from cache or storage.\n\n**Version recoverability.** A version is recoverable only after checking all required objects. In a worked synthetic example, the observations are: objects verified: 199; required objects: 200. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 99.5. The predefined threshold for this illustration is at least 100. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Incremental data storage.** Deduplication reduces identical-object storage but metadata consumes space too. In a worked synthetic example, the observations are: new blocks MB: 350; new metadata MB: 12. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b + …. Substitution gives 362. The predefined threshold for this illustration is at most 750. Therefore the measurement satisfies this quantitative criterion. A sum is meaningful when terms have compatible units and are nonoverlapping in the resource being counted. Sequential durations add; parallel durations require overlap analysis. When adding memory buffers, determine whether they are live concurrently. Counts of distinct groups add without double counting. A total budget does not ensure every individual constraint holds; additional gates may apply. Preserve the contribution of every term to identify what drives the total. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Pipeline rebuild fraction.** Changing an input need not affect unrelated stages; inspect the dependency graph. In a worked synthetic example, the observations are: affected stages: 2; all stages: 8. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 25. The predefined threshold for this illustration is at most 30. Therefore the measurement satisfies this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
           }
         }
       ],
@@ -562,7 +596,7 @@
         "en": "Implement ready_after(deps,done).",
         "ru": "Определяйте готовые стадии ML-конвейера из явных зависимостей."
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [
         "mlops-lifecycle-dvc"
       ],
@@ -630,6 +664,18 @@
           "text": {
             "en": "Identify preparation, training and evaluation stages and their dependencies. In the exercise find the jobs whose predecessors have completed; do not run dependent jobs early.",
             "ru": "Разберите, зачем выделять стадии подготовки, обучения и оценки и задавать их зависимости. В практике найдите задачи, у которых все предшественники завершены; не запускайте зависимую задачу заранее."
+          }
+        },
+        {
+          "id": "mlops-lifecycle-orchestration-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Оркестратор понимает зависимости между стадиями, запускает готовые узлы и регистрирует состояние выполнения. Повторная попытка разумна при временной ошибке, но не исправляет некорректный набор данных. Идемпотентная операция при повторе создаёт тот же логический результат, а не новые дубликаты. Внешние побочные действия требуют уникального ключа или транзакции. Тайм-аут ограничивает длительность попытки, задержка между повторами уменьшает нагрузку, а лимит попыток предотвращает бесконечное исполнение.\n\n**Время последовательных стадий.** Сумма соответствует цепочке зависимостей, которую нельзя выполнять одновременно. В учебном примере исходные наблюдения таковы: подготовка минуты: 4; обучение минуты: 24; оценка минуты: 6. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b + …. Подстановка этих данных даёт 34. Порог для данного примера установлен заранее: не более 40. Следовательно, измерение удовлетворяет этому количественному условию. Сумма имеет смысл, только когда слагаемые выражены в совместимых единицах и не пересекаются в отношении учитываемого ресурса. Времена последовательных стадий складываются, а для параллельных стадий требуется учитывать перекрытие. При сложении объёмов памяти важно, удерживаются ли буферы одновременно. Количество уникальных записей разных групп складывается без повторного счёта. Суммарный бюджет не гарантирует выполнение каждого отдельного ограничения; итоговое решение может требовать дополнительных критериев. Поэтому полезно сохранить вклад каждого слагаемого, чтобы увидеть, какая составляющая определяет итог. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Параллельная развилка.** При достаточных ресурсах независимые ветви завершаются по самой медленной; ожидание очереди здесь не включено. В учебном примере исходные наблюдения таковы: ветвь A минуты: 8; ветвь B минуты: 12; ветвь C минуты: 5. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: максимум ряда. Подстановка этих данных даёт 12. Порог для данного примера установлен заранее: не более 20. Следовательно, измерение удовлетворяет этому количественному условию. Максимум описывает крупнейшее наблюдаемое значение, а не ожидаемую верхнюю границу будущих наблюдений. Для синхронных операций он может определять время ожидания всех участников, если независимые ветви стартуют одновременно. Для последовательной цепочки нужен другой расчёт: складывают её звенья. Слишком малая выборка не исключает более медленного события в следующей серии. Сохраните значения всех ветвей, чтобы увидеть дисбаланс, а не только победивший максимум. Не заменяйте пропущенную или незавершённую ветвь нулём: для такой цепочки итог неизвестен. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Лимит повторов.** Попытка и ожидание входят в общий бюджет даже при успешном финале. В учебном примере исходные наблюдения таковы: первая попытка секунды: 30; ожидание секунды: 10; вторая попытка секунды: 20. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b + …. Подстановка этих данных даёт 60. Порог для данного примера установлен заранее: не более 90. Следовательно, измерение удовлетворяет этому количественному условию. Сумма имеет смысл, только когда слагаемые выражены в совместимых единицах и не пересекаются в отношении учитываемого ресурса. Времена последовательных стадий складываются, а для параллельных стадий требуется учитывать перекрытие. При сложении объёмов памяти важно, удерживаются ли буферы одновременно. Количество уникальных записей разных групп складывается без повторного счёта. Суммарный бюджет не гарантирует выполнение каждого отдельного ограничения; итоговое решение может требовать дополнительных критериев. Поэтому полезно сохранить вклад каждого слагаемого, чтобы увидеть, какая составляющая определяет итог. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "An orchestrator understands stage dependencies, schedules ready nodes and records execution state. A retry makes sense after a temporary failure but cannot fix invalid data. Idempotent operations produce the same logical result when repeated instead of duplicates. External side effects require unique keys or transactions. A timeout limits execution, backoff reduces load and an attempt limit avoids endless retries.\n\n**Serial workflow duration.** The sum applies to dependent stages that cannot run concurrently. In a worked synthetic example, the observations are: prepare minutes: 4; train minutes: 24; evaluate minutes: 6. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b + …. Substitution gives 34. The predefined threshold for this illustration is at most 40. Therefore the measurement satisfies this quantitative criterion. A sum is meaningful when terms have compatible units and are nonoverlapping in the resource being counted. Sequential durations add; parallel durations require overlap analysis. When adding memory buffers, determine whether they are live concurrently. Counts of distinct groups add without double counting. A total budget does not ensure every individual constraint holds; additional gates may apply. Preserve the contribution of every term to identify what drives the total. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Parallel branch duration.** With sufficient resources independent branches complete at the slowest branch; queuing is excluded here. In a worked synthetic example, the observations are: branch A minutes: 8; branch B minutes: 12; branch C minutes: 5. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is maximum of the series. Substitution gives 12. The predefined threshold for this illustration is at most 20. Therefore the measurement satisfies this quantitative criterion. Maximum describes largest observed value, not an expected upper bound for future cases. For synchronized operations it may determine the wait for all participants if independent branches start simultaneously. A serial chain instead needs summation. Small samples cannot rule out slower events in the next run. Keep every branch value to identify imbalance rather than only the largest. Do not replace a missing or incomplete branch with zero: its overall result is unknown. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Retry time allowance.** Attempts and waiting consume the total budget even if the final outcome succeeds. In a worked synthetic example, the observations are: initial attempt seconds: 30; wait seconds: 10; second attempt seconds: 20. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b + …. Substitution gives 60. The predefined threshold for this illustration is at most 90. Therefore the measurement satisfies this quantitative criterion. A sum is meaningful when terms have compatible units and are nonoverlapping in the resource being counted. Sequential durations add; parallel durations require overlap analysis. When adding memory buffers, determine whether they are live concurrently. Counts of distinct groups add without double counting. A total budget does not ensure every individual constraint holds; additional gates may apply. Preserve the contribution of every term to identify what drives the total. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
           }
         }
       ],
@@ -771,7 +817,7 @@
         "en": "Implement mean_shift(a,b) for two numeric observation lists.",
         "ru": "Сравните распределения признаков в двух окнах и отделите сигнал сдвига от реального ухудшения модели."
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [
         "mlops-lifecycle-orchestration"
       ],
@@ -847,6 +893,18 @@
           "text": {
             "en": "Focus on monitoring new data and checking whether performance actually changed. Calculate a mean shift, verify the minimum window size, and distinguish a drift signal from proven degradation.",
             "ru": "В лекции о непрерывном обучении выделите мониторинг новых данных и проверку реально изменившегося качества. В практике посчитайте изменение среднего, проверьте минимальный размер окна и не приравнивайте сигнал сдвига к доказанному ухудшению модели."
+          }
+        },
+        {
+          "id": "mlops-lifecycle-drift-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Data drift означает изменение распределения входных признаков между базовым и текущим периодом; concept drift означает изменение зависимости целевого результата от признаков. Первое можно оценивать без разметки, второе требует наблюдений целей или достоверных прокси. Изменение состава пользователей может сдвинуть среднее без ухудшения прогнозирования. Сравнивайте интервалы с сезонностью, проверяйте размер выборки и избегайте автоматического переобучения только по тревоге. Размеченный отложенный набор позволяет отделить статистический сигнал от изменения качества.\n\n**Сдвиг доли категории.** Разность долей выражается в процентных пунктах, не процентах относительно базы. В учебном примере исходные наблюдения таковы: текущая доля, п.п.: 38; базовая доля, п.п.: 32. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 6. Порог для данного примера установлен заранее: не более 10. Следовательно, измерение удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Оценка качества при поздней разметке.** Размеченные примеры могут быть нерепрезентативны; долю неразмеченных учитывают отдельно. В учебном примере исходные наблюдения таковы: верные размеченные прогнозы: 162; размеченные прогнозы: 200. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 81. Порог для данного примера установлен заранее: не менее 80. Следовательно, измерение удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Доступность целевой разметки.** Недостаток целей ограничивает выводы о concept drift, даже если входная статистика изменилась. В учебном примере исходные наблюдения таковы: записи с целью: 100; все прогнозы: 500. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 20. Порог для данного примера установлен заранее: не менее 75. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Data drift is a change in feature distribution between baseline and current periods; concept drift is a change in the relation between features and targets. The former is observable without labels, the latter requires observed targets or justified proxies. Population composition can shift an average without degrading prediction. Compare seasonally appropriate windows, check sample size and avoid automatic retraining from alarms alone. A labeled holdout allows statistical signals to be separated from quality changes.\n\n**Category share shift.** A difference in proportions is in percentage points, not relative percent. In a worked synthetic example, the observations are: current share pp: 38; baseline share pp: 32. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 6. The predefined threshold for this illustration is at most 10. Therefore the measurement satisfies this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Quality under delayed labels.** Labeled examples may be unrepresentative; track unlabeled fraction separately. In a worked synthetic example, the observations are: correct labeled predictions: 162; labeled predictions: 200. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 81. The predefined threshold for this illustration is at least 80. Therefore the measurement satisfies this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Target label availability.** Insufficient labels limit concept drift conclusions even when input statistics changed. In a worked synthetic example, the observations are: records with labels: 100; all predictions: 500. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 20. The predefined threshold for this illustration is at least 75. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
           }
         }
       ],
@@ -995,7 +1053,7 @@
         "en": "Implement latest_healthy(runs), where each record is (version number, approved, healthy).",
         "ru": "Выберите проверенную и согласованную версию для выпуска или отката."
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [
         "mlops-lifecycle-drift"
       ],
@@ -1063,6 +1121,18 @@
           "text": {
             "en": "Study how the registry distinguishes model versions and states. In the exercise only compatible, tested and approved versions are eligible: select the latest such release or controlled rollback.",
             "ru": "Изучите, как реестр позволяет различать версии и состояния моделей. В учебной задаче разрешены только совместимые, проверенные и согласованные версии: найдите последнюю такую версию для выпуска или контролируемого отката."
+          }
+        },
+        {
+          "id": "mlops-lifecycle-release-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Реестр моделей связывает версию модели с происхождением, результатами оценки и статусом выпуска. Переход кандидата в production не должен заменять артефакт: продвигают проверенную версию. Approval gate включает качество, воспроизводимость и эксплуатационные требования; статус реестра не означает фактическое состояние всех обслуживающих экземпляров. Откат требует доступной совместимой версии, сохранённых трансформаций и проверенного сценария перехода. Если изменилась схема данных, возвращение весов может быть недостаточным.\n\n**Полнота доказательств кандидата.** Один отсутствующий обязательный результат блокирует формальную приёмку, даже если качество высокое. В учебном примере исходные наблюдения таковы: проверенные условия: 7; обязательные условия: 8. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 87.5. Порог для данного примера установлен заранее: не менее 100. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Доля экземпляров новой версии.** Запись production в реестре не подтверждает завершение переключения экземпляров. В учебном примере исходные наблюдения таковы: экземпляры с новой версией: 18; целевые экземпляры: 20. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 90. Порог для данного примера установлен заранее: не менее 100. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Бюджет отката.** Время окончания определяется восстановлением пользовательской функции, не только загрузкой артефакта. В учебном примере исходные наблюдения таковы: переключение минуты: 3; проверка схемы минуты: 4; контроль качества минуты: 2. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b + …. Подстановка этих данных даёт 9. Порог для данного примера установлен заранее: не более 15. Следовательно, измерение удовлетворяет этому количественному условию. Сумма имеет смысл, только когда слагаемые выражены в совместимых единицах и не пересекаются в отношении учитываемого ресурса. Времена последовательных стадий складываются, а для параллельных стадий требуется учитывать перекрытие. При сложении объёмов памяти важно, удерживаются ли буферы одновременно. Количество уникальных записей разных групп складывается без повторного счёта. Суммарный бюджет не гарантирует выполнение каждого отдельного ограничения; итоговое решение может требовать дополнительных критериев. Поэтому полезно сохранить вклад каждого слагаемого, чтобы увидеть, какая составляющая определяет итог. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "A model registry links model versions to provenance, evaluation and release state. Promotion must not swap artifacts: promote the tested version. Approval gates include quality, reproducibility and operating requirements; a registry state does not prove all serving instances have switched. Rollback requires an available compatible version, saved transformations and tested transition. If the input schema changed, reverting weights alone may not suffice.\n\n**Candidate evidence completeness.** One missing mandatory result blocks formal acceptance even at high measured quality. In a worked synthetic example, the observations are: verified criteria: 7; required criteria: 8. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 87.5. The predefined threshold for this illustration is at least 100. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Serving rollout coverage.** A production label in the registry is not evidence all instances switched. In a worked synthetic example, the observations are: instances on new version: 18; target instances: 20. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 90. The predefined threshold for this illustration is at least 100. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Rollback time budget.** Completion is restoration of user-facing function, not merely artifact loading. In a worked synthetic example, the observations are: switch minutes: 3; schema check minutes: 4; health check minutes: 2. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b + …. Substitution gives 9. The predefined threshold for this illustration is at most 15. Therefore the measurement satisfies this quantitative criterion. A sum is meaningful when terms have compatible units and are nonoverlapping in the resource being counted. Sequential durations add; parallel durations require overlap analysis. When adding memory buffers, determine whether they are live concurrently. Counts of distinct groups add without double counting. A total budget does not ensure every individual constraint holds; additional gates may apply. Preserve the contribution of every term to identify what drives the total. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
           }
         }
       ],
@@ -1193,6 +1263,159 @@
           }
         ]
       }
+    },
+    {
+      "id": "mlops-lifecycle-practicum",
+      "kind": "practicum",
+      "title": {
+        "ru": "Выбор версии модели и контроль дрейфа",
+        "en": "Model selection and drift review"
+      },
+      "summary": {
+        "ru": "Сопоставьте журнал прогонов, текущий набор и решение о продвижении модели.",
+        "en": "Reconcile run records, current distribution and candidate promotion."
+      },
+      "minutes": 125,
+      "prerequisites": [
+        "mlops-lifecycle-release"
+      ],
+      "blocks": [
+        {
+          "id": "mlops-lifecycle-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Задача, данные и рабочий процесс",
+            "en": "Scenario, data and workflow"
+          },
+          "text": {
+            "ru": "Вы сопровождаете вымышленную модель прогноза количества обращений в учебную библиотеку. Для каждого эксперимента сохранены поля (run_id, data_version, MAE, checks_pass). В стенде D2 является единственной утверждённой версией данных, допустимый MAE не выше 3, а все контрольные проверки должны быть подтверждены флагом True. История содержит R1,D1,2.1,True; R2,D2,2.8,True; R3,D2,2.5,False; R4,D2,2.7,True. Определите допустимые прогоны, выберите минимальный MAE среди них. Если допустимых нет, верните None; при равенстве используйте лексикографически меньший run_id. На основе этой таблицы отделите хорошую метрику от пригодности артефакта. Сохраните ID источника данных и версию запуска, которые потребуются при воспроизведении. Не используйте сравнения на разных наборах как универсальный вывод о качестве.\n\nЗатем отработайте сигнал изменения распределения. Учебные таблицы отражают доли типов обращений A,B,C в базовом и текущем окнах, например baseline [50,30,20], current [40,40,20]. Используйте расстояние полной вариации: половина суммы абсолютных разностей долей, предварительно нормируя счётчики по сумме каждого окна. Это число от 0 до 1. Ненулевые суммы и одинаковая длина обязательны; предполагаются неотрицательные счётчики. Порог для ручного пересмотра 0,15, равенство допустимо. Такой сигнал не устанавливает concept drift: для него нужны факты целевого результата. Сначала воспроизведите оба расчёта, затем решите независимые кейсы. В отчёте укажите выбранный run, условия отказа, TV, ограничения метрики и следующие действия: проверку данных, задержанной разметки и повторную оценку кандидата по тому же протоколу. Не меняйте версию production только из-за статистического сигнала.",
+            "en": "You maintain a fictional model forecasting request volumes for a learning library. Each recorded experiment contains (run_id,data_version,MAE,checks_pass). D2 is the only approved data version, acceptable MAE at most 3, all checks must have True verdict. History contains R1,D1,2.1,True; R2,D2,2.8,True; R3,D2,2.5,False; R4,D2,2.7,True. Find candidates meeting criteria and select lowest MAE. If none qualifies return None; ties use lexicographically smaller run_id. Distinguish numerical quality from deployability, preserve data version and run provenance for reproducibility, and avoid treating comparisons across datasets as universal quality conclusions.\n\nThen evaluate distribution change. Fictional frequency tables describe request types A,B,C in baseline and current windows, e.g. [50,30,20] and [40,40,20]. Use total variation distance: one half of sum of absolute probability differences after normalizing each count vector by its own total. Result lies in [0,1]. Both totals must be positive; vectors have equal length and nonnegative counts. Manual review threshold 0.15, equality allowed. Such signal does not establish concept drift; target outcomes are needed. Reproduce calculations, then solve independent cases. Report selected run, exclusion reasons, TV, metric limitations and next actions: review data, delayed labels and candidate evaluation under same protocol. Do not change production version from statistical alert alone. Retain both input count vectors and report their totals with the normalized result, because sample size affects evidence quality."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "mlops-lifecycle-practicum-exercise",
+        "title": {
+          "ru": "Отбор эксперимента",
+          "en": "Select experiment"
+        },
+        "description": {
+          "ru": "runs — записи (id,version,mae,passed). Верните ID допустимого минимума MAE по правилам guide.",
+          "en": "runs are (id,version,mae,passed). Return eligible minimum-MAE ID under guide."
+        },
+        "starter": "def select_run(runs):\n    return None",
+        "solution": "def select_run(runs):\n    eligible=[(mae,rid) for rid,v,mae,passed in runs if v==\"D2\" and mae<=3 and passed is True]\n    return min(eligible)[1] if eligible else None",
+        "hint": {
+          "ru": "Фильтр перед min, затем ID для ничьей.",
+          "en": "Filter before min then break ties by ID."
+        },
+        "explanation": {
+          "ru": "Версия и проверка обязательны.",
+          "en": "Data version and checks mandatory."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "select_run([(\"R1\",\"D1\",2.1,True),(\"R2\",\"D2\",2.8,True),(\"R3\",\"D2\",2.5,False),(\"R4\",\"D2\",2.7,True)])==\"R4\""
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "select_run([(\"A\",\"D2\",3.0,True)])==\"A\""
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "select_run([(\"B\",\"D2\",2,True),(\"A\",\"D2\",2,True)])==\"A\""
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "select_run([(\"A\",\"D2\",3.1,True)]) is None"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "mlops-lifecycle-practicum-transfer",
+        "title": {
+          "ru": "Расстояние полной вариации",
+          "en": "Total variation distance"
+        },
+        "description": {
+          "ru": "Даны неотрицательные счётчики p,q одинаковой длины и с положительными суммами. Верните TV.",
+          "en": "Given equal-length nonnegative counts p,q with positive totals, return TV."
+        },
+        "starter": "def tv(p,q):\n    return None",
+        "solution": "def tv(p,q):\n    a=sum(p);b=sum(q)\n    return .5*sum(abs(x/a-y/b) for x,y in zip(p,q))",
+        "hint": {
+          "ru": "Нормируйте каждое окно отдельно.",
+          "en": "Normalize each window separately."
+        },
+        "explanation": {
+          "ru": "Половина суммы абсолютных разностей вероятностей.",
+          "en": "Half sum of absolute probability differences."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "abs(tv([50,30,20],[40,40,20])-.1)<1e-10"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "tv([1,2],[2,4])==0"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "tv([5,0],[0,8])==1"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "abs(tv([3,1],[1,3])-.5)<1e-10"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "TV превысил порог, но новых меток нет. Что доказано?",
+          "en": "TV exceeds threshold, new labels absent. What is established?"
+        },
+        "choices": [
+          {
+            "ru": "Сигнал изменения распределения признака, не concept drift",
+            "en": "Feature-distribution shift signal, not concept drift"
+          },
+          {
+            "ru": "Модель точно ухудшилась",
+            "en": "Model definitely degraded"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Нужны целевые значения для оценки связи.",
+          "en": "Target outcomes needed."
+        }
+      }
     }
   ],
   "project": {
@@ -1221,6 +1444,26 @@
       {
         "en": "Deliver experiment records, model artifact, reproduction instructions and a short release decision.",
         "ru": "Подготовьте журнал экспериментов, артефакт модели, инструкцию воспроизведения и краткое решение о выпуске."
+      },
+      {
+        "ru": "До обучения задайте метрику отбора, максимальную допустимую ошибку и измеримый показатель дрейфа; зафиксируйте их в отдельном config.json.",
+        "en": "Before training set the selection metric, maximum acceptable error and measurable drift indicator in config.json."
+      },
+      {
+        "ru": "Сохраните для двух кандидатов версии входа, параметры, seed, метрики validation и ID результатов. Отложенный test не используйте для выбора кандидата.",
+        "en": "Save input versions, parameters, seed, validation metrics and output IDs for two candidates. Do not choose a candidate using held-out test."
+      },
+      {
+        "ru": "На фиксированном тесте сравните выбранную модель с последней известной рабочей, затем подайте V2 в локальную оценку и вычислите изменение метрик.",
+        "en": "Evaluate the selected and previous known-good model on a fixed test, then evaluate V2 locally and measure the metric change."
+      },
+      {
+        "ru": "Постройте компактный журнал решений: кандидат, действующие проверки, решение, основания, предыдущая версия и шаг восстановления.",
+        "en": "Build a compact decision log: candidate, active checks, decision, reasons, previous version and restoration action."
+      },
+      {
+        "ru": "Сымитируйте пройденные и непройденные проверки, убедитесь, что переключение на новую версию или сохранение предыдущей соответствует заранее записанной политике.",
+        "en": "Simulate passed and failed checkpoints and confirm release/retain decisions match the predefined policy."
       }
     ],
     "exercise": {
@@ -1269,16 +1512,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Возьмите данные из лилираторной учёта экспериментов: 10 строк y=3x+2, 6/2/2. Подготовьте шумную версию с фиксированными изменениями train и отдельную имитацию дрейфа входов.",
-        "en": "Use experiment-tracking lab data: 10 rows y=3x+2, split 6/2/2. Prepare noisy train version and a separate input-drift simulation."
+        "ru": "Возьмите данные из лабораторной учёта экспериментов: 10 строк y=3x+2, 6/2/2. Подготовьте шумную версию с фиксированными изменениями train и отдельную имитацию дрейфа входов.\n\nРасширьте исходный эксперимент двумя версиями данных V1 и V2: V1 нормальный линейный ряд, V2 содержит сдвиг среднего по x на 5 и дополнительный шум. Все значения генерируйте самостоятельно без пользовательских данных.",
+        "en": "Use experiment-tracking lab data: 10 rows y=3x+2, split 6/2/2. Prepare noisy train version and a separate input-drift simulation.\n\nExtend with two data versions V1 and V2: V1 is a normal linear series, V2 shifts mean x by five and adds noise. Generate all values locally without user data."
       },
       "deliverables": {
-        "ru": "Журнал двух моделей, версии данных/конфигурации, артефакт выбранной модели, таблица validation/test, правило выпуска, уведомления и восстановления предыдущей версии.",
-        "en": "Two-model run registry, data/config versions, chosen model artifact, validation/test table, release/alert/rollback conditions."
+        "ru": "Журнал двух моделей, версии данных/конфигурации, артефакт выбранной модели, таблица validation/test, правило выпуска, уведомления и восстановления предыдущей версии.\n\nДве версии данных, конфигурации экспериментов, параметры моделей, таблица validation/test/сдвига, журнал принятия решений и инструкция воспроизведения.",
+        "en": "Two-model run registry, data/config versions, chosen model artifact, validation/test table, release/alert/rollback conditions.\n\nTwo data versions, experiment configs, model parameters, validation/test/drift table, decision log and reproduction instructions."
       },
       "criteria": {
-        "ru": "Победитель определяется только по validation; версия неизменяема; для отсутствующих или непрошедших порог кандидатов выпуск не выбирается.",
-        "en": "Select by validation only; immutable version; no release if required metrics or qualified runs are missing."
+        "ru": "Победитель определяется только по validation; версия неизменяема; для отсутствующих или непрошедших порог кандидатов выпуск не выбирается.\n\nКритерии определены до оценки; итоговые решения выводятся из них; предыдущую модель можно воспроизвести на фиксированных входах.",
+        "en": "Select by validation only; immutable version; no release if required metrics or qualified runs are missing.\n\nCriteria are defined before evaluation; decisions follow them; the earlier model can be reproduced on fixed inputs."
       },
       "lessons": [
         "mlops-lifecycle-tracking"

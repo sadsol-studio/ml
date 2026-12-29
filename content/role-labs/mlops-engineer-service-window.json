@@ -1,0 +1,307 @@
+{
+  "id": "mlops-engineer-service-window",
+  "role": "mlops-engineer",
+  "level": "intermediate",
+  "title": {
+    "ru": "Мониторинг качества сервиса",
+    "en": "Service quality monitoring"
+  },
+  "brief": {
+    "ru": "Сопоставьте агрегаты двух контрольных окон; не подменяйте процент ошибок абсолютными числами. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare two monitoring windows; distinguish percentages from absolute failures. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Сопоставьте агрегаты двух контрольных окон; не подменяйте процент ошибок абсолютными числами.\nCompare two monitoring windows; distinguish percentages from absolute failures.",
+      "localized": {
+        "ru": "Сопоставьте агрегаты двух контрольных окон; не подменяйте процент ошибок абсолютными числами. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare two monitoring windows; distinguish percentages from absolute failures. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: old",
+        "en": "Input: old"
+      },
+      "content": "old = {'requests': 1000, 'errors': 15, 'p95_ms': 180}"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: new",
+        "en": "Input: new"
+      },
+      "content": "new = {'requests': 2000, 'errors': 24, 'p95_ms': 230}"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: limits",
+        "en": "Input: limits"
+      },
+      "content": "limits = {'error_pct': 2, 'p95_ms': 200}"
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Используйте только предоставленные входы, округляйте итоговые дроби до 4 знаков после запятой.\nUse supplied inputs only; round final decimals to four places.",
+      "localized": {
+        "ru": "Используйте только предоставленные входы, округляйте итоговые дроби до 4 знаков после запятой.",
+        "en": "Use supplied inputs only; round final decimals to four places."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nold_pct: Old error percent?\nnew_pct: New error percent?\ndelta_pp: New−old percentage point change?\ndelta_errors: Change in absolute errors?\ndelta_latency: p95 change, ms?\nold_breaches: Old breaches?\nnew_breaches: New breaches?\ndecision: New gate PASS or HOLD if all mandatory?",
+      "localized": {
+        "ru": "Переменные результата:\nold_pct: Процент ошибок old?\nnew_pct: Процент ошибок new?\ndelta_pp: Изменение new−old в процентных пунктах?\ndelta_errors: Изменение числа ошибок?\ndelta_latency: Изменение p95, мс?\nold_breaches: Нарушений порога old?\nnew_breaches: Нарушений new?\ndecision: Проверка new: PASS или HOLD, если все пороги обязательны?",
+        "en": "Result variables:\nold_pct: Old error percent?\nnew_pct: New error percent?\ndelta_pp: New−old percentage point change?\ndelta_errors: Change in absolute errors?\ndelta_latency: p95 change, ms?\nold_breaches: Old breaches?\nnew_breaches: New breaches?\ndecision: New gate PASS or HOLD if all mandatory?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "old-pct",
+          "kind": "number",
+          "prompt": {
+            "ru": "Процент ошибок old?",
+            "en": "Old error percent?"
+          },
+          "expected": "1.5",
+          "feedback": {
+            "ru": "Проверьте вычисление old_pct: percent(old). Для этих данных результат 1.5.",
+            "en": "Review old_pct: percent(old). On these data the result is 1.5."
+          }
+        },
+        {
+          "id": "new-pct",
+          "kind": "number",
+          "prompt": {
+            "ru": "Процент ошибок new?",
+            "en": "New error percent?"
+          },
+          "expected": "1.2",
+          "feedback": {
+            "ru": "Проверьте вычисление new_pct: percent(new). Для этих данных результат 1.2.",
+            "en": "Review new_pct: percent(new). On these data the result is 1.2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "delta-pp",
+          "kind": "number",
+          "prompt": {
+            "ru": "Изменение new−old в процентных пунктах?",
+            "en": "New−old percentage point change?"
+          },
+          "expected": "-0.3",
+          "feedback": {
+            "ru": "Проверьте вычисление delta_pp: round(percent(new)-percent(old),4). Для этих данных результат -0.3.",
+            "en": "Review delta_pp: round(percent(new)-percent(old),4). On these data the result is -0.3."
+          }
+        },
+        {
+          "id": "delta-errors",
+          "kind": "number",
+          "prompt": {
+            "ru": "Изменение числа ошибок?",
+            "en": "Change in absolute errors?"
+          },
+          "expected": "9",
+          "feedback": {
+            "ru": "Проверьте вычисление delta_errors: new[\"errors\"]-old[\"errors\"]. Для этих данных результат 9.",
+            "en": "Review delta_errors: new[\"errors\"]-old[\"errors\"]. On these data the result is 9."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "delta-latency",
+          "kind": "number",
+          "prompt": {
+            "ru": "Изменение p95, мс?",
+            "en": "p95 change, ms?"
+          },
+          "expected": "50",
+          "feedback": {
+            "ru": "Проверьте вычисление delta_latency: new[\"p95_ms\"]-old[\"p95_ms\"]. Для этих данных результат 50.",
+            "en": "Review delta_latency: new[\"p95_ms\"]-old[\"p95_ms\"]. On these data the result is 50."
+          }
+        },
+        {
+          "id": "old-breaches",
+          "kind": "number",
+          "prompt": {
+            "ru": "Нарушений порога old?",
+            "en": "Old breaches?"
+          },
+          "expected": "0",
+          "feedback": {
+            "ru": "Проверьте вычисление old_breaches: breaches(old). Для этих данных результат 0.",
+            "en": "Review old_breaches: breaches(old). On these data the result is 0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "new-breaches",
+          "kind": "number",
+          "prompt": {
+            "ru": "Нарушений new?",
+            "en": "New breaches?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление new_breaches: breaches(new). Для этих данных результат 1.",
+            "en": "Review new_breaches: breaches(new). On these data the result is 1."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Проверка new: PASS или HOLD, если все пороги обязательны?",
+            "en": "New gate PASS or HOLD if all mandatory?"
+          },
+          "expected": "HOLD",
+          "feedback": {
+            "ru": "Проверьте вычисление decision: \"HOLD\" if breaches(new) else \"PASS\". Для этих данных результат HOLD.",
+            "en": "Review decision: \"HOLD\" if breaches(new) else \"PASS\". On these data the result is HOLD."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Сопоставьте абсолютные ошибки и проценты, p95 и пороги. Обоснуйте решение по окну и предложите диагностический план, не приписывая изменению причины без данных.",
+    "en": "Compare absolute errors, rates, p95 and thresholds. Justify window decision and propose investigation without attributing unsupported causes."
+  },
+  "exercise": {
+    "id": "mlops-engineer-service-window-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: old_pct, new_pct, delta_pp, delta_errors, delta_latency, old_breaches, new_breaches, decision. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: old_pct, new_pct, delta_pp, delta_errors, delta_latency, old_breaches, new_breaches, decision. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "old = {'requests': 1000, 'errors': 15, 'p95_ms': 180}\nnew = {'requests': 2000, 'errors': 24, 'p95_ms': 230}\nlimits = {'error_pct': 2, 'p95_ms': 200}\n\n# TODO: implement the requested computations.\nold_pct = None  # Old error percent?\nnew_pct = None  # New error percent?\ndelta_pp = None  # New−old percentage point change?\ndelta_errors = None  # Change in absolute errors?\ndelta_latency = None  # p95 change, ms?\nold_breaches = None  # Old breaches?\nnew_breaches = None  # New breaches?\ndecision = None  # New gate PASS or HOLD if all mandatory?\n",
+    "solution": "old = {'requests': 1000, 'errors': 15, 'p95_ms': 180}\nnew = {'requests': 2000, 'errors': 24, 'p95_ms': 230}\nlimits = {'error_pct': 2, 'p95_ms': 200}\ndef percent(d):return 100*d[\"errors\"]/d[\"requests\"]\ndef breaches(d):return int(percent(d)>limits[\"error_pct\"])+int(d[\"p95_ms\"]>limits[\"p95_ms\"])\nold_pct = percent(old)\nnew_pct = percent(new)\ndelta_pp = round(percent(new)-percent(old),4)\ndelta_errors = new[\"errors\"]-old[\"errors\"]\ndelta_latency = new[\"p95_ms\"]-old[\"p95_ms\"]\nold_breaches = breaches(old)\nnew_breaches = breaches(new)\ndecision = \"HOLD\" if breaches(new) else \"PASS\"\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Процент ошибок old?",
+          "en": "Old error percent?"
+        },
+        "expression": "abs(old_pct - 1.5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Процент ошибок new?",
+          "en": "New error percent?"
+        },
+        "expression": "abs(new_pct - 1.2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Изменение new−old в процентных пунктах?",
+          "en": "New−old percentage point change?"
+        },
+        "expression": "abs(delta_pp - -0.3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Изменение числа ошибок?",
+          "en": "Change in absolute errors?"
+        },
+        "expression": "abs(delta_errors - 9) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Изменение p95, мс?",
+          "en": "p95 change, ms?"
+        },
+        "expression": "abs(delta_latency - 50) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Нарушений порога old?",
+          "en": "Old breaches?"
+        },
+        "expression": "abs(old_breaches - 0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Нарушений new?",
+          "en": "New breaches?"
+        },
+        "expression": "abs(new_breaches - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Проверка new: PASS или HOLD, если все пороги обязательны?",
+          "en": "New gate PASS or HOLD if all mandatory?"
+        },
+        "expression": "decision == 'HOLD'"
+      }
+    ]
+  }
+}

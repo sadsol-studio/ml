@@ -1,0 +1,914 @@
+{
+  "ml-distributed-training-parallel": [
+    {
+      "id": "ml-distributed-training-parallel-applied-1",
+      "title": {
+        "ru": "Глобальный размер батча",
+        "en": "Global batch size"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: реплики: 8; локальный батч: 32. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b × …. Допустимое значение: не более 256, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра. Формула предполагает одинаковый размер локальных батчей и один шаг обновления.",
+        "en": "A new synthetic situation provides: replicas: 8; local batch: 32. Keep the stated units and order of inputs (a, b, …). Formula: a × b × …. The acceptable result is at most 256, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required. Assumes equally sized local batches and one optimizer update."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "256",
+          "explanation": {
+            "ru": "Подстановка [8, 32] даёт 256.",
+            "en": "Substituting [8, 32] gives 256."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 256; условие: не более 256. Код PASS.",
+            "en": "Result 256; threshold at most 256. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Ожидается вычисление с исходными величинами, сопоставление с порогом и конкретное независимое наблюдение по предмету задачи: Формула предполагает одинаковый размер локальных батчей и один шаг обновления.",
+            "en": "Expected: calculation with the given values, comparison with threshold and concrete corroborating observation related to the case: Assumes equally sized local batches and one optimizer update."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-distributed-training-parallel-applied-2",
+      "title": {
+        "ru": "Дисбаланс реплик",
+        "en": "Replica imbalance"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: время реплики 1 мс: 40; реплика 2 мс: 52; реплика 3 мс: 45. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: максимум ряда. Допустимое значение: не более 50, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра. При синхронном шаге ожидают самую медленную реплику, даже если остальные готовы.",
+        "en": "A new synthetic situation provides: replica 1 ms: 40; replica 2 ms: 52; replica 3 ms: 45. Keep the stated units and order of inputs (a, b, …). Formula: maximum of the series. The acceptable result is at most 50, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required. A synchronous update waits for the slowest replica."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "52",
+          "explanation": {
+            "ru": "Подстановка [40, 52, 45] даёт 52.",
+            "en": "Substituting [40, 52, 45] gives 52."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 52; условие: не более 50. Код REVIEW.",
+            "en": "Result 52; threshold at most 50. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Ожидается вычисление с исходными величинами, сопоставление с порогом и конкретное независимое наблюдение по предмету задачи: При синхронном шаге ожидают самую медленную реплику, даже если остальные готовы.",
+            "en": "Expected: calculation with the given values, comparison with threshold and concrete corroborating observation related to the case: A synchronous update waits for the slowest replica."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-distributed-training-parallel-applied-3",
+      "title": {
+        "ru": "Число разделов",
+        "en": "Dataset shard count"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: примеры: 1600; примеры на раздел: 256. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: ceil(a / b). Допустимое значение: не более 7, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра. Последний раздел может быть неполным; правило распределения должно описывать остаток.",
+        "en": "A new synthetic situation provides: examples: 1600; examples per shard: 256. Keep the stated units and order of inputs (a, b, …). Formula: ceil(a / b). The acceptable result is at most 7, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required. Final shard may be incomplete; partition policy must describe the remainder."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "7",
+          "explanation": {
+            "ru": "Подстановка [1600, 256] даёт 7.",
+            "en": "Substituting [1600, 256] gives 7."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 7; условие: не более 7. Код PASS.",
+            "en": "Result 7; threshold at most 7. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Ожидается вычисление с исходными величинами, сопоставление с порогом и конкретное независимое наблюдение по предмету задачи: Последний раздел может быть неполным; правило распределения должно описывать остаток.",
+            "en": "Expected: calculation with the given values, comparison with threshold and concrete corroborating observation related to the case: Final shard may be incomplete; partition policy must describe the remainder."
+          }
+        }
+      ]
+    }
+  ],
+  "ml-distributed-training-allreduce": [
+    {
+      "id": "ml-distributed-training-allreduce-applied-1",
+      "title": {
+        "ru": "Среднее равных реплик",
+        "en": "Equal-size gradient mean"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: градиент A: 0.6; градиент B: 0.9; градиент C: 1.5. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: сумма значений / количество. Допустимое значение: не более 1, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра. Одинаковый размер локального батча позволяет усреднять локальные средние напрямую.",
+        "en": "A new synthetic situation provides: gradient A: 0.6; gradient B: 0.9; gradient C: 1.5. Keep the stated units and order of inputs (a, b, …). Formula: sum of values / count. The acceptable result is at most 1, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required. Equal local batch sizes allow direct averaging of local means."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "1",
+          "explanation": {
+            "ru": "Подстановка [0.6, 0.9, 1.5] даёт 1.",
+            "en": "Substituting [0.6, 0.9, 1.5] gives 1."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 1; условие: не более 1. Код PASS.",
+            "en": "Result 1; threshold at most 1. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Ожидается вычисление с исходными величинами, сопоставление с порогом и конкретное независимое наблюдение по предмету задачи: Одинаковый размер локального батча позволяет усреднять локальные средние напрямую.",
+            "en": "Expected: calculation with the given values, comparison with threshold and concrete corroborating observation related to the case: Equal local batch sizes allow direct averaging of local means."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-distributed-training-allreduce-applied-2",
+      "title": {
+        "ru": "Неравные локальные батчи",
+        "en": "Unequal local batch means"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: градиент A: 2; число A: 1; градиент B: 4; число B: 3. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: (a × b + c × d) / (b + d). Допустимое значение: не более 3, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра. Вес каждой реплики равен числу примеров, а не единице.",
+        "en": "A new synthetic situation provides: gradient A: 2; count A: 1; gradient B: 4; count B: 3. Keep the stated units and order of inputs (a, b, …). Formula: (a × b + c × d) / (b + d). The acceptable result is at most 3, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required. Weight by each replica sample count rather than giving every replica weight one."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "3.5",
+          "explanation": {
+            "ru": "Подстановка [2, 1, 4, 3] даёт 3.5.",
+            "en": "Substituting [2, 1, 4, 3] gives 3.5."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 3.5; условие: не более 3. Код REVIEW.",
+            "en": "Result 3.5; threshold at most 3. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Ожидается вычисление с исходными величинами, сопоставление с порогом и конкретное независимое наблюдение по предмету задачи: Вес каждой реплики равен числу примеров, а не единице.",
+            "en": "Expected: calculation with the given values, comparison with threshold and concrete corroborating observation related to the case: Weight by each replica sample count rather than giving every replica weight one."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-distributed-training-allreduce-applied-3",
+      "title": {
+        "ru": "Длительность синхронного обновления",
+        "en": "Synchronous update duration"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: вычисление мс: 45; коллектив мс: 12; обновление мс: 5. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a + b + …. Допустимое значение: не более 60, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра. Здесь нет перекрытия вычислений и коммуникации; если оно есть, простая сумма завышает время.",
+        "en": "A new synthetic situation provides: compute ms: 45; collective ms: 12; update ms: 5. Keep the stated units and order of inputs (a, b, …). Formula: a + b + …. The acceptable result is at most 60, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required. Here communication and computation do not overlap; with overlap summation overestimates elapsed time."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "62",
+          "explanation": {
+            "ru": "Подстановка [45, 12, 5] даёт 62.",
+            "en": "Substituting [45, 12, 5] gives 62."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 62; условие: не более 60. Код REVIEW.",
+            "en": "Result 62; threshold at most 60. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Ожидается вычисление с исходными величинами, сопоставление с порогом и конкретное независимое наблюдение по предмету задачи: Здесь нет перекрытия вычислений и коммуникации; если оно есть, простая сумма завышает время.",
+            "en": "Expected: calculation with the given values, comparison with threshold and concrete corroborating observation related to the case: Here communication and computation do not overlap; with overlap summation overestimates elapsed time."
+          }
+        }
+      ]
+    }
+  ],
+  "ml-distributed-training-communication": [
+    {
+      "id": "ml-distributed-training-communication-applied-1",
+      "title": {
+        "ru": "Ускорение фиксированной задачи",
+        "en": "Fixed workload speedup"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: одно устройство секунды: 360; группа секунды: 120. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / b. Допустимое значение: не менее 3, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра. Сравнимы объём данных, алгоритм и критерий окончания задачи.",
+        "en": "A new synthetic situation provides: one device seconds: 360; group seconds: 120. Keep the stated units and order of inputs (a, b, …). Formula: a / b. The acceptable result is at least 3, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required. Data volume, algorithm and completion criterion must match."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "3",
+          "explanation": {
+            "ru": "Подстановка [360, 120] даёт 3.",
+            "en": "Substituting [360, 120] gives 3."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 3; условие: не менее 3. Код PASS.",
+            "en": "Result 3; threshold at least 3. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Ожидается вычисление с исходными величинами, сопоставление с порогом и конкретное независимое наблюдение по предмету задачи: Сравнимы объём данных, алгоритм и критерий окончания задачи.",
+            "en": "Expected: calculation with the given values, comparison with threshold and concrete corroborating observation related to the case: Data volume, algorithm and completion criterion must match."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-distributed-training-communication-applied-2",
+      "title": {
+        "ru": "Эффективность масштабирования",
+        "en": "Scaling efficiency"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: ускорение: 5; число устройств: 8. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / b. Допустимое значение: не менее 0.75, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра. Значение 0,75 означает 75% идеального линейного ускорения в выбранном эксперименте.",
+        "en": "A new synthetic situation provides: speedup: 5; device count: 8. Keep the stated units and order of inputs (a, b, …). Formula: a / b. The acceptable result is at least 0.75, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required. A value of 0.75 means 75% of ideal linear speedup in the stated experiment."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.62",
+          "explanation": {
+            "ru": "Подстановка [5, 8] даёт 0.62.",
+            "en": "Substituting [5, 8] gives 0.62."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.62; условие: не менее 0.75. Код REVIEW.",
+            "en": "Result 0.62; threshold at least 0.75. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Ожидается вычисление с исходными величинами, сопоставление с порогом и конкретное независимое наблюдение по предмету задачи: Значение 0,75 означает 75% идеального линейного ускорения в выбранном эксперименте.",
+            "en": "Expected: calculation with the given values, comparison with threshold and concrete corroborating observation related to the case: A value of 0.75 means 75% of ideal linear speedup in the stated experiment."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-distributed-training-communication-applied-3",
+      "title": {
+        "ru": "Доля связи",
+        "en": "Communication fraction"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: связь мс: 35; полный шаг мс: 140. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: 100 × a / b. Допустимое значение: не более 20, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра. Время связи, перекрывающее вычисления, не обязательно можно убрать из критического пути.",
+        "en": "A new synthetic situation provides: communication ms: 35; total step ms: 140. Keep the stated units and order of inputs (a, b, …). Formula: 100 × a / b. The acceptable result is at most 20, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required. Communication overlapping computation may not be removable from the critical path."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "25",
+          "explanation": {
+            "ru": "Подстановка [35, 140] даёт 25.",
+            "en": "Substituting [35, 140] gives 25."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 25; условие: не более 20. Код REVIEW.",
+            "en": "Result 25; threshold at most 20. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Ожидается вычисление с исходными величинами, сопоставление с порогом и конкретное независимое наблюдение по предмету задачи: Время связи, перекрывающее вычисления, не обязательно можно убрать из критического пути.",
+            "en": "Expected: calculation with the given values, comparison with threshold and concrete corroborating observation related to the case: Communication overlapping computation may not be removable from the critical path."
+          }
+        }
+      ]
+    }
+  ],
+  "ml-distributed-training-accumulation": [
+    {
+      "id": "ml-distributed-training-accumulation-applied-1",
+      "title": {
+        "ru": "Эффективный батч",
+        "en": "Effective batch"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: реплики: 4; микробатч: 16; накопление: 8. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b × …. Допустимое значение: не более 512, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра. Предполагаются одинаковые размеры микробатчей и синхронный шаг.",
+        "en": "A new synthetic situation provides: replicas: 4; microbatch: 16; accumulation: 8. Keep the stated units and order of inputs (a, b, …). Formula: a × b × …. The acceptable result is at most 512, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required. Assumes equal microbatch sizes and a synchronized update."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "512",
+          "explanation": {
+            "ru": "Подстановка [4, 16, 8] даёт 512.",
+            "en": "Substituting [4, 16, 8] gives 512."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 512; условие: не более 512. Код PASS.",
+            "en": "Result 512; threshold at most 512. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Ожидается вычисление с исходными величинами, сопоставление с порогом и конкретное независимое наблюдение по предмету задачи: Предполагаются одинаковые размеры микробатчей и синхронный шаг.",
+            "en": "Expected: calculation with the given values, comparison with threshold and concrete corroborating observation related to the case: Assumes equal microbatch sizes and a synchronized update."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-distributed-training-accumulation-applied-2",
+      "title": {
+        "ru": "Число обновлений",
+        "en": "Optimizer update count"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: число примеров: 2400; эффективный батч: 128. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: ceil(a / b). Допустимое значение: не более 20, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра. Округление вверх подразумевает выполнение неполного последнего шага, без drop_last.",
+        "en": "A new synthetic situation provides: example count: 2400; effective batch: 128. Keep the stated units and order of inputs (a, b, …). Formula: ceil(a / b). The acceptable result is at most 20, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required. Ceiling assumes a final partial update is performed rather than drop_last."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "19",
+          "explanation": {
+            "ru": "Подстановка [2400, 128] даёт 19.",
+            "en": "Substituting [2400, 128] gives 19."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 19; условие: не более 20. Код PASS.",
+            "en": "Result 19; threshold at most 20. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Ожидается вычисление с исходными величинами, сопоставление с порогом и конкретное независимое наблюдение по предмету задачи: Округление вверх подразумевает выполнение неполного последнего шага, без drop_last.",
+            "en": "Expected: calculation with the given values, comparison with threshold and concrete corroborating observation related to the case: Ceiling assumes a final partial update is performed rather than drop_last."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-distributed-training-accumulation-applied-3",
+      "title": {
+        "ru": "Масштаб усреднения",
+        "en": "Accumulation normalization"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: сумма локальных средних: 4.8; число микробатчей: 6. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / b. Допустимое значение: не более 0.75, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра. При равных размерах батчей среднее локальных средних корректно; для разных нужна взвешенная сумма.",
+        "en": "A new synthetic situation provides: sum of microbatch means: 4.8; microbatch count: 6. Keep the stated units and order of inputs (a, b, …). Formula: a / b. The acceptable result is at most 0.75, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required. Mean of batch means works for equal sizes; unequal sizes need weighted aggregation."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.8",
+          "explanation": {
+            "ru": "Подстановка [4.8, 6] даёт 0.8.",
+            "en": "Substituting [4.8, 6] gives 0.8."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.8; условие: не более 0.75. Код REVIEW.",
+            "en": "Result 0.8; threshold at most 0.75. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Ожидается вычисление с исходными величинами, сопоставление с порогом и конкретное независимое наблюдение по предмету задачи: При равных размерах батчей среднее локальных средних корректно; для разных нужна взвешенная сумма.",
+            "en": "Expected: calculation with the given values, comparison with threshold and concrete corroborating observation related to the case: Mean of batch means works for equal sizes; unequal sizes need weighted aggregation."
+          }
+        }
+      ]
+    }
+  ],
+  "ml-distributed-training-checkpoint": [
+    {
+      "id": "ml-distributed-training-checkpoint-applied-1",
+      "title": {
+        "ru": "Повторная работа",
+        "en": "Repeat work estimate"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: шаг сбоя: 7300; последний подтверждённый шаг: 7000. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a − b. Допустимое значение: не более 250, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра. Разница даёт объём повторяемых шагов при восстановлении, не потерянные исходные данные.",
+        "en": "A new synthetic situation provides: failure step: 7300; last verified step: 7000. Keep the stated units and order of inputs (a, b, …). Formula: a − b. The acceptable result is at most 250, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required. Difference gives repeated training steps on restoration, not lost source data."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "300",
+          "explanation": {
+            "ru": "Подстановка [7300, 7000] даёт 300.",
+            "en": "Substituting [7300, 7000] gives 300."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 300; условие: не более 250. Код REVIEW.",
+            "en": "Result 300; threshold at most 250. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Ожидается вычисление с исходными величинами, сопоставление с порогом и конкретное независимое наблюдение по предмету задачи: Разница даёт объём повторяемых шагов при восстановлении, не потерянные исходные данные.",
+            "en": "Expected: calculation with the given values, comparison with threshold and concrete corroborating observation related to the case: Difference gives repeated training steps on restoration, not lost source data."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-distributed-training-checkpoint-applied-2",
+      "title": {
+        "ru": "Стоимость сохранения",
+        "en": "Checkpoint overhead"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: количество сохранений: 24; секунды на сохранение: 12. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b × …. Допустимое значение: не более 280, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра. Оценка предполагает последовательные сохранения без перекрытия с вычислением.",
+        "en": "A new synthetic situation provides: checkpoint count: 24; seconds per checkpoint: 12. Keep the stated units and order of inputs (a, b, …). Formula: a × b × …. The acceptable result is at most 280, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required. Estimate assumes synchronous saves without overlap with computation."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "288",
+          "explanation": {
+            "ru": "Подстановка [24, 12] даёт 288.",
+            "en": "Substituting [24, 12] gives 288."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 288; условие: не более 280. Код REVIEW.",
+            "en": "Result 288; threshold at most 280. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Ожидается вычисление с исходными величинами, сопоставление с порогом и конкретное независимое наблюдение по предмету задачи: Оценка предполагает последовательные сохранения без перекрытия с вычислением.",
+            "en": "Expected: calculation with the given values, comparison with threshold and concrete corroborating observation related to the case: Estimate assumes synchronous saves without overlap with computation."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-distributed-training-checkpoint-applied-3",
+      "title": {
+        "ru": "Полнота восстановления",
+        "en": "Restore evidence coverage"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: проверенные компоненты: 8; требуемые компоненты: 8. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: 100 × a / b. Допустимое значение: не менее 100, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра. Проверка всех компонентов требуется для точного продолжения, но не гарантирует идентичное аппаратное округление.",
+        "en": "A new synthetic situation provides: verified components: 8; required components: 8. Keep the stated units and order of inputs (a, b, …). Formula: 100 × a / b. The acceptable result is at least 100, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required. All components must be checked for exact resumption, but hardware rounding may still differ."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "100",
+          "explanation": {
+            "ru": "Подстановка [8, 8] даёт 100.",
+            "en": "Substituting [8, 8] gives 100."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 100; условие: не менее 100. Код PASS.",
+            "en": "Result 100; threshold at least 100. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Ожидается вычисление с исходными величинами, сопоставление с порогом и конкретное независимое наблюдение по предмету задачи: Проверка всех компонентов требуется для точного продолжения, но не гарантирует идентичное аппаратное округление.",
+            "en": "Expected: calculation with the given values, comparison with threshold and concrete corroborating observation related to the case: All components must be checked for exact resumption, but hardware rounding may still differ."
+          }
+        }
+      ]
+    }
+  ],
+  "ml-distributed-training-practicum": [
+    {
+      "id": "ml-distributed-training-practicum-applied-1",
+      "title": {
+        "ru": "Неравные реплики",
+        "en": "Unequal replicas"
+      },
+      "brief": {
+        "ru": "Градиенты [2,4] на 3 примерах и [6,0] на 1 примере. Найдите глобальные две компоненты.",
+        "en": "Gradients [2,4] on 3 examples and [6,0] on 1. Find both global components."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Первая",
+            "en": "First"
+          },
+          "explanation": {
+            "ru": "(3·2+6)/4=3.",
+            "en": "(3·2+6)/4=3."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вторая",
+            "en": "Second"
+          },
+          "explanation": {
+            "ru": "(3·4+0)/4=3.",
+            "en": "(3·4+0)/4=3."
+          },
+          "expected": "3"
+        }
+      ]
+    },
+    {
+      "id": "ml-distributed-training-practicum-applied-2",
+      "title": {
+        "ru": "Шаги восстановления",
+        "en": "Restore steps"
+      },
+      "brief": {
+        "ru": "Шаг 500: model,optimizer,scheduler,sampler PASS. Шаг 600: model PASS,optimizer UNKNOWN,scheduler PASS,sampler PASS. Укажите полный шаг и число недостающих подтверждений на 600.",
+        "en": "Step 500 all four PASS. Step 600 model PASS,optimizer UNKNOWN,scheduler PASS,sampler PASS. Enter complete step and missing confirmations at 600."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Шаг",
+            "en": "Step"
+          },
+          "explanation": {
+            "ru": "600 неполон.",
+            "en": "600 incomplete."
+          },
+          "expected": "500"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число",
+            "en": "Count"
+          },
+          "explanation": {
+            "ru": "optimizer.",
+            "en": "optimizer."
+          },
+          "expected": "1"
+        }
+      ]
+    },
+    {
+      "id": "ml-distributed-training-practicum-applied-3",
+      "title": {
+        "ru": "Повторяемая работа",
+        "en": "Repeated work"
+      },
+      "brief": {
+        "ru": "Последний проверенный шаг 240, остановка 275. Найдите число повторных шагов и код REVIEW, если >30, иначе OK.",
+        "en": "Last verified step 240, stop 275. Find repeated steps and REVIEW if >30 else OK."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Шаги",
+            "en": "Steps"
+          },
+          "explanation": {
+            "ru": "275−240=35.",
+            "en": "275−240=35."
+          },
+          "expected": "35"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Код",
+            "en": "Code"
+          },
+          "explanation": {
+            "ru": "35>30.",
+            "en": "35>30."
+          },
+          "expected": "REVIEW"
+        }
+      ]
+    }
+  ]
+}

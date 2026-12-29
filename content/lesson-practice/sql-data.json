@@ -1,0 +1,977 @@
+{
+  "sql-data-schema": [
+    {
+      "id": "sql-data-schema-applied-1",
+      "title": {
+        "ru": "Проверка ограничений",
+        "en": "Validate constraints"
+      },
+      "brief": {
+        "ru": "Учебная схема assets(id PRIMARY KEY, owner NOT NULL). Создайте отдельную локальную копию таблицы с исходными строками (A1,Ops),(A2,Web). Попытайтесь вставить в неё (A1,QA) и (A3,NULL) двумя независимыми операциями. Если ограничение нарушено, данная вставка отклоняется, остальные строки сохраняются.",
+        "en": "Teaching schema assets(id PRIMARY KEY, owner NOT NULL). Create a separate local copy with original rows (A1,Ops),(A2,Web). Attempt inserts (A1,QA) and (A3,NULL) independently. A constraint violation rejects that insert while preserving other rows."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько вставок отклонено?",
+            "en": "How many insertions rejected?"
+          },
+          "explanation": {
+            "ru": "Дубликат PK и NULL обязательного поля.",
+            "en": "Duplicate PK and NULL mandatory field."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько исходных строк останется?",
+            "en": "Original rows remaining?"
+          },
+          "explanation": {
+            "ru": "Ни одна вставка не проходит.",
+            "en": "Neither insertion passes."
+          },
+          "expected": "2"
+        }
+      ]
+    },
+    {
+      "id": "sql-data-schema-applied-2",
+      "title": {
+        "ru": "Ключ и дубликаты",
+        "en": "Key and duplicates"
+      },
+      "brief": {
+        "ru": "Таблица samples(sample_id PRIMARY KEY, label NOT NULL). Попытки вставки (1,A),(2,B),(1,C),(3,NULL),(4,B) выполняются последовательно, каждую неудачную вставку откатываем отдельно.",
+        "en": "samples(sample_id PRIMARY KEY, label NOT NULL). Sequential insert attempts (1,A),(2,B),(1,C),(3,NULL),(4,B); roll back each failed insert separately."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Успешных вставок?",
+            "en": "Successful inserts?"
+          },
+          "expected": "3",
+          "explanation": {
+            "ru": "1,2,4.",
+            "en": "1,2,4."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Нарушений ограничений?",
+            "en": "Constraint failures?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "Дубликат id=1 и NULL.",
+            "en": "Duplicate id=1 and NULL."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-data-schema-applied-3",
+      "title": {
+        "ru": "Связанные измерения",
+        "en": "Linked measurements"
+      },
+      "brief": {
+        "ru": "samples содержит ID 1,2; measures(sample_id REFERENCES samples) имеет включённый внешний ключ. Отдельные вставки ID 1,3,2,4.",
+        "en": "samples contains IDs 1,2; measures(sample_id REFERENCES samples) uses enforced foreign keys. Separate insert attempts 1,3,2,4."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Допущенных строк?",
+            "en": "Accepted rows?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "1 и 2 существуют.",
+            "en": "1 and 2 exist."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Отклонённых строк?",
+            "en": "Rejected rows?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "3 и 4 отсутствуют.",
+            "en": "3 and 4 are absent."
+          }
+        }
+      ]
+    }
+  ],
+  "sql-data-select": [
+    {
+      "id": "sql-data-select-applied-1",
+      "title": {
+        "ru": "Условия и границы окна",
+        "en": "Conditions and time window"
+      },
+      "brief": {
+        "ru": "События (id,minute,outcome): A,5,denied; B,9,allowed; C,10,denied; D,15,denied; E,16,denied. Нужны отказы в интервале [5,15).",
+        "en": "Events (id,minute,outcome): A,5,denied; B,9,allowed; C,10,denied; D,15,denied; E,16,denied. Filter denials in [5,15)."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "evidence",
+          "prompt": {
+            "ru": "ID подходящих событий через запятую?",
+            "en": "Matching event IDs comma-separated?"
+          },
+          "explanation": {
+            "ru": "15 — исключительная граница.",
+            "en": "15 is exclusive."
+          },
+          "expected": "A,C"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Количество строк?",
+            "en": "Row count?"
+          },
+          "explanation": {
+            "ru": "A и C.",
+            "en": "A,C."
+          },
+          "expected": "2"
+        }
+      ]
+    },
+    {
+      "id": "sql-data-select-applied-2",
+      "title": {
+        "ru": "Интервал признака",
+        "en": "Feature interval"
+      },
+      "brief": {
+        "ru": "Скорости (A,2),(B,5),(C,8),(D,8),(E,10). SQL WHERE speed>=5 AND speed<9.",
+        "en": "Speeds (A,2),(B,5),(C,8),(D,8),(E,10). SQL WHERE speed>=5 AND speed<9."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Строк в выборке?",
+            "en": "Selected rows?"
+          },
+          "expected": "3",
+          "explanation": {
+            "ru": "B,C,D.",
+            "en": "B,C,D."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма speed?",
+            "en": "Sum of speed?"
+          },
+          "expected": "21",
+          "explanation": {
+            "ru": "5+8+8=21.",
+            "en": "5+8+8=21."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-data-select-applied-3",
+      "title": {
+        "ru": "Условие для пропусков",
+        "en": "Missing values filter"
+      },
+      "brief": {
+        "ru": "Колонка score у A=3, B=NULL, C=0, D=8. Сравните WHERE score>=0 и WHERE score IS NULL.",
+        "en": "score values A=3, B=NULL, C=0, D=8. Compare WHERE score>=0 and WHERE score IS NULL."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число строк score>=0?",
+            "en": "Rows score>=0?"
+          },
+          "expected": "3",
+          "explanation": {
+            "ru": "A,C,D; NULL исключён.",
+            "en": "A,C,D; NULL excluded."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число NULL?",
+            "en": "NULL rows?"
+          },
+          "expected": "1",
+          "explanation": {
+            "ru": "Только B.",
+            "en": "Only B."
+          }
+        }
+      ]
+    }
+  ],
+  "sql-data-group": [
+    {
+      "id": "sql-data-group-applied-1",
+      "title": {
+        "ru": "Сводка по источнику",
+        "en": "Source summary"
+      },
+      "brief": {
+        "ru": "Строки (source,duration): auth,6; auth,8; auth,NULL; file,4; file,10. Посчитайте для auth COUNT(*) и AVG(duration); сравните с ручным расчётом.",
+        "en": "Rows (source,duration): auth,6; auth,8; auth,NULL; file,4; file,10. For auth calculate COUNT(*) and AVG(duration); compare manually."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "COUNT(*) для auth?",
+            "en": "COUNT(*) for auth?"
+          },
+          "explanation": {
+            "ru": "Считаются все строки.",
+            "en": "All rows count."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "AVG(duration) для auth?",
+            "en": "AVG(duration) for auth?"
+          },
+          "explanation": {
+            "ru": "(6+8)/2, NULL игнорируется.",
+            "en": "(6+8)/2, NULL ignored."
+          },
+          "expected": "7"
+        }
+      ]
+    },
+    {
+      "id": "sql-data-group-applied-2",
+      "title": {
+        "ru": "Групповой порог",
+        "en": "Group threshold"
+      },
+      "brief": {
+        "ru": "Продажи (team,qty): A,5; A,4; B,8; B,2; C,3. Группа проходит при SUM(qty)>=10. Запросите сумму и фильтруйте после группировки.",
+        "en": "Sales (team,qty): A,5; A,4; B,8; B,2; C,3. Qualify groups where SUM(qty)>=10 after grouping."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "ID прошедшей группы?",
+            "en": "ID of qualifying group?"
+          },
+          "explanation": {
+            "ru": "A=9, B=10, C=3.",
+            "en": "A=9, B=10, C=3."
+          },
+          "expected": "B"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма этой группы?",
+            "en": "Sum for that group?"
+          },
+          "explanation": {
+            "ru": "8+2.",
+            "en": "8+2."
+          },
+          "expected": "10"
+        }
+      ]
+    },
+    {
+      "id": "sql-data-group-applied-3",
+      "title": {
+        "ru": "Число измерений и среднее",
+        "en": "Measurement count versus mean"
+      },
+      "brief": {
+        "ru": "Данные (host,latency): A,4; A,4; A,NULL; B,4. Группировка по host. Нужно различать количество строк и количество известных значений.",
+        "en": "Data (host,latency): A,4; A,4; A,NULL; B,4. Group by host, distinguish row count and known values."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "COUNT(latency) для A?",
+            "en": "COUNT(latency) for A?"
+          },
+          "explanation": {
+            "ru": "NULL не участвует.",
+            "en": "NULL excluded."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "AVG(latency) для B?",
+            "en": "AVG(latency) for B?"
+          },
+          "explanation": {
+            "ru": "У B одно измерение 4.",
+            "en": "B has one reading 4."
+          },
+          "expected": "4"
+        }
+      ]
+    }
+  ],
+  "sql-data-joins": [
+    {
+      "id": "sql-data-joins-applied-1",
+      "title": {
+        "ru": "Не теряйте неизвестного владельца",
+        "en": "Preserve unmatched assets"
+      },
+      "brief": {
+        "ru": "Таблица events: E1→A,E2→A,E3→B,E4→C; assets содержит A и B. LEFT JOIN от events сохраняет все записи, INNER JOIN — только совпадения.",
+        "en": "events E1→A,E2→A,E3→B,E4→C; assets contains A,B. LEFT JOIN from events preserves all rows; INNER JOIN only matches."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число строк LEFT JOIN?",
+            "en": "LEFT JOIN row count?"
+          },
+          "explanation": {
+            "ru": "E4 остаётся с NULL владельцем.",
+            "en": "E4 remains with NULL owner."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число строк INNER JOIN?",
+            "en": "INNER JOIN row count?"
+          },
+          "explanation": {
+            "ru": "E4 без пары не попадёт.",
+            "en": "E4 has no match."
+          },
+          "expected": "3"
+        }
+      ]
+    },
+    {
+      "id": "sql-data-joins-applied-2",
+      "title": {
+        "ru": "Метки и измерения",
+        "en": "Labels and measurements"
+      },
+      "brief": {
+        "ru": "samples: (A,red),(B,blue),(C,green); measures: (A,3),(A,5),(B,7). Выполните INNER JOIN по sample_id, затем LEFT JOIN от samples.",
+        "en": "samples: (A,red),(B,blue),(C,green); measures: (A,3),(A,5),(B,7). INNER JOIN by sample_id, then LEFT JOIN from samples."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Строк INNER JOIN?",
+            "en": "INNER JOIN rows?"
+          },
+          "expected": "3",
+          "explanation": {
+            "ru": "Две A и одна B.",
+            "en": "Two A and one B."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Строк LEFT JOIN?",
+            "en": "LEFT JOIN rows?"
+          },
+          "expected": "4",
+          "explanation": {
+            "ru": "Добавится C с NULL.",
+            "en": "Add C with NULL."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-data-joins-applied-3",
+      "title": {
+        "ru": "Кардинальность обучающих данных",
+        "en": "Training data cardinality"
+      },
+      "brief": {
+        "ru": "Две таблицы: features id A,A,B; labels id A,A,B. Соединение по id, без ограничений уникальности.",
+        "en": "Two tables: features IDs A,A,B; labels IDs A,A,B. Join on id with no uniqueness constraints."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Строк после INNER JOIN?",
+            "en": "Rows after INNER JOIN?"
+          },
+          "expected": "5",
+          "explanation": {
+            "ru": "A:2×2=4, B:1×1=1.",
+            "en": "A:2×2=4, B:1×1=1."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Строк с A?",
+            "en": "Rows with A?"
+          },
+          "expected": "4",
+          "explanation": {
+            "ru": "Каждая из двух строк соединяется с двумя другими.",
+            "en": "Every one of two rows joins two others."
+          }
+        }
+      ]
+    }
+  ],
+  "sql-data-subqueries": [
+    {
+      "id": "sql-data-subqueries-applied-1",
+      "title": {
+        "ru": "Порог из промежуточной сводки",
+        "en": "Threshold from intermediate summary"
+      },
+      "brief": {
+        "ru": "Запрос CTE суммирует операции по ресурсам: A=4+5, B=6+5, C=3+7. Внешний запрос выбирает суммы строго выше 10.",
+        "en": "CTE aggregates operations by resource: A=4+5, B=6+5, C=3+7. Outer query selects totals strictly above 10."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "ID требуемого ресурса?",
+            "en": "Qualifying resource ID?"
+          },
+          "explanation": {
+            "ru": "A=9, B=11, C=10; строго >10.",
+            "en": "A=9, B=11, C=10; strictly >10."
+          },
+          "expected": "B"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма выбранной группы?",
+            "en": "Qualifying sum?"
+          },
+          "explanation": {
+            "ru": "6+5.",
+            "en": "6+5."
+          },
+          "expected": "11"
+        }
+      ]
+    },
+    {
+      "id": "sql-data-subqueries-applied-2",
+      "title": {
+        "ru": "Группы выше среднего",
+        "en": "Groups above mean"
+      },
+      "brief": {
+        "ru": "CTE даёт group,score: A=4,B=6,C=8. Выберите group WHERE score>(SELECT AVG(score) FROM summary).",
+        "en": "The CTE yields group,score: A=4,B=6,C=8. Select group where score>(SELECT AVG(score) FROM summary)."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее?",
+            "en": "Mean?"
+          },
+          "expected": "6",
+          "explanation": {
+            "ru": "(4+6+8)/3=6.",
+            "en": "(4+6+8)/3=6."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Группа выше среднего?",
+            "en": "Group above mean?"
+          },
+          "expected": "C",
+          "explanation": {
+            "ru": "8>6, а B равна порогу.",
+            "en": "8>6 and B equals threshold."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-data-subqueries-applied-3",
+      "title": {
+        "ru": "Уникальные ID между сплитами",
+        "en": "Unique split IDs"
+      },
+      "brief": {
+        "ru": "train IDs A,B,C,D; test IDs C,D,E. Используйте EXISTS для поиска пересечения train с test, NOT EXISTS для train без test.",
+        "en": "train IDs A,B,C,D; test IDs C,D,E. Use EXISTS for intersection and NOT EXISTS for train excluding test."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько уникальных train ID входят также в test?",
+            "en": "How many distinct train IDs also occur in test?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "C,D.",
+            "en": "C,D."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько уникальных train ID отсутствуют в test?",
+            "en": "How many distinct train IDs are absent from test?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "A,B.",
+            "en": "A,B."
+          }
+        }
+      ]
+    }
+  ],
+  "sql-data-windows": [
+    {
+      "id": "sql-data-windows-applied-1",
+      "title": {
+        "ru": "Скользящая сумма",
+        "en": "Rolling sum"
+      },
+      "brief": {
+        "ru": "Измерения t=1,2,3,4 со значениями 3,5,7,9. Для каждого ROWS BETWEEN 1 PRECEDING AND CURRENT ROW вычислите сумму.",
+        "en": "Readings t=1,2,3,4 with values 3,5,7,9. Compute sums using ROWS BETWEEN 1 PRECEDING AND CURRENT ROW."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма окна в t=1?",
+            "en": "Window sum at t=1?"
+          },
+          "explanation": {
+            "ru": "Нет предшествующей строки.",
+            "en": "No preceding row."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма окна в t=3?",
+            "en": "Window sum at t=3?"
+          },
+          "explanation": {
+            "ru": "5+7.",
+            "en": "5+7."
+          },
+          "expected": "12"
+        }
+      ]
+    },
+    {
+      "id": "sql-data-windows-applied-2",
+      "title": {
+        "ru": "Порядок по группам",
+        "en": "Order within groups"
+      },
+      "brief": {
+        "ru": "Записи (host,t,value): A,1,10; B,1,20; A,2,30; B,2,40. Используйте LAG(value) OVER(PARTITION BY host ORDER BY t).",
+        "en": "Rows (host,t,value): A,1,10; B,1,20; A,2,30; B,2,40. Use LAG(value) OVER(PARTITION BY host ORDER BY t)."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Предыдущее значение A при t=2?",
+            "en": "Previous value of A at t=2?"
+          },
+          "explanation": {
+            "ru": "Окно A не включает B.",
+            "en": "A partition excludes B."
+          },
+          "expected": "10"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Предыдущее значение B при t=1: NULL или число?",
+            "en": "Previous B at t=1: NULL or number?"
+          },
+          "explanation": {
+            "ru": "Первая запись раздела без предшественника.",
+            "en": "First partition row has no predecessor."
+          },
+          "expected": "NULL"
+        }
+      ]
+    },
+    {
+      "id": "sql-data-windows-applied-3",
+      "title": {
+        "ru": "Нумерация строк",
+        "en": "Row numbering"
+      },
+      "brief": {
+        "ru": "Для A времена 10,20,30; для B времена 15,25. Используйте ROW_NUMBER() OVER(PARTITION BY host ORDER BY time) и сохраните все записи.",
+        "en": "A times 10,20,30; B times 15,25. Use ROW_NUMBER() OVER(PARTITION BY host ORDER BY time), preserve every record."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Номер записи A в time=30?",
+            "en": "Row number of A at time=30?"
+          },
+          "explanation": {
+            "ru": "Третья строка раздела A.",
+            "en": "Third row in A."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Номер записи B в time=15?",
+            "en": "Row number of B at time=15?"
+          },
+          "explanation": {
+            "ru": "B имеет отдельную нумерацию.",
+            "en": "B numbering starts separately."
+          },
+          "expected": "1"
+        }
+      ]
+    }
+  ],
+  "sql-data-indexes": [
+    {
+      "id": "sql-data-indexes-applied-1",
+      "title": {
+        "ru": "Составной индекс под запрос",
+        "en": "Composite index for query"
+      },
+      "brief": {
+        "ru": "Учебная схема logs(id,asset,day,outcome). Частый запрос ограничивает asset равенством и диапазон day, сортирует по day. Из двух кандидатур i1(asset,day), i2(outcome,day) выберите индекс под запрос.",
+        "en": "Training schema logs(id,asset,day,outcome). Frequent query filters asset equality and day range, orders by day. Compare i1(asset,day) and i2(outcome,day)."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какой индекс соответствует условиям?",
+            "en": "Which index matches the conditions?"
+          },
+          "explanation": {
+            "ru": "Первый столбец равенства asset, затем диапазон day.",
+            "en": "Equality on asset followed by range on day."
+          },
+          "expected": "I1"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Как проверить пользу и сохранение смысла запроса?",
+            "en": "How would you verify benefit and query semantics?"
+          },
+          "explanation": {
+            "ru": "Сравнить EXPLAIN QUERY PLAN до/после и полный результат; не обещать ускорение без замера.",
+            "en": "Compare plans and exact result before/after; no performance claim without measurement."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-data-indexes-applied-2",
+      "title": {
+        "ru": "Индекс для выборки",
+        "en": "Index for lookup"
+      },
+      "brief": {
+        "ru": "Таблица readings(device,ts,value). Частый запрос WHERE device=? AND ts BETWEEN ? AND ?. Кандидаты I1(device,ts), I2(value,ts). Выберите подходящий.",
+        "en": "readings(device,ts,value). Frequent query WHERE device=? AND ts BETWEEN ? AND ?. Candidates I1(device,ts), I2(value,ts). Choose."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "ID индекса?",
+            "en": "Index ID?"
+          },
+          "expected": "I1",
+          "explanation": {
+            "ru": "device по равенству, затем диапазон ts.",
+            "en": "Equality on device, then ts range."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Первый столбец индекса?",
+            "en": "Leading index column?"
+          },
+          "expected": "device",
+          "explanation": {
+            "ru": "Совпадает с условием равенства.",
+            "en": "Matches equality constraint."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-data-indexes-applied-3",
+      "title": {
+        "ru": "Повторный замер",
+        "en": "Repeated timing"
+      },
+      "brief": {
+        "ru": "Одинаковый локальный SELECT до создания индекса занял 18,20,22 мс; после 8,10,12 мс. Сравните медианы.",
+        "en": "The same local SELECT took 18,20,22 ms before indexing and 8,10,12 ms afterward. Compare medians."
+      },
+      "minutes": 8,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Медиана до, мс?",
+            "en": "Before median, ms?"
+          },
+          "expected": "20",
+          "explanation": {
+            "ru": "Средний элемент:20.",
+            "en": "Middle value:20."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Медиана после, мс?",
+            "en": "After median, ms?"
+          },
+          "expected": "10",
+          "explanation": {
+            "ru": "Средний элемент:10.",
+            "en": "Middle value:10."
+          }
+        }
+      ]
+    }
+  ],
+  "sql-data-practicum": [
+    {
+      "id": "sql-data-practicum-task-1",
+      "title": {
+        "ru": "Выручка",
+        "en": "Revenue"
+      },
+      "brief": {
+        "ru": "Заказ A выполнен, позиции 12 и 8. B отменён, 50. C выполнен, 5.",
+        "en": "A done items 12,8; B canceled 50; C done 5."
+      },
+      "minutes": 15,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Выручка A?",
+            "en": "A revenue?"
+          },
+          "expected": "20",
+          "explanation": {
+            "ru": "12+8.",
+            "en": "12+8."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Общая выполненная выручка?",
+            "en": "Total completed revenue?"
+          },
+          "expected": "25",
+          "explanation": {
+            "ru": "20+5.",
+            "en": "20+5."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-data-practicum-task-2",
+      "title": {
+        "ru": "Отсутствующие позиции",
+        "en": "Missing items"
+      },
+      "brief": {
+        "ru": "Заказы 1,2,3,4. Позиции есть для 1,1,3.",
+        "en": "Orders 1,2,3,4. Items reference 1,1,3."
+      },
+      "minutes": 15,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Заказов без позиций?",
+            "en": "Orders without items?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "2 и 4.",
+            "en": "2 and 4."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Уникальных заказов с позициями?",
+            "en": "Distinct orders with items?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "1 и 3.",
+            "en": "1 and 3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-data-practicum-task-3",
+      "title": {
+        "ru": "Кардинальность JOIN",
+        "en": "Join cardinality"
+      },
+      "brief": {
+        "ru": "Один заказ содержит 3 позиции, второй — 2; два заказа без позиций.",
+        "en": "One order has 3 items, another 2; two have no items."
+      },
+      "minutes": 15,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Строк INNER JOIN?",
+            "en": "Inner join rows?"
+          },
+          "expected": "5",
+          "explanation": {
+            "ru": "3+2.",
+            "en": "3+2."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Строк LEFT JOIN?",
+            "en": "Left join rows?"
+          },
+          "expected": "7",
+          "explanation": {
+            "ru": "5+2 строки без соответствия.",
+            "en": "5+2 unmatched rows."
+          }
+        }
+      ]
+    }
+  ]
+}

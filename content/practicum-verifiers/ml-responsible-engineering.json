@@ -1,0 +1,77 @@
+{
+  "lessonId": "ml-responsible-engineering-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Приёмка отчёта модели и состава данных",
+    "en": "Integrated quality and report schema review"
+  },
+  "instructions": {
+    "ru": "Реализуйте review(rows,columns,min_group,max_gap). rows=(group,y,pred) бинарные факты, columns список имён. Для каждой группы accuracy, min_group — нижняя граница accuracy, max_gap — максимальная допустимая разница лучшей и худшей accuracy (доли 0..1). Разрешены group,count,correct_count,model_version. Верните {\"accuracy\":dict,\"gap\":float либо None при пустом наборе,\"excess\":sorted unique list,\"gate\":\"ACCEPT\"/\"REVIEW\"}. Принимаем только непустой набор групп, все accuracy≥min_group, gap≤max_gap (допуск 1e-12), лишних полей нет. Это синтетическая проверка, не вывод о справедливости к реальным людям.",
+    "en": "Implement review(rows,columns,min_group,max_gap). rows=(group,y,pred) binary labels, columns field names. Per-group accuracy, min_group minimum accuracy, max_gap maximum difference between highest and lowest accuracy as fractions 0..1. Allowed group,count,correct_count,model_version. Return {\"accuracy\":dict,\"gap\":float or None for empty data,\"excess\":sorted unique names,\"gate\":\"ACCEPT\"/\"REVIEW\"}. Accept only nonempty groups, all accuracy≥min_group,gap≤max_gap with 1e-12 tolerance, and no excess fields. Synthetic check, not real-person fairness claim."
+  },
+  "exercise": {
+    "id": "ml-responsible-engineering-practicum-final",
+    "title": {
+      "ru": "Приёмка отчёта модели и состава данных",
+      "en": "Integrated quality and report schema review"
+    },
+    "description": {
+      "ru": "Реализуйте review(rows,columns,min_group,max_gap). rows=(group,y,pred) бинарные факты, columns список имён. Для каждой группы accuracy, min_group — нижняя граница accuracy, max_gap — максимальная допустимая разница лучшей и худшей accuracy (доли 0..1). Разрешены group,count,correct_count,model_version. Верните {\"accuracy\":dict,\"gap\":float либо None при пустом наборе,\"excess\":sorted unique list,\"gate\":\"ACCEPT\"/\"REVIEW\"}. Принимаем только непустой набор групп, все accuracy≥min_group, gap≤max_gap (допуск 1e-12), лишних полей нет. Это синтетическая проверка, не вывод о справедливости к реальным людям.",
+      "en": "Implement review(rows,columns,min_group,max_gap). rows=(group,y,pred) binary labels, columns field names. Per-group accuracy, min_group minimum accuracy, max_gap maximum difference between highest and lowest accuracy as fractions 0..1. Allowed group,count,correct_count,model_version. Return {\"accuracy\":dict,\"gap\":float or None for empty data,\"excess\":sorted unique names,\"gate\":\"ACCEPT\"/\"REVIEW\"}. Accept only nonempty groups, all accuracy≥min_group,gap≤max_gap with 1e-12 tolerance, and no excess fields. Synthetic check, not real-person fairness claim."
+    },
+    "starter": "def review(rows,columns,min_group,max_gap):\n    return None",
+    "solution": "def review(rows,columns,min_group,max_gap):\n    counts={}; correct={}\n    for g,y,p in rows:\n        counts[g]=counts.get(g,0)+1; correct[g]=correct.get(g,0)+int(y==p)\n    acc={g:correct[g]/n for g,n in counts.items()}\n    gap=max(acc.values())-min(acc.values()) if acc else None\n    excess=sorted(set(columns)-{\"group\",\"count\",\"correct_count\",\"model_version\"})\n    ok=bool(acc) and all(v>=min_group for v in acc.values()) and gap<=max_gap+1e-12 and not excess\n    return {\"accuracy\":acc,\"gap\":gap,\"excess\":excess,\"gate\":\"ACCEPT\" if ok else \"REVIEW\"}",
+    "hint": {
+      "ru": "Сначала раздельные знаменатели групп, затем разность и схема.",
+      "en": "First separate group denominators, then gap and schema."
+    },
+    "explanation": {
+      "ru": "Групповая проверка и минимизация данных не заменяют друг друга.",
+      "en": "Group assessment and minimization are independent."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Все группы и схема проходят",
+          "en": "All group and schema checks pass"
+        },
+        "expression": "review([(\"A\",1,1),(\"B\",0,0)],[\"group\",\"count\"],.9,.1)=={\"accuracy\":{\"A\":1.0,\"B\":1.0},\"gap\":0.0,\"excess\":[],\"gate\":\"ACCEPT\"}"
+      },
+      {
+        "label": {
+          "ru": "Неравные группы",
+          "en": "Unequal group sizes"
+        },
+        "expression": "(lambda r:r[\"accuracy\"]=={\"A\":1.0,\"B\":.5} and r[\"gap\"]==.5 and r[\"gate\"]==\"REVIEW\")(review([(\"A\",1,1),(\"A\",0,0),(\"A\",1,1),(\"B\",0,1),(\"B\",0,0)],[\"group\"],.5,.3))"
+      },
+      {
+        "label": {
+          "ru": "Лишние уникальные поля",
+          "en": "Distinct excess fields"
+        },
+        "expression": "(lambda r:r[\"excess\"]==[\"a\",\"z\"] and r[\"gate\"]==\"REVIEW\")(review([(\"A\",1,1)],[\"z\",\"a\",\"z\",\"count\"],1,0))"
+      },
+      {
+        "label": {
+          "ru": "Низкое качество одной группы",
+          "en": "Low group quality"
+        },
+        "expression": "review([(\"A\",1,0)],[\"count\"],.5,1)[\"gate\"]==\"REVIEW\""
+      },
+      {
+        "label": {
+          "ru": "Пустые данные",
+          "en": "Empty observations"
+        },
+        "expression": "review([],[\"group\"],0,1)=={\"accuracy\":{},\"gap\":None,\"excess\":[],\"gate\":\"REVIEW\"}"
+      },
+      {
+        "label": {
+          "ru": "Точная граница",
+          "en": "Exact boundary"
+        },
+        "expression": "review([(\"A\",1,1),(\"B\",1,1),(\"B\",1,0)],[\"group\"],.5,.5)[\"gate\"]==\"ACCEPT\""
+      }
+    ]
+  }
+}

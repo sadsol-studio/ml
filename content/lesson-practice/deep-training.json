@@ -1,0 +1,1344 @@
+{
+  "deep-training-normalization": [
+    {
+      "title": {
+        "ru": "Нормализация матрицы",
+        "en": "Normalize a matrix"
+      },
+      "brief": {
+        "ru": "X=[[2,6],[8,10]], population variance, BatchNorm по строкам-объектам, ε считать нулём при положительной дисперсии.",
+        "en": "X=[[2,6],[8,10]], population variance, BatchNorm over objects in rows, treat ε as zero for positive variance."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее второго признака?",
+            "en": "Mean second feature?"
+          },
+          "explanation": {
+            "ru": "(6+10)/2=8.",
+            "en": "(6+10)/2=8."
+          },
+          "expected": "8",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Дисперсия первого признака?",
+            "en": "Variance first feature?"
+          },
+          "explanation": {
+            "ru": "Отклонения −3 и +3: средний квадрат 9.",
+            "en": "Deviations −3 and +3; mean square nine."
+          },
+          "expected": "9",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-normalization-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Running mean",
+        "en": "Running mean"
+      },
+      "brief": {
+        "ru": "m₀=8, α=0,25; средние двух батчей 4 и 12, обновление (1−α)m+αm_batch.",
+        "en": "m₀=8, α=0.25; batch means 4 and 12, update (1−α)m+αm_batch."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "m после первого батча?",
+            "en": "m after first batch?"
+          },
+          "explanation": {
+            "ru": "0,75·8+0,25·4=7.",
+            "en": "0.75·8+0.25·4=7."
+          },
+          "expected": "7",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "m после второго батча?",
+            "en": "m after second batch?"
+          },
+          "explanation": {
+            "ru": "0,75·7+0,25·12=8,25.",
+            "en": "0.75·7+0.25·12=8.25."
+          },
+          "expected": "8.25",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-normalization-applied-2"
+    },
+    {
+      "title": {
+        "ru": "LayerNorm с аффинным выходом",
+        "en": "LayerNorm with affine output"
+      },
+      "brief": {
+        "ru": "Один объект [2,6], population variance, ε=0, γ=(3,2), β=(1,−1).",
+        "en": "One object [2,6], population variance, ε=0, γ=(3,2), β=(1,−1)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Первый выход?",
+            "en": "First output?"
+          },
+          "explanation": {
+            "ru": "Стандартизация −1; −3+1=−2.",
+            "en": "Standardized −1; −3+1=−2."
+          },
+          "expected": "-2",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Второй выход?",
+            "en": "Second output?"
+          },
+          "explanation": {
+            "ru": "Стандартизация +1; 2−1=1.",
+            "en": "Standardized +1; 2−1=1."
+          },
+          "expected": "1",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-normalization-applied-3"
+    }
+  ],
+  "deep-training-dropout": [
+    {
+      "title": {
+        "ru": "Фиксированная маска",
+        "en": "Fixed mask"
+      },
+      "brief": {
+        "ru": "h=(6,−4,2,8), p=0,5, m=(0,1,1,0). Inverted dropout.",
+        "en": "h=(6,−4,2,8), p=0.5, m=(0,1,1,0). Inverted dropout."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма выходов после маски?",
+            "en": "Sum of masked outputs?"
+          },
+          "explanation": {
+            "ru": "−8+4=−4.",
+            "en": "−8+4=−4."
+          },
+          "expected": "-4",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма квадратов выходов?",
+            "en": "Sum of squared outputs?"
+          },
+          "explanation": {
+            "ru": "64+16=80.",
+            "en": "64+16=80."
+          },
+          "expected": "80",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-dropout-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Разброс выхода",
+        "en": "Output variance"
+      },
+      "brief": {
+        "ru": "h=6, p=0,5. Используйте распределение inverted dropout.",
+        "en": "h=6, p=0.5. Use inverted dropout distribution."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Математическое ожидание?",
+            "en": "Expectation?"
+          },
+          "explanation": {
+            "ru": "0,5·12=6.",
+            "en": "0.5·12=6."
+          },
+          "expected": "6",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Дисперсия?",
+            "en": "Variance?"
+          },
+          "explanation": {
+            "ru": "36·0,5/0,5=36.",
+            "en": "36·0.5/0.5=36."
+          },
+          "expected": "36",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-dropout-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Режим вычислений",
+        "en": "Execution mode"
+      },
+      "brief": {
+        "ru": "h=(2,5), p=0,2, train mask=(1,1); выходной функционал y=3h₁−h₂.",
+        "en": "h=(2,5), p=0.2, train mask=(1,1); output functional y=3h₁−h₂."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Выход train для заданной маски?",
+            "en": "Training output under mask?"
+          },
+          "explanation": {
+            "ru": "(6−5)/0,8=1,25.",
+            "en": "(6−5)/0.8=1.25."
+          },
+          "expected": "1.25",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Выход eval?",
+            "en": "Evaluation output?"
+          },
+          "explanation": {
+            "ru": "6−5=1.",
+            "en": "6−5=1."
+          },
+          "expected": "1",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-dropout-applied-3"
+    }
+  ],
+  "deep-training-decay": [
+    {
+      "title": {
+        "ru": "L2 и SGD",
+        "en": "L2 and SGD"
+      },
+      "brief": {
+        "ru": "w=5, g_task=2, η=0,1, λ=0,4; penalty λw²/2.",
+        "en": "w=5, g_task=2, η=0.1, λ=0.4; penalty λw²/2."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Полный градиент?",
+            "en": "Total gradient?"
+          },
+          "explanation": {
+            "ru": "2+0,4·5=4.",
+            "en": "2+0.4·5=4."
+          },
+          "expected": "4",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Новый вес?",
+            "en": "New weight?"
+          },
+          "explanation": {
+            "ru": "5−0,1·4=4,6.",
+            "en": "5−0.1·4=4.6."
+          },
+          "expected": "4.6",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-decay-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Независимое затухание",
+        "en": "Decoupled decay"
+      },
+      "brief": {
+        "ru": "w=(2,−4), d=(1,−1) — готовые направления; η=0,2, λ=0,5. w_new=(1−ηλ)w−ηd.",
+        "en": "w=(2,−4), d=(1,−1) are prepared directions; η=0.2, λ=0.5. w_new=(1−ηλ)w−ηd."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Первая координата?",
+            "en": "First coordinate?"
+          },
+          "explanation": {
+            "ru": "0,9·2−0,2=1,6.",
+            "en": "0.9·2−0.2=1.6."
+          },
+          "expected": "1.6",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Вторая координата?",
+            "en": "Second coordinate?"
+          },
+          "explanation": {
+            "ru": "0,9·(−4)+0,2=−3,4.",
+            "en": "0.9·(−4)+0.2=−3.4."
+          },
+          "expected": "-3.4",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-decay-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Разные группы",
+        "en": "Distinct groups"
+      },
+      "brief": {
+        "ru": "Параметры w=10 и b=10, d_w=d_b=0. η=0,2; λ_w=0,5, λ_b=0. Проведите два шага.",
+        "en": "Parameters w=10 and b=10, d_w=d_b=0. η=0.2; λ_w=0.5, λ_b=0. Take two steps."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "w после двух шагов?",
+            "en": "w after two steps?"
+          },
+          "explanation": {
+            "ru": "10·0,9²=8,1.",
+            "en": "10·0.9²=8.1."
+          },
+          "expected": "8.1",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "b после двух шагов?",
+            "en": "b after two steps?"
+          },
+          "explanation": {
+            "ru": "Для b множитель 1.",
+            "en": "Factor for b is one."
+          },
+          "expected": "10",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-decay-applied-3"
+    }
+  ],
+  "deep-training-clipping": [
+    {
+      "title": {
+        "ru": "Объединённая норма",
+        "en": "Combined norm"
+      },
+      "brief": {
+        "ru": "Тензор A=(2,2), B=(1), c=1,5. Глобальный L2 clipping.",
+        "en": "Tensors A=(2,2), B=(1), c=1.5. Global L2 clipping."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Исходная норма?",
+            "en": "Original norm?"
+          },
+          "explanation": {
+            "ru": "√(4+4+1)=3.",
+            "en": "√(4+4+1)=3."
+          },
+          "expected": "3",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Новый компонент B?",
+            "en": "New component B?"
+          },
+          "explanation": {
+            "ru": "1·1,5/3=0,5.",
+            "en": "1·1.5/3=0.5."
+          },
+          "expected": "0.5",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-clipping-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Граница и норма шага",
+        "en": "Boundary and step norm"
+      },
+      "brief": {
+        "ru": "g=(9,12), c=6, η=0,1. SGD без momentum.",
+        "en": "g=(9,12), c=6, η=0.1. Plain SGD without momentum."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Первая координата после clipping?",
+            "en": "First clipped coordinate?"
+          },
+          "explanation": {
+            "ru": "9·6/15=3,6.",
+            "en": "9·6/15=3.6."
+          },
+          "expected": "3.6",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Длина параметрического шага?",
+            "en": "Parameter-step length?"
+          },
+          "explanation": {
+            "ru": "η·6=0,6.",
+            "en": "η·6=0.6."
+          },
+          "expected": "0.6",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-clipping-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Порядок микробатчей",
+        "en": "Microbatch order"
+      },
+      "brief": {
+        "ru": "Два скалярных градиента 10 и −2, порог нормы 4. Сравните ограничение каждого перед средним и ограничение среднего.",
+        "en": "Two scalar gradients 10 and −2, norm threshold 4. Compare clipping each before mean and clipping the mean."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее после индивидуального clipping?",
+            "en": "Mean after individual clipping?"
+          },
+          "explanation": {
+            "ru": "(4−2)/2=1.",
+            "en": "(4−2)/2=1."
+          },
+          "expected": "1",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Clipping сырого среднего?",
+            "en": "Clipped raw mean?"
+          },
+          "explanation": {
+            "ru": "(10−2)/2=4, ровно порог.",
+            "en": "(10−2)/2=4, exactly threshold."
+          },
+          "expected": "4",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-clipping-applied-3"
+    }
+  ],
+  "deep-training-schedule": [
+    {
+      "title": {
+        "ru": "Бюджет обновлений",
+        "en": "Update budget"
+      },
+      "brief": {
+        "ru": "120 объектов, batch_size=10, накопление каждых 3 батчей, 5 эпох.",
+        "en": "120 examples, batch_size=10, accumulation every 3 batches, 5 epochs."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Обновлений за эпоху?",
+            "en": "Updates per epoch?"
+          },
+          "explanation": {
+            "ru": "12/3=4.",
+            "en": "12/3=4."
+          },
+          "expected": "4",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Обновлений за весь бюджет?",
+            "en": "Updates in total?"
+          },
+          "explanation": {
+            "ru": "4·5=20.",
+            "en": "4·5=20."
+          },
+          "expected": "20",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-schedule-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Линейный подъём",
+        "en": "Linear warmup"
+      },
+      "brief": {
+        "ru": "Warmup 5 обновлений, η(k)=0,05·k/5, k=1..5.",
+        "en": "Warmup 5 updates, η(k)=0.05·k/5, k=1..5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "LR на третьем обновлении?",
+            "en": "LR at third update?"
+          },
+          "explanation": {
+            "ru": "0,05·3/5=0,03.",
+            "en": "0.05·3/5=0.03."
+          },
+          "expected": "0.03",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма пяти LR?",
+            "en": "Sum of five LR values?"
+          },
+          "explanation": {
+            "ru": "0,01+0,02+0,03+0,04+0,05=0,15.",
+            "en": "0.01+0.02+0.03+0.04+0.05=0.15."
+          },
+          "expected": "0.15",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-schedule-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Косинусная фаза",
+        "en": "Cosine phase"
+      },
+      "brief": {
+        "ru": "η_max=0,1; η_min=0,02; используйте формулу из урока, t∈[0,1].",
+        "en": "η_max=0.1; η_min=0.02; use lesson formula, t∈[0,1]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "LR при t=0,5?",
+            "en": "LR at t=0.5?"
+          },
+          "explanation": {
+            "ru": "0,02+0,5·0,08=0,06.",
+            "en": "0.02+0.5·0.08=0.06."
+          },
+          "expected": "0.06",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "LR при t=1?",
+            "en": "LR at t=1?"
+          },
+          "explanation": {
+            "ru": "cos π=−1.",
+            "en": "cos π=−1."
+          },
+          "expected": "0.02",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-schedule-applied-3"
+    }
+  ],
+  "deep-training-transfer": [
+    {
+      "title": {
+        "ru": "Бюджет дообучения",
+        "en": "Fine-tuning budget"
+      },
+      "brief": {
+        "ru": "Энкодер 300000 параметров, выход 64; голова Linear(64,6) с bias. Последний блок энкодера 8000 параметров.",
+        "en": "Encoder 300000 parameters, output 64; Linear(64,6) with bias. Last encoder block 8000 parameters."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Trainable при замороженном энкодере?",
+            "en": "Trainable with frozen encoder?"
+          },
+          "explanation": {
+            "ru": "64·6+6=390.",
+            "en": "64·6+6=390."
+          },
+          "expected": "390",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Trainable после разморозки блока?",
+            "en": "Trainable after block unfreeze?"
+          },
+          "explanation": {
+            "ru": "8000+390=8390.",
+            "en": "8000+390=8390."
+          },
+          "expected": "8390",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-transfer-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Группы скорости",
+        "en": "Learning-rate groups"
+      },
+      "brief": {
+        "ru": "LR энкодера 0,0002, головы 0,002. Два скалярных градиента 5 и 5; SGD без momentum.",
+        "en": "Encoder LR 0.0002, head LR 0.002. Scalar gradients 5 and 5; plain SGD."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Величина изменения веса энкодера?",
+            "en": "Encoder weight change magnitude?"
+          },
+          "explanation": {
+            "ru": "0,0002·5=0,001.",
+            "en": "0.0002·5=0.001."
+          },
+          "expected": "0.001",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Величина изменения веса головы?",
+            "en": "Head weight change magnitude?"
+          },
+          "explanation": {
+            "ru": "0,002·5=0,01.",
+            "en": "0.002·5=0.01."
+          },
+          "expected": "0.01",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-transfer-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Сравнение кандидатов",
+        "en": "Candidate comparison"
+      },
+      "brief": {
+        "ru": "Три фиксированных варианта на одном validation из 200 объектов: A frozen 160 верных; B partial 174; C full 170. A trainable=500, B=10500, C=100500. Правило: максимальная accuracy при trainable≤20000.",
+        "en": "Three fixed candidates on same validation of 200 objects: A frozen 160 correct; B partial 174; C full 170. A trainable=500, B=10500, C=100500. Rule: maximize accuracy under trainable≤20000."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Accuracy B в процентах?",
+            "en": "Accuracy B in percent?"
+          },
+          "explanation": {
+            "ru": "174/200×100=87.",
+            "en": "174/200×100=87."
+          },
+          "expected": "87",
+          "id": "answer-1"
+        },
+        {
+          "kind": "text",
+          "prompt": {
+            "ru": "Код выбранного кандидата?",
+            "en": "Selected candidate code?"
+          },
+          "explanation": {
+            "ru": "B лучше A, C превышает бюджет.",
+            "en": "B outperforms A; C exceeds budget."
+          },
+          "expected": "B",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-transfer-applied-3"
+    }
+  ],
+  "deep-training-representations": [
+    {
+      "title": {
+        "ru": "Сравнение сходства",
+        "en": "Compare similarities"
+      },
+      "brief": {
+        "ru": "u=(1,0), v=(3,0), w=(0,2).",
+        "en": "u=(1,0), v=(3,0), w=(0,2)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "cos(u,v)?",
+            "en": "cos(u,v)?"
+          },
+          "explanation": {
+            "ru": "Одинаковое направление.",
+            "en": "Same direction."
+          },
+          "expected": "1",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "cos(u,w)?",
+            "en": "cos(u,w)?"
+          },
+          "explanation": {
+            "ru": "Перпендикулярные векторы.",
+            "en": "Orthogonal vectors."
+          },
+          "expected": "0",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-representations-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Количество пар",
+        "en": "Pair count"
+      },
+      "brief": {
+        "ru": "5 независимых объектов, 2 вида каждого, один anchor на объект — первый вид; один positive — второй вид; negatives — вторые виды остальных объектов.",
+        "en": "5 independent objects, 2 views each, one anchor per object (first view); one positive (second view); negatives are second views of other objects."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Число ordered anchor-positive пар?",
+            "en": "Ordered anchor-positive pair count?"
+          },
+          "explanation": {
+            "ru": "По одной на anchor.",
+            "en": "One per anchor."
+          },
+          "expected": "5",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Число ordered anchor-negative пар?",
+            "en": "Ordered anchor-negative pair count?"
+          },
+          "explanation": {
+            "ru": "5·4=20.",
+            "en": "5·4=20."
+          },
+          "expected": "20",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-representations-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Проверка коллапса",
+        "en": "Check collapse"
+      },
+      "brief": {
+        "ru": "Два энкодера: E1 выдаёт одинаковый ненулевой вектор всем объектам; E2 имеет средние сходства positive 0,9 и negative 0,2. Определите разделение mean positive−mean negative.",
+        "en": "Two encoders: E1 emits an identical nonzero vector for all objects; E2 has average positive similarity 0.9 and negative 0.2. Compute mean positive minus mean negative."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Разделение E1?",
+            "en": "Separation E1?"
+          },
+          "explanation": {
+            "ru": "1−1=0.",
+            "en": "1−1=0."
+          },
+          "expected": "0",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Разделение E2?",
+            "en": "Separation E2?"
+          },
+          "explanation": {
+            "ru": "0,9−0,2=0,7.",
+            "en": "0.9−0.2=0.7."
+          },
+          "expected": "0.7",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-representations-applied-3"
+    }
+  ],
+  "deep-training-optimizer-moments": [
+    {
+      "title": {
+        "ru": "Скорость momentum",
+        "en": "Momentum velocity"
+      },
+      "brief": {
+        "ru": "v₀=0, β=0,5, v_t=βv_{t−1}+g_t; g₁=2,g₂=4. w₀=10, η=0,1.",
+        "en": "v₀=0, β=0.5, v_t=βv_{t−1}+g_t; g₁=2,g₂=4. w₀=10, η=0.1."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "v₂?",
+            "en": "v₂?"
+          },
+          "explanation": {
+            "ru": "0,5·2+4=5.",
+            "en": "0.5·2+4=5."
+          },
+          "expected": "5",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "w₂?",
+            "en": "w₂?"
+          },
+          "explanation": {
+            "ru": "10−0,2−0,5=9,3.",
+            "en": "10−0.2−0.5=9.3."
+          },
+          "expected": "9.3",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-optimizer-moments-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Первый шаг Adam",
+        "en": "First Adam step"
+      },
+      "brief": {
+        "ru": "m₀=v₀=0, g₁=−4, β₁=0,5, β₂=0,75.",
+        "en": "m₀=v₀=0, g₁=−4, β₁=0.5, β₂=0.75."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Нескорректированный m₁?",
+            "en": "Uncorrected m₁?"
+          },
+          "explanation": {
+            "ru": "0,5·(−4)=−2.",
+            "en": "0.5·(−4)=−2."
+          },
+          "expected": "-2",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Скорректированный v̂₁?",
+            "en": "Corrected v̂₁?"
+          },
+          "explanation": {
+            "ru": "v₁=0,25·16=4; 4/0,25=16.",
+            "en": "v₁=0.25·16=4; 4/0.25=16."
+          },
+          "expected": "16",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-optimizer-moments-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Адаптивные координаты",
+        "en": "Adaptive coordinates"
+      },
+      "brief": {
+        "ru": "m̂=(3,4), v̂=(9,64), η=0,02, ε считать пренебрежимо малым.",
+        "en": "m̂=(3,4), v̂=(9,64), η=0.02, treat ε as negligible."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Величина первого шага?",
+            "en": "First step magnitude?"
+          },
+          "explanation": {
+            "ru": "0,02·3/3=0,02.",
+            "en": "0.02·3/3=0.02."
+          },
+          "expected": "0.02",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Величина второго шага?",
+            "en": "Second step magnitude?"
+          },
+          "explanation": {
+            "ru": "0,02·4/8=0,01.",
+            "en": "0.02·4/8=0.01."
+          },
+          "expected": "0.01",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-optimizer-moments-applied-3"
+    }
+  ],
+  "deep-training-contrastive-loss": [
+    {
+      "title": {
+        "ru": "Вероятность positive",
+        "en": "Positive probability"
+      },
+      "brief": {
+        "ru": "После exp температурных логитов получены веса (3,6,1), positive index=1 (с нуля).",
+        "en": "Exponentiated temperature-scaled logits give weights (3,6,1), positive index=1 (zero based)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Вероятность positive?",
+            "en": "Positive probability?"
+          },
+          "explanation": {
+            "ru": "6/(3+6+1)=0,6.",
+            "en": "6/(3+6+1)=0.6."
+          },
+          "expected": "0.6",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Знаменатель softmax?",
+            "en": "Softmax denominator?"
+          },
+          "explanation": {
+            "ru": "3+6+1=10.",
+            "en": "3+6+1=10."
+          },
+          "expected": "10",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-contrastive-loss-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Разница логитов",
+        "en": "Logit gap"
+      },
+      "brief": {
+        "ru": "Сходства positive 0,7, negative 0,4. Максимум не вычитаем, сравниваем только разность.",
+        "en": "Positive similarity 0.7, negative 0.4. Compare only the difference, without subtracting maximum."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Разность логитов при T=0,3?",
+            "en": "Logit difference at T=0.3?"
+          },
+          "explanation": {
+            "ru": "(0,7−0,4)/0,3=1.",
+            "en": "(0.7−0.4)/0.3=1."
+          },
+          "expected": "1",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Разность при T=0,1?",
+            "en": "Difference at T=0.1?"
+          },
+          "explanation": {
+            "ru": "0,3/0,1=3.",
+            "en": "0.3/0.1=3."
+          },
+          "expected": "3",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-contrastive-loss-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Маска кандидатов",
+        "en": "Candidate mask"
+      },
+      "brief": {
+        "ru": "B=4 объектов, по два вида, каждый вид anchor; self-comparison удаляется, один положительный вид остаётся.",
+        "en": "B=4 objects, two views each, every view is anchor; remove self-comparison, one positive view remains."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Число кандидатов на anchor?",
+            "en": "Candidates per anchor?"
+          },
+          "explanation": {
+            "ru": "2B−1=7.",
+            "en": "2B−1=7."
+          },
+          "expected": "7",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Число отрицательных кандидатов на anchor?",
+            "en": "Negative candidates per anchor?"
+          },
+          "explanation": {
+            "ru": "7−1=6.",
+            "en": "7−1=6."
+          },
+          "expected": "6",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-contrastive-loss-applied-3"
+    }
+  ],
+  "deep-training-distillation-kl": [
+    {
+      "title": {
+        "ru": "Смягчение вероятностей",
+        "en": "Softening probabilities"
+      },
+      "brief": {
+        "ru": "Логиты (ln 16,0). Сравните T=1 и T=2. Введите вероятности в долях с округлением до 4 знаков.",
+        "en": "Logits (ln 16,0). Compare T=1 and T=2. Enter probabilities rounded to four decimal places."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Первый класс при T=1?",
+            "en": "First-class probability at T=1?"
+          },
+          "explanation": {
+            "ru": "16/17≈0,9412.",
+            "en": "16/17≈0.9412."
+          },
+          "expected": "0.9412",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Первый класс при T=2?",
+            "en": "First-class probability at T=2?"
+          },
+          "explanation": {
+            "ru": "√16/(√16+1)=4/5=0,8.",
+            "en": "√16/(√16+1)=4/5=0.8."
+          },
+          "expected": "0.8",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-distillation-kl-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Комбинированная потеря",
+        "en": "Combined loss"
+      },
+      "brief": {
+        "ru": "L=(1−α)L_hard+αT²KL, α=0,4, T=3, hard=0,5, KL=0,05.",
+        "en": "L=(1−α)L_hard+αT²KL, α=0.4, T=3, hard=0.5, KL=0.05."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Мягкий вклад?",
+            "en": "Soft contribution?"
+          },
+          "explanation": {
+            "ru": "0,4·9·0,05=0,18.",
+            "en": "0.4·9·0.05=0.18."
+          },
+          "expected": "0.18",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Полный loss?",
+            "en": "Total loss?"
+          },
+          "explanation": {
+            "ru": "0,6·0,5+0,18=0,48.",
+            "en": "0.6·0.5+0.18=0.48."
+          },
+          "expected": "0.48",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-distillation-kl-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Направление KL",
+        "en": "KL direction"
+      },
+      "brief": {
+        "ru": "p=(1,0), q=(0,25;0,75). Используйте ln 4≈1,3863.",
+        "en": "p=(1,0), q=(0.25,0.75). Use ln 4≈1.3863."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "KL(p||q) с округлением до 4 знаков?",
+            "en": "KL(p||q) rounded to 4 decimals?"
+          },
+          "explanation": {
+            "ru": "1·ln(1/0,25)+0=ln4.",
+            "en": "1·ln(1/0.25)+0=ln4."
+          },
+          "expected": "1.3863",
+          "id": "answer-1"
+        },
+        {
+          "kind": "text",
+          "prompt": {
+            "ru": "KL(q||p): напишите INFINITE или FINITE.",
+            "en": "KL(q||p): enter INFINITE or FINITE."
+          },
+          "explanation": {
+            "ru": "q₂>0 при p₂=0, поэтому вклад бесконечен.",
+            "en": "q₂>0 with p₂=0 gives an infinite term."
+          },
+          "expected": "INFINITE",
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-distillation-kl-applied-3"
+    }
+  ],
+  "deep-training-practicum": [
+    {
+      "title": {
+        "ru": "Норма шага",
+        "en": "Update norm"
+      },
+      "brief": {
+        "ru": "g=(6,8), c=4, η=0,25, plain SGD.",
+        "en": "g=(6,8), c=4, η=0.25, plain SGD."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Множитель?",
+            "en": "Multiplier?"
+          },
+          "expected": "0.4",
+          "explanation": {
+            "ru": "4/10=0,4.",
+            "en": "4/10=0.4."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Длина шага?",
+            "en": "Update length?"
+          },
+          "expected": "1",
+          "explanation": {
+            "ru": "0,25·4=1.",
+            "en": "0.25·4=1."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-practicum-applied-1"
+    },
+    {
+      "title": {
+        "ru": "График LR",
+        "en": "LR schedule"
+      },
+      "brief": {
+        "ru": "total=8,warm=2,max=0,08,min=0,02, линейная фаза из задания.",
+        "en": "total=8,warm=2,max=0.08,min=0.02, linear phase in exercise."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "LR на k=2?",
+            "en": "LR at k=2?"
+          },
+          "expected": "0.08",
+          "explanation": {
+            "ru": "Конец warmup.",
+            "en": "End of warmup."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "LR на k=5?",
+            "en": "LR at k=5?"
+          },
+          "expected": "0.05",
+          "explanation": {
+            "ru": "На половине decay.",
+            "en": "Halfway through decay."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-practicum-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Оценка абляции",
+        "en": "Ablation assessment"
+      },
+      "brief": {
+        "ru": "Baseline validation MSE seeds: 0,10 и 0,14; вариант: 0,09 и 0,11.",
+        "en": "Baseline validation MSE seeds: 0.10 and 0.14; variant: 0.09 and 0.11."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Средний baseline?",
+            "en": "Baseline mean?"
+          },
+          "expected": "0.12",
+          "explanation": {
+            "ru": "(0,10+0,14)/2=0,12.",
+            "en": "(0.10+0.14)/2=0.12."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Средний вариант?",
+            "en": "Variant mean?"
+          },
+          "expected": "0.1",
+          "explanation": {
+            "ru": "(0,09+0,11)/2=0,10.",
+            "en": "(0.09+0.11)/2=0.10."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "deep-training-practicum-applied-3"
+    }
+  ]
+}

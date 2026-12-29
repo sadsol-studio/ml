@@ -20,9 +20,19 @@
         "time-series-foundations-baseline",
         "time-series-foundations-metrics"
       ]
+    },
+    {
+      "id": "time-series-foundations-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "time-series-foundations-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Time series foundations",
     "ru": "Основы временных рядов"
@@ -61,7 +71,7 @@
   "lessons": [
     {
       "id": "time-series-foundations-sequence",
-      "minutes": 55,
+      "minutes": 105,
       "title": {
         "en": "Observations and time",
         "ru": "Наблюдения и время"
@@ -161,6 +171,18 @@
           "author": "Tamara Louie / PyData",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=JntA9XaTebs"
+        },
+        {
+          "id": "time-series-foundations-sequence-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Временная серия — последовательность измерений с временными метками, где порядок несёт информацию. Частота дискретизации задаёт шаг между наблюдениями, но реальный поток может иметь пропуски, дубликаты и нерегулярные интервалы. Метка события и время поступления отличаются: поздно пришедшая запись не изменяет момент самого измерения. Перед анализом приводят временные метки к единой зоне и выясняют, какой интервал представляет каждое число. Сумма продаж за час и мгновенная температура требуют разных агрегаций. Нельзя трактовать отсутствующее наблюдение как нуль, если нуль имеет отдельный физический смысл. При проверке полноты определяют ожидаемую сетку и наличие именно уникальных меток.\n\n**Полнота суточной серии.** Для получасовых замеров ожидается 48 точек за обычный 24-часовой день, если временная зона UTC; повторные строки не увеличивают охват. В учебном примере исходные наблюдения таковы: уникальные наблюдения: 45; ожидаемые интервалы: 48. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 93.75. Порог для данного примера установлен заранее: не менее 98. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Временные метки являются частью определения показателя: измерение на другом горизонте может иметь иной смысл даже при совпадающем числе. Для интерпретации следует указать, когда прогноз был выдан и когда выбранное фактическое наблюдение стало доступно.\n\n**Интервал поступления.** Разность измеряет опоздание записи, а не расстояние между соседними событиями. Используйте одну шкалу времени. В учебном примере исходные наблюдения таковы: минута поступления: 42; минута события: 37. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 5. Порог для данного примера установлен заранее: не более 10. Следовательно, измерение удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Оценку следует повторять на разных временных окнах с сохранением порядка, а не считать отдельную удачную дату подтверждением пригодности. Разбиение по времени обеспечивает проверку метода в условиях, когда будущие значения ещё недоступны.\n\n**Число точек на сетке.** Индексы сетки целые, обе границы включены. Если нужно число интервалов между точками, оно на один меньше. В учебном примере исходные наблюдения таковы: первый индекс: 0; последний индекс: 23. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: b − a + 1. Подстановка этих данных даёт 24. Порог для данного примера установлен заранее: не менее 36. Следовательно, измерение не удовлетворяет этому количественному условию. Если оба индекса включены, число целых позиций равно правой границе минус левая плюс один: ряд из одной позиции имеет размер один. Это отличается от числа интервалов между точками, которое равно разности индексов. Правило допустимо только для полной регулярной сетки; пропуски относятся к проверке наблюдений, а не к числу ожидаемых точек. На календарной оси длина дня иногда зависит от перевода часов, поэтому для расчёта задают шкалу, например UTC. Результат полезно хранить с меткой горизонта или интервала, потому что одно среднее по всем датам может скрыть ухудшение после смены режима. Условие рассматриваемого примера включительное, а решение относится лишь к указанной величине.",
+            "en": "A time series is a sequence of timestamped measurements whose order contains information. Sampling frequency defines a nominal step, but real streams can have gaps, duplicates and irregular intervals. Event time differs from arrival time: a late record does not change when measurement occurred. Normalize timestamps to a common basis and determine which interval each value represents. Hourly total sales and instantaneous temperature need different aggregation. Do not equate a missing observation with zero if zero carries physical meaning. Completeness checks require an expected grid and distinct timestamps.\n\n**Daily series completeness.** Half-hour samples imply 48 points per ordinary 24-hour UTC day; repeated rows do not increase coverage. In a worked synthetic example, the observations are: distinct observations: 45; expected intervals: 48. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 93.75. The predefined threshold for this illustration is at least 98. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. Timestamps are part of metric definition: a value at another horizon may have different meaning even if numerically equal. Interpretation requires recording when forecast was issued and when chosen actual became available.\n\n**Arrival delay.** Difference measures arrival delay rather than spacing between events. Use one time basis. In a worked synthetic example, the observations are: arrival minute: 42; event minute: 37. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 5. The predefined threshold for this illustration is at most 10. Therefore the measurement satisfies this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. Repeat on different temporal windows while preserving order rather than treating a favorable date as evidence of suitability. Temporal splits assess a method under conditions where future values are unavailable.\n\n**Sample grid count.** Grid indices are integers and both endpoints are included. Number of gaps between points is one less. In a worked synthetic example, the observations are: first index: 0; last index: 23. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is b − a + 1. Substitution gives 24. The predefined threshold for this illustration is at least 36. Therefore the measurement does not satisfy this quantitative criterion. With both endpoints included, count of integer positions is end minus start plus one: a one-position series has size one. This differs from the number of gaps, equal to index difference. Rule applies to a complete regular grid; missing rows affect observed coverage rather than expected grid size. On calendar axes day length may vary with clock changes, so declare the time reference, such as UTC. Retain horizon or interval labels with the result because one average across dates may hide deterioration after regime changes. The criterion is inclusive and applies only to the stated measurement."
+          }
         }
       ],
       "exercise": {
@@ -268,7 +290,7 @@
     },
     {
       "id": "time-series-foundations-lags",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Lags and moving features",
         "ru": "Лаги и скользящие признаки"
@@ -374,6 +396,18 @@
           "author": "Christoph Bergmeir",
           "language": "en",
           "source": "https://cbergmeir.com/talks/ffds-course/"
+        },
+        {
+          "id": "time-series-foundations-lags-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Лаг k в момент t означает значение y[t−k]. Он отражает наблюдение из прошлого, а не временной интервал на нерегулярной сетке. Скользящее среднее, минимум или максимум вычисляют только по доступным значениям. Для прогнозирования y[t] окно должно заканчиваться не позже t−1; включение y[t] в признаки является утечкой значения цели. Первые k строк не имеют полного набора лагов; нельзя восполнять их будущими значениями. При нерегулярных измерениях сначала определяют правило работы со временем, например временное окно последних 60 минут вместо трёх последних записей. При каждом горизонте проверяют, какие признаки действительно доступны на момент запуска.\n\n**Среднее прошлых значений.** Три значения идут строго до прогнозируемого момента. Текущее неизвестное измерение не входит. В учебном примере исходные наблюдения таковы: лаг 3: 10; лаг 2: 14; лаг 1: 12. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: сумма значений / количество. Подстановка этих данных даёт 12. Порог для данного примера установлен заранее: не более 18. Следовательно, измерение удовлетворяет этому количественному условию. Среднее даёт одно значение центра выборки и предполагает, что каждый элемент получает одинаковый вес. Оно чувствительно к крайним наблюдениям и не описывает разброс. Если наблюдения относятся к группам разной численности, среднее групповых средних может быть неверным; вес должен соответствовать единице анализа. Повторные измерения одного объекта не считаются автоматически независимыми объектами. Сохраняйте исходный ряд, объём выборки и отдельно показатели вариации. При отсутствии наблюдений среднее неопределено. Округлять отдельные элементы до вычисления не следует, поскольку ошибки округления могут накапливаться. Временные метки являются частью определения показателя: измерение на другом горизонте может иметь иной смысл даже при совпадающем числе. Для интерпретации следует указать, когда прогноз был выдан и когда выбранное фактическое наблюдение стало доступно.\n\n**Изменение относительно лага.** Разность соседних известных измерений характеризует движение, но не доказывает тренд на длинном интервале. В учебном примере исходные наблюдения таковы: последнее известное значение: 24; предыдущий лаг: 21. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 3. Порог для данного примера установлен заранее: не более 3. Следовательно, измерение удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Оценку следует повторять на разных временных окнах с сохранением порядка, а не считать отдельную удачную дату подтверждением пригодности. Разбиение по времени обеспечивает проверку метода в условиях, когда будущие значения ещё недоступны.\n\n**Число допустимых окон.** Каждый пример требует полного окна и будущих целей при построении датасета, но цели не поступают в признаки. В учебном примере исходные наблюдения таковы: точки ряда: 20; историческое окно: 5; горизонт: 2. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: max(0, a − b − c + 1). Подстановка этих данных даёт 14. Порог для данного примера установлен заранее: не менее 20. Следовательно, измерение не удовлетворяет этому количественному условию. При длине ряда a, истории b и горизонте c первая допустимая позиция начала равна нулю, последняя равна a−b−c. Поэтому всего a−b−c+1 окна, если результат положителен. Если ряд короче суммы истории и горизонта, ни одного полного примера нет. Для шага s>1 число окон будет floor((a−b−c)/s)+1 при достаточной длине. Прогнозные цели из соседних окон могут перекрываться, поэтому общий размер набора не равнозначен количеству независимых наблюдений. Результат полезно хранить с меткой горизонта или интервала, потому что одно среднее по всем датам может скрыть ухудшение после смены режима. Условие рассматриваемого примера включительное, а решение относится лишь к указанной величине.",
+            "en": "A lag k at time t is y[t−k]. It refers to a past observation, not necessarily a duration on irregular grids. Rolling mean, minimum or maximum use only available observations. To predict y[t], feature windows end no later than t−1; including y[t] leaks the target. First k rows lack a complete lag history; do not fill them using future measurements. For irregular sampling define the time rule first, such as the last 60 minutes instead of the last three records. For every forecast horizon verify feature availability at issue time.\n\n**Past-only rolling mean.** All three values precede the target instant; the unknown current observation is excluded. In a worked synthetic example, the observations are: lag 3: 10; lag 2: 14; lag 1: 12. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is sum of values / count. Substitution gives 12. The predefined threshold for this illustration is at most 18. Therefore the measurement satisfies this quantitative criterion. A mean summarizes a sample center and gives every element equal weight. It is sensitive to extremes and does not describe dispersion. If observations represent groups of different sizes, averaging group means may be wrong; weights must match the unit of analysis. Repeated measurements of one item are not automatically independent entities. Preserve raw observations, sample size and separate variability metrics. Without observations mean is undefined. Avoid rounding individual elements before computing because rounding errors may accumulate. Timestamps are part of metric definition: a value at another horizon may have different meaning even if numerically equal. Interpretation requires recording when forecast was issued and when chosen actual became available.\n\n**Lag difference.** A difference of two known samples describes movement but does not establish a long-term trend. In a worked synthetic example, the observations are: latest known value: 24; previous lag: 21. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 3. The predefined threshold for this illustration is at most 3. Therefore the measurement satisfies this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. Repeat on different temporal windows while preserving order rather than treating a favorable date as evidence of suitability. Temporal splits assess a method under conditions where future values are unavailable.\n\n**Valid feature windows.** Every dataset example requires complete history and target horizon, but targets do not enter features. In a worked synthetic example, the observations are: series points: 20; history length: 5; forecast horizon: 2. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is max(0, a − b − c + 1). Substitution gives 14. The predefined threshold for this illustration is at least 20. Therefore the measurement does not satisfy this quantitative criterion. With series length a, history b and horizon c, first valid start is zero, last start a−b−c. Thus count is a−b−c+1 if positive. If shorter than combined history/horizon, no complete case exists. For stride s>1 count becomes floor((a−b−c)/s)+1 when length suffices. Targets in neighboring windows may overlap, so dataset size does not equal independent observation count. Retain horizon or interval labels with the result because one average across dates may hide deterioration after regime changes. The criterion is inclusive and applies only to the stated measurement."
+          }
         }
       ],
       "exercise": {
@@ -485,7 +519,7 @@
     },
     {
       "id": "time-series-foundations-validation",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Chronological validation",
         "ru": "Хронологическая валидация"
@@ -591,6 +625,18 @@
           "author": "Christoph Bergmeir / ACML",
           "language": "en",
           "source": "https://cbergmeir.com/talks/acml-tutorial/"
+        },
+        {
+          "id": "time-series-foundations-validation-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "При оценке прогнозов обучающие примеры должны предшествовать проверочному периоду. Случайное перемешивание может поставить поздний шаблон в обучение и более ранний в тест, что не отражает реальное прогнозирование. Walk-forward validation последовательно передвигает дату отсечения; расширяющееся окно растёт, скользящее сохраняет размер. Настройку преобразований выполняют на обучающей части каждого шага; статистики тестового периода не используются. При горизонте несколько шагов проверяют не только время признаков, но и время последней цели обучающего примера. Между периодами при необходимости оставляют промежуток, учитывающий задержку доступности целевых значений.\n\n**Размер тестового периода.** Индексы теста включительны; число наблюдений не равно количеству промежутков. В учебном примере исходные наблюдения таковы: первый индекс теста: 100; последний индекс теста: 119. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: b − a + 1. Подстановка этих данных даёт 20. Порог для данного примера установлен заранее: не менее 25. Следовательно, измерение не удовлетворяет этому количественному условию. Если оба индекса включены, число целых позиций равно правой границе минус левая плюс один: ряд из одной позиции имеет размер один. Это отличается от числа интервалов между точками, которое равно разности индексов. Правило допустимо только для полной регулярной сетки; пропуски относятся к проверке наблюдений, а не к числу ожидаемых точек. На календарной оси длина дня иногда зависит от перевода часов, поэтому для расчёта задают шкалу, например UTC. Временные метки являются частью определения показателя: измерение на другом горизонте может иметь иной смысл даже при совпадающем числе. Для интерпретации следует указать, когда прогноз был выдан и когда выбранное фактическое наблюдение стало доступно.\n\n**Разрыв между отсечениями.** Разность индексов включает следующий шаг; число пустых промежуточных индексов на один меньше. Это заданный критерий расстояния, не число строк gap. В учебном примере исходные наблюдения таковы: первый индекс проверки: 101; последняя доступная обучающая цель: 96. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 5. Порог для данного примера установлен заранее: не менее 4. Следовательно, измерение удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Оценку следует повторять на разных временных окнах с сохранением порядка, а не считать отдельную удачную дату подтверждением пригодности. Разбиение по времени обеспечивает проверку метода в условиях, когда будущие значения ещё недоступны.\n\n**Средняя ошибка по окнам.** Окна здесь одинаковой длины. Для разного числа прогнозов общий MAE требует взвешивания по числу ошибок. В учебном примере исходные наблюдения таковы: MAE окно 1: 3.2; MAE окно 2: 3.6; MAE окно 3: 4.1. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: сумма значений / количество. Подстановка этих данных даёт 3.63. Порог для данного примера установлен заранее: не более 3.5. Следовательно, измерение не удовлетворяет этому количественному условию. Среднее даёт одно значение центра выборки и предполагает, что каждый элемент получает одинаковый вес. Оно чувствительно к крайним наблюдениям и не описывает разброс. Если наблюдения относятся к группам разной численности, среднее групповых средних может быть неверным; вес должен соответствовать единице анализа. Повторные измерения одного объекта не считаются автоматически независимыми объектами. Сохраняйте исходный ряд, объём выборки и отдельно показатели вариации. При отсутствии наблюдений среднее неопределено. Округлять отдельные элементы до вычисления не следует, поскольку ошибки округления могут накапливаться. Результат полезно хранить с меткой горизонта или интервала, потому что одно среднее по всем датам может скрыть ухудшение после смены режима. Условие рассматриваемого примера включительное, а решение относится лишь к указанной величине.",
+            "en": "Training examples must precede validation for forecasting. Random shuffling may expose a later pattern in training while testing on earlier values, which misrepresents actual deployment. Walk-forward validation advances cutoff sequentially; expanding windows grow while sliding windows retain size. Fit transformations on training data within each fold rather than using validation-window statistics. For multi-step horizons check not only feature dates but also the last target timestamp among training examples. Where needed leave a gap accounting for delayed target availability.\n\n**Validation period length.** Validation endpoints are inclusive; observation count differs from gap count. In a worked synthetic example, the observations are: first validation index: 100; last validation index: 119. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is b − a + 1. Substitution gives 20. The predefined threshold for this illustration is at least 25. Therefore the measurement does not satisfy this quantitative criterion. With both endpoints included, count of integer positions is end minus start plus one: a one-position series has size one. This differs from the number of gaps, equal to index difference. Rule applies to a complete regular grid; missing rows affect observed coverage rather than expected grid size. On calendar axes day length may vary with clock changes, so declare the time reference, such as UTC. Timestamps are part of metric definition: a value at another horizon may have different meaning even if numerically equal. Interpretation requires recording when forecast was issued and when chosen actual became available.\n\n**Chronological separation.** Index difference includes the next step; empty intervening indices are one fewer. Criterion is stated index distance, not gap row count. In a worked synthetic example, the observations are: first validation index: 101; last available training target: 96. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 5. The predefined threshold for this illustration is at least 4. Therefore the measurement satisfies this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. Repeat on different temporal windows while preserving order rather than treating a favorable date as evidence of suitability. Temporal splits assess a method under conditions where future values are unavailable.\n\n**Mean fold error.** Folds here have equal length. Overall MAE with unequal forecast counts requires weighting. In a worked synthetic example, the observations are: MAE fold 1: 3.2; MAE fold 2: 3.6; MAE fold 3: 4.1. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is sum of values / count. Substitution gives 3.63. The predefined threshold for this illustration is at most 3.5. Therefore the measurement does not satisfy this quantitative criterion. A mean summarizes a sample center and gives every element equal weight. It is sensitive to extremes and does not describe dispersion. If observations represent groups of different sizes, averaging group means may be wrong; weights must match the unit of analysis. Repeated measurements of one item are not automatically independent entities. Preserve raw observations, sample size and separate variability metrics. Without observations mean is undefined. Avoid rounding individual elements before computing because rounding errors may accumulate. Retain horizon or interval labels with the result because one average across dates may hide deterioration after regime changes. The criterion is inclusive and applies only to the stated measurement."
+          }
         }
       ],
       "exercise": {
@@ -702,7 +748,7 @@
     },
     {
       "id": "time-series-foundations-baseline",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Naive and seasonal baselines",
         "ru": "Наивный и сезонный прогноз"
@@ -820,6 +866,18 @@
           "author": "Christoph Bergmeir / ACML",
           "language": "en",
           "source": "https://cbergmeir.com/talks/acml-tutorial/"
+        },
+        {
+          "id": "time-series-foundations-baseline-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Наивный прогноз использует последнее доступное наблюдение: yhat[t+h]=y[t] для любого горизонта h. Сезонный наивный прогноз повторяет последнее известное значение соответствующей сезонной позиции, например понедельник прошлой недели для следующего понедельника. Для ряда с устойчивой сезонностью такой baseline может обгонять сложную модель. Дрейфовый baseline экстраполирует среднее историческое изменение, но чувствителен к начальной и конечной точкам. Все методы оценивают на одинаковых датах и горизонте; нельзя выбирать baseline по результатам финального теста или использовать неизвестные будущие наблюдения для сезонной позиции.\n\n**Ошибка наивного прогноза.** После наступления периода сравните факт с прогнозом, построенным ранее без доступа к факту. В учебном примере исходные наблюдения таковы: факт: 22; последнее известное значение: 20. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: |a − b|. Подстановка этих данных даёт 2. Порог для данного примера установлен заранее: не более 5. Следовательно, измерение удовлетворяет этому количественному условию. Модуль устраняет знак отклонения и измеряет расстояние между фактом и прогнозом. Положительная или отрицательная ошибка одинаковой величины получает одинаковый штраф. При нуле отклонения прогноз совпал с наблюдением, но это свойство одной точки, а не доказательство качества на горизонте. Ошибка измеряется в единицах ряда; перенос порога между задачами с разными шкалами требует обоснования. Чтобы судить о направлении систематической ошибки, рядом анализируют исходный подписанный остаток. Временные метки являются частью определения показателя: измерение на другом горизонте может иметь иной смысл даже при совпадающем числе. Для интерпретации следует указать, когда прогноз был выдан и когда выбранное фактическое наблюдение стало доступно.\n\n**Прогноз с дрейфом.** Здесь известный исторический средний прирост задан; результат не означает гарантированного будущего изменения. В учебном примере исходные наблюдения таковы: последнее значение: 40; средний прирост за шаг: 2; горизонт: 3. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b × c. Подстановка этих данных даёт 46. Порог для данного примера установлен заранее: не более 85. Следовательно, измерение удовлетворяет этому количественному условию. Формула сочетает исходное состояние и произведение коэффициента с величиной воздействия. В прогнозе тренда это уровень плюс прирост, умноженный на число шагов; при авторегрессии это константа плюс коэффициент, умноженный на прошлое значение. Слагаемые должны иметь одинаковые единицы. Коэффициент не оценивают по целевому факту периода, который прогнозируется. Простая линейная зависимость не допускает вывода о точности вне интервала обучения; для больших горизонтов и новых режимов необходимо проверить качество отдельно. Оценку следует повторять на разных временных окнах с сохранением порядка, а не считать отдельную удачную дату подтверждением пригодности. Разбиение по времени обеспечивает проверку метода в условиях, когда будущие значения ещё недоступны.\n\n**Сравнение сезонного и обычного.** Прогнозы соответствуют тем же датам, что факты; сезонные значения были доступны до целевого периода. В учебном примере исходные наблюдения таковы: факт 1: 20; сезонный прогноз 1: 18; факт 2: 30; сезонный прогноз 2: 28; факт 3: 25; сезонный прогноз 3: 26. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: (|a − b| + |c − d| + |e − f|) / 3. Подстановка этих данных даёт 1.67. Порог для данного примера установлен заранее: не более 3. Следовательно, измерение удовлетворяет этому количественному условию. Каждая пара должна относиться к одной и той же временной метке и горизонту. Абсолютные ошибки вычисляют до усреднения, иначе положительные и отрицательные остатки могут компенсироваться. Здесь ровно три пары, поэтому знаменатель три; для n полных пар используется n. При пропущенном факте нельзя подставлять нуль без основания: такую пару учитывают по заранее определённому правилу и сообщают фактический размер выборки. MAE имеет единицу исходного ряда; пороги для разных масштабов несопоставимы без нормировки. Результат полезно хранить с меткой горизонта или интервала, потому что одно среднее по всем датам может скрыть ухудшение после смены режима. Условие рассматриваемого примера включительное, а решение относится лишь к указанной величине.",
+            "en": "Naive forecasting repeats the latest observed value: yhat[t+h]=y[t] for any horizon h. Seasonal naive repeats the last observed matching seasonal position, such as prior Monday for next Monday. With stable seasonality this baseline can outperform complex models. Drift baseline extrapolates historical average change but is sensitive to endpoints. Compare all methods on the same dates and horizon; do not select baseline from final test outcomes or use unavailable future values for seasonal positions.\n\n**Naive forecast error.** After the period occurs, compare actual against forecast issued earlier without access to that actual. In a worked synthetic example, the observations are: actual: 22; last observed value: 20. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is |a − b|. Substitution gives 2. The predefined threshold for this illustration is at most 5. Therefore the measurement satisfies this quantitative criterion. Absolute value removes the sign and measures distance between actual and prediction. Positive or negative error of the same magnitude receives equal penalty. Zero means the prediction matched one observation, not demonstrated forecasting quality. Error is in the target units; transferring thresholds between different scales needs justification. To assess directional bias, also retain signed residuals. Timestamps are part of metric definition: a value at another horizon may have different meaning even if numerically equal. Interpretation requires recording when forecast was issued and when chosen actual became available.\n\n**Drift-based forecast.** Historical average increment is given; result is not guaranteed future movement. In a worked synthetic example, the observations are: last value: 40; average change per step: 2; horizon: 3. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b × c. Substitution gives 46. The predefined threshold for this illustration is at most 85. Therefore the measurement satisfies this quantitative criterion. The expression combines an initial term and product of coefficient with another quantity. In trend forecasting it is level plus increment times steps; in autoregression it is intercept plus coefficient times past value. Terms must have matching units. Do not estimate coefficients using target values of the period being forecast. A simple linear relation does not establish accuracy outside the development interval; validate longer horizons and new regimes separately. Repeat on different temporal windows while preserving order rather than treating a favorable date as evidence of suitability. Temporal splits assess a method under conditions where future values are unavailable.\n\n**Seasonal baseline MAE.** Forecasts align to actual timestamps and seasonal values were available before target periods. In a worked synthetic example, the observations are: actual 1: 20; seasonal forecast 1: 18; actual 2: 30; seasonal forecast 2: 28; actual 3: 25; seasonal forecast 3: 26. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is (|a − b| + |c − d| + |e − f|) / 3. Substitution gives 1.67. The predefined threshold for this illustration is at most 3. Therefore the measurement satisfies this quantitative criterion. Each pair must refer to identical timestamp and horizon. Compute absolute errors before averaging; otherwise positive and negative residuals may cancel. With exactly three pairs denominator is three; with n complete pairs use n. Do not substitute zero for missing actual: apply predefined missing-pair policy and report sample count. MAE shares the target unit; thresholds at different scales are not comparable without normalization. Retain horizon or interval labels with the result because one average across dates may hide deterioration after regime changes. The criterion is inclusive and applies only to the stated measurement."
+          }
         }
       ],
       "exercise": {
@@ -931,7 +989,7 @@
     },
     {
       "id": "time-series-foundations-metrics",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Forecast metrics",
         "ru": "Метрики прогноза"
@@ -1044,6 +1102,18 @@
           "runtime": "local",
           "language": "python",
           "code": "from random import Random\nfrom statistics import mean\nrng=Random(42); week=[0,1,3,4,5,8,7]\ny=[80+week[t%7]+.2*t+rng.gauss(0,1.5)+(16 if t>=56 else 0) for t in range(70)]\nmodels={\"last\":lambda h:[h[-1]]*7,\"weekly\":lambda h:h[-7:]}\ndef evaluate(m,origins):\n    err=[[abs(a-b) for a,b in zip(y[o:o+7],models[m](y[:o]))] for o in origins]\n    return mean(e for row in err for e in row),[mean(row[j] for row in err) for j in range(7)]\nval={m:evaluate(m,[35,42,49])[0] for m in models}; best=min(val,key=val.get)\nprint(\"validation\",val,\"selected\",best)\nmae,horizons=evaluate(best,[56,63])\nprint(\"test\",mae,\"by horizon\",horizons)\nassert len(horizons)==7 and abs(mean(horizons)-mae)<1e-9\n"
+        },
+        {
+          "id": "time-series-foundations-metrics-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Ошибка прогноза e=y−yhat сохраняет знак, положительное значение обозначает недооценку. MAE усредняет абсолютные отклонения в единицах цели; RMSE извлекает корень из средней квадратичной ошибки и сильнее реагирует на большие отклонения. MAPE делит абсолютную ошибку на модуль факта и становится неопределённой при нулевых значениях; на малых фактах может преувеличивать влияние. Метрики сравнивают на одинаковом горизонте и датах, а при нескольких сериях учитывают способ агрегации. Для практики полезно смотреть ошибки отдельно по горизонту, времени дня и крупным изменениям, а не только общий балл.\n\n**Средняя абсолютная ошибка.** MAE имеет исходную единицу, отрицательные и положительные отклонения не компенсируют друг друга. В учебном примере исходные наблюдения таковы: факт 1: 10; прогноз 1: 12; факт 2: 30; прогноз 2: 26; факт 3: 20; прогноз 3: 19. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: (|a − b| + |c − d| + |e − f|) / 3. Подстановка этих данных даёт 2.33. Порог для данного примера установлен заранее: не более 4. Следовательно, измерение удовлетворяет этому количественному условию. Каждая пара должна относиться к одной и той же временной метке и горизонту. Абсолютные ошибки вычисляют до усреднения, иначе положительные и отрицательные остатки могут компенсироваться. Здесь ровно три пары, поэтому знаменатель три; для n полных пар используется n. При пропущенном факте нельзя подставлять нуль без основания: такую пару учитывают по заранее определённому правилу и сообщают фактический размер выборки. MAE имеет единицу исходного ряда; пороги для разных масштабов несопоставимы без нормировки. Временные метки являются частью определения показателя: измерение на другом горизонте может иметь иной смысл даже при совпадающем числе. Для интерпретации следует указать, когда прогноз был выдан и когда выбранное фактическое наблюдение стало доступно.\n\n**Корень средней квадратичной ошибки.** Квадрат увеличивает влияние крупных ошибок, корень возвращает исходные единицы. В учебном примере исходные наблюдения таковы: факт 1: 10; прогноз 1: 10; факт 2: 20; прогноз 2: 20; факт 3: 30; прогноз 3: 24. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: sqrt(((a − b)² + (c − d)² + (e − f)²) / 3). Подстановка этих данных даёт 3.46. Порог для данного примера установлен заранее: не более 4. Следовательно, измерение удовлетворяет этому количественному условию. Сначала вычислите три остатка, затем квадраты, их среднее и квадратный корень. Квадрат удваивает порядок степени: ошибка 4 даёт вклад 16, ошибка 2 — вклад 4, поэтому крупные отклонения сильнее изменяют RMSE. Корень возвращает размерность исходного значения. Деление выполняется по числу пар, а не по сумме фактов. RMSE не показывает направление ошибки; систематическое смещение проверяют отдельно. Уменьшение RMSE может быть следствием снижения одной крупной ошибки, поэтому сохраняют отдельные остатки. Оценку следует повторять на разных временных окнах с сохранением порядка, а не считать отдельную удачную дату подтверждением пригодности. Разбиение по времени обеспечивает проверку метода в условиях, когда будущие значения ещё недоступны.\n\n**Абсолютная процентная ошибка.** Процентная ошибка отдельной точки не является MAPE всего набора; при нулевом факте результат не определён. В учебном примере исходные наблюдения таковы: ненулевой факт: 40; прогноз: 36. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × |a − b| / |a|. Подстановка этих данных даёт 10. Порог для данного примера установлен заранее: не более 10. Следовательно, измерение удовлетворяет этому количественному условию. В отличие от абсолютной ошибки, относительный показатель зависит от масштаба факта. Два одинаковых отклонения дают разные проценты при разных фактах. Модуль знаменателя нужен, если ряд может иметь отрицательные уровни, но около нуля метрика нестабильна. При нулевом факте отношение не определено. MAPE — это среднее процентных ошибок по допустимым парам; нельзя заменить его отношением суммарных ошибок к суммарным фактам, поскольку это иная агрегация. Когда реальные факты часто близки к нулю, имеет смысл сравнить MAE или другую подходящую шкалу. Результат полезно хранить с меткой горизонта или интервала, потому что одно среднее по всем датам может скрыть ухудшение после смены режима. Условие рассматриваемого примера включительное, а решение относится лишь к указанной величине.",
+            "en": "Forecast error e=y−yhat retains sign; positive means underprediction. MAE averages absolute errors in target units; RMSE is the square root of mean squared error and emphasizes large deviations. MAPE divides absolute error by actual magnitude, undefined at zero and potentially exaggerated for tiny actuals. Compare metrics at the same horizon and dates, and declare aggregation across series. Inspect error by horizon, time of day and large changes, rather than only aggregate score.\n\n**Mean absolute error.** MAE uses original units; negative and positive deviations cannot cancel. In a worked synthetic example, the observations are: actual 1: 10; forecast 1: 12; actual 2: 30; forecast 2: 26; actual 3: 20; forecast 3: 19. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is (|a − b| + |c − d| + |e − f|) / 3. Substitution gives 2.33. The predefined threshold for this illustration is at most 4. Therefore the measurement satisfies this quantitative criterion. Each pair must refer to identical timestamp and horizon. Compute absolute errors before averaging; otherwise positive and negative residuals may cancel. With exactly three pairs denominator is three; with n complete pairs use n. Do not substitute zero for missing actual: apply predefined missing-pair policy and report sample count. MAE shares the target unit; thresholds at different scales are not comparable without normalization. Timestamps are part of metric definition: a value at another horizon may have different meaning even if numerically equal. Interpretation requires recording when forecast was issued and when chosen actual became available.\n\n**Root mean squared error.** Squaring emphasizes large errors; root restores original units. In a worked synthetic example, the observations are: actual 1: 10; forecast 1: 10; actual 2: 20; forecast 2: 20; actual 3: 30; forecast 3: 24. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is sqrt(((a − b)² + (c − d)² + (e − f)²) / 3). Substitution gives 3.46. The predefined threshold for this illustration is at most 4. Therefore the measurement satisfies this quantitative criterion. Compute three residuals, square them, take their mean and square root. Error 4 contributes 16, error 2 contributes 4, so large deviations influence RMSE more. Root restores original target units. Divide by pair count, not sum of actual values. RMSE hides error direction; assess bias separately. Lower RMSE can result from reducing one large error, so preserve individual residuals. Repeat on different temporal windows while preserving order rather than treating a favorable date as evidence of suitability. Temporal splits assess a method under conditions where future values are unavailable.\n\n**Absolute percentage error.** Point percentage error is not entire-dataset MAPE; zero actual makes it undefined. In a worked synthetic example, the observations are: nonzero actual: 40; forecast: 36. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × |a − b| / |a|. Substitution gives 10. The predefined threshold for this illustration is at most 10. Therefore the measurement satisfies this quantitative criterion. Relative error depends on actual magnitude unlike absolute error. Identical deviations give different percentages for different actuals. Absolute denominator handles negative levels but the metric is unstable near zero. At a zero actual it is undefined. MAPE averages point percentage errors across valid pairs, not the ratio of total errors to total actuals, which is another aggregation. When actuals are often near zero, compare MAE or a suitable alternative. Retain horizon or interval labels with the result because one average across dates may hide deterioration after regime changes. The criterion is inclusive and applies only to the stated measurement."
+          }
         }
       ],
       "exercise": {
@@ -1148,6 +1218,165 @@
           }
         ]
       }
+    },
+    {
+      "id": "time-series-foundations-practicum",
+      "kind": "practicum",
+      "title": {
+        "ru": "Практикум: прогнозирование атмосферных измерений",
+        "en": "Practicum: forecast atmospheric measurements"
+      },
+      "summary": {
+        "ru": "Сравните временные baseline на настоящем временном ряде.",
+        "en": "Compare temporal baselines on a real time series."
+      },
+      "minutes": 150,
+      "prerequisites": [
+        "time-series-foundations-metrics"
+      ],
+      "blocks": [
+        {
+          "id": "time-series-foundations-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Задание и рабочий план",
+            "en": "Assignment and workflow"
+          },
+          "text": {
+            "ru": "Постройте учебный прогноз недельной концентрации атмосферного CO₂. Используйте встроенный набор statsmodels.datasets.co2.load_pandas().data; официальное описание содержит измерения Mauna Loa с привязкой ко времени. Это не задача причинного объяснения климатических процессов. Нужно научиться готовить временной ряд, делать честное разбиение и сравнивать простые прогнозы. Рабочая среда для полного эксперимента — установленная библиотека statsmodels, pandas и matplotlib на своём устройстве или Colab. Малые вычисления ниже проверяются непосредственно в редакторе.\n\nНачните с проверки структуры: дата находится в индексе, значение измеряется в ppm. Отсортируйте данные, выявите отсутствующие наблюдения и отметьте длительность периода. Избегайте двустороннего заполнения значений, которое могло бы использовать будущие данные. Для оценки используйте только даты, где фактическое значение известно, а для baseline выберите последнее доступное значение в прошлом или значение ровно за 52 недели, если оно существует. Составьте одинаковую маску оценивания для обоих методов.\n\nРазделите полный ряд на первые 70% дат train, следующие 15% validation и последние 15% test. Сделайте последовательные прогнозы на одну неделю с доступом только к истории до даты прогноза. На validation сравните MAE и RMSE, зафиксируйте правило выбора для test. В режиме прогнозирования на один шаг используйте фактическую историю, которая была бы известна к моменту предсказания, одинаково для обоих методов. На test один раз измерьте обе ошибки, покажите фактический и прогнозный графики и выделите три наибольших остатка. Сохраните даты, предсказания и фактические значения в таблицу. Объясните отличие временного разбиения от случайного, причины пропусков в оценке и ограничения простых прогнозов.",
+            "en": "Build a learning forecast of weekly atmospheric CO₂. Use the built-in statsmodels.datasets.co2.load_pandas().data series: official documentation describes Mauna Loa measurements indexed by time. This is not a causal explanation of climate; the objective is preparing a time series, splitting honestly and comparing forecasting baselines. The full experiment needs statsmodels, pandas and matplotlib on your device or in Colab. Small computations are checked below in the browser editor.\n\nInspect structure: date index and measurement in ppm. Sort times, identify missing values and summarize the date range. Avoid bidirectional imputation that might use future observations. Evaluate only dates with known actual values. Choose a last-available-observation baseline and a value from exactly 52 weeks earlier if available. Construct one common evaluation mask for both.\n\nSplit the complete date range into 70% train, 15% validation, 15% test. Generate sequential one-week forecasts from the history available before each prediction date. Compare MAE and RMSE on validation and freeze the test selection rule. In one-step-ahead evaluation use only observations available at prediction time, equally for both methods. On test measure errors once, plot actual and forecast curves, and mark three largest residuals. Save dates, predictions and actual values to a table. Explain chronological versus random splitting, missing evaluation dates, and limitations of the baselines. Include the number of scored rows and explicit rules for rejecting unavailable forecasts."
+          }
+        },
+        {
+          "id": "time-series-foundations-practicum-source",
+          "type": "link",
+          "href": "https://www.statsmodels.org/stable/datasets/generated/co2.html",
+          "title": {
+            "ru": "Открытый источник: Mauna Loa CO₂",
+            "en": "Open data source: Mauna Loa CO₂"
+          }
+        },
+        {
+          "id": "time-series-foundations-practicum-local",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import statsmodels.api as sm\nimport pandas as pd\ndata = sm.datasets.co2.load_pandas().data.sort_index()[\"co2\"]\nassert data.index.is_monotonic_increasing\nn = len(data)\ntrain, val, test = data.iloc[:int(n*.7)], data.iloc[int(n*.7):int(n*.85)], data.iloc[int(n*.85):]\nlast = data.ffill().shift(1)\nseasonal = data.shift(52)\ncombined = pd.concat({\"actual\": data, \"last\": last, \"seasonal\": seasonal}, axis=1)\n# TODO: evaluate on validation and then test using common nonmissing dates\nprint(combined.head())"
+        }
+      ],
+      "quiz": {
+        "question": {
+          "ru": "Почему нельзя случайно перемешивать даты перед разделением?",
+          "en": "Why not randomly shuffle dates before splitting?"
+        },
+        "choices": [
+          {
+            "ru": "Будущее может попасть в обучение",
+            "en": "Future observations may enter training"
+          },
+          {
+            "ru": "MAE перестаёт быть числом",
+            "en": "MAE stops being numeric"
+          },
+          {
+            "ru": "Графики нельзя рисовать",
+            "en": "Plots cannot be drawn"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Имитируйте реальный момент прогноза.",
+          "en": "Simulate the real prediction time."
+        }
+      },
+      "exercise": {
+        "id": "time-series-foundations-practicum-checkpoint",
+        "title": {
+          "ru": "MAE по общим датам",
+          "en": "MAE on shared dates"
+        },
+        "description": {
+          "ru": "Списки actual,pred совпадают по длине, None означает пропуск; вернуть MAE на совпадающих известных парах или None.",
+          "en": "Equal-length actual,pred lists; None missing. Return matched-pair MAE or None."
+        },
+        "starter": "def matched_mae(actual,pred):\n    pass",
+        "solution": "def matched_mae(actual,pred):\n    errors=[abs(a-b) for a,b in zip(actual,pred) if a is not None and b is not None]\n    return sum(errors)/len(errors) if errors else None",
+        "hint": {
+          "ru": "Разбейте вычисление на шаги и проверьте каждый на малом примере.",
+          "en": "Break the computation into steps and verify each on a small example."
+        },
+        "explanation": {
+          "ru": "Эталонное решение выполняет вычисление из входных данных и отдельно обрабатывает граничные случаи. Сопоставьте его с собственной реализацией.",
+          "en": "The reference computes from the given inputs and handles boundaries separately. Compare it with your implementation."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "matched_mae([1,2,4],[2,2,2])==1"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "matched_mae([None,2],[1,None]) is None"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "matched_mae([5,None,4],[3,6,4])==1"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "time-series-foundations-practicum-transfer",
+        "title": {
+          "ru": "Сезонный baseline",
+          "en": "Seasonal baseline"
+        },
+        "description": {
+          "ru": "Верните список прогнозов предыдущего периода, missing до первых period значений.",
+          "en": "Return previous-period predictions; None before period history exists."
+        },
+        "starter": "def seasonal(values,period):\n    pass",
+        "solution": "def seasonal(values,period):\n    return [None if i<period else values[i-period] for i in range(len(values))]",
+        "hint": {
+          "ru": "Разбейте вычисление на шаги и проверьте каждый на малом примере.",
+          "en": "Break the computation into steps and verify each on a small example."
+        },
+        "explanation": {
+          "ru": "Эталонное решение выполняет вычисление из входных данных и отдельно обрабатывает граничные случаи. Сопоставьте его с собственной реализацией.",
+          "en": "The reference computes from the given inputs and handles boundaries separately. Compare it with your implementation."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "seasonal([1,2,3,4],2)==[None,None,1,2]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "seasonal([1,None,3],1)==[None,1,None]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "seasonal([],7)==[]"
+          }
+        ]
+      }
     }
   ],
   "project": {
@@ -1176,6 +1405,26 @@
       {
         "en": "Run the reference and report a second synthetic regime with one large error explained.",
         "ru": "Запустите пример и отчитайте второй синтетический режим с разбором одной крупной ошибки."
+      },
+      {
+        "ru": "Постройте график по датам, проверьте сортировку, пропуски дат и повторяющиеся отметки. Опишите единицы, период и горизонт прогноза.",
+        "en": "Plot by date; verify sorting, missing dates and duplicate timestamps. Describe units, period and forecast horizon."
+      },
+      {
+        "ru": "Реализуйте наивный прогноз предыдущего дня и сезонный прогноз прошлой недели. При каждом шаге используйте только уже доступные значения.",
+        "en": "Implement previous-day and previous-week seasonal baselines, using only data available at each forecast time."
+      },
+      {
+        "ru": "На validation сравните MAE и RMSE по одинаковым датам, выберите правило отбора до просмотра test.",
+        "en": "Compare MAE and RMSE on identical validation dates; decide selection rule before viewing test."
+      },
+      {
+        "ru": "Один раз оцените выбранный метод на test; постройте прогноз и фактические значения, отдельно отметьте наиболее ошибочные дни.",
+        "en": "Evaluate the selected method once on test; plot predictions and actuals and mark largest-error dates."
+      },
+      {
+        "ru": "Повторите с другой сезонной амплитудой и объясните, когда наивная модель уступает сезонной.",
+        "en": "Repeat with a changed seasonal amplitude and explain when a naive baseline loses to seasonal forecasting."
       }
     ],
     "exercise": {
@@ -1224,16 +1473,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Сгенерируйте 70 дневных наблюдений y=20+0.1t+5sin(2πt/7)+noise, seed=42. Старт backtest 42, horizon=7 и step=7.",
-        "en": "Generate 70 daily observations y=20+0.1t+5sin(2πt/7)+noise, seed=42. Backtest starts at 42, horizon=7, step=7."
+        "ru": "Сгенерируйте 70 дневных наблюдений y=20+0.1t+5sin(2πt/7)+noise, seed=42. Старт backtest 42, horizon=7 и step=7.\n\nСоздайте 120 ежедневных наблюдений спроса: базовый уровень 30, недельный рисунок, небольшой шум с seed=42. Первые 84 значения — train, 18 — validation, 18 — test. Отдельно внесите одну отсутствующую дату и проверьте правило заполнения.",
+        "en": "Generate 70 daily observations y=20+0.1t+5sin(2πt/7)+noise, seed=42. Backtest starts at 42, horizon=7, step=7.\n\nGenerate 120 daily demand observations with base level 30, weekly pattern and small seeded noise. First 84 train, next 18 validation, last 18 test. Add one missing date and inspect the imputation rule."
       },
       "deliverables": {
-        "ru": "Rolling backtest последнего значения и сезонного naive, таблица MAE по горизонту, график наблюдения/прогноза и ошибки по каждому окну.",
-        "en": "Rolling backtest for last-value and seasonal naive, MAE table by horizon, observed/forecast plot and errors per window."
+        "ru": "Rolling backtest последнего значения и сезонного naive, таблица MAE по горизонту, график наблюдения/прогноза и ошибки по каждому окну.\n\nCSV, notebook с датами split, две baseline модели, таблица ошибок validation/test, график прогноза и объяснение ошибок.",
+        "en": "Rolling backtest for last-value and seasonal naive, MAE table by horizon, observed/forecast plot and errors per window.\n\nCSV, notebook with split dates, two baselines, validation/test error table, forecast chart and error analysis."
       },
       "criteria": {
-        "ru": "Каждый прогноз использует только данные строго до начала окна; ровно четыре полных 7-дневных окна; сравнение на одинаковых целях.",
-        "en": "Each forecast uses only strictly earlier data; exactly four complete 7-day windows; both models on identical targets."
+        "ru": "Каждый прогноз использует только данные строго до начала окна; ровно четыре полных 7-дневных окна; сравнение на одинаковых целях.\n\nTrain, validation и test не пересекаются во времени. Сезонные признаки не используют будущие данные, обе модели оцениваются на одинаковых датах.",
+        "en": "Each forecast uses only strictly earlier data; exactly four complete 7-day windows; both models on identical targets.\n\nTrain, validation and test do not overlap chronologically. Seasonal features never use future data; both models use the same evaluation dates."
       },
       "lessons": [
         "time-series-foundations-metrics",

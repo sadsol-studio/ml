@@ -1,0 +1,298 @@
+{
+  "id": "nlp-engineer-entity-quality",
+  "role": "nlp-engineer",
+  "level": "advanced",
+  "title": {
+    "ru": "Качество именованных сущностей",
+    "en": "Named entity quality"
+  },
+  "brief": {
+    "ru": "Сравните эталонные и предсказанные сущности по точным границам и типам. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare reference and predicted entities using exact spans and types. Round fractional answers to four decimal places."
+  },
+  "minutes": 100,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Сравните эталонные и предсказанные сущности по точным границам и типам.\nCompare reference and predicted entities using exact spans and types.",
+      "localized": {
+        "ru": "Сравните эталонные и предсказанные сущности по точным границам и типам. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare reference and predicted entities using exact spans and types. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: truth",
+        "en": "Input: truth"
+      },
+      "content": "truth = [('d1', 0, 2, 'ORG'), ('d1', 3, 4, 'LOC'), ('d2', 1, 3, 'PER'), ('d2', 5, 6, 'LOC')]"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: pred",
+        "en": "Input: pred"
+      },
+      "content": "pred = [('d1', 0, 2, 'ORG'), ('d1', 3, 5, 'LOC'), ('d2', 1, 3, 'PER'), ('d2', 5, 6, 'ORG'), ('d2', 7, 8, 'LOC')]"
+    },
+    {
+      "id": "A04",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Совпадение требует равенства документа, начала, конца и типа. Частичные пересечения не засчитываются.\nMatch requires identical document, start, end, and entity type. Partial overlaps do not count.",
+      "localized": {
+        "ru": "Совпадение требует равенства документа, начала, конца и типа. Частичные пересечения не засчитываются.",
+        "en": "Match requires identical document, start, end, and entity type. Partial overlaps do not count."
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nreference: Reference entities?\npredicted: Predicted entities?\ntp: Exact TP?\nfp: FP?\nfn: FN?\nprecision: Precision?\nrecall: Recall?\nf1: F1?",
+      "localized": {
+        "ru": "Переменные результата:\nreference: Эталонных сущностей?\npredicted: Предсказанных сущностей?\ntp: Точных совпадений TP?\nfp: FP?\nfn: FN?\nprecision: Precision?\nrecall: Recall?\nf1: F1?",
+        "en": "Result variables:\nreference: Reference entities?\npredicted: Predicted entities?\ntp: Exact TP?\nfp: FP?\nfn: FN?\nprecision: Precision?\nrecall: Recall?\nf1: F1?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "reference",
+          "kind": "number",
+          "prompt": {
+            "ru": "Эталонных сущностей?",
+            "en": "Reference entities?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление reference: len(gold). Для этих данных результат 4.",
+            "en": "Review reference: len(gold). On these data the result is 4."
+          }
+        },
+        {
+          "id": "predicted",
+          "kind": "number",
+          "prompt": {
+            "ru": "Предсказанных сущностей?",
+            "en": "Predicted entities?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление predicted: len(found). Для этих данных результат 5.",
+            "en": "Review predicted: len(found). On these data the result is 5."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "tp",
+          "kind": "number",
+          "prompt": {
+            "ru": "Точных совпадений TP?",
+            "en": "Exact TP?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление tp: tp0. Для этих данных результат 2.",
+            "en": "Review tp: tp0. On these data the result is 2."
+          }
+        },
+        {
+          "id": "fp",
+          "kind": "number",
+          "prompt": {
+            "ru": "FP?",
+            "en": "FP?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление fp: fp0. Для этих данных результат 3.",
+            "en": "Review fp: fp0. On these data the result is 3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "fn",
+          "kind": "number",
+          "prompt": {
+            "ru": "FN?",
+            "en": "FN?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление fn: fn0. Для этих данных результат 2.",
+            "en": "Review fn: fn0. On these data the result is 2."
+          }
+        },
+        {
+          "id": "precision",
+          "kind": "number",
+          "prompt": {
+            "ru": "Precision?",
+            "en": "Precision?"
+          },
+          "expected": "0.4",
+          "feedback": {
+            "ru": "Проверьте вычисление precision: round(p,4). Для этих данных результат 0.4.",
+            "en": "Review precision: round(p,4). On these data the result is 0.4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "recall",
+          "kind": "number",
+          "prompt": {
+            "ru": "Recall?",
+            "en": "Recall?"
+          },
+          "expected": "0.5",
+          "feedback": {
+            "ru": "Проверьте вычисление recall: round(r,4). Для этих данных результат 0.5.",
+            "en": "Review recall: round(r,4). On these data the result is 0.5."
+          }
+        },
+        {
+          "id": "f1",
+          "kind": "number",
+          "prompt": {
+            "ru": "F1?",
+            "en": "F1?"
+          },
+          "expected": "0.4444",
+          "feedback": {
+            "ru": "Проверьте вычисление f1: round(2*p*r/(p+r),4). Для этих данных результат 0.4444.",
+            "en": "Review f1: round(2*p*r/(p+r),4). On these data the result is 0.4444."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Составьте таблицу точных совпадений, ошибок границ и типов. Вычислите precision/recall/F1 и предложите отдельно оценивать каждый тип сущности.",
+    "en": "Tabulate exact matches, span and type errors. Compute precision/recall/F1 and propose per-entity-type evaluation."
+  },
+  "exercise": {
+    "id": "nlp-engineer-entity-quality-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: reference, predicted, tp, fp, fn, precision, recall, f1. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: reference, predicted, tp, fp, fn, precision, recall, f1. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "truth = [('d1', 0, 2, 'ORG'), ('d1', 3, 4, 'LOC'), ('d2', 1, 3, 'PER'), ('d2', 5, 6, 'LOC')]\npred = [('d1', 0, 2, 'ORG'), ('d1', 3, 5, 'LOC'), ('d2', 1, 3, 'PER'), ('d2', 5, 6, 'ORG'), ('d2', 7, 8, 'LOC')]\n\n# TODO: implement the requested computations.\nreference = None  # Reference entities?\npredicted = None  # Predicted entities?\ntp = None  # Exact TP?\nfp = None  # FP?\nfn = None  # FN?\nprecision = None  # Precision?\nrecall = None  # Recall?\nf1 = None  # F1?\n",
+    "solution": "truth = [('d1', 0, 2, 'ORG'), ('d1', 3, 4, 'LOC'), ('d2', 1, 3, 'PER'), ('d2', 5, 6, 'LOC')]\npred = [('d1', 0, 2, 'ORG'), ('d1', 3, 5, 'LOC'), ('d2', 1, 3, 'PER'), ('d2', 5, 6, 'ORG'), ('d2', 7, 8, 'LOC')]\ngold=set(truth);found=set(pred)\ntp0=len(gold&found);fp0=len(found-gold);fn0=len(gold-found)\np=tp0/len(found);r=tp0/len(gold)\nreference = len(gold)\npredicted = len(found)\ntp = tp0\nfp = fp0\nfn = fn0\nprecision = round(p,4)\nrecall = round(r,4)\nf1 = round(2*p*r/(p+r),4)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Эталонных сущностей?",
+          "en": "Reference entities?"
+        },
+        "expression": "abs(reference - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Предсказанных сущностей?",
+          "en": "Predicted entities?"
+        },
+        "expression": "abs(predicted - 5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Точных совпадений TP?",
+          "en": "Exact TP?"
+        },
+        "expression": "abs(tp - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "FP?",
+          "en": "FP?"
+        },
+        "expression": "abs(fp - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "FN?",
+          "en": "FN?"
+        },
+        "expression": "abs(fn - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Precision?",
+          "en": "Precision?"
+        },
+        "expression": "abs(precision - 0.4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Recall?",
+          "en": "Recall?"
+        },
+        "expression": "abs(recall - 0.5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "F1?",
+          "en": "F1?"
+        },
+        "expression": "abs(f1 - 0.4444) < 0.0001"
+      }
+    ]
+  }
+}

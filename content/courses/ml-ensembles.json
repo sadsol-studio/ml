@@ -21,9 +21,19 @@
         "ml-ensembles-stacking",
         "ml-ensembles-boosting-libraries"
       ]
+    },
+    {
+      "id": "ml-ensembles-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "ml-ensembles-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Ensemble learning",
     "ru": "Ансамбли моделей"
@@ -120,7 +130,7 @@
         "en": "Combine predictions",
         "ru": "Объединяйте прогнозы"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [],
       "blocks": [
         {
@@ -221,6 +231,18 @@
           "author": "Yury Kashnitsky / mlcourse.ai",
           "language": "en",
           "source": "https://mlcourse.ai/book/topic05/videolecture05.html"
+        },
+        {
+          "id": "ml-ensembles-voting-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Ансамбль представляет композицию нескольких предикторов для одной цели и одного множества объектов. Независимо от выбранного правила необходимо установить, какие модели дают прогнозы и в каком представлении. При регрессии все числовые прогнозы должны иметь одни единицы, при soft voting порядок классов и смысл вероятностей должны совпадать. Hard voting использует метки, soft voting учитывает уверенность через вероятности. Усреднение может сгладить противоположные ошибки, но не устраняет общую систематическую ошибку. Сила ансамбля определяется не только качеством компонентов, но и характером их ошибок. Веса ансамбля выбирают по validation, причём слишком интенсивный подбор весов тоже способен переобучиться на оценочных наблюдениях.\n\n**Разбор 1. Разные ошибки регрессии.** Три объекта имеют цели [4,8,12]. A прогнозирует [2,7,14], B [6,9,10].\n\nСначала зафиксируем условия и сделаем расчёт. Среднее по каждому объекту [4,8,12], MAE ансамбля 0. A и B имеют MAE=(2+1+2)/3=5/3.\n\nТеперь интерпретируем результат относительно поставленной задачи. На выбранных объектах ошибки противоположны и компенсируются. Если обе модели предсказывают [2,7,14], усреднение сохраняет ошибку.\n\nВажно не переносить этот вывод без проверки: Этот маленький пример объясняет механизм, но не гарантирует, что ошибки будущих объектов также будут противоположны.\n\n**Разбор 2. Противоположные решения.** Три бинарные модели оценивают положительный класс: 0,51; 0,52; 0,10. При пороге 0,5 две модели выдают 1, одна 0.\n\nСначала зафиксируем условия и сделаем расчёт. Hard vote=1. Soft vote p=(.51+.52+.10)/3≈.377, следовательно, класс 0 при том же пороге.\n\nТеперь интерпретируем результат относительно поставленной задачи. Мягкое голосование учитывает, что третья модель уверенно оценивает объект отрицательно, а у первых двух оценки около границы.\n\nВажно не переносить этот вывод без проверки: Если третья модель плохо калибрована, высокая уверенность может оказаться ложным сигналом. Сравните на validation.\n\n**Разбор 3. Взвешивание.** A прогнозирует 12, B 20 для одного объекта. Веса выбраны 0,75 и 0,25, их сумма равна 1.\n\nСначала зафиксируем условия и сделаем расчёт. Прогноз 0,75×12+0,25×20=14. Равное среднее дало бы 16.\n\nТеперь интерпретируем результат относительно поставленной задачи. Больший вес приближает ансамбль к A. При одинаковых весах увеличивать число экземпляров одной и той же модели фактически увеличивает её долю.\n\nВажно не переносить этот вывод без проверки: Вес не является доказательством причинной важности модели. Он должен быть выбран без просмотра финальных меток.\n\n**Как применить к самостоятельной работе.** Составьте таблицу прогнозов всех моделей по ID объектов и проверьте единицы и порядок выходов. Для оценки сравните ансамбль с каждой базой, в том числе сильнейшей, на одних и тех же данных. Отдельно изучите корреляцию ошибок: одинаковые ошибки нельзя устранить простым средним.\n\nДля ансамбля классификации с несколькими классами мягкое усреднение выполняют по каждому столбцу вероятностей. Если одна модель возвращает категории в порядке A,B,C, а другая C,A,B, необходимо сначала выровнять столбцы. После усреднения можно выбрать наиболее вероятный класс при условии взаимоисключающих меток. Если приложение допускает несколько классов, правило будет другим.\n\nПри оценке разности метрик оценивайте её на совпадающих объектах: сравнение ошибок по парам информативнее сравнения двух отдельных выборок без общих строк.",
+            "en": "**Problem formulation and mechanism.** An ensemble combines multiple predictors for the same target and sample set. Establish model output representations before choosing an aggregation rule. Regression predictions share units and soft voting requires consistent class order and probability meaning. Hard voting counts labels; soft voting uses probability values. Averaging can cancel opposing errors but does not remove shared systematic bias. Ensemble utility depends both on component quality and error diversity. Tune weights on validation, acknowledging that extensive weight tuning can itself overfit evaluation samples.\n\n**Worked example 1. Diverse regression errors.** Actuals [4,8,12]. A predicts [2,7,14], B [6,9,10].\n\nFirst identify the conditions and calculate the result. Row averages are [4,8,12], ensemble MAE 0. Each base MAE5/3.\n\nInterpret the result against the original task. Opposing errors cancel on these examples. Identical predictions would retain the same error.\n\nA limitation matters for transfer: This toy case explains the mechanism, not guaranteed future error cancellation.\n\n**Worked example 2. Different voting decisions.** Three binary models output p1=.51,.52,.10. At threshold .5 two labels1 and one0.\n\nFirst identify the conditions and calculate the result. Hard vote1. Soft average .377 gives class0 at same cutoff.\n\nInterpret the result against the original task. Soft voting uses the third model’s confident negative estimate while the other two are near threshold.\n\nA limitation matters for transfer: If the third model is poorly calibrated, apparent confidence may mislead; validate.\n\n**Worked example 3. Weighted ensemble.** A predicts12,B20 for a sample. Weights .75,.25 sum to 1.\n\nFirst identify the conditions and calculate the result. Weighted prediction14; equal mean16.\n\nInterpret the result against the original task. Higher weight shifts toward A. Repeating identical models with equal weights effectively increases their influence.\n\nA limitation matters for transfer: Weight is not causal importance; select it without final test labels.\n\n**Applying the method independently.** Align model predictions by object ID, verify units and output order. Compare ensemble against every component, including strongest, on the same data. Examine residual correlation; simple averaging cannot cancel shared errors.\n\nIn multiclass soft voting, average each probability column. If model outputs are ordered A,B,C and C,A,B, align columns first. For mutually exclusive labels, choose the largest averaged probability. Multi-label tasks require a different decision rule.\n\nUse paired observations when comparing performance differences. Pairing prediction errors by shared IDs is more informative than comparing unrelated evaluation datasets that may contain different populations."
+          }
         }
       ],
       "exercise": {
@@ -347,7 +369,7 @@
         "en": "Resample observations",
         "ru": "Пересэмплируйте наблюдения"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [
         "ml-ensembles-voting"
       ],
@@ -428,6 +450,18 @@
           "author": "Yury Kashnitsky / OpenDataScience",
           "language": "en",
           "source": "https://mlcourse.ai/book/topic05/videolecture05.html"
+        },
+        {
+          "id": "ml-ensembles-bagging-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Bootstrap делает несколько выборок из одного доступного набора путём случайного выбора индексов с возвращением. Каждая новая выборка содержит заданное число позиций, но число различных объектов обычно меньше, поскольку один и тот же индекс может повторяться. Обучая разные модели на таких выборках, получают отличающиеся правила, особенно если базовые модели чувствительны к составу train. Бэггинг агрегирует эти модели, чтобы снизить вариативность прогноза. Out-of-bag оценивание использует для каждого объекта только модели, которые его не видели в своих bootstrap-выборках. При малом числе компонентов у части строк вообще может не быть доступного OOB-прогноза.\n\n**Разбор 1. Множество уникальных объектов.** Train ID [A,B,C,D,E]; bootstrap [A,A,C,D,D]. Следующая модель использует [B,C,C,E,E].\n\nСначала зафиксируем условия и сделаем расчёт. Первая выборка имеет уникальные A,C,D и OOB B,E. Вторая уникальные B,C,E и OOB A,D. C встречается в обеих и не имеет OOB-прогноза.\n\nТеперь интерпретируем результат относительно поставленной задачи. Размер выборки равен пяти позициям, но уникальных объектов только три. Повторяющиеся строки получают больший вес в обучении этой модели.\n\nВажно не переносить этот вывод без проверки: Нельзя вычислять OOB-оценку для C через in-bag прогноз и обозначать её независимой.\n\n**Разбор 2. OOB по отдельному объекту.** Для строки A доступны OOB прогнозы моделей M1=7 и M3=9; M2 обучалась на A и предсказывает 12. Фактическая цель A=10.\n\nСначала зафиксируем условия и сделаем расчёт. OOB прогноз=8, остаток 2 по модулю. Среднее всех трёх=28/3≈9,33, но оно включает модель, видевшую A.\n\nТеперь интерпретируем результат относительно поставленной задачи. Для честной внутренней оценки нельзя использовать более удобный средний результат всех моделей. Сохраняйте число OOB голосов для строки.\n\nВажно не переносить этот вывод без проверки: Строки с одним OOB-прогнозом имеют менее устойчивую оценку, чем строки с двадцатью; сообщайте объём покрытия.\n\n**Разбор 3. Шанс исключения.** В train из 2 объектов делаются 2 равновероятных независимых выбора с возвращением. Рассмотрим вероятность исключить A.\n\nСначала зафиксируем условия и сделаем расчёт. Каждый шанс выбрать не A равен 1/2. Вероятность исключения A из всей выборки=(1/2)^2=1/4. Для n объектов и n выборов это (1−1/n)^n, при больших n приближается к e^−1.\n\nТеперь интерпретируем результат относительно поставленной задачи. Это объясняет, почему примерно часть строк остаётся OOB в каждой большой bootstrap выборке.\n\nВажно не переносить этот вывод без проверки: Формула предполагает равновероятные независимые выборы. При групповых выборках и временной зависимости требуется другая процедура.\n\n**Как применить к самостоятельной работе.** Для самостоятельной задачи запишите все bootstrap-индексы, уникальные множества и дополнения. Сформируйте прогноз каждой OOB-строки только из допустимых моделей, затем выведите покрытие и метрику. При оценке зависимых данных не считайте строки взаимозаменяемыми без обоснования.\n\nПри обучении деревьев одна высокая ошибка из-за нестабильности разбиений может сгладиться ансамблем. Но бэггинг не исправляет неправильную формулировку цели, ошибочные метки или утечку из будущего: эти проблемы повторяются во всех bootstrap-выборках. В отчёте отдельно оценивайте базовое качество данных, предобработку, изоляцию оценки и выигрыш ансамбля.",
+            "en": "**Problem formulation and mechanism.** Bootstrap repeatedly samples indices with replacement from an available training set. Each sample has a specified number of positions but may contain fewer distinct objects. Different samples create different rules, especially when base models are sensitive to data composition. Bagging aggregates these models to reduce prediction variability. Out-of-bag scoring uses only models whose bootstrap samples omitted the evaluated object. With few members, some rows may have no OOB prediction.\n\n**Worked example 1. Unique samples.** Train [A,B,C,D,E]; bootstrap [A,A,C,D,D]. Next uses [B,C,C,E,E].\n\nFirst identify the conditions and calculate the result. First unique A,C,D, OOB B,E. Second unique B,C,E, OOB A,D. C appears in both and lacks OOB predictions.\n\nInterpret the result against the original task. Sample contains five positions but three unique objects. Repeated indices effectively receive higher weight in that fit.\n\nA limitation matters for transfer: Do not evaluate C using in-bag scores and call it OOB.\n\n**Worked example 2. Per-object OOB.** For object A, OOB predictions M1=7,M3=9; M2 trained on it and predicts12. Actual A=10.\n\nFirst identify the conditions and calculate the result. OOB prediction8, absolute residual2. All-model mean≈9.33 includes in-bag output.\n\nInterpret the result against the original task. Fair internal scoring must exclude in-bag predictions. Record OOB vote count per row.\n\nA limitation matters for transfer: One OOB vote is less stable than twenty; report coverage.\n\n**Worked example 3. Probability of omission.** Two objects, two independent uniform draws with replacement. Probability of omitting A.\n\nFirst identify the conditions and calculate the result. Each draw omits A with probability1/2; both gives1/4. For n objects and n draws, (1−1/n)^n approaches e^-1.\n\nInterpret the result against the original task. This explains why a fraction of rows stays out of each large bootstrap sample.\n\nA limitation matters for transfer: Formula assumes independent uniform draws. Grouped or temporal cases require another approach.\n\n**Applying the method independently.** Record bootstrap indices, unique sets, and complements. Form each row’s OOB prediction solely from eligible models, then report coverage and metric. Do not assume dependent rows are interchangeable without justification.\n\nBagging may soften a large error caused by unstable tree splits. It cannot repair a misdefined target, systematically wrong labels, or future leakage; those problems propagate into every bootstrap sample. Report data quality, preprocessing, evaluation isolation and ensemble gain separately."
+          }
         }
       ],
       "exercise": {
@@ -554,7 +588,7 @@
         "en": "Decorrelate decision trees",
         "ru": "Уменьшайте корреляцию деревьев"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [
         "ml-ensembles-bagging"
       ],
@@ -665,6 +699,18 @@
           "author": "Yury Kashnitsky / mlcourse.ai",
           "language": "en",
           "source": "https://mlcourse.ai/book/topic05/videolecture05.html"
+        },
+        {
+          "id": "ml-ensembles-forest-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Случайный лес строит множество деревьев и объединяет их прогнозы. При типичной конфигурации деревья получают bootstrap-выборки, а в каждом узле кандидаты на разбиение случайно ограничиваются частью признаков. Из-за этого отдельные деревья могут выбрать разные правила. В среднем ошибка ансамбля уменьшается, когда ошибки компонентов слабо коррелируют, но ухудшение качества отдельных деревьев при чрезмерном ограничении признаков может нивелировать этот эффект. Максимальная глубина, минимальное число объектов в листе, число деревьев и количество кандидатов-признаков определяют вычислительную сложность и устойчивость.\n\n**Разбор 1. Подмножество признаков.** В таблице пять признаков P,Q,R,S,T. В одном узле дерево рассматривает только {P,S}, в следующем {Q,T}. В другой модели доступен полный набор.\n\nСначала зафиксируем условия и сделаем расчёт. Если лучший train-сплит по полному набору использует R, первый узел ограниченного дерева не может выбрать R. Он находит лучший сплит среди P,S.\n\nТеперь интерпретируем результат относительно поставленной задачи. Разные деревья не обязаны повторять один и тот же сильный признак. При высокой корреляции столбцов разнообразие может быть полезным.\n\nВажно не переносить этот вывод без проверки: Если полезный признак единственный, слишком низкое max_features способно ухудшать индивидуальные модели. Подберите его на validation.\n\n**Разбор 2. Совместный прогноз.** Три дерева классификации выдают вероятности .9,.2,.7. Положительный класс выбирается при среднем ≥.5.\n\nСначала зафиксируем условия и сделаем расчёт. Среднее (0,9+0,2+0,7)/3=0,6, класс 1. В регрессии при прогнозах 10,13,16 среднее=13.\n\nТеперь интерпретируем результат относительно поставленной задачи. Лес обычно объединяет вероятности или числовые прогнозы, а не считает каждое дерево отдельной итоговой системой.\n\nВажно не переносить этот вывод без проверки: Даже усреднённая вероятность не обязательно калибрована. Если вероятность важна для процесса, оцените её отдельно.\n\n**Разбор 3. Число деревьев.** Один и тот же split: 5 деревьев val MAE 4, 50 деревьев val MAE 3,2, 200 деревьев val MAE 3,1. Время прогнозирования 5,50,200 условных единиц.\n\nСначала зафиксируем условия и сделаем расчёт. Первые дополнительные 45 деревьев дают улучшение .8, ещё 150 — .1. Если лимит стоимости 60, вариант 200 неприемлем, даже несмотря на минимальную MAE.\n\nТеперь интерпретируем результат относительно поставленной задачи. Рост леса усредняет больше компонентов, но имеет вычислительный компромисс.\n\nВажно не переносить этот вывод без проверки: Не обещайте монотонного улучшения test-метрики при росте числа деревьев. Есть случайность и высокое общее смещение.\n\n**Как применить к самостоятельной работе.** В задании фиксируйте bootstrap и наборы признаков, параметры леса и метрику. Сравнивайте с одиночным деревом на одинаковых данных. Для OOB считайте только допустимые голоса. При выборе числа деревьев учитывайте качество, разброс и измеренное время; не используйте финальный test для выбора.\n\nПри использовании оценки важности признаков из леса различайте механизм и интерпретацию. Сумма уменьшений неоднородности зависит от числа возможных порогов и структуры данных. Коррелирующие признаки могут разделить вклад или вытеснить друг друга. Для проверки практической предсказательной роли сравните изменение метрики после перестановки столбца на независимом validation. Если нужно объяснить конкретный прогноз, общая оценка важности сама по себе недостаточна. Это отдельная задача интерпретации.\n\nВ дополнение к случайному выбору признаков важно различать выбор объектов для конкретного дерева и выбор признаков для конкретного узла. Первый определяет обучающий набор всего дерева, второй — доступные условия при одном локальном решении. В каждом следующем узле подмножество признаков может меняться. При анализе OOB требуется знать, какие объекты обучали дерево, а не какие столбцы оно использовало. Даже если определённый признак отсутствовал в разбиениях дерева, это не делает знакомый объект отложенным для этого дерева.",
+            "en": "**Problem formulation and mechanism.** A random forest fits many trees and aggregates their predictions. Typically each tree receives a bootstrap sample and each split randomly considers a feature subset. Individual trees can therefore learn different rules. Averaging benefits from weakly correlated residuals, but overly restrictive feature sampling may weaken components enough to offset gains. Depth, leaf minimums, tree count and number of candidate features affect complexity and stability.\n\n**Worked example 1. Feature subset.** Five features P,Q,R,S,T. One tree considers {P,S} at one node, {Q,T} next. Another considers all features.\n\nFirst identify the conditions and calculate the result. If the best split among all uses R, the restricted tree must choose the best among P,S instead.\n\nInterpret the result against the original task. Trees need not repeat the same strong feature. Diversity can help with correlated columns.\n\nA limitation matters for transfer: If only one feature is informative, too-small max_features may weaken trees; tune on validation.\n\n**Worked example 2. Aggregated prediction.** Three classification trees output p .9,.2,.7. Positive if average≥.5.\n\nFirst identify the conditions and calculate the result. Mean=.6, class1. Regression values 10,13,16 average13.\n\nInterpret the result against the original task. Forest typically combines probabilities or numeric values rather than treating each tree as the final system.\n\nA limitation matters for transfer: Averaged probabilities are not necessarily calibrated; evaluate calibration if used.\n\n**Worked example 3. Number of trees.** Same split: 5 trees val MAE4; 50 val3.2; 200 val3.1. Prediction costs 5,50,200 units.\n\nFirst identify the conditions and calculate the result. First additional45 trees improve .8, another150 only .1. With cost cap60, 200-tree option infeasible.\n\nInterpret the result against the original task. Larger forests average more components with a computational trade-off.\n\nA limitation matters for transfer: Do not guarantee monotonic test improvement; randomness and shared bias remain.\n\n**Applying the method independently.** Record bootstrap samples, feature subsets, forest settings and metric. Compare with one tree on identical observations. Use only eligible OOB votes. Select tree count using quality, variation and measured cost without the final test.\n\nFor forest feature importance, distinguish its mechanism from interpretation. Impurity-based importance sums split improvements and depends on threshold opportunities and structure. Correlated features can share or replace contribution. Assess predictive utility using held-out permutation importance. Global importance alone is insufficient to explain one prediction; local explanations are a separate task.\n\nDistinguish sampling objects for a whole tree from selecting feature candidates for a particular split. The former determines what the tree learns from, the latter defines available conditions at one node. Feature subsets may change at subsequent nodes. OOB eligibility depends on which objects the tree trained on, not which columns it used. Even if a particular feature was never selected by a tree, a training sample remains in-bag. Report object sampling and feature sampling as separate design choices."
+          }
         }
       ],
       "exercise": {
@@ -791,7 +837,7 @@
         "en": "Focus on previous errors",
         "ru": "Уделяйте внимание прежним ошибкам"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-ensembles-forest"
       ],
@@ -889,6 +935,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "ml-ensembles-boosting-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** AdaBoost для бинарных меток ±1 последовательно обучает слабые классификаторы на данных с меняющимися весами. После каждого раунда ошибочно классифицированные наблюдения получают относительно больший вклад в следующий fit. Вес слабого классификатора зависит от его взвешенной ошибки. Финальный класс получается по знаку взвешенной суммы прогнозов. Таким образом, модели обучаются не независимо: новый раунд продолжает общую композицию, а распределение весов отражает предыдущие ошибки. В базовой формуле α=0,5 ln((1−ε)/ε). Она предполагает классификатор лучше случайного ориентира ε<0,5; граничные значения ошибки требуют специальной обработки в реализации.\n\n**Разбор 1. Взвешенная ошибка.** Четыре строки имеют равные веса 0,25. Классификатор ошибается на одной.\n\nСначала зафиксируем условия и сделаем расчёт. ε=0,25; α=.5 ln(0,75/0,25)=.5 ln3≈.5493. Ошибочная строка умножается на exp(α), правильные exp(−α), после чего веса нормируются.\n\nТеперь интерпретируем результат относительно поставленной задачи. Отношение коэффициентов изменения равно exp(2α)=3, поэтому упор относительно правильных примеров увеличивается.\n\nВажно не переносить этот вывод без проверки: Увеличенный вес не доказывает, что объект важнее по предметному смыслу или что его метка верна.\n\n**Разбор 2. Нормированные веса.** Для того же примера три правильные строки и одна ошибочная; α=.5 ln3.\n\nСначала зафиксируем условия и сделаем расчёт. До нормировки правильная строка весит .25/√3, ошибочная .25√3. Сумма =.75/√3+.25√3≈.866; после нормировки неправильная весит .5, каждая правильная 1/6.\n\nТеперь интерпретируем результат относительно поставленной задачи. Сумма весов вновь 1. Новый классификатор сравнивает ошибки по обновлённым весам, а не по числу ошибочных строк.\n\nВажно не переносить этот вывод без проверки: Если данные содержат шумные метки, их вес может устойчиво расти. Контролируйте validation и качество разметки.\n\n**Разбор 3. Итоговый голос.** Три раунда имеют веса .5,.3,.2. Для нового объекта слабые предсказания +1,−1,+1.\n\nСначала зафиксируем условия и сделаем расчёт. Взвешенная сумма .5−.3+.2=.4. Итоговый знак +1. Если бы последняя метка была −1, сумма 0, и понадобилось бы правило равенства.\n\nТеперь интерпретируем результат относительно поставленной задачи. Итог зависит от веса каждого слабого классификатора и согласованного правила знака, а не от большинства без весов.\n\nВажно не переносить этот вывод без проверки: Score AdaBoost не следует автоматически трактовать как калиброванную вероятность, даже если знак предсказывает класс.\n\n**Как применить к самостоятельной работе.** В учебной таблице проверьте сумму весов до и после раунда, вычислите взвешенную ошибку и знак итогового голоса. Отдельно укажите допустимую обработку ошибок у слабой модели около 0 и 0,5. Число раундов выбирайте по validation, сравнивайте с простым классификатором на одинаковом split и изучайте примеры с устойчиво высокими весами.\n\nРезультат AdaBoost зависит от типа и ёмкости слабой модели. Простые деревья небольшой глубины — привычный пример, но слишком мощный слабый классификатор может запоминать обучение и оставлять мало обобщаемого сигнала для следующих раундов. При дисбалансе оцените метрики редкого класса и влияние начального распределения весов. Не принимайте снижение train-ошибки за независимое подтверждение.\n\nСравните простой baseline, отдельный слабый классификатор и композицию на одинаковом тестовом наборе. Дополнительная сложность оправдана только измеримым выигрышем.",
+            "en": "**Problem formulation and mechanism.** Binary AdaBoost for ±1 labels fits weak classifiers sequentially with changing observation weights. Misclassified observations receive greater relative influence in later fits. Classifier weight depends on weighted error. Final class is the sign of weighted prediction sum. Unlike independent models, each new round continues the composition and depends on previous errors. Standard alpha=.5 ln((1−epsilon)/epsilon) assumes weak error below .5; edge cases need implementation-specific handling.\n\n**Worked example 1. Weighted error.** Four rows have equal weights .25. Weak classifier misclassifies one.\n\nFirst identify the conditions and calculate the result. Error .25; alpha≈.5493. Wrong row multiplied by exp(alpha), correct rows by exp(-alpha), then normalize.\n\nInterpret the result against the original task. Ratio of multipliers exp(2alpha)=3; relative emphasis grows.\n\nA limitation matters for transfer: Increased weight does not establish domain importance or label correctness.\n\n**Worked example 2. Normalized weights.** Same example three correct rows, one incorrect; alpha=.5 ln3.\n\nFirst identify the conditions and calculate the result. Before norm each correct .25/sqrt3, incorrect .25sqrt3. Sum≈.866; after norm wrong .5, each correct 1/6.\n\nInterpret the result against the original task. Weights sum to one. Next classifier evaluates weighted mistakes, not raw count.\n\nA limitation matters for transfer: Noisy labels may accumulate weight; monitor validation and label quality.\n\n**Worked example 3. Final vote.** Three round weights .5,.3,.2. New object predictions +1,-1,+1.\n\nFirst identify the conditions and calculate the result. Weighted sum .4, output +1. If third label were -1, score 0, requiring tie policy.\n\nInterpret the result against the original task. Final outcome depends on weights and sign rule, not raw majority.\n\nA limitation matters for transfer: Boosting score is not automatically a calibrated probability.\n\n**Applying the method independently.** Check weight sums before and after update, weighted error, and final score sign. State edge handling near zero and .5 error. Select rounds on validation, compare to a simple classifier with identical splits, and inspect persistently high-weight samples.\n\nAdaBoost depends on the weak learner’s type and capacity. Shallow trees are common, while overly powerful weak learners may memorize train and leave little transferable signal for later rounds. Under imbalance inspect minority metrics and initial weighting. Do not treat declining training error as independent evidence.\n\nCompare baseline, individual weak learner, and composition on the same held-out dataset. Additional complexity is justified only by measured benefits. Report class-wise precision and recall alongside aggregate accuracy."
+          }
         }
       ],
       "exercise": {
@@ -1016,7 +1074,7 @@
         "en": "Fit corrections to predictions",
         "ru": "Обучайте поправки к прогнозам"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-ensembles-boosting"
       ],
@@ -1125,6 +1183,18 @@
           "author": "Yury Kashnitsky / mlcourse.ai",
           "language": "en",
           "source": "https://mlcourse.ai/book/topic10/videolecture10.html"
+        },
+        {
+          "id": "ml-ensembles-gradient-boosting-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Градиентный бустинг формирует аддитивную модель F(x)=F0(x)+ηh1(x)+ηh2(x)+… . Сначала определяют начальный прогноз, затем на train вычисляют отрицательные градиенты выбранной функции потерь относительно текущих прогнозов. Следующий слабый предиктор приближает эти псевдоостатки. Для половины квадратичной ошибки отрицательный градиент равен обычному остатку y−F(x); для других функций потерь формула отличается. Скорость обучения η регулирует размер поправки, число раундов — количество функций в композиции. При каждом раунде меняется текущий прогноз, поэтому градиенты необходимо пересчитывать по новой модели. Бустинг не равен независимому усреднению результатов деревьев.\n\n**Разбор 1. Начальный прогноз.** Train цели [2,6,10], используем squared loss, baseline mean6.\n\nСначала зафиксируем условия и сделаем расчёт. Остатки [−4,0,4]. Слабая модель приближает их как [−2,0,2], η=.5. Новые прогнозы [5,6,7], остатки [−3,0,3].\n\nТеперь интерпретируем результат относительно поставленной задачи. MSE исходно=(16+0+16)/3=32/3; новое=(9+0+9)/3=6. Улучшение train ожидаемо при такой поправке.\n\nВажно не переносить этот вывод без проверки: Следующий раунд должен приближать новые остатки, а не повторить исходные как неизменные цели.\n\n**Разбор 2. Слишком большая поправка.** У одной строки y=10,F=6, слабая модель h=4. Сравним η=.5 и η=3.\n\nСначала зафиксируем условия и сделаем расчёт. η=.5: F_new=8, ошибка2. η=3: F_new=18, ошибка −8. Большой шаг ухудшает квадрат ошибки с16 до64.\n\nТеперь интерпретируем результат относительно поставленной задачи. Усадка уменьшает риск слишком резкого приближения к цели и позволяет добавлять более постепенные функции.\n\nВажно не переносить этот вывод без проверки: Рабочие η и число раундов выбираются совместно на validation.\n\n**Разбор 3. Validation-кривая.** После 1,2,3,4 раундов train MAE 5,4,3,2; val MAE 5,4,4.5,5.\n\nСначала зафиксируем условия и сделаем расчёт. Наилучшая val MAE4 после второго раунда. Усложнение после второго уменьшает train, но ухудшает validation.\n\nТеперь интерпретируем результат относительно поставленной задачи. При ранней остановке используйте сохранённую модель лучшего раунда, а не последний нежелательный раунд.\n\nВажно не переносить этот вывод без проверки: Не используйте финальный тест для подбора остановки, а также не сравнивайте training loss и validation другую метрику как одинаковые числа.\n\n**Как применить к самостоятельной работе.** Выпишите исходный прогноз, отрицательный градиент выбранной функции, результат слабой модели и произведение на η. Затем вычислите обновлённые прогнозы и loss. Сопоставьте train и validation по общей метрике. Зафиксируйте правило остановки и допустимые значения глубины.\n\nВ классификации отрицательный градиент зависит от probability и метки, а не совпадает с обычным числом ошибок классификации. Поэтому нельзя механически переносить пример с прогнозом времени на логистическую задачу. Сначала установите, в каком пространстве складываются поправки: часто это непрерывный score, который затем преобразуется сигмоидой или softmax. Оценивайте качество соответствующими вероятностными и классификационными метриками отдельно.\n\nРассмотрим ещё один последовательный расчёт. Прогнозы после первого раунда для двух строк равны 4 и 8, факты 6 и 10. Отрицательные градиенты при половине квадрата равны 2 и 2. Если новая слабая модель предсказывает одинаковую поправку 1, при η=0,5 получаем 4,5 и 8,5, новые остатки 1,5 и 1,5. Значит, MSE изменилась с 4 до 2,25. Но если новая модель возвращает поправки противоположного знака или слишком крупного размера, уменьшение потерь не гарантировано. Записывайте текущие прогнозы для каждой строки и отдельно вклад каждого раунда: такой журнал помогает отличить ошибку знака градиента от неправильно выбранной скорости обучения.\n\nПеред запуском полного обучения проверьте хотя бы один ручной шаг по небольшому набору.",
+            "en": "**Problem formulation and mechanism.** Gradient boosting forms an additive model F0+ηh1+ηh2+… . Start with an initial prediction; compute negative loss gradients with respect to current predictions on train. A new weak learner approximates these pseudo-residuals. For half squared error the negative gradient equals y−F(x); other losses differ. Learning rate controls update size, number of rounds controls composition complexity. Current predictions change after every round, requiring gradient recomputation. Boosting differs from independent tree averaging.\n\n**Worked example 1. Initial prediction.** Training targets [2,6,10], squared loss, baseline mean6.\n\nFirst identify the conditions and calculate the result. Residuals [-4,0,4]. Weak approximation [-2,0,2], eta.5 gives predictions [5,6,7] and residuals [-3,0,3].\n\nInterpret the result against the original task. Initial MSE32/3, updated6. Training improvement expected here.\n\nA limitation matters for transfer: Next round uses updated residuals, not original fixed targets.\n\n**Worked example 2. Oversized update.** One row y10,F6, weak h4. Compare eta.5 and3.\n\nFirst identify the conditions and calculate the result. Eta.5 gives F8,error2. Eta3 gives F18,error-8, squared error rises16 to64.\n\nInterpret the result against the original task. Shrinkage limits overshoot and adds gradual functions.\n\nA limitation matters for transfer: Tune learning rate and rounds jointly on validation.\n\n**Worked example 3. Validation curve.** After rounds1–4 train MAE5,4,3,2; validation5,4,4.5,5.\n\nFirst identify the conditions and calculate the result. Best validation MAE4 at round2. Beyond it train improves but validation worsens.\n\nInterpret the result against the original task. Early stopping should retain best iteration rather than last deteriorated one.\n\nA limitation matters for transfer: Do not tune stopping on final test or compare different train and validation metrics as equivalent.\n\n**Applying the method independently.** Write initial prediction, negative gradient for chosen loss, weak-model output, and eta-scaled update. Calculate new predictions and loss. Compare training and validation using compatible metrics. Define stopping rule and depth range.\n\nIn classification the negative gradient depends on probability and label, not just binary classification errors. Do not reuse regression-time residual formulas blindly. Determine where updates are added, often a continuous score transformed by sigmoid or softmax. Evaluate probability quality and classification decisions separately with relevant metrics.\n\nConsider another sequential calculation. After round one, predictions for two rows are 4 and 8, actuals 6 and 10. Negative gradients for half squared error are 2 and 2. A new weak learner predicts the same correction of one; eta=.5 produces forecasts 4.5,8.5, updated residuals 1.5,1.5. MSE decreases from4 to2.25. If the learner gives opposite-sign or excessive updates, improvement is not guaranteed. Record current forecasts by ID and contributions from every round to distinguish a gradient-sign error from excessive learning rate. These records also make it possible to inspect individual model corrections and reproduce the cumulative result.\n\nBefore full training, verify at least one manual update on a small fixed dataset with known labels."
+          }
         }
       ],
       "exercise": {
@@ -1251,7 +1321,7 @@
         "en": "Avoid meta-model leakage",
         "ru": "Избегайте утечек метамодели"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-ensembles-gradient-boosting"
       ],
@@ -1355,6 +1425,18 @@
           "runtime": "local",
           "language": "python",
           "code": "from sklearn.datasets import load_wine\nfrom sklearn.model_selection import train_test_split,StratifiedKFold\nfrom sklearn.ensemble import RandomForestClassifier,VotingClassifier,StackingClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.metrics import f1_score\nX,y=load_wine(return_X_y=True)\nXtr,Xo,ytr,yo=train_test_split(X,y,test_size=.4,stratify=y,random_state=20)\nXv,Xte,yv,yte=train_test_split(Xo,yo,test_size=.5,stratify=yo,random_state=20)\nlr=make_pipeline(StandardScaler(),LogisticRegression(max_iter=1000))\nrf=RandomForestClassifier(n_estimators=40,max_depth=4,random_state=3,n_jobs=1)\nmembers=[(\"lr\",lr),(\"rf\",rf)]\nmodels={\"lr\":lr,\"forest\":rf,\"vote\":VotingClassifier(members,voting=\"soft\"),\n        \"stack\":StackingClassifier(members,final_estimator=LogisticRegression(max_iter=1000),cv=StratifiedKFold(4,shuffle=True,random_state=3))}\nfor m in models.values():m.fit(Xtr,ytr)\nval={n:f1_score(yv,m.predict(Xv),average=\"macro\") for n,m in models.items()}\nbest=max(val,key=val.get);print(\"validation\",val,\"selected\",best)\nprint(\"test macro F1\",f1_score(yte,models[best].predict(Xte),average=\"macro\"))\n"
+        },
+        {
+          "id": "ml-ensembles-stacking-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Стэкинг формирует новый набор признаков из прогнозов базовых моделей. Второй уровень обучается связывать эти признаки с целью. Чтобы его обучающие строки отражали качество прогнозов на новых данных, каждую строку train должна предсказывать базовая модель, которая эту строку не видела при обучении. Для этого используется out-of-fold предсказание. Важна согласованность ID: значения для разных баз должны быть собраны по тем же строкам исходной цели. После fit второго уровня базовые модели обычно переобучаются на полном разрешённом train, получают прогнозы для новых данных, а метамодель применяется без переобучения на итоговых метках.\n\n**Разбор 1. Сбор OOF матрицы.** Train ID A,B,C,D. Первый фолд A,C, второй B,D. Модель U для первого даёт A=.2,C=.6; для второго B=.8,D=.4. V даёт A=.3,C=.7,B=.6,D=.2.\n\nСначала зафиксируем условия и сделаем расчёт. В исходном порядке матрица строк: A(.2,.3), B(.8,.6), C(.6,.7), D(.4,.2).\n\nТеперь интерпретируем результат относительно поставленной задачи. Сортировать столбцы отдельно по величинам нельзя: это разрушит связь с истинной меткой. Храните ID и номера фолдов.\n\nВажно не переносить этот вывод без проверки: OOF должен включать весь предварительный pipeline, иначе обучение преобразований на всех данных создаёт утечку между фолдами.\n\n**Разбор 2. Второй уровень.** Пусть уже обученная метамодель regression y=0,6 U+0,4 V. Для новой строки U=20,V=25.\n\nСначала зафиксируем условия и сделаем расчёт. Прогноз=12+10=22. Исходная цель новой строки не требуется для применения.\n\nТеперь интерпретируем результат относительно поставленной задачи. Если вместо OOF на train метамодель видела прогнозы искусственно идеальной базы, её коэффициенты могли быть завышены; при новой строке ошибка проявится.\n\nВажно не переносить этот вывод без проверки: Тип метамодели и её регуляризация выбираются в отдельной валидации, особенно если базовых прогнозов много.\n\n**Разбор 3. Отдельный ранний stopping.** Одна базовая модель имеет val log loss по раундам .7,.5,.55,.6. Остановка после двух раундов даёт лучшую val.\n\nСначала зафиксируем условия и сделаем расчёт. Выбирается раунд2. При OOF-процедуре подбор внутри каждой обучающей части должен исключать текущий holdout, иначе её метки влияют на сам OOF прогноз.\n\nТеперь интерпретируем результат относительно поставленной задачи. Ранняя остановка относится к выбору модели, а не к независимой оценке.\n\nВажно не переносить этот вывод без проверки: При маленьких обучающих частях настройку можно заранее зафиксировать на разрешённом наборе или использовать внутреннее разбиение, явно описав протокол.\n\n**Как применить к самостоятельной работе.** Для практики составьте таблицу ID, номер внешнего фолда, прогнозы баз и истинную цель. Проверьте, что у каждой строки есть один OOF-прогноз от каждой базы и что соответствующий train её не содержит. Затем проанализируйте формулу метамодели и отдельно настройку ранней остановки.\n\nПри сравнении с обычным ансамблем стек может выиграть, если метамодель учитывает различное качество баз в разных областях пространства. Но дополнительный уровень увеличивает сложность и требует большей выборки для устойчивой оценки. Сравните его с равным средним и сильнейшей базой на независимом test, фиксируя все решения заранее. При оценке групповых или временных данных OOF разбиения должны моделировать тот же сценарий.\n\nДля временных данных фолд, содержащий будущее наблюдение, нельзя использовать в обучении модели, которая предсказывает прошлое. Некоторые первые строки при хронологической OOF-схеме не имеют достаточной истории; их нельзя заполнять предсказаниями модели, обученной на них. Документируйте начальный период и оценивайте метамодель на строках с корректными прогнозами всех баз.",
+            "en": "**Problem formulation and mechanism.** Stacking creates new features from predictions of base models, fitting a second-level model against the target. To represent future prediction quality, every training meta-row must come from base models that never fitted that row. This uses out-of-fold predictions. Align IDs so each column matches the same target row. After fitting the meta-model, bases are typically retrained on all allowed training data and predict new rows; the meta-model is applied without refitting on final labels.\n\n**Worked example 1. OOF matrix assembly.** Train IDs A,B,C,D. Folds A,C then B,D. U predictions A.2,C.6; B.8,D.4. V A.3,C.7,B.6,D.2.\n\nFirst identify the conditions and calculate the result. Original-order matrix A(.2,.3), B(.8,.6), C(.6,.7), D(.4,.2).\n\nInterpret the result against the original task. Do not sort columns separately by values, which destroys target alignment. Preserve IDs and fold numbers.\n\nA limitation matters for transfer: OOF must include full preprocessing; globally fitted steps can leak across folds.\n\n**Worked example 2. Second level.** Fitted regression meta-model y=.6U+.4V. New row U20,V25.\n\nFirst identify the conditions and calculate the result. Prediction22. No new target needed for inference.\n\nInterpret the result against the original task. If trained on in-sample near-perfect base predictions instead of OOF, weights can overtrust that base and fail on new rows.\n\nA limitation matters for transfer: Select meta-model type and regularization via validation, especially with many base predictors.\n\n**Worked example 3. Separate early stopping.** A base model validation log loss by round .7,.5,.55,.6. Best validation after two rounds.\n\nFirst identify the conditions and calculate the result. Select round2. For OOF, stopping must be selected inside each fitting portion, not using the current held-out row’s label to guide its own prediction.\n\nInterpret the result against the original task. Early stopping is model selection, not independent assessment.\n\nA limitation matters for transfer: With small fitting portions, predefine iteration count on allowed data or use inner splits, documenting protocol.\n\n**Applying the method independently.** Create table of IDs, fold, base outputs and target. Ensure each row has one OOF prediction per base and corresponding fitting set excludes it. Then analyze meta-model formula and stopping protocol separately.\n\nStacking can outperform simple averaging if its meta-model captures changing base quality across regions. The extra level also increases complexity and needs adequate validation data. Compare against equal averaging and the strongest base on independent test, freezing decisions beforehand. Under temporal or grouped data, OOF splitting must reflect the same intended generalization scenario.\n\nFor temporal data, a future fold cannot train a model predicting earlier observations. Some early rows may lack sufficient history for chronological OOF predictions; do not fill these with in-sample forecasts. Document the warm-up period and fit the meta-model on rows with valid outputs from every base."
+          }
         }
       ],
       "exercise": {
@@ -1481,7 +1563,7 @@
         "en": "Train and compare modern gradient boosting libraries",
         "ru": "Обучите и сравните современные библиотеки бустинга"
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [
         "ml-ensembles-stacking"
       ],
@@ -1600,6 +1682,18 @@
           "author": "Yury Kashnitsky / mlcourse.ai",
           "language": "en",
           "source": "https://mlcourse.ai/book/topic10/videolecture10.html"
+        },
+        {
+          "id": "ml-ensembles-boosting-libraries-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Три популярные реализации градиентного бустинга решают одну общую задачу, но оптимизируют обучение по-разному. XGBoost использует регуляризованную цель и статистики производных, LightGBM использует эффективное гистограммное разбиение и часто предпочитает расширение листа с наибольшим улучшением, CatBoost предоставляет специальные способы работы с категориальными столбцами и порядок вычисления статистик. Важнее не названия библиотеки и параметров, а конкретная функция потерь, ограничения дерева, представление признаков, воспроизводимый бюджет настройки и независимая метрика. Одинаковый max_depth не обязательно означает одинаковое число листьев или одинаковый процесс поиска порогов.\n\n**Разбор 1. Вес листа.** Упрощённая квадратичная модель штрафа в листе Q(w)=G w + .5(H+λ)w², G=−8,H=3,λ=1.\n\nСначала зафиксируем условия и сделаем расчёт. Производная G+(H+λ)w=0. w=−G/(H+λ)=8/4=2. При learning rate .2 итоговая поправка .4.\n\nТеперь интерпретируем результат относительно поставленной задачи. Увеличение λ до 5 уменьшает w до 1: регуляризация сжимает поправку.\n\nВажно не переносить этот вывод без проверки: Это учебная локальная формула, не полная реализация XGBoost: реальная модель включает выбор разбиений, дополнительные ограничения и особенности метрики.\n\n**Разбор 2. Гистограммы и ресурсы.** Столбец содержит 1000 различных числовых значений; условная модель группирует их в 16 интервалов при поиске разбиений.\n\nСначала зафиксируем условия и сделаем расчёт. Вместо рассмотрения каждого из 999 внутренних порогов можно проверять границы 15 интервалов. Это сокращает число кандидатов, но уменьшает точность локализации порога.\n\nТеперь интерпретируем результат относительно поставленной задачи. Так можно понять роль гистограммного подхода, не отождествляя учебное число с настройками конкретной версии библиотеки.\n\nВажно не переносить этот вывод без проверки: Число bins, использование пропусков и способ построения гистограмм влияют на результаты; измеряйте качество, время, память.\n\n**Разбор 3. Категориальная статистика.** Условная категория X имеет предыдущие известные метки 1 и 0. Текущая строка X имеет ещё неизвестную метку.\n\nСначала зафиксируем условия и сделаем расчёт. Историческая доля положительных 1/2=0,5. Использование текущей цели в этой статистике подглядывает в ответ. Мнимое значение (1+0+1)/3=2/3 допустимо только после получения третьей метки.\n\nТеперь интерпретируем результат относительно поставленной задачи. Упорядоченные статистики демонстрируют принцип исключения собственного ответа. При работе с категориальными методами соблюдайте train/validation границы.\n\nВажно не переносить этот вывод без проверки: Не пытайтесь вручную заменить сложную библиотечную процедуру этой единственной формулой. Используйте её как учебный механизм.\n\n**Как применить к самостоятельной работе.** Для сравнения библиотек зафиксируйте один split, метрику, preprocessing и ограничения времени. Воспроизводимо подберите параметры каждой библиотеке, обращая внимание на различия документации. Сохраните версии пакетов и измеренное время, используйте validation для early stopping. Не заявляйте результаты библиотечных экспериментов, если код ещё не выполнялся.\n\nШтатные встроенные механизмы ранней остановки различаются по API и версиям. Проверяйте, какой validation-набор и метрика передаются в обучение, как сохраняется best_iteration и используются ли прогнозы всех деревьев либо только выбранной итерации. Это часть воспроизводимого контракта эксперимента, а не второстепенная деталь.\n\nФиксируйте также среду выполнения: число потоков, аппаратное ускорение и представление разреженной матрицы. Измерения производительности без этих сведений трудно сравнивать между реализациями.",
+            "en": "**Problem formulation and mechanism.** Three common libraries implement gradient boosting with different optimizations. XGBoost uses regularized objectives and derivative statistics; LightGBM uses efficient histogram splitting and often expands the leaf with greatest gain; CatBoost offers specialized categorical processing and ordered statistics. Library names matter less than loss, tree constraints, data representation, tuning budget and independent evaluation. Identical max_depth does not necessarily establish identical leaf count or threshold-search behavior.\n\n**Worked example 1. Leaf weight.** Simplified leaf objective Q=G w + .5(H+lambda)w², G=-8,H3,lambda1.\n\nFirst identify the conditions and calculate the result. Derivative zero gives w2. Learning rate .2 produces update .4.\n\nInterpret the result against the original task. Increasing lambda to5 reduces w to1; regularization shrinks update.\n\nA limitation matters for transfer: This is a toy local formula, not full XGBoost implementation, which also includes split search and additional constraints.\n\n**Worked example 2. Histograms and resources.** Feature has 1000 distinct values; a toy split search bins values into 16 intervals.\n\nFirst identify the conditions and calculate the result. Instead of 999 internal boundaries, examine 15 bin boundaries, reducing candidate count but approximating threshold locations.\n\nInterpret the result against the original task. This explains histogram-based search without equating toy numbers to a library version.\n\nA limitation matters for transfer: Bin count, missing-value policy and histogram construction affect outcomes; measure quality, time and memory.\n\n**Worked example 3. Categorical statistics.** Category X previously has observed labels1,0. Current X label remains unknown.\n\nFirst identify the conditions and calculate the result. Historical positive rate .5. Including current label leaks target. Hypothetical (1+0+1)/3=2/3 only after third label observed.\n\nInterpret the result against the original task. Ordered statistics illustrate excluding the current target. Respect train/validation boundaries when using categorical processors.\n\nA limitation matters for transfer: Do not replace full library procedures with this toy formula; use it to understand the mechanism.\n\n**Applying the method independently.** Compare libraries on shared split, metric, preprocessing, and time constraints. Tune each reproducibly according to its parameter semantics. Save package versions and observed runtime, use validation for stopping, and do not claim experiments that were never run.\n\nBuilt-in early stopping APIs differ across releases. Check the validation dataset and monitored metric, how best_iteration is stored, and whether prediction uses all trees or the selected iteration. This is part of the reproducible experimental contract, not a minor implementation detail.\n\nRecord execution environment, thread count, accelerators, and sparse-matrix representation. Without these details performance measurements are difficult to compare across implementations, even when quality metrics use the same split."
+          }
         }
       ],
       "exercise": {
@@ -1715,6 +1809,168 @@
           }
         ]
       }
+    },
+    {
+      "id": "ml-ensembles-practicum",
+      "kind": "practicum",
+      "minutes": 130,
+      "title": {
+        "ru": "Практикум: градиентный boosting на регрессии",
+        "en": "Practicum: gradient boosting for regression"
+      },
+      "summary": {
+        "ru": "Реализуйте шаг по остаткам и настройте GradientBoostingRegressor на новом разбиении.",
+        "en": "Implement a residual update and tune GradientBoostingRegressor on a new split."
+      },
+      "prerequisites": [
+        "ml-ensembles-boosting-libraries"
+      ],
+      "blocks": [
+        {
+          "id": "ml-ensembles-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий план и критерии",
+            "en": "Workflow and criteria"
+          },
+          "text": {
+            "ru": "Вернитесь к «Градиентный boosting» и «Случайный лес». Используйте load_diabetes(scaled=False), 442 наблюдения, заранее выбранный непрерывный показатель прогрессирования. В отличие от предыдущего сравнения Wine, здесь проверяется ансамбль для регрессии. Начните с константы: при MSE оптимальное постоянное предсказание равно среднему train. На каждом раунде вычислите остатки y−prediction, обучите небольшое дерево прогнозировать остатки, добавьте scaled update с learning rate. Проверьте арифметику вручную на четырёх строках. В лабораторной sklearn сравните константу, одиночное дерево и GradientBoostingRegressor по validation MSE. Меняйте число деревьев, learning rate и max_depth в небольшой фиксированной сетке; не подбирайте параметры на test. Все деревья используют исходные числовые признаки, дополнительное масштабирование не нужно. Запишите validation MSE, train MSE и разницу; большой разрыв иногда свидетельствует о переобучении. После выбора на test сравните только baseline и победителя. Изучите два самых крупных остатка и построение графика ошибок по раундам на train/validation; при ухудшении validation не возвращайтесь к test для настройки. Объясните, почему больше деревьев не обязательно лучше и какие затраты добавляет ансамбль.",
+            "en": "Review Gradient boosting and Random forest. Use load_diabetes(scaled=False), 442 observations with a continuous progression target. Unlike the earlier Wine comparison, this experiment tests a regression ensemble. Start from a constant: under MSE, the optimal constant is the training target mean. At each round calculate residuals y−prediction, fit a small tree to residuals and add a scaled update using the learning rate. Verify arithmetic on four rows. In the sklearn lab compare the constant, one tree and GradientBoostingRegressor by validation MSE. Vary number of trees, learning rate and max_depth using a small fixed grid; never tune on test. Trees use raw numeric features and require no extra scaling. Record validation MSE, training MSE and their difference; a large gap can indicate overfitting. After selection compare only winner and baseline on test. Examine two largest residuals and plot errors by training round on train/validation. If validation worsens, do not return to test for tuning. Explain why more trees do not guarantee improvement and what costs an ensemble adds."
+          }
+        },
+        {
+          "id": "ml-ensembles-practicum-method",
+          "type": "theory",
+          "heading": {
+            "ru": "Порядок выполнения",
+            "en": "Execution sequence"
+          },
+          "text": {
+            "ru": "Работайте последовательно: сначала самостоятельно выполните две функции в браузере и проверьте их на дополнительных примерах. Зафиксируйте входы, промежуточные результаты и выходы; автопроверка подтверждает вычислительную часть, но не качество отчёта. Затем откройте код эксперимента в локальном Python или Colab с NumPy и scikit-learn. Запустите его без изменений, сохраните версии библиотек, seed, размеры частей и исходную таблицу результатов. Перед финальной проверкой исследуйте одно заранее описанное изменение только на обучающей и валидационной частях (закомментируйте итоговый вывод test до выбора). Финальную проверку проводите после фиксации выбранного решения; если уже просмотрели результаты на test, новый подбор по ним не является независимой проверкой. Приложите таблицу метрик, описание выбора, два наблюдения по ошибкам и вывод о переносимости. Выполните три самостоятельных кейса, объясняя расчёты своими словами. Критерий готовности — код повторно выполняется, результаты обоснованы, ограничения названы, а не произвольный высокий балл.",
+            "en": "Work sequentially: first implement the two browser functions yourself and test additional examples. Record inputs, intermediate values and outputs; automatic checks establish computational correctness, not report quality. Then open the experiment in local Python or Colab with NumPy and scikit-learn. Run it unchanged, save library versions, seed, split sizes and original result table. Before final evaluation explore one predeclared change using training and validation partitions only (comment out the final test output until selection). Carry out final evaluation after freezing your choice; if you have already inspected test results, additional tuning based on those results is not independent evaluation. Submit a metric table, selection rationale, two observations about errors and a transferability conclusion. Complete three independent cases, explaining calculations in your own words. Completion requires reproducible code, evidence-based results and stated limitations rather than an arbitrary high score."
+          }
+        },
+        {
+          "id": "ml-ensembles-practicum-local",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom sklearn.datasets import load_diabetes\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.tree import DecisionTreeRegressor\nfrom sklearn.ensemble import GradientBoostingRegressor\nfrom sklearn.metrics import mean_squared_error\nX,y=load_diabetes(return_X_y=True,scaled=False)\ntr,o=train_test_split(np.arange(len(y)),test_size=.4,random_state=52)\nva,te=train_test_split(o,test_size=.5,random_state=52)\nmodels={\"mean\":DummyRegressor(),\"tree\":DecisionTreeRegressor(max_depth=3,random_state=52)}\nfor n in (20,60):\n    for eta in (.05,.2):\n        for depth in (1,3):\n            models[f\"gb-{n}-{eta}-{depth}\"]=GradientBoostingRegressor(n_estimators=n,learning_rate=eta,max_depth=depth,random_state=52)\nscores={}\nfor name,m in models.items():\n    m.fit(X[tr],y[tr]);scores[name]=mean_squared_error(y[va],m.predict(X[va]))\n    print(name,mean_squared_error(y[tr],m.predict(X[tr])),scores[name])\nbest=min(scores,key=scores.get);print(\"chosen\",best)\nboost=models[min((n for n in models if n.startswith(\"gb\")),key=scores.get)]\nfor ids,name in [(tr,\"train\"),(va,\"validation\")]:\n    plt.plot([mean_squared_error(y[ids],p) for p in boost.staged_predict(X[ids])],label=name)\nplt.legend();plt.show()\nfor n in dict.fromkeys([best,\"mean\"]):\n    p=models[n].predict(X[te]);print(n,mean_squared_error(y[te],p),y[te]-p)\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Один раунд boosting",
+          "en": "One boosting round"
+        },
+        "description": {
+          "ru": "step(y,p,h,eta) возвращает остатки до шага и новый вектор p+eta*h.",
+          "en": "step(y,p,h,eta) returns pre-update residuals and new p+eta*h."
+        },
+        "starter": "def step(y,p,h,eta):\n    pass",
+        "solution": "def step(y,p,h,eta):\n    return [a-b for a,b in zip(y,p)],[a+eta*b for a,b in zip(p,h)]",
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "step([4,8],[6,6],[-2,2],.5)==([-2,2],[5,7])"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "step([1],[1],[0],.1)==([0],[1])"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "step([0,8],[4,4],[-4,4],1)==([-4,4],[0,8])"
+          }
+        ],
+        "hint": {
+          "ru": "Остаток — факт минус прогноз.",
+          "en": "Residual is actual minus prediction."
+        },
+        "explanation": {
+          "ru": "Дерево приблизительно предсказывает остатки, шаг масштабируется.",
+          "en": "A tree approximates residuals and the update is scaled."
+        },
+        "id": "ml-ensembles-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Выбор по MSE",
+          "en": "MSE selection"
+        },
+        "description": {
+          "ru": "mse(y,p) и choose(configs,validation_scores): верните первый минимальный MSE.",
+          "en": "Implement mse(y,p) and choose(configs,validation_scores): return first minimal MSE."
+        },
+        "starter": "def mse(y,p):\n    pass\ndef choose(configs,validation_scores):\n    pass",
+        "solution": "def mse(y,p):\n    return sum((a-b)**2 for a,b in zip(y,p))/len(y)\ndef choose(configs,validation_scores):\n    return configs[min(range(len(configs)),key=validation_scores.__getitem__)]",
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "mse([1,3],[0,5])==2.5"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "choose([\"20\",\"60\",\"100\"],[4,3,3])==\"60\""
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "choose([\"tree\",\"mean\"],[0,4])==\"tree\""
+          }
+        ],
+        "hint": {
+          "ru": "Ошибка минимизируется, не максимизируется.",
+          "en": "Minimize error, do not maximize."
+        },
+        "explanation": {
+          "ru": "При равенстве сохраняется заранее заданный порядок.",
+          "en": "Preserve declared order on ties."
+        },
+        "id": "ml-ensembles-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "На каких данных выбирать n_estimators?",
+          "en": "Which data select n_estimators?"
+        },
+        "choices": [
+          {
+            "ru": "Validation",
+            "en": "Validation"
+          },
+          {
+            "ru": "Test",
+            "en": "Test"
+          },
+          {
+            "ru": "По номеру последней строки",
+            "en": "Last row number"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Тест сохраняется для итоговой оценки.",
+          "en": "Test is reserved for final evaluation."
+        }
+      }
     }
   ],
   "project": {
@@ -1729,20 +1985,36 @@
     },
     "steps": [
       {
-        "en": "Keep identical validation rows.",
-        "ru": "Используйте одни и те же валидационные строки."
+        "ru": "В редакторе реализуйте mean_squared_error и сравните A, B и среднее предсказание. Проверьте отдельно, что среднее применяется к прогнозам одной и той же строки, а не к итоговым метрикам.",
+        "en": "In the editor implement mean_squared_error and compare A, B and their averaged predictions. Check you average predictions for matching rows, not final scores."
       },
       {
-        "en": "Average predictions.",
-        "ru": "Усредните прогнозы."
+        "ru": "Загрузите Wine в локальном Python/Colab. Цель — проверить, улучшает ли объединение моделей классификацию при сопоставимых условиях, а не гарантировать победу ансамбля.",
+        "en": "Load Wine locally or in Colab. Test whether combining models improves classification under comparable conditions, not assuming an ensemble must win."
       },
       {
-        "en": "Check whether the ensemble actually improves error.",
-        "ru": "Проверьте, улучшилась ли ошибка."
+        "ru": "Воспроизведите split 60/20/20 из stacking lab, stratify и seed=20. Используйте macro F1 из предыдущего курса; зафиксируйте список кандидатов до открытия теста.",
+        "en": "Reproduce the stacking lab stratified 60/20/20 split with seed=20. Use macro F1 from the previous course; freeze candidate list before test."
       },
       {
-        "en": "Run the OOF stacking comparison and report the validation scores even if stacking does not win.",
-        "ru": "Выполните сравнение с OOF stacking и отчитайте оценки валидации, даже если stacking не победит."
+        "ru": "Обучите baseline большинства, дерево max_depth=4, лес из 40 деревьев max_depth=4, логистическую регрессию со StandardScaler в pipeline. Для дерева и леса масштабирование не требуется; используйте одинаковые обучающие строки.",
+        "en": "Fit majority baseline, max_depth=4 tree, 40-tree forest with max_depth=4, and logistic regression with StandardScaler in a pipeline. Tree and forest need no scaling; use identical training rows."
+      },
+      {
+        "ru": "Из логистической модели и леса соберите soft voting и StackingClassifier с логистической метамоделью, четырьмя стратифицированными перемешанными folds (seed=3) на train. Разберите в схеме, где каждый OOF прогноз получен из модели, не видевшей эту строку.",
+        "en": "Combine logistic regression and forest using soft voting and StackingClassifier with logistic meta-model and four shuffled stratified training folds (seed=3). Diagram how each OOF prediction comes from a model that did not fit that row."
+      },
+      {
+        "ru": "Сравните все модели по validation macro F1, зафиксируйте первый максимум по порядку перечисления. Запишите параметры и приблизительное время обучения измеренное одинаковым способом; не сравнивайте разные устройства.",
+        "en": "Compare all candidates by validation macro F1, freeze the first maximum in listed order. Record settings and observed fit time measured consistently, not across different hardware."
+      },
+      {
+        "ru": "Выполните test один раз для выбранной модели и baseline; confusion matrix и macro F1. На validation сравните разногласия логистической модели и леса: сколько строк ошибочны у обоих, сколько только у одного.",
+        "en": "Run test once for selected model and baseline; report confusion matrix and macro F1. On validation compare logistic/forest disagreement: errors by both versus only one."
+      },
+      {
+        "ru": "В выводе отделите выигрыш метрики от затрат времени и сложности сопровождения, объясните опасность обучения метамодели на in-sample прогнозах. Сохраните версии, seed, результат и условие, при котором вы выбрали бы более простую модель.",
+        "en": "Distinguish metric gains from time and maintenance costs, explain the danger of fitting a meta-model on in-sample predictions. Save versions, seed and results, and specify when you would prefer the simpler model."
       }
     ],
     "exercise": {
@@ -1791,21 +2063,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Для начала используйте y=[2,4,6], прогнозы A=[1,5,8], B=[3,3,4]. Затем обучите дерево, лес и независимые базовые модели на одном разбиении открытого нилира из лилираторной.",
-        "en": "Start with y=[2,4,6], A=[1,5,8], B=[3,3,4]. Then train tree, forest and base models on one split of the open dataset in the lab."
+        "ru": "Checkpoint: y=[4,6,8,10], A=[2,8,7,11], B=[6,4,9,9]. Реальная лабораторная не переиспользует старую оценку Iris: Wine, 178 строк, 13 признаков из sklearn.datasets.load_wine, лабораторные forest и stacking. Локальный Python/Colab, scikit-learn; внешние библиотеки boosting не обязательны.",
+        "en": "Checkpoint: y=[4,6,8,10], A=[2,8,7,11], B=[6,4,9,9]. Real lab: Wine, 178 rows, 13 features from sklearn.datasets.load_wine, forest and stacking labs. Local Python/Colab with scikit-learn; external boosting libraries optional."
       },
       "deliverables": {
-        "ru": "Таблица ошибок каждой модели, среднего ансамбля и OOF stacking; фиксированные фолды и оценки, график остатков или confusion matrix по типу задачи.",
-        "en": "Error table for each model, average ensemble and OOF stacking; fixed folds, metrics and residual/confusion plot suited to the task."
+        "ru": "Код checkpoint и моделей; таблица настроек, validation macro F1, OOF-схема, финальные test F1 и confusion matrix для выбранной модели и baseline, разбор ошибок и вычислительных затрат.",
+        "en": "Checkpoint and model code; settings table, validation macro F1, OOF diagram, final test F1 and confusion matrix for selected model and baseline, error and compute-cost analysis."
       },
       "criteria": {
-        "ru": "Ансамбль сравнивается на тех же строках; метамодель обучается только на OOF прогнозах. Если ансамбль хуже, результат всё равно считается корректно выполненным.",
-        "en": "Use identical rows; fit the meta-model on OOF predictions only. Inferior ensemble results are still valid."
+        "ru": "Все сравнения используют одно разбиение и метрику; preprocessing внутри folds; stacking получает только OOF прогнозы для обучения метамодели. Test не участвует в подборе; отсутствие выигрыша ансамбля не считается ошибкой. Результат Wine — учебный, поскольку набор уже использовался ранее.",
+        "en": "All candidates use one split and metric; preprocessing inside folds; stacking trains its meta-model only on OOF predictions. No test tuning; ensemble underperformance is not a failure. Wine remains instructional because it was used earlier."
       },
       "lessons": [
+        "ml-ensembles-voting",
         "ml-ensembles-forest",
-        "ml-ensembles-stacking",
-        "ml-ensembles-boosting-libraries"
+        "ml-ensembles-gradient-boosting",
+        "ml-ensembles-stacking"
       ]
     }
   }

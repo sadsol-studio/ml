@@ -20,9 +20,19 @@
         "ml-performance-precision",
         "ml-performance-tradeoffs"
       ]
+    },
+    {
+      "id": "ml-performance-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "ml-performance-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "ML profiling and optimization",
     "ru": "Профилирование и оптимизация ML"
@@ -129,7 +139,7 @@
         "en": "Reproducible benchmarks",
         "ru": "Воспроизводимые бенчмарки"
       },
-      "minutes": 50,
+      "minutes": 100,
       "prerequisites": [],
       "blocks": [
         {
@@ -243,6 +253,18 @@
           "language": "python",
           "runtime": "local",
           "code": "import random,time,statistics,math\nrng=random.Random(17)\nxs=[rng.randrange(1000) for _ in range(50000)]\ndef baseline():\n    result=0\n    for x in xs:result+=x*x\n    return result\ndef alternative():\n    return sum(x*x for x in xs)\nassert baseline()==alternative()\nfor name,f in [('loop',baseline),('generator',alternative)]:\n    for _ in range(3):f()\n    times=[]\n    for _ in range(30):\n        t=time.perf_counter_ns();f()\n        times.append((time.perf_counter_ns()-t)/1e6)\n    ordered=sorted(times)\n    print(name,'median ms',statistics.median(times),'p95 ms',ordered[math.ceil(.95*len(ordered))-1])\n"
+        },
+        {
+          "id": "ml-performance-benchmark-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Измеряемая величина определяется протоколом: что запускается, на каких данных, как учитывается прогрев и какой ресурс ограничен. Сравнение кандидата и базы требует фиксированной версии кода, размера входа, точности вычислений и настройки потоков. Монотонные часы подходят для интервалов; календарные часы могут корректироваться. Прогрев объявляют до измерения, потому что первая итерация включает создание контекста, загрузку и компиляцию. Следует отдельно измерять пользовательский endpoint и ядро вычисления: перенос данных и очередь могут доминировать.\n\n**Медиана прогретых измерений.** Медиана устойчива к единичному выбросу, но не описывает пользовательский хвост. В учебном примере исходные наблюдения таковы: мс 1: 14; мс 2: 11; мс 3: 20; мс 4: 12; мс 5: 13. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: медиана отсортированного ряда. Подстановка этих данных даёт 13. Порог для данного примера установлен заранее: не более 19. Следовательно, измерение удовлетворяет этому количественному условию. Медиана разделяет отсортированные наблюдения на две половины. При нечётном числе наблюдений берут средний элемент, при чётном — среднее двух центральных. Не выбрасывайте крайние значения по результатам измерения: даже если они почти не влияют на медиану, они могут быть важными для пользовательского хвоста. Медиана измерений разных групп не равна общей медиане этих наблюдений. Чтобы сравнить системы, нужен одинаковый протокол сбора. Пустая выборка не имеет медианы; отсутствие наблюдения нельзя заменять числом ноль. Отчёт должен содержать размер выборки и распределение. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Ускорение относительно базы.** Сравнивают одинаковую работу и качество; ускорение 1,5 означает отношение длительностей, не 50% сокращение времени. В учебном примере исходные наблюдения таковы: база мс: 24; кандидат мс: 16. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a / b. Подстановка этих данных даёт 1.5. Порог для данного примера установлен заранее: не менее 1.4. Следовательно, измерение удовлетворяет этому количественному условию. Отношение позволяет нормировать значение на единицу ресурса. Оно может быть больше единицы и не обязано лежать между нулём и ста. Указывайте размерность: секунды на объект отличаются от объектов в секунду, а отношение двух времён безразмерно. При делении на ноль вычисление неопределено. Если нужны целые неделимые единицы вместимости, результат округляют вниз, а количество необходимых пакетов — вверх. Нельзя сравнивать значения с обращёнными местами числителя и знаменателя. Когда условия изменяются с размером задачи, расчёт по средней скорости является оценкой, а не универсальной зависимостью. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Измеренный хвост.** Маленькая выборка иллюстрирует вычисление, но для надёжного хвоста нужны многочисленные независимые наблюдения. В учебном примере исходные наблюдения таковы: мс 1: 12; мс 2: 13; мс 3: 15; мс 4: 17; мс 5: 24. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: элемент с номером ceil(0,95 × n) в отсортированном ряду. Подстановка этих данных даёт 24. Порог для данного примера установлен заранее: не более 35. Следовательно, измерение удовлетворяет этому количественному условию. Порядковая статистика определяется после сортировки всех наблюдений. Метод ближайшего ранга вычисляет целый номер элемента, начиная с единицы. Он не использует линейную интерполяцию; другие реализации могут давать другое значение. Для пяти наблюдений ceil(0,95 × 5)=5, поэтому p95 совпадает с максимумом; это следствие малого размера выборки, а не свойство p95 для всех наборов. Если измерения объединяют разные режимы нагрузки, полученный перцентиль может быть трудно интерпретировать. Храните необработанные значения, используемое соглашение и размер выборки. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "The measured quantity is defined by a protocol: workload, data, warmup and limiting resource. Comparing baseline and candidate requires fixed code revision, input size, numerical precision and thread settings. Monotonic clocks suit intervals; wall clocks may adjust. Declare warmup before collecting measurements because the first iteration includes context creation, loading and compilation. Measure user-facing endpoint and compute kernel separately: transfers and queuing may dominate.\n\n**Steady-state median.** Median resists isolated outliers but does not capture user-facing tails. In a worked synthetic example, the observations are: ms 1: 14; ms 2: 11; ms 3: 20; ms 4: 12; ms 5: 13. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is median of the sorted series. Substitution gives 13. The predefined threshold for this illustration is at most 19. Therefore the measurement satisfies this quantitative criterion. Median splits sorted observations into two halves. With odd count take the middle element; with even count average the two central elements. Do not discard extremes after inspection: even when they barely affect the median they may matter to user-facing tails. The median of group medians differs from the pooled median. Comparing systems requires matching collection protocols. Empty samples have no median; missing observations cannot be replaced with zero. Report sample size and distribution. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Relative speedup.** Compare identical work and quality; 1.5× speedup is a time ratio, not a 50% time reduction. In a worked synthetic example, the observations are: baseline ms: 24; candidate ms: 16. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a / b. Substitution gives 1.5. The predefined threshold for this illustration is at least 1.4. Therefore the measurement satisfies this quantitative criterion. A ratio expresses a quantity per unit resource. It can exceed one and need not lie between zero and one hundred. State units: seconds per item and items per second differ, while a ratio of elapsed times is dimensionless. Division by zero is undefined. Round down when calculating indivisible capacity and up when calculating required batches. Do not compare results with numerator and denominator reversed. When conditions vary with task size, an estimate based on average throughput is not a universal scaling law. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Measured tail.** A small sample demonstrates calculation; stable tails require many independent measurements. In a worked synthetic example, the observations are: ms 1: 12; ms 2: 13; ms 3: 15; ms 4: 17; ms 5: 24. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is item at ceil(0.95 × n) in the sorted series. Substitution gives 24. The predefined threshold for this illustration is at most 35. Therefore the measurement satisfies this quantitative criterion. An order statistic is defined after sorting all observations. Nearest rank gives an integer position counted from one. It does not interpolate; other implementations may produce another value. With five observations ceil(0.95 × 5)=5, so p95 equals maximum because of tiny sample size, not because that is universally true of p95. Pooling different workload modes can create an ambiguous percentile. Retain raw values, the convention and sample size. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
+          }
         }
       ],
       "exercise": {
@@ -369,7 +391,7 @@
         "en": "CPU profiling and vectorization",
         "ru": "Профилирование CPU и векторизация"
       },
-      "minutes": 50,
+      "minutes": 100,
       "prerequisites": [
         "ml-performance-benchmark"
       ],
@@ -484,6 +506,18 @@
           "language": "python",
           "runtime": "local",
           "code": "import cProfile,pstats,io,time,statistics\nimport numpy as np\nrng=np.random.default_rng(5)\nx=rng.normal(size=100000)\nvalues=x.tolist()\ndef python_sum():\n    total=0.\n    for item in values:total+=item*item\n    return total\ndef vector_sum():return np.dot(x,x)\nassert np.isclose(python_sum(),vector_sum(),rtol=1e-10)\nprofile=cProfile.Profile()\nprofile.runcall(python_sum)\nreport=io.StringIO()\npstats.Stats(profile,stream=report).sort_stats('cumulative').print_stats(5)\nprint(report.getvalue())\nfor f in [python_sum,vector_sum]:\n    f()\n    times=[]\n    for _ in range(10):\n        t=time.perf_counter();f();times.append((time.perf_counter()-t)*1000)\n    print(f.__name__,statistics.median(times))\n"
+        },
+        {
+          "id": "ml-performance-cpu-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "CPU-профилирование распределяет время между функциями и различает ожидание ввода-вывода, вычисления и обращения к памяти. Векторизация переносит циклы из интерпретатора в оптимизированный код, но может создавать временные массивы. Кеш-попадания и последовательный доступ улучшают локальность, тогда как случайные чтения часто ограничивают пропускную способность. Увеличение потоков не гарантирует ускорение: синхронизация и конкуренция за память могут его съесть. Изменять одну переменную за раз полезнее, чем оптимизировать всё сразу.\n\n**Доля горячей функции.** Время inclusive включает вложенные вызовы; определите тип отчёта прежде чем складывать строки. В учебном примере исходные наблюдения таковы: время функции мс: 60; полное время мс: 100. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 60. Порог для данного примера установлен заранее: не менее 50. Следовательно, измерение удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Скорость векторизации.** Проверяйте эквивалентность результатов и учитывайте создание массивов, если оно входит в задачу. В учебном примере исходные наблюдения таковы: цикл мс: 180; массив мс: 60. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a / b. Подстановка этих данных даёт 3. Порог для данного примера установлен заранее: не менее 2. Следовательно, измерение удовлетворяет этому количественному условию. Отношение позволяет нормировать значение на единицу ресурса. Оно может быть больше единицы и не обязано лежать между нулём и ста. Указывайте размерность: секунды на объект отличаются от объектов в секунду, а отношение двух времён безразмерно. При делении на ноль вычисление неопределено. Если нужны целые неделимые единицы вместимости, результат округляют вниз, а количество необходимых пакетов — вверх. Нельзя сравнивать значения с обращёнными местами числителя и знаменателя. Когда условия изменяются с размером задачи, расчёт по средней скорости является оценкой, а не универсальной зависимостью. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Пиковый буфер.** Сумма допустима, если объекты живут одновременно; освобождение может уменьшить реальный пик. В учебном примере исходные наблюдения таковы: постоянные МБ: 48; временный массив МБ: 24; буфер результата МБ: 12. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b + …. Подстановка этих данных даёт 84. Порог для данного примера установлен заранее: не более 140. Следовательно, измерение удовлетворяет этому количественному условию. Сумма имеет смысл, только когда слагаемые выражены в совместимых единицах и не пересекаются в отношении учитываемого ресурса. Времена последовательных стадий складываются, а для параллельных стадий требуется учитывать перекрытие. При сложении объёмов памяти важно, удерживаются ли буферы одновременно. Количество уникальных записей разных групп складывается без повторного счёта. Суммарный бюджет не гарантирует выполнение каждого отдельного ограничения; итоговое решение может требовать дополнительных критериев. Поэтому полезно сохранить вклад каждого слагаемого, чтобы увидеть, какая составляющая определяет итог. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "CPU profiling allocates time among functions and separates I/O waiting, computation and memory access. Vectorization moves loops from the interpreter to optimized code, but can create temporary arrays. Cache hits and sequential access improve locality, while random reads often limit throughput. More threads do not guarantee speedup: synchronization and memory contention can offset it. Change one variable at a time instead of optimizing everything simultaneously.\n\n**Hot function share.** Inclusive time includes callees; identify report semantics before adding rows. In a worked synthetic example, the observations are: function ms: 60; total ms: 100. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 60. The predefined threshold for this illustration is at least 50. Therefore the measurement satisfies this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Vectorization speedup.** Verify equivalent output and include array construction when part of the task. In a worked synthetic example, the observations are: loop ms: 180; array ms: 60. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a / b. Substitution gives 3. The predefined threshold for this illustration is at least 2. Therefore the measurement satisfies this quantitative criterion. A ratio expresses a quantity per unit resource. It can exceed one and need not lie between zero and one hundred. State units: seconds per item and items per second differ, while a ratio of elapsed times is dimensionless. Division by zero is undefined. Round down when calculating indivisible capacity and up when calculating required batches. Do not compare results with numerator and denominator reversed. When conditions vary with task size, an estimate based on average throughput is not a universal scaling law. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Temporary buffer footprint.** Add only concurrently live objects; freeing earlier may reduce the actual peak. In a worked synthetic example, the observations are: persistent MB: 48; temporary array MB: 24; output buffer MB: 12. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b + …. Substitution gives 84. The predefined threshold for this illustration is at most 140. Therefore the measurement satisfies this quantitative criterion. A sum is meaningful when terms have compatible units and are nonoverlapping in the resource being counted. Sequential durations add; parallel durations require overlap analysis. When adding memory buffers, determine whether they are live concurrently. Counts of distinct groups add without double counting. A total budget does not ensure every individual constraint holds; additional gates may apply. Preserve the contribution of every term to identify what drives the total. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
+          }
         }
       ],
       "exercise": {
@@ -610,7 +644,7 @@
         "en": "GPU compute and memory",
         "ru": "Вычисления GPU и память"
       },
-      "minutes": 50,
+      "minutes": 100,
       "prerequisites": [
         "ml-performance-cpu"
       ],
@@ -710,6 +744,18 @@
           "language": "python",
           "runtime": "local",
           "code": "import time,statistics,torch\ntorch.manual_seed(1)\nfor dev in (['cpu','cuda'] if torch.cuda.is_available() else ['cpu']):\n    x=torch.randn(512,512,device=dev)\n    if dev=='cuda':torch.cuda.reset_peak_memory_stats()\n    def sync():\n        if dev=='cuda':torch.cuda.synchronize()\n    for _ in range(3):z=x@x\n    sync();times=[]\n    for _ in range(20):\n        sync();t=time.perf_counter();z=x@x;sync()\n        times.append((time.perf_counter()-t)*1000)\n    print(dev,'median ms',statistics.median(times),'shape',tuple(z.shape))\n    if dev=='cuda':print('peak allocated MiB',torch.cuda.max_memory_allocated()/1024**2)\n"
+        },
+        {
+          "id": "ml-performance-gpu-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "GPU выполняет множество операций параллельно; эффективность зависит от формы тензоров, использования вычислительных блоков и пропускной способности памяти. Передача между CPU и GPU может стоить дороже вычислений небольшого батча. Хранение параметров, градиентов, состояний оптимизатора и активаций формирует разные составляющие памяти обучения. Оценка через число элементов и байтов описывает нижнюю границу плотных буферов; временные области библиотек и allocator добавляют расходы. Измеряйте пиковое потребление на сопоставимом workload.\n\n**Размер плотного тензора.** Формула даёт MiB без выделения выравнивания и служебных структур. В учебном примере исходные наблюдения таковы: элементы: 1048576; байт на элемент: 4. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b / 1048576. Подстановка этих данных даёт 4. Порог для данного примера установлен заранее: не более 5. Следовательно, измерение удовлетворяет этому количественному условию. Для плотного тензора число элементов умножают на объём одного элемента в байтах. Деление на 1 048 576 переводит байты в MiB (двоичные мебибайты), не в десятичные MB. Формула не включает разреженные индексы, выравнивание, allocator, метаданные и промежуточные буферы. Нельзя переносить значение напрямую на размер файла со сжатием или пик памяти при обучении. Указывайте, какие объекты живут одновременно, и проверяйте фактический максимум подходящим измерением. Если меняется dtype или представление, размер элемента пересчитывают по новому формату. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Бюджет обучения.** Суммируйте только одновременно удерживаемые буферы; фактический peak может быть выше. В учебном примере исходные наблюдения таковы: параметры MiB: 200; градиенты MiB: 200; активации MiB: 400; оптимизатор MiB: 400. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b + …. Подстановка этих данных даёт 1200. Порог для данного примера установлен заранее: не более 1600. Следовательно, измерение удовлетворяет этому количественному условию. Сумма имеет смысл, только когда слагаемые выражены в совместимых единицах и не пересекаются в отношении учитываемого ресурса. Времена последовательных стадий складываются, а для параллельных стадий требуется учитывать перекрытие. При сложении объёмов памяти важно, удерживаются ли буферы одновременно. Количество уникальных записей разных групп складывается без повторного счёта. Суммарный бюджет не гарантирует выполнение каждого отдельного ограничения; итоговое решение может требовать дополнительных критериев. Поэтому полезно сохранить вклад каждого слагаемого, чтобы увидеть, какая составляющая определяет итог. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Стоимость передачи.** Доля передачи поможет выбрать направление профилирования, не гарантируя улучшение. В учебном примере исходные наблюдения таковы: передача мс: 8; полный шаг мс: 40. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 20. Порог для данного примера установлен заранее: не более 20. Следовательно, измерение удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "GPUs execute many operations concurrently; utilization depends on tensor shapes, compute-unit occupancy and memory bandwidth. CPU–GPU transfers may cost more than computing a small batch. Parameters, gradients, optimizer state and activations contribute different parts of training memory. Element count times byte width estimates dense buffers; library workspaces and allocator overhead add costs. Measure peak allocation under comparable workloads.\n\n**Dense tensor size.** Formula yields MiB excluding alignment and metadata. In a worked synthetic example, the observations are: elements: 1048576; bytes per element: 4. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b / 1048576. Substitution gives 4. The predefined threshold for this illustration is at most 5. Therefore the measurement satisfies this quantitative criterion. For a dense tensor multiply element count by bytes per element. Divide by 1,048,576 to convert bytes to MiB (binary mebibytes), not decimal MB. This excludes sparse indices, alignment, allocator overhead, metadata and intermediate buffers. Do not transfer the estimate directly to compressed file size or training peak memory. Identify which objects coexist and measure actual peak with appropriate instrumentation. When dtype or representation changes, recompute element size for the new format. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Training memory budget.** Sum concurrently retained buffers; actual peak may be higher. In a worked synthetic example, the observations are: parameters MiB: 200; gradients MiB: 200; activations MiB: 400; optimizer MiB: 400. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b + …. Substitution gives 1200. The predefined threshold for this illustration is at most 1600. Therefore the measurement satisfies this quantitative criterion. A sum is meaningful when terms have compatible units and are nonoverlapping in the resource being counted. Sequential durations add; parallel durations require overlap analysis. When adding memory buffers, determine whether they are live concurrently. Counts of distinct groups add without double counting. A total budget does not ensure every individual constraint holds; additional gates may apply. Preserve the contribution of every term to identify what drives the total. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Transfer fraction.** Transfer share informs profiling direction without guaranteeing improvement. In a worked synthetic example, the observations are: transfer ms: 8; total step ms: 40. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 20. The predefined threshold for this illustration is at most 20. Therefore the measurement satisfies this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
+          }
         }
       ],
       "exercise": {
@@ -836,7 +882,7 @@
         "en": "Mixed precision and quantization",
         "ru": "Смешанная точность и квантование"
       },
-      "minutes": 50,
+      "minutes": 100,
       "prerequisites": [
         "ml-performance-gpu"
       ],
@@ -936,6 +982,18 @@
           "language": "python",
           "runtime": "local",
           "code": "import math,random,statistics\nrng=random.Random(4)\ntrain=[rng.uniform(-2,2) for _ in range(100)]\ntest=[rng.uniform(-2.5,2.5) for _ in range(100)]\nscale=max(map(abs,train))/127\nfor s in [scale,scale/2,scale*2]:\n    q=[max(-127,min(127,round(x/s))) for x in test]\n    deq=[v*s for v in q]\n    errors=[abs(a-b) for a,b in zip(test,deq)]\n    print('scale',round(s,5),'MAE',round(statistics.mean(errors),5),'max',round(max(errors),5),'saturated',sum(abs(v)==127 for v in q))\n"
+        },
+        {
+          "id": "ml-performance-precision-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Численные форматы различаются количеством бит, диапазоном представимых значений и точностью мантиссы. Mixed precision использует несколько форматов для ускорения и экономии памяти, оставляя чувствительные вычисления в более точном формате. Квантование представляет значения меньшим числом бит и часто требует масштаба и нулевой точки. Ошибки округления и насыщения зависят от распределения, поэтому калибровка и проверка качества на отложенных данных необходимы. Уменьшение артефакта не гарантирует ускорение на конкретном устройстве.\n\n**Размер весов.** Это размер плотных значений без шкал квантования, индексов или формата контейнера. В учебном примере исходные наблюдения таковы: элементы: 4194304; байт на элемент: 2. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b / 1048576. Подстановка этих данных даёт 8. Порог для данного примера установлен заранее: не более 8. Следовательно, измерение удовлетворяет этому количественному условию. Для плотного тензора число элементов умножают на объём одного элемента в байтах. Деление на 1 048 576 переводит байты в MiB (двоичные мебибайты), не в десятичные MB. Формула не включает разреженные индексы, выравнивание, allocator, метаданные и промежуточные буферы. Нельзя переносить значение напрямую на размер файла со сжатием или пик памяти при обучении. Указывайте, какие объекты живут одновременно, и проверяйте фактический максимум подходящим измерением. Если меняется dtype или представление, размер элемента пересчитывают по новому формату. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Потеря качества.** Качество следует оценивать на независимом наборе, не на данных калибровки. В учебном примере исходные наблюдения таковы: базовый балл, п.п.: 91.2; квантованный балл, п.п.: 90.5. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 0.7. Порог для данного примера установлен заранее: не более 1. Следовательно, измерение удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Экономия памяти.** Экономия вычисляется как разница, но данные измерения должны относиться к одинаковому сценарию. В учебном примере исходные наблюдения таковы: база МБ: 480; кандидат МБ: 240. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 240. Порог для данного примера установлен заранее: не менее 300. Следовательно, измерение не удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Numeric formats differ in bit count, representable range and mantissa precision. Mixed precision uses multiple formats for speed and memory savings while retaining more precise formats for sensitive operations. Quantization represents values with fewer bits and often requires a scale and zero point. Rounding and saturation depend on distributions, motivating calibration and held-out quality checks. A smaller artifact does not guarantee hardware speedup.\n\n**Weight storage estimate.** This is dense value size without quantization scales, indices or container overhead. In a worked synthetic example, the observations are: elements: 4194304; bytes per element: 2. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b / 1048576. Substitution gives 8. The predefined threshold for this illustration is at most 8. Therefore the measurement satisfies this quantitative criterion. For a dense tensor multiply element count by bytes per element. Divide by 1,048,576 to convert bytes to MiB (binary mebibytes), not decimal MB. This excludes sparse indices, alignment, allocator overhead, metadata and intermediate buffers. Do not transfer the estimate directly to compressed file size or training peak memory. Identify which objects coexist and measure actual peak with appropriate instrumentation. When dtype or representation changes, recompute element size for the new format. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Quality difference.** Evaluate quality on independent data rather than calibration examples. In a worked synthetic example, the observations are: baseline score pp: 91.2; quantized score pp: 90.5. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 0.7. The predefined threshold for this illustration is at most 1. Therefore the measurement satisfies this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Memory reduction.** Savings are a difference, but measurements must represent identical workloads. In a worked synthetic example, the observations are: baseline MB: 480; candidate MB: 240. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 240. The predefined threshold for this illustration is at least 300. Therefore the measurement does not satisfy this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
+          }
         }
       ],
       "exercise": {
@@ -1062,7 +1120,7 @@
         "en": "Optimization tradeoffs and Amdahl",
         "ru": "Компромиссы оптимизации и закон Амдала"
       },
-      "minutes": 50,
+      "minutes": 100,
       "prerequisites": [
         "ml-performance-precision"
       ],
@@ -1159,6 +1217,18 @@
           "text": {
             "en": "**50 minutes: 20 theory (40%), 30 practice (60%).** Spend 8 minutes on notation, 7 on the worked calculation, 5 on diagnostics and quiz; optional video is additional.\n\n**Browser practice (15 min):** implement the function contract, compute the provided example manually, run checks and one additional custom case. This tests the mathematical concept only, not multi-device performance.\n\n**Independent transfer (15 min):** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: For p=.1,.5,.9 and s=2,4,100, make a 3×3 speedup table. Then use measured profile from CPU lesson, predict total speedup, optimize one stage, measure and explain mismatch. Apply a quality guardrail in final report. Record commands, actual outputs and system limitations in notes. Local code may need Python packages or hardware; measure only authorized local workloads.",
             "ru": "**50 минут: 20 теория (40%), 30 практика (60%).** 8 минут на обозначения, 7 на разобранный расчёт, 5 на диагностику и квиз; видео дополнительно.\n\n**Браузерная практика (15 мин):** реализуйте контракт, вручную посчитайте пример, запустите проверки и дополнительный собственный случай. Это проверка математического понятия, не производительности нескольких устройств.\n\n**Самостоятельный перенос (15 мин):** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Для p=.1,.5,.9 и s=2,4,100 составьте таблицу 3×3. Затем используйте измеренный profile CPU урока, предскажите ускорение, оптимизируйте стадию, измерьте и объясните расхождение. Примените quality guardrail в отчёте. Запишите команды, фактические результаты и ограничения системы. Локальный код может требовать библиотеки/оборудование; измеряйте только собственные локальные задачи."
+          }
+        },
+        {
+          "id": "ml-performance-tradeoffs-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Закон Амдала связывает долю ускоряемой работы и локальное ускорение с общим результатом. Если половина времени неизменна, даже бесконечное ускорение другой половины не даёт больше чем двукратного общего ускорения. Модель предполагает фиксированный объём задачи и не учитывает дополнительные накладные расходы. Оптимизация многокритериальна: время, память, стоимость и качество могут двигаться в разных направлениях. Сначала выделите обязательные ограничения, затем сравните допустимые решения по выбранной метрике.\n\n**Модель Амдала.** Доля относится к исходному времени, а не количеству строк кода. В учебном примере исходные наблюдения таковы: ускоряемая доля: 0.5; локальное ускорение: 4. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 1 / ((1 − a) + a / b). Подстановка этих данных даёт 1.6. Порог для данного примера установлен заранее: не менее 2.6. Следовательно, измерение не удовлетворяет этому количественному условию. В модели Амдала исходная длительность нормируется к единице, a обозначает долю времени ускоряемой части, а b её локальное ускорение. Неускоряемый остаток 1−a сохраняется. После оптимизации ускоряемая часть занимает a/b; отношение исходной длительности к новой даёт итоговое ускорение. Если a=0, результат равен единице; если b=1, изменения также нет. При a<1 остаётся конечный теоретический предел даже при очень большом b. Любые дополнительные расходы связи или запуска нарушают простой расчёт; его проверяют полным измерением. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Цена обработки.** Сравнение стоимости возможно при одинаковом определении завершённой работы. В учебном примере исходные наблюдения таковы: затраты, кредиты: 30; обработанные тысячи: 10. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a / b. Подстановка этих данных даёт 3. Порог для данного примера установлен заранее: не более 4. Следовательно, измерение удовлетворяет этому количественному условию. Отношение позволяет нормировать значение на единицу ресурса. Оно может быть больше единицы и не обязано лежать между нулём и ста. Указывайте размерность: секунды на объект отличаются от объектов в секунду, а отношение двух времён безразмерно. При делении на ноль вычисление неопределено. Если нужны целые неделимые единицы вместимости, результат округляют вниз, а количество необходимых пакетов — вверх. Нельзя сравнивать значения с обращёнными местами числителя и знаменателя. Когда условия изменяются с размером задачи, расчёт по средней скорости является оценкой, а не универсальной зависимостью. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Остаток ресурса.** Запас памяти полезен при вариациях размеров входа, но сам по себе не измеряет задержку. В учебном примере исходные наблюдения таковы: лимит МБ: 1000; модель МБ: 400; буфер МБ: 350. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − (b + c + …). Подстановка этих данных даёт 250. Порог для данного примера установлен заранее: не менее 150. Следовательно, измерение удовлетворяет этому количественному условию. Остаток бюджета рассчитывается вычитанием уже занятых ресурсов из общего предела. Он не является выделенным будущим ресурсом: дополнительные операции могут требовать запас или иметь собственные ограничения. Отрицательный результат означает превышение указанного бюджета, а не физически отрицательный ресурс. Для времени и памяти важно, учитывается ли пиковое либо среднее значение. Складывать компоненты можно только при корректном учёте перекрытия или одновременной жизни буферов. Сохраняйте предельное значение и значения отдельных компонентов; при неизвестном компоненте остаток не следует объявлять подтверждённым. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Amdahl’s law relates the accelerated fraction and local speedup to total speedup. If half of runtime remains unchanged, even infinitely accelerating the other half cannot exceed 2× total speedup. The model assumes fixed workload and ignores added overhead. Optimization is multi-objective: time, memory, cost and quality may move in different directions. Identify mandatory constraints first and compare feasible solutions using the selected metric.\n\n**Amdahl model.** Fraction refers to baseline runtime rather than lines of code. In a worked synthetic example, the observations are: accelerated fraction: 0.5; local speedup: 4. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 1 / ((1 − a) + a / b). Substitution gives 1.6. The predefined threshold for this illustration is at least 2.6. Therefore the measurement does not satisfy this quantitative criterion. In Amdahl’s model baseline duration is normalized to one, a denotes the accelerated fraction and b the local speedup. The unaccelerated remainder 1−a stays unchanged. After optimization the accelerated part occupies a/b; the ratio of original to new duration gives total speedup. With a=0 result is one; b=1 also creates no change. For a<1 a finite theoretical limit remains as b grows. Additional launch or communication overhead breaks the simple model; verify with end-to-end measurements. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Processing cost.** Cost comparison requires consistent definitions of completed work. In a worked synthetic example, the observations are: cost credits: 30; completed thousands: 10. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a / b. Substitution gives 3. The predefined threshold for this illustration is at most 4. Therefore the measurement satisfies this quantitative criterion. A ratio expresses a quantity per unit resource. It can exceed one and need not lie between zero and one hundred. State units: seconds per item and items per second differ, while a ratio of elapsed times is dimensionless. Division by zero is undefined. Round down when calculating indivisible capacity and up when calculating required batches. Do not compare results with numerator and denominator reversed. When conditions vary with task size, an estimate based on average throughput is not a universal scaling law. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Resource headroom.** Memory headroom helps with varying inputs but does not measure latency. In a worked synthetic example, the observations are: limit MB: 1000; model MB: 400; buffer MB: 350. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − (b + c + …). Substitution gives 250. The predefined threshold for this illustration is at least 150. Therefore the measurement satisfies this quantitative criterion. Budget headroom subtracts consumed resources from the total bound. It is not allocated future capacity: additional operations may need reserve or face separate constraints. Negative headroom means the specified budget is exceeded, not a physically negative resource. For time and memory distinguish peak and mean. Add components only under appropriate overlap or live-buffer accounting. Preserve total bound and individual component values; if one is unknown, headroom is not confirmed. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
           }
         }
       ],
@@ -1275,6 +1345,159 @@
           }
         ]
       }
+    },
+    {
+      "id": "ml-performance-practicum",
+      "kind": "practicum",
+      "title": {
+        "ru": "Воспроизводимый профиль и выбор оптимизации",
+        "en": "Reproducible profile and optimization choice"
+      },
+      "summary": {
+        "ru": "Проверьте времена, качество и расходы двух локальных вариантов.",
+        "en": "Review timing, quality and costs of local alternatives."
+      },
+      "minutes": 125,
+      "prerequisites": [
+        "ml-performance-tradeoffs"
+      ],
+      "blocks": [
+        {
+          "id": "ml-performance-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Задача, данные и рабочий процесс",
+            "en": "Scenario, data and workflow"
+          },
+          "text": {
+            "ru": "На учебном стенде измерены времена одной функции до оптимизации: [90,40,44,42,46,40] мс и после: [80,28,26,30,29,27] мс. Первое значение каждой серии заранее помечено прогревом, остальные — измерениями. Не исключайте медленные значения из измеряемой части после просмотра. Для каждой серии вычислите медиану и p95 методом ближайшего ранга (ceil(0,95n), индексация с единицы). Функция summary(samples) принимает минимум два значения, отбрасывает ровно первое и возвращает (median,p95), не меняя исходный список. В данном малом наборе p95 совпадает с максимумом, поэтому это учебная проверка вычисления, а не надёжная оценка хвостов для production. Для воспроизводимого сравнения записывают устройство, версию, размер входа, dtype, режим прогрева и сырые времена.\n\nВторая задача связывает скорость с функциональной эквивалентностью. Пусть локальный эталон считает sum(v*v for v in values), кандидат вычисляет эквивалентную формулу. Набор оценок предоставляется как pairs=(reference,candidate). Каждый результат должен отличаться не больше tolerance; непустой набор и скорость кандидата не менее заданного ускорения обязательны. Функция choose(pairs,tolerance,base_ms,candidate_ms,min_speedup) возвращает ACCEPT только если все пары в пределах допуска и отношение скорости base_ms/candidate_ms не меньше порога, иначе REVIEW. В этом контракте время положительно, допуск неотрицателен. Одно ускорение не компенсирует нарушенную корректность. Выполните обе функции, затем новые задачи по измерениям. Составьте таблицу baseline/candidate, параметров измерения, рассчитанных метрик и причин решения. Отдельно укажите, что бенчмарк с фиксированным набором не является измерением серверной нагрузки. Улучшение выбирайте только на основании сопоставимого протокола и не обещайте тот же эффект на другом оборудовании.",
+            "en": "Fixture measurements of one local function before optimization: [90,40,44,42,46,40] ms and after [80,28,26,30,29,27] ms. First value in each series is predeclared warmup, rest measured. Do not exclude slow measured values after observation. Calculate median and nearest-rank p95 (ceil(0.95n), one-based). summary(samples) accepts at least two values, discards exactly first and returns (median,p95) without mutating input. Small-sample p95 equals maximum, so this illustrates computation rather than reliable production tail estimation. Reproducible comparison records device, revision, shape, dtype, warmup policy and raw timings.\n\nNext constrain speed by functional equivalence. A local reference calculates sum(v*v for v in values) while candidate uses equivalent expression. Evaluation supplies pairs=(reference,candidate). Every result must differ by at most tolerance; nonempty pairs and minimum speedup required. Function choose(pairs,tolerance,base_ms,candidate_ms,min_speedup) returns ACCEPT only with every pair within tolerance and speedup base_ms/candidate_ms at least threshold, otherwise REVIEW. Timings positive and tolerance nonnegative. Speed cannot compensate incorrect results. Implement both functions and solve new measurement cases. Prepare baseline/candidate table, measurement parameters, derived metrics and decision reasons. Note fixed-set benchmark is not server load measurement. Choose optimization only under comparable protocol and do not promise same effect on different hardware. In the report retain the complete raw measurements so another engineer can rerun the same calculation without selecting a favorable subset."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "ml-performance-practicum-exercise",
+        "title": {
+          "ru": "Сводка измерений",
+          "en": "Timing summary"
+        },
+        "description": {
+          "ru": "samples: первый прогрев, затем n≥1 измерений. Верните (median,p95 nearest rank).",
+          "en": "samples: first warmup, then n≥1 measurements. Return (median,p95 nearest rank)."
+        },
+        "starter": "def summary(samples):\n    return None",
+        "solution": "import math,statistics\ndef summary(samples):\n    measured=sorted(samples[1:]); n=len(measured)\n    return statistics.median(measured),measured[math.ceil(.95*n)-1]",
+        "hint": {
+          "ru": "Отбросьте только индекс 0.",
+          "en": "Discard index zero only."
+        },
+        "explanation": {
+          "ru": "Сортировка копии сохраняет исходный ряд.",
+          "en": "Sorting copy preserves original list."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "summary([90,40,44,42,46,40])==(42,46)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "summary([80,28,26,30,29,27])==(28,30)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "summary([100,8,12])==(10,12)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "summary([200,7])==(7,7)"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "ml-performance-practicum-transfer",
+        "title": {
+          "ru": "Допуск оптимизации",
+          "en": "Optimization gate"
+        },
+        "description": {
+          "ru": "pairs=(reference,candidate), положительные времена и неотрицательный tolerance. Верните ACCEPT либо REVIEW.",
+          "en": "pairs=(reference,candidate), positive times and nonnegative tolerance. Return ACCEPT or REVIEW."
+        },
+        "starter": "def choose(pairs,tolerance,base_ms,candidate_ms,min_speedup):\n    return \"\"",
+        "solution": "def choose(pairs,tolerance,base_ms,candidate_ms,min_speedup):\n    return \"ACCEPT\" if pairs and all(abs(r-c)<=tolerance for r,c in pairs) and base_ms/candidate_ms>=min_speedup else \"REVIEW\"",
+        "hint": {
+          "ru": "Оба условия обязательны.",
+          "en": "Both conditions required."
+        },
+        "explanation": {
+          "ru": "Ускорение — отношение времён.",
+          "en": "Speedup is timing ratio."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "choose([(1,1),(5,5)],0,40,20,2)==\"ACCEPT\""
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "choose([(1,2)],.01,40,10,2)==\"REVIEW\""
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "choose([(1,1)],0,40,30,2)==\"REVIEW\""
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "choose([],0,10,1,2)==\"REVIEW\""
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Модель ускорилась 3×, но результаты выходят за tolerance. Решение?",
+          "en": "Model is 3× faster but outputs exceed tolerance. Decision?"
+        },
+        "choices": [
+          {
+            "ru": "REVIEW",
+            "en": "REVIEW"
+          },
+          {
+            "ru": "ACCEPT",
+            "en": "ACCEPT"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Нарушен обязательный критерий качества.",
+          "en": "Mandatory quality criterion failed."
+        }
+      }
     }
   ],
   "project": {
@@ -1303,6 +1526,26 @@
       {
         "ru": "Повторите с другим размером массива; опишите, когда векторизация не выигрывает из-за накладных расходов или памяти.",
         "en": "Repeat with another array size; explain when vectorization loses due to overhead or memory."
+      },
+      {
+        "ru": "Зафиксируйте формулу и тип данных; выполните её на маленьком проверяемом примере и сравните результаты реализаций до измерения скорости.",
+        "en": "Specify the computation and data type, evaluate a small verifiable example, and compare results before timing."
+      },
+      {
+        "ru": "Измерьте отдельно подготовку массива и собственно вычисление через perf_counter. Записывайте сырые длительности, не только самое быстрое выполнение.",
+        "en": "Time array setup separately from computation with perf_counter. Record raw durations, not only the fastest run."
+      },
+      {
+        "ru": "Подготовьте таблицу медианы и разброса по размеру, вычислите ускорение как отношение времени двух подходов. Учитывайте различие округления.",
+        "en": "Summarize median and spread by size, compute speedup as a timing ratio, and account for floating-point rounding."
+      },
+      {
+        "ru": "Добавьте эксперименты с двумя числовыми типами, сравните объём вектора по nbytes и максимальную абсолютную разницу результата.",
+        "en": "Run two numeric dtypes, compare vector nbytes and maximum absolute result difference."
+      },
+      {
+        "ru": "Сформулируйте, когда оптимизация полезна, а когда стоимость подготовки данных нивелирует преимущество.",
+        "en": "Explain when optimization pays off and when data preparation hides the gain."
       }
     ],
     "exercise": {
@@ -1358,16 +1601,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Используйте массив 100000 чисел и две эквивалентные реализации агрегации (цикл Python и NumPy). Дополнительно зафиксируйте два набора метрик модели до/после оптимизации, например accuracy=0.90 и 0.88 для границы допуска.",
-        "en": "Use a fixed 100,000-number array and two equivalent aggregations (Python loop and NumPy). Also freeze two sets of model metrics before/after optimization, e.g. accuracy 0.90 and 0.88 for the tolerance boundary."
+        "ru": "Используйте массив 100000 чисел и две эквивалентные реализации агрегации (цикл Python и NumPy). Дополнительно зафиксируйте два набора метрик модели до/после оптимизации, например accuracy=0.90 и 0.88 для границы допуска.\n\nСоздайте два числовых списка размером 1000, 10000 и 100000 элементов; сравните цикл Python и векторизованный NumPy-расчёт на своём устройстве. Для каждого размера проведите разминку и минимум пять повторов одинакового вычисления.",
+        "en": "Use a fixed 100,000-number array and two equivalent aggregations (Python loop and NumPy). Also freeze two sets of model metrics before/after optimization, e.g. accuracy 0.90 and 0.88 for the tolerance boundary.\n\nCreate two numerical arrays with 1,000, 10,000 and 100,000 items. Compare a Python loop and NumPy vectorized computation on your device, with warmup and at least five repetitions per size."
       },
       "deliverables": {
-        "ru": "Скрипт benchmark с прогревом и 30 повторами, реальные измерения, медиана/p95, потребление памяти при возможности, таблица проверки равенства результатов.",
-        "en": "Benchmark script with warmup and 30 repeats, real measurements, median/p95, memory if available, output-equivalence table."
+        "ru": "Скрипт benchmark с прогревом и 30 повторами, реальные измерения, медиана/p95, потребление памяти при возможности, таблица проверки равенства результатов.\n\nNotebook или скрипт, таблица исходных измерений, график времени от размера, отчёт о корректности и памяти.",
+        "en": "Benchmark script with warmup and 30 repeats, real measurements, median/p95, memory if available, output-equivalence table.\n\nNotebook or script, raw timings table, runtime-versus-size plot, correctness and memory report."
       },
       "criteria": {
-        "ru": "Используйте одинаковые входы, выключите посторонние измерения, укажите устройство и версии. Не заявляйте ускорение без данных.",
-        "en": "Same inputs, consistent measurement scope, device/version recorded; do not claim speedup without measured evidence."
+        "ru": "Используйте одинаковые входы, выключите посторонние измерения, укажите устройство и версии. Не заявляйте ускорение без данных.\n\nСравниваются одинаковые вычисления; каждое измерение повторено; график соответствует таблице; не делается вывод о всех устройствах по одной машине.",
+        "en": "Same inputs, consistent measurement scope, device/version recorded; do not claim speedup without measured evidence.\n\nIdentical computations are compared; measurements are repeated; chart matches table; no broad hardware claims from one device."
       },
       "lessons": [
         "ml-performance-cpu",

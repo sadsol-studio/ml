@@ -29,9 +29,19 @@
         "vision-image-processing-morphology",
         "vision-image-processing-quality"
       ]
+    },
+    {
+      "id": "vision-image-processing-practicum",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "vision-image-processing-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Digital images and classical vision",
     "ru": "Цифровые изображения и классическое зрение"
@@ -70,7 +80,7 @@
   "lessons": [
     {
       "id": "vision-image-processing-pixels",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Pixels, channels and intensity",
         "ru": "Пиксели, каналы и яркость"
@@ -103,6 +113,18 @@
           "text": {
             "en": "Start with a grid: y is a row index (down), x a column index (right). A grayscale image stores one value at each coordinate; an RGB color image stores three. If H=2, W=3 and C=3, the image contains 18 intensities, not six color labels. H,W,C are array dimensions, and a uint8 intensity is an integer from 0 through 255. A normalized float representation usually scales values to 0…1; neither representation is inherently more accurate without knowing source encoding. Grayscale is useful when shape depends on brightness rather than hue. Its weighted sum is a projection from a 3-component color to a scalar; it deliberately discards color information. Different colors can share the same gray value, so segmentation by grayscale cannot separate all objects. The coefficients in the formula sum to one: neutral pixels (v,v,v) keep brightness v.",
             "ru": "Начните с сетки: y — индекс строки (вниз), x — столбца (вправо). Серое изображение хранит одно число в каждой координате, RGB — три. При H=2,W=3,C=3 имеем 18 интенсивностей, не шесть цветовых меток; H,W,C — размеры массива. Интенсивность uint8 — целое 0…255; float часто нормирован 0…1, и ни один формат не точнее без знания кодирования источника. Grayscale полезен, когда форму определяет яркость, а не оттенок. Взвешенная сумма — проекция из трёх компонент в скаляр; она намеренно теряет цвет. Разные цвета могут иметь одинаковый серый уровень, поэтому серый порог разделяет не все объекты. Сумма коэффициентов равна единице: нейтральный (v,v,v) сохраняет яркость v."
+          }
+        },
+        {
+          "id": "vision-image-processing-pixels-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Кодирование цветов, пространственные индексы и точность",
+            "en": "Color encoding, spatial indices, and numerical precision"
+          },
+          "text": {
+            "ru": "**Описание массива.** Обычное цифровое изображение можно представить как I[y,x,c], где y — номер строки, x — столбца, c — канал. Для изображения шириной 5 и высотой 3 с тремя каналами форма HWC равна (3,5,3). Первый пиксель имеет индексы (0,0), последний — (2,4). В нейросетях иногда используется форма CHW=(3,3,5), а после сборки батча B — (B,3,3,5). Изменение соглашения требует перестановки осей, а не просто пересчёта формы. При равной длине некоторых осей ошибка может остаться незамеченной по shape. Контрольный пиксель с различающимися значениями каналов помогает обнаружить перестановку.\n\n**Цвет и яркость.** Рассмотрим два RGB пикселя A=(100,50,0) и B=(0,50,100). Простое среднее равно 50 для обоих. При распространённой приближённой формуле яркостного компонента закодированного RGB Y'=0,299R+0,587G+0,114B получаем для A 29,9+29,35=59,25; для B 29,35+11,4=40,75. Среднее каналов не отражает разницу этих оттенков по выбранному яркостному компоненту. Если данные хранятся в BGR, коэффициенты необходимо применять к соответствующим каналам. Для расчёта физической яркости требуется учитывать передаточную функцию цвета и выбрать корректные линейные коэффициенты; приведённая формула предназначена для упрощённых операций с кодированными числами.\n\n**Диапазон и тип.** Значения uint8 ограничены 0…255. В некоторых массивах при арифметическом переполнении результат может циклически перейти через границу, например 250+20 становится 14 при модульном поведении. Другие инструменты используют насыщение и получают 255. Для нормализации и фильтров обычно сначала преобразуют значения в вещественный тип, чтобы математическое вычисление было явно определено. Если пиксель 200 преобразовать в float и разделить на 255, результат ≈0,7843. Добавление 0,3 даёт 1,0843: для сохранения в диапазоне [0,1] можно выполнить clipping до единицы, но при этом исходная интенсивность уже не восстанавливается. Округление, clipping и изменение формата являются отдельными операциями.\n\n**Координаты и области.** В массивах Python срез I[y₀:y₁,x₀:x₁] включает нижние индексы и исключает верхние. Для прямоугольной области строк 1…3 и столбцов 2…5 включительно срез равен I[1:4,2:6] и содержит 3·4=12 пикселей на канал. После обрезки координата (0,0) нового изображения соответствует (1,2) исходного. Если нужно переносить разметку объектов, учитывайте это смещение и масштаб. Перестановка строк и столбцов может дать корректную форму для квадратного изображения, но перенесёт объект в неверное место. Используйте несимметричный тестовый массив.\n\n**Подготовка данных.** Проверьте источник данных, схему каналов, диапазон, dtype, ориентацию и наличие прозрачности. Альфа-канал описывает непрозрачность и не является четвёртым цветовым каналом RGB. Для сведения прозрачных пикселей с фоном нужна согласованная операция смешивания. Если модель должна получать три канала, заранее определяйте способ обработки прозрачности и серых изображений. Сохраняйте одну и ту же предобработку на train и validation, исключая намеренные обучающие аугментации. Перед преобразованием большого каталога полезно обработать контрольное изображение с явными цветными углами и известной ориентацией. Например, красный верхний левый угол, зелёный верхний правый и синий нижний левый показывают как перестановку осей, так и порядок цветов. Сохраните ожидаемые индексы после crop. Проверьте, что исходный массив остался неизменным, если последующие эксперименты должны начинаться с тех же данных. Такая небольшая проверка быстрее выявляет ошибку, чем обучение на всей коллекции.",
+            "en": "**Array description.** A digital image commonly uses I[y,x,c], where y is row, x column and c channel. A width-five height-three RGB image has HWC shape (3,5,3). The first pixel is (0,0), the last (2,4). Neural networks sometimes use CHW=(3,3,5), and collecting B images gives (B,3,3,5). Changing conventions requires permuting axes rather than arbitrary reshape. If some axes have equal length, a wrong permutation may escape shape checks. A probe pixel with distinct channel values helps reveal an ordering error.\n\n**Color and intensity.** Consider RGB pixels A=(100,50,0) and B=(0,50,100). Their simple channel means are both fifty. With a common approximate luma formula for encoded RGB, Y'=0.299R+0.587G+0.114B, A gives 29.9+29.35=59.25 and B gives 29.35+11.4=40.75. Channel averaging misses this difference in the chosen intensity component. For BGR storage apply coefficients to the corresponding channels. Physical luminance calculation requires accounting for color transfer functions and choosing appropriate linear coefficients; this formula is intended for simplified processing of encoded values.\n\n**Range and dtype.** Uint8 values are restricted to 0…255. In some arrays overflow wraps through the boundary, so 250+20 becomes 14 under modular arithmetic. Other tools saturate at 255. For normalization and filtering, first convert numbers to floating point so arithmetic is explicit. Pixel 200 divided by 255 gives about 0.7843. Adding 0.3 gives 1.0843; clipping to one preserves the range [0,1] for storage but loses original intensity information. Rounding, clipping and conversion are distinct operations.\n\n**Coordinates and crops.** Python array slice I[y₀:y₁,x₀:x₁] includes lower indices and excludes upper indices. For rows 1…3 and columns 2…5 inclusive, use I[1:4,2:6] with 3·4=12 pixels per channel. After cropping, coordinate (0,0) corresponds to original (1,2). Transferring object annotations requires accounting for this offset and scaling. Swapping rows and columns might produce a valid shape for a square image while moving objects to incorrect locations. Use asymmetric probe arrays.\n\n**Preparing data.** Verify source, channel ordering, range, dtype, orientation and transparency. Alpha represents opacity, not a fourth RGB color channel. Compositing transparent pixels onto a background requires an agreed operation. If a model expects three channels, define how transparent and grayscale images are handled. Use the same preprocessing on training and validation apart from intentional training augmentations. Record conversion choices and preserve original data separately from derived outputs so comparisons remain reproducible. Before transforming a large catalog, process a probe image with distinct colored corners. A red upper-left, green upper-right and blue lower-left corner reveal both axis swaps and color ordering. Verify expected locations after cropping."
           }
         },
         {
@@ -177,8 +199,8 @@
           "id": "vision-image-processing-pixels-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Draw a 2×3 grid with RGB red, green, blue in the first row and black, gray (120,120,120), white in the second. Write its shape (2,3,3). 2. Calculate one luminance by hand; then implement grayscale and run all checks. Expected first row ≈[76.245,149.685,29.07], second ≈[0,120,255]. 3. Divide every channel by 255 and rerun; the gray values should scale by 1/255, not change order. 4. Transfer: test a contrasting green pixel and neutral gray, explain why gray preserves 120.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Нарисуйте сетку 2×3: красный, зелёный, синий сверху, чёрный, серый (120,120,120), белый снизу. Запишите shape (2,3,3). 2. Посчитайте яркость вручную, затем реализуйте grayscale и запустите проверки. Ожидается ≈[76.245,149.685,29.07] и [0,120,255]. 3. Разделите каналы на 255: серые значения масштабируются 1/255, порядок не меняется. 4. Перенос: проверьте зелёный и нейтральный серый, объясните сохранение 120."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Draw a 2×3 grid with RGB red, green, blue in the first row and black, gray (120,120,120), white in the second. Write its shape (2,3,3). 2. Calculate one luminance by hand; then implement grayscale and run all checks. Expected first row ≈[76.245,149.685,29.07], second ≈[0,120,255]. 3. Divide every channel by 255 and rerun; the gray values should scale by 1/255, not change order. 4. Transfer: test a contrasting green pixel and neutral gray, explain why gray preserves 120.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Нарисуйте сетку 2×3: красный, зелёный, синий сверху, чёрный, серый (120,120,120), белый снизу. Запишите shape (2,3,3). 2. Посчитайте яркость вручную, затем реализуйте grayscale и запустите проверки. Ожидается ≈[76.245,149.685,29.07] и [0,120,255]. 3. Разделите каналы на 255: серые значения масштабируются 1/255, порядок не меняется. 4. Перенос: проверьте зелёный и нейтральный серый, объясните сохранение 120."
           }
         }
       ],
@@ -298,7 +320,7 @@
     },
     {
       "id": "vision-image-processing-filter",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Neighborhood filtering",
         "ru": "Оконная фильтрация"
@@ -333,6 +355,18 @@
           "text": {
             "en": "A kernel is a compact matrix of weights, not a new image. At one output location (i,j), a neighborhood of the input is aligned with the kernel; multiply corresponding entries and add. Indices a,b enumerate kernel rows and columns, not global image coordinates. Repeating at every valid location gives a spatial response map. Valid output has height H−kH+1 and width W−kW+1. A normalized positive averaging kernel has weights summing to one: a constant field is unchanged. A zero-sum difference kernel cancels constants but responds when neighbors differ. With signed output, a negative response represents direction, not an invalid pixel; only visualization may require shifting/scaling intensities.",
             "ru": "Ядро — небольшая матрица весов, не новое изображение. В позиции выхода (i,j) совместите окно входа с ядром, умножьте соответствующие элементы и сложите. Индексы a,b перечисляют строки и столбцы ядра, не глобальные координаты. Повтор по valid-позициям даёт карту откликов размером H−kH+1 на W−kW+1. У нормированного положительного среднего ядра сумма весов один: константа не меняется. Разностное ядро с нулевой суммой уничтожает константу, реагирует на различия. В знаковом выходе отрицательный отклик означает направление, не ошибочный пиксель; только визуализация может требовать сдвига/масштаба."
+          }
+        },
+        {
+          "id": "vision-image-processing-filter-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Характеристики ядра, граничные условия и сглаживание",
+            "en": "Kernel properties, boundary conditions, and smoothing"
+          },
+          "text": {
+            "ru": "**Локальная линейная операция.** Фильтр вычисляет взвешенную сумму значений окна. Для ядра K размера kH×kW результат в позиции (i,j) при valid корреляции определяется суммой K[a,b]I[i+a,j+b] по всем a,b. Если ядро имеет только неотрицательные веса и их сумма равна единице, выход каждого окна лежит между минимальным и максимальным пикселем окна. Отрицательные коэффициенты способны выходить за этот диапазон; поэтому знаковый результат нельзя преждевременно преобразовывать в uint8. Сумма весов также характеризует реакцию на постоянную область: если все значения равны c, выход c·ΣK. У нормированного сглаживания это c, у ядра с суммой ноль — ноль. Это свойство удобно для тестирования.\n\n**Разобранный пример.** Пусть I=[[2,4,6],[0,2,8],[4,6,0]], ядро среднего 2×2 с весами по 1/4. Выход в верхнем левом углу равен (2+4+0+2)/4=2. Справа: (4+6+2+8)/4=5. Слева снизу: (0+2+4+6)/4=3. Справа снизу: (2+8+6+0)/4=4. Итоговая карта [[2,5],[3,4]] имеет размер (2,2), а каждый элемент относится к соответствующему входному окну. Для ядра [[1,−1],[0,0]] в верхней левой позиции получим 2−4=−2. Если сразу привести −2 к беззнаковому типу, отрицательное значение может стать большим положительным числом и испортить диагностический смысл.\n\n**Границы.** Если использовать 3×3 фильтр по внутренней области изображения H×W, valid выход (H−2,W−2). Чтобы сохранить H,W, можно добавить один пиксель по каждой стороне. Нулевое дополнение создаёт искусственный переход даже у постоянного изображения: для края с несколькими нулевыми соседями среднее упадёт. Обработка отражением или репликацией края часто лучше сохраняет постоянные области. Но разные политики могут по-разному вести себя на реальной границе объекта. При сравнении библиотек совпадение ядра недостаточно; нужно также совпадение padding, привязки центра, шага и dtype. Для чётных ядер центральная координата неоднозначна, поэтому правило anchor особенно важно, если результат используется для разметки.\n\n**Разные методы сглаживания.** Среднее чувствительно к редким большим выбросам. В одномерном окне [10,10,10,100,10] среднее 28, медиана 10. Медианный фильтр выбирает центральный элемент упорядоченного окна и не является линейной свёрткой. При импульсном шуме он может лучше сохранять фон, но удалять тонкие структуры. Gaussian blur назначает центральным пикселям больший вес и требует нормировки маски. Его можно реализовать сепарабельными одномерными проходами при соответствующем ядре; стоимость тогда снижается с k² до порядка 2k операций на пиксель для квадратного ядра k×k. Границы и точность промежуточного вычисления всё равно должны совпадать для корректности.\n\n**Оценка.** Выберите небольшой набор с постоянной областью, резкой ступенью и одиночным выбросом. Сравните реакцию фильтра, сохранение объектов и шум после обработки. Проверяйте как центр, так и края. Затем фиксируйте размер ядра по validation для прикладной задачи: более гладкое изображение не обязательно лучше для нахождения мелких признаков. В отчёте записывайте исходное ядро, суммарный вес, политику padding, тип результата и отличие coordinate mapping. Не сравнивайте изображения разных размеров без согласованного выравнивания. Для дополнительного контроля можно подать единичный импульс среди нулевого фона. Его отклик позволяет увидеть пространственную поддержку фильтра и фактическое направление асимметричного ядра. Сравните форму отклика с ожидаемым расчётом по известной системе координат. Если используете последовательность сглаживающих операций, центральная часть результата может соответствовать единому составному фильтру, но краевые пиксели зависят от дополнения на каждом проходе. Поэтому проверяйте не только математическое ядро, но и всю последовательность вызовов в одинаковом порядке и с теми же параметрами.",
+            "en": "**Local linear operation.** A filter computes a weighted sum over a local window. For kernel K of size kH×kW, output at (i,j) under valid correlation is the sum of K[a,b]I[i+a,j+b] over a,b. Nonnegative weights summing to one yield an output between the window minimum and maximum. Negative coefficients can move outside this range, so signed results must not be converted prematurely to uint8. Weight sum describes response to a constant region: for constant c the output equals c·ΣK. Normalized smoothing returns c; zero-sum kernels return zero. This property provides a useful test.\n\n**Worked example.** Let I=[[2,4,6],[0,2,8],[4,6,0]] and a 2×2 averaging kernel with all weights 1/4. Upper-left output is (2+4+0+2)/4=2. Upper-right is (4+6+2+8)/4=5. Lower-left is (0+2+4+6)/4=3. Lower-right is (2+8+6+0)/4=4. The output [[2,5],[3,4]] has shape (2,2), each element corresponding to its respective input window. Kernel [[1,−1],[0,0]] gives 2−4=−2 at upper left. Immediate conversion to unsigned format may convert the negative value into a large positive number, destroying its diagnostic meaning.\n\n**Boundaries.** A 3×3 valid filter over H×W produces (H−2,W−2). Padding each side by one can preserve H,W. Zero padding creates an artificial change even on constant images: border averages decrease because some neighbors are zero. Reflection or replication often better preserves constant regions. However, boundary policies may act differently near actual object edges. Matching kernels alone is not enough when comparing libraries: padding, center anchor, stride and dtype must agree. Even kernels have ambiguous center placement, making anchor convention particularly important when transferring annotations.\n\n**Alternative smoothing.** Mean filtering is sensitive to rare large outliers. In one-dimensional window [10,10,10,100,10], mean is 28 while median is ten. A median filter chooses the central sorted element and is nonlinear. For impulse noise it may preserve background more effectively but can remove fine structures. Gaussian blur gives more weight near the center and requires a normalized kernel. Suitable kernels are separable into two one-dimensional passes, reducing square k×k kernel processing from k² to roughly 2k operations per pixel. Boundary policy and intermediate numerical precision must still match.\n\n**Evaluation.** Select a small dataset with constant regions, a sharp step, and an isolated outlier. Compare filter response, object preservation and residual noise, testing both centers and edges. Tune kernel size on validation for the actual task: a smoother image is not necessarily preferable for finding small features. Record kernel, weight sum, padding policy, result dtype and coordinate mapping. Do not compare outputs of different sizes without agreed alignment. Report conditions under which smoothing preserved meaningful structures separately from the visual impression of reduced noise. An impulse surrounded by zeros is another useful diagnostic. Its response exposes spatial support and orientation of an asymmetric kernel. Boundary behavior of sequential filtering stages can differ from one combined kernel, so verify the complete processing sequence."
           }
         },
         {
@@ -391,8 +425,8 @@
           "id": "vision-image-processing-filter-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Lay a [1,−1] kernel over rows [1,4,7] and [2,3,6]; write output shape (2,2) and calculate each dot product manually. 2. Implement nested-loop valid correlation; compare output [[−3,−3],[−1,−3]]. 3. Change the kernel to [[.25,.25],[.25,.25]] on a constant 3×3 field of 8; expect a constant 2×2 field of 8. 4. Transfer: compare response to an increasing and decreasing ramp. In local OpenCV, verify correlation convention; keep border pixels out of the comparison.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Наложите [1,−1] на строки [1,4,7] и [2,3,6]; задайте форму (2,2), вручную посчитайте скалярные произведения. 2. Реализуйте вложенные циклы valid; сравните [[−3,−3],[−1,−3]]. 3. Замените ядро на [[.25,.25],[.25,.25]] для поля 3×3 из 8: ожидается 2×2 из 8. 4. Перенос: сравните возрастающий и убывающий уклоны; в OpenCV проверьте конвенцию корреляции, исключая края."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Lay a [1,−1] kernel over rows [1,4,7] and [2,3,6]; write output shape (2,2) and calculate each dot product manually. 2. Implement nested-loop valid correlation; compare output [[−3,−3],[−1,−3]]. 3. Change the kernel to [[.25,.25],[.25,.25]] on a constant 3×3 field of 8; expect a constant 2×2 field of 8. 4. Transfer: compare response to an increasing and decreasing ramp. In local OpenCV, verify correlation convention; keep border pixels out of the comparison.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Наложите [1,−1] на строки [1,4,7] и [2,3,6]; задайте форму (2,2), вручную посчитайте скалярные произведения. 2. Реализуйте вложенные циклы valid; сравните [[−3,−3],[−1,−3]]. 3. Замените ядро на [[.25,.25],[.25,.25]] для поля 3×3 из 8: ожидается 2×2 из 8. 4. Перенос: сравните возрастающий и убывающий уклоны; в OpenCV проверьте конвенцию корреляции, исключая края."
           }
         }
       ],
@@ -512,7 +546,7 @@
     },
     {
       "id": "vision-image-processing-gradient",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Gradients and edges",
         "ru": "Градиенты и границы"
@@ -547,6 +581,18 @@
           "text": {
             "en": "A derivative measures how fast a quantity changes along a coordinate. Pixels are sampled, so finite differences approximate the horizontal and vertical derivative Gx, Gy. A horizontal edge in the image (a transition from upper to lower row) produces mainly Gy, not Gx. The gradient vector points toward increasing intensity; its Euclidean magnitude discards direction, which helps find an edge regardless of light-to-dark sign. Thresholding magnitude is not geometry recognition: texture, shadows and boundaries all produce responses. In a Canny pipeline smoothing, gradient magnitude/direction, nonmaximum suppression and hysteresis play different roles. Start with a clean step before noise, then quantify true edge detections and false texture responses.",
             "ru": "Производная измеряет скорость изменения вдоль координаты. Пиксели дискретны, конечные разности приближают горизонтальную и вертикальную производные Gx,Gy. Горизонтальная граница (переход между строками) даёт в основном Gy, не Gx. Вектор градиента направлен к росту яркости; евклидов модуль теряет направление, помогает находить границу независимо от знака. Порог модуля — не распознавание геометрии: текстура, тень и границы дают отклики. В Canny сглаживание, модуль/направление, подавление немаксимумов и гистерезис имеют разные роли. Начните с чистой ступени до шума, потом считайте настоящие и ложные отклики."
+          }
+        },
+        {
+          "id": "vision-image-processing-gradient-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Производные по сетке, ориентация и построение контура",
+            "en": "Grid derivatives, orientation, and contour construction"
+          },
+          "text": {
+            "ru": "**Разности и знак.** Для серого изображения I[y,x] координата x возрастает вправо, y вниз. Простейшая центральная разность G_x=(I[y,x+1]−I[y,x−1])/2, G_y=(I[y+1,x]−I[y−1,x])/2. Она оценивает изменение интенсивности на единицу шага пикселя. Если шаг физического расстояния неодинаков по осям, соответствующее деление должно учитывать реальные расстояния. Смысл знака связан с направлением роста яркости, а не с меткой класса объекта. Смена ориентации ядра или использование свёртки с переворотом вместо корреляции может изменить знак. Модуль sqrt(G_x²+G_y²) сохраняет величину изменения, но теряет полярность границы.\n\n**Разобранная сетка.** Возьмём I=[[2,4,6],[5,7,9],[8,10,12]], центральная позиция (1,1) имеет значение 7. G_x=(9−5)/2=2, G_y=(10−4)/2=3. Модуль √13≈3,606. Вектор градиента направлен вправо-вниз, тогда как линия приблизительно постоянной яркости перпендикулярна этому направлению. Для горизонтальной ступени I=[[0,0,0],[0,0,0],[10,10,10]] центральный G_x=0, G_y=(10−0)/2=5. Здесь граница визуально горизонтальна, но градиент направлен вертикально. Эта разница важна для подавления немаксимумов: сравниваются соседние отклики вдоль градиента, а не вдоль линии контура.\n\n**Sobel и сглаживание.** Одно из распространённых ядер G_x при корреляции равно [[−1,0,1],[−2,0,2],[−1,0,1]]; для G_y используется транспонированное ядро. Реакция включает локальное дифференцирование по одной оси и сглаживание по другой. Для предыдущей линейной сетки Sobel G_x равен 4+8+4=16, G_y равен 6+12+6=24. Эти числа в восемь раз больше рассчитанной центральной разности из-за коэффициентов маски. При сравнении порогов важно знать масштаб ядра: порог 5 для центральной разности не эквивалентен порогу 5 для ненормированного Sobel.\n\n**Тонкие кандидаты и гистерезис.** При сильном размытии один настоящий переход может образовать широкую полосу ненулевых откликов. Подавление немаксимумов сохраняет локальный максимум вдоль направления нормали. После этого можно выделять сильные и слабые кандидаты разными порогами. Например, вдоль линии отклики [0,3,8,4,0]. Если сильный порог ≥7 и слабый ≥3, значение 8 сильное, а 3 и 4 слабые. При соединении слабых кандидатов с сильными нужны правила смежности и предварительное подавление поперечных откликов. Одинокий слабый отклик, не связанный с сильной компонентой, может быть удалён. Гистерезис помогает сохранять продолжение границы при нестабильном контрасте, но не определяет класс объекта. Сильный шум тоже способен сформировать связную структуру.\n\n**Эксперимент.** Сначала используйте искусственную горизонтальную и вертикальную ступени с известным знаком и постоянный участок. Проверьте реакцию применяемого ядра, ориентацию G_x/G_y, масштаб и положение по координатам. Затем добавьте контролируемый шум и сравните отклики до и после сглаживания на той же сетке. Отделите факт обнаружения перехода от расположения и непрерывности контура. Для прикладного результата используйте разметку границ на отложенных изображениях; на слабоконтрастных или текстурных областях простая пороговая схема может давать неполный или избыточный результат. В отчёте сохраняйте параметры всех стадий, поскольку изменение масштаба фильтра или порога влияет на интерпретацию итоговой маски. При сравнении операторов удельный масштаб особенно важен для изображений с разным разрешением. Одна и та же физическая граница занимает разное число пикселей после интерполяции, поэтому численный градиент может измениться. Если от алгоритма требуется найти переход с точностью нескольких пикселей, сначала укажите, в какой системе координат задан этот допуск. Для слабых границ полезно строить карту исходного модуля одновременно с бинарной маской: так можно отличить отсутствие сигнала от результата слишком строгого порога. Сохраняйте эти карты для небольшого контролируемого набора, чтобы отлаживать стадии по отдельности и сопоставлять промежуточные результаты с исходным изображением.",
+            "en": "**Differences and sign.** For grayscale image I[y,x], x increases rightward and y downward. Central differences are G_x=(I[y,x+1]−I[y,x−1])/2 and G_y=(I[y+1,x]−I[y−1,x])/2. They estimate intensity change per pixel interval. If physical spacing differs along the axes, use actual spatial distances in the denominator. Sign corresponds to increasing intensity rather than object class. Changing kernel orientation or using convolution with kernel reversal instead of correlation can change sign. Magnitude sqrt(G_x²+G_y²) preserves change strength but not edge polarity.\n\n**Worked grid.** Use I=[[2,4,6],[5,7,9],[8,10,12]], with center value seven at (1,1). G_x=(9−5)/2=2, G_y=(10−4)/2=3. Magnitude √13≈3.606. Gradient points rightward and down, while the approximate constant-intensity line is perpendicular. For horizontal step I=[[0,0,0],[0,0,0],[10,10,10]], central G_x=0, G_y=(10−0)/2=5. The visual edge is horizontal but gradient vertical. This matters for nonmaximum suppression: compare neighboring responses along gradient direction rather than along the contour itself.\n\n**Sobel and smoothing.** A common G_x correlation kernel is [[−1,0,1],[−2,0,2],[−1,0,1]], with transpose used for G_y. Response combines differentiation in one direction and local smoothing in the other. For the preceding linear grid, Sobel G_x=4+8+4=16, G_y=6+12+6=24. These are eight times the calculated central differences due to coefficients. Threshold comparison thus depends on kernel scale: threshold five for central differences is not equivalent to five for unnormalized Sobel.\n\n**Thin candidates and hysteresis.** Strong smoothing can turn a single true transition into a thick strip of nonzero response. Nonmaximum suppression retains a local maximum along the normal direction. Two thresholds can then identify strong and weak candidates. For responses [0,3,8,4,0] along a line, strong threshold ≥7 and weak threshold ≥3 yield strong value eight and weak values three and four. Connecting weak candidates to strong ones requires an adjacency rule and earlier suppression of transverse responses. An isolated weak response not connected to a strong component may be removed. Hysteresis helps maintain contours under variable contrast but cannot establish object class. Strong noise can also form connected structures.\n\n**Experiment.** First create artificial horizontal and vertical steps with known polarity and a constant patch. Verify kernel response, G_x/G_y orientation, scale and spatial alignment. Add controlled noise and compare responses with and without smoothing on the same grid. Distinguish detecting a transition from accurately locating and connecting a contour. For a practical task use annotated held-out images: low-contrast and textured areas can produce incomplete or excessive results under simple thresholds. Record all stage parameters because changing filter scale or threshold alters interpretation of the final mask. Evaluate against a defined localization tolerance rather than claiming exact agreement based on visual inspection. Changing image resolution changes pixel spacing and can alter measured gradient magnitude for the same physical edge. Specify the coordinate system of localization tolerance; retain raw magnitude maps alongside masks to distinguish absent signal from overly strict thresholding."
           }
         },
         {
@@ -600,8 +646,8 @@
           "id": "vision-image-processing-gradient-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. For Gx=[0,3,−8], Gy=[5,4,6], predict magnitude [5,5,10] using Pythagoras. 2. Implement gradient_magnitudes without rounding, run the checks. 3. Threshold at ≥6; only the last coordinate remains; lower to 5 and all three remain. 4. Transfer: locally draw an isolated rectangle and add impulse noise; compare thresholded Sobel before/after blur (record active pixels and visualize). Do not assume larger active count implies better edges.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Для Gx=[0,3,−8], Gy=[5,4,6] предскажите [5,5,10] по Пифагору. 2. Реализуйте gradient_magnitudes без округления, запустите checks. 3. Порог ≥6 оставляет последнюю координату; при 5 все три. 4. Перенос: локально нарисуйте прямоугольник, добавьте импульсный шум, сравните порог Sobel до/после blur (число активных и визуализация). Большее количество не гарантирует лучшие границы."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. For Gx=[0,3,−8], Gy=[5,4,6], predict magnitude [5,5,10] using Pythagoras. 2. Implement gradient_magnitudes without rounding, run the checks. 3. Threshold at ≥6; only the last coordinate remains; lower to 5 and all three remain. 4. Transfer: locally draw an isolated rectangle and add impulse noise; compare thresholded Sobel before/after blur (record active pixels and visualize). Do not assume larger active count implies better edges.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Для Gx=[0,3,−8], Gy=[5,4,6] предскажите [5,5,10] по Пифагору. 2. Реализуйте gradient_magnitudes без округления, запустите checks. 3. Порог ≥6 оставляет последнюю координату; при 5 все три. 4. Перенос: локально нарисуйте прямоугольник, добавьте импульсный шум, сравните порог Sobel до/после blur (число активных и визуализация). Большее количество не гарантирует лучшие границы."
           }
         }
       ],
@@ -721,7 +767,7 @@
     },
     {
       "id": "vision-image-processing-morphology",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Threshold masks and morphology",
         "ru": "Пороговые маски и морфология"
@@ -756,6 +802,18 @@
           "text": {
             "en": "A binary mask is a 2D grid of zero/background and one/foreground. Unlike averaging, morphology uses logical neighborhood tests. A structuring element B describes which offsets are inspected. Dilation outputs one if any inspected foreground pixel exists; erosion outputs one only if every inspected pixel is foreground (with declared exterior convention). Opening is erosion then dilation; closing is dilation then erosion. The operations can remove isolated dots or fill gaps but also merge nearby components or destroy fine structures. Mask coordinates are still tied to input image coordinates; preserve shape and apply operations consistently. Choose kernel size by a physical feature width in the image, not by trial on the final holdout.",
             "ru": "Бинарная маска — 2D-сетка нулей фона и единиц foreground. В отличие от усреднения морфология — логическая проверка соседей. Структурный элемент B задаёт исследуемые смещения. Дилатация даёт единицу, если хотя бы один сосед foreground; эрозия — если все (с указанной границей). Opening: эрозия→дилатация; closing наоборот. Они убирают точки или заполняют зазоры, но могут объединять компоненты и уничтожать тонкие элементы. Маска выровнена с исходником; сохраняйте форму и единую обработку. Размер ядра выбирайте по ширине детали, не подбором на финальном holdout."
+          }
+        },
+        {
+          "id": "vision-image-processing-morphology-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Структурные элементы, связность и сохранение деталей",
+            "en": "Structuring elements, connectivity, and detail preservation"
+          },
+          "text": {
+            "ru": "**Геометрия элементов.** Морфологическая операция бинарной маски определяется формой структурного элемента и выбранным центром. Элемент 3×3 из девяти единиц проверяет и ортогональных, и диагональных соседей. Крест из пяти позиций включает центр, соседа сверху, снизу, слева и справа, исключая диагонали. Одна и та же маска при этих элементах изменяется по-разному. У границ изображения надо выбрать правило вне области, например считать все внешние пиксели фоном. В этом случае эрозия может удалять даже передний план, расположенный на внешнем краю, а дилатация не создаёт пикселей за пределами возвращаемого массива.\n\n**Разобранный расчёт.** Пусть маска 5×5 содержит единственную единицу в центре (2,2), индексы с нуля. Дилатация крестом даёт пять пикселей: (2,2), (1,2), (3,2), (2,1), (2,3). Дилатация квадратом 3×3 даёт девять пикселей. Эрозия исходной одиночной точки с любым из этих элементов превращает её в ноль, поскольку не все требуемые соседи передний план. Следовательно, открытие удаляет одиночную точку. Если одиночная точка обозначает нужный небольшой объект, это неприемлемо: операция не знает смысл маски. Для прямоугольника из единиц размером 3×3, находящегося вдали от края, эрозия квадратом 3×3 оставляет только центральную точку, а следующая дилатация восстанавливает прямоугольник. Но для более тонких фигур это восстановление может быть неполным.\n\n**Отверстия и закрытие.** Рассмотрим кольцо 3×3 с центральным нулём в достаточно большой нулевой рамке. Дилатация квадратом 3×3 заполнит центральную область и расширит внешнюю границу. Последующая эрозия с тем же элементом может вернуть внешние границы исходного квадрата и оставить заполненный центр. Такой эффект полезен, если центральный ноль является шумовым отверстием, но вреден, если объект действительно имеет пустую середину. Закрытие не означает «безусловно заполнить любую дыру»: результат зависит от размера, формы отверстия и края изображения. Несколько итераций дилатации увеличивают пространственный охват элемента, но не следует путать два прохода с одним проходом произвольного ядра другой формы.\n\n**Связные компоненты.** После бинаризации и морфологии часто выделяют компоненты переднего плана. При 4-связности пиксели (1,1) и (2,2), соприкасающиеся диагонально, относятся к разным компонентам, если между ними нет иных единиц. При 8-связности они связаны. Выбор влияет на количество обнаруженных объектов. Дилатация может соединить ранее различные компоненты через узкий промежуток. Последующая эрозия не гарантирует восстановление первоначального разделения. Поэтому при оценке сегментации учитывайте не только число положительных пикселей, но и свойства объектов.\n\n**Практическая проверка.** Создайте маски одиночной точки, тонкой линии и заполненного квадрата с отверстием. Для каждой определите структурный элемент, политику края, число итераций и требование к сохранению детали. Рассчитайте несколько пикселей вручную, затем сравните полную выходную маску. При использовании для компьютерного зрения настройте операции на validation и проверьте отдельно крупные и мелкие объекты. Высокая IoU может скрывать исчезновение маленьких компонентов; количество компонент и их размеры полезны как дополнительные диагностические признаки. Документируйте правила бинаризации и морфологии вместе с системой координат изображения. Если два объекта дали одну компоненту, рассмотрите исходную маску до морфологии. Это позволит определить, соединились ли они уже на этапе бинаризации или при расширении. Точно так же исчезнувшая мелкая область могла отсутствовать до открытия. Храните промежуточные маски на контрольных примерах, чтобы причину результата можно было связать с конкретной операцией. При сохранении бинарных масок явно укажите, кодируется ли передний план единицей или числом 255; перед логическими операциями приведите представление к одной конвенции.",
+            "en": "**Element geometry.** Binary morphology is defined by the structuring element shape and anchor. A 3×3 element of nine ones includes orthogonal and diagonal neighbors. A five-position cross includes center, top, bottom, left and right but excludes diagonals. The same mask changes differently under these elements. At image boundaries choose a policy such as treating every outside pixel as background. Then erosion can remove foreground on the external border, and dilation does not create elements beyond the returned array.\n\n**Worked calculation.** A 5×5 mask contains one foreground pixel at center (2,2), zero-based. Cross dilation produces five pixels: (2,2), (1,2), (3,2), (2,1), (2,3). Square 3×3 dilation produces nine pixels. Erosion of the original point with either element produces no foreground because not all required neighbors belong to foreground. Thus opening removes an isolated point. If that point denotes an important small object, this is unacceptable: morphology does not know its meaning. A 3×3 foreground square away from borders eroded with a 3×3 square retains only its center. Subsequent dilation reconstructs the square. For thinner shapes this recovery may be incomplete.\n\n**Holes and closing.** Consider a 3×3 ring with a central zero in a sufficiently large background frame. Dilation with a 3×3 square fills the central region and expands the outer boundary. Subsequent erosion with the same element can restore the original square boundary while leaving the center filled. This helps if a central hole is noise but harms an object that genuinely has an empty interior. Closing does not unconditionally fill every hole; its result depends on hole size, shape and image boundaries. Multiple dilation iterations increase spatial reach, but do not equate two passes with an arbitrarily different kernel shape.\n\n**Connected components.** Thresholding and morphology are often followed by foreground component labeling. Under four-connectivity, pixels (1,1) and (2,2) touching diagonally are separate components when no other foreground connects them. Under eight-connectivity they are connected. The choice affects object counts. Dilation can connect formerly distinct components across a narrow gap, and later erosion need not restore the original separation. Segmentation evaluation therefore should consider object properties as well as positive-pixel counts.\n\n**Verification.** Construct test masks with an isolated point, thin line, and filled square with a hole. Identify structuring element, boundary policy, iteration count, and detail preservation requirements. Calculate selected pixels by hand then compare the complete output. For a vision application tune operations on validation and assess large and small objects separately. High IoU can conceal disappearance of tiny components; component count and sizes are useful supplementary diagnostics. Record thresholding and morphology conventions together with image coordinate systems. Explain whether removed detail is truly unwanted under the application requirement rather than merely describing an aesthetically smoother result."
           }
         },
         {
@@ -816,8 +874,8 @@
           "id": "vision-image-processing-morphology-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (45 min; theory 30 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Draw mask [[1,0],[0,0]] and mark the output cross at the upper-left corner, clipping exterior. Expect [[1,1],[1,0]]. 2. Implement dilation using a separate output grid; never mutate the input while scanning. 3. Compare all-zero, interior-singleton and corner-singleton tests. 4. Transfer: run the local mask lab using closing, then opening, with 3×3 and 5×5 kernels; record IoU on known masks and show one merged or removed detail.",
-            "ru": "### Осознанная практика (45 мин; теория 30 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Нарисуйте [[1,0],[0,0]], отметьте крест в верхнем левом углу с обрезкой границ; ожидается [[1,1],[1,0]]. 2. Реализуйте дилатацию в отдельный результат, не меняйте вход при обходе. 3. Сравните пустую, внутреннюю и граничную точки. 4. Перенос: локальная лаборатория масок с closing, затем opening, ядра 3×3 и 5×5; запишите IoU и покажите слитую/потерянную деталь."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Draw mask [[1,0],[0,0]] and mark the output cross at the upper-left corner, clipping exterior. Expect [[1,1],[1,0]]. 2. Implement dilation using a separate output grid; never mutate the input while scanning. 3. Compare all-zero, interior-singleton and corner-singleton tests. 4. Transfer: run the local mask lab using closing, then opening, with 3×3 and 5×5 kernels; record IoU on known masks and show one merged or removed detail.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Нарисуйте [[1,0],[0,0]], отметьте крест в верхнем левом углу с обрезкой границ; ожидается [[1,1],[1,0]]. 2. Реализуйте дилатацию в отдельный результат, не меняйте вход при обходе. 3. Сравните пустую, внутреннюю и граничную точки. 4. Перенос: локальная лаборатория масок с closing, затем opening, ядра 3×3 и 5×5; запишите IoU и покажите слитую/потерянную деталь."
           }
         }
       ],
@@ -937,7 +995,7 @@
     },
     {
       "id": "vision-image-processing-quality",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Metrics and reproducible preprocessing",
         "ru": "Метрики и воспроизводимый препроцессинг"
@@ -972,6 +1030,30 @@
           "text": {
             "en": "Evaluation requires a prediction, a reference and a metric whose units and assumptions are known. MSE is mean squared error across aligned pixels; a 10-unit error contributes 100, a 20-unit error contributes 400. PSNR uses the declared peak L and 10 times base-ten logarithm of L²/MSE; a larger score means lower pixel error at fixed peak. Never compare scores computed with peak 1 and peak 255 on inconsistent ranges. Mean error can hide rare large defects, so use error maps and task-specific measures such as IoU for defect masks. An exact image comparison says nothing about semantics and is fragile to small alignment differences. Separate data preparation from evaluation and keep a holdout.",
             "ru": "Для оценки нужны прогноз, эталон и метрика с известными единицами и допущениями. MSE — среднее квадратов ошибок выровненных пикселей; ошибка 10 даёт 100, 20 даёт 400. PSNR использует peak L и 10·log10(L²/MSE); выше — меньше пиксельная ошибка при одном peak. Не сравнивайте peak 1 и 255 при несогласованных диапазонах. Среднее скрывает редкие крупные дефекты; используйте карты ошибок и целевые метрики вроде IoU масок. Точное сравнение не оценивает семантику и чувствительно к сдвигам. Разделяйте подготовку и оценку, храните holdout."
+          }
+        },
+        {
+          "id": "vision-image-processing-quality-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Смысл попиксельных метрик и верификация геометрии",
+            "en": "Pixel metrics and geometry verification"
+          },
+          "text": {
+            "ru": "**Необходимые исходные условия.** Попиксельное сравнение требует соответствия координат. Пусть два изображения одинакового размера содержат один объект, но второе сдвинуто на пиксель вправо. Для человека изменения могут быть незначительны, однако MSE увеличится на границах объекта, потому что сравниваются разные точки. Аналогично, если преобразование координат выполнено при crop или resize, требуется согласовать эталон и результат. Совпадения формы (H,W,C) недостаточно, если перепутаны каналы, ориентация, кроп или цветовое кодирование. Для задач восстановления изображения это обязательные предварительные условия качества.\n\n**Разобранный пример.** Пусть эталонное 2×2 изображение содержит значения [[10,20],[30,40]], а результат [[12,18],[30,44]]. Разность результата и эталона [[2,−2],[0,4]], суммы квадратов и абсолютных отклонений соответственно 4+4+0+16=24 и 2+2+0+4=8. MSE=24/4=6, MAE=8/4=2. При L=255 PSNR равен 10 log₁₀(65025/6)≈40,35 dB. Если оба массива поделить на 255, MSE станет 6/65025, peak L=1 и PSNR останется тем же при правильном преобразовании. Если же peak оставить 255 после нормализации, результат станет ошибочно завышенным. Результат имеет положительное и отрицательное отклонения; средняя знаковая ошибка равна (2−2+0+4)/4=1, но сама по себе она не отражает величину всех ошибок, потому что противоположные знаки взаимно компенсируются.\n\n**Агрегация.** Для двух изображений разного размера среднее их отдельных MSE и MSE всех совместных пикселей могут не совпадать. Например, изображение A имеет 4 позиции, MSE=2; B имеет 12 позиций, MSE=6. Общее MSE по пикселям равно (4·2+12·6)/16=5. Среднее по изображениям (2+6)/2=4. Первое даёт равный вес каждому пикселю, второе — каждому изображению. Выбор определяется вопросом. PSNR является нелинейным преобразованием, поэтому среднее PSNR изображений не всегда равно PSNR, рассчитанному из общего MSE. Записывайте способ агрегации явно.\n\n**Преобразования.** Для масштабирования RGB изображения можно использовать билинейную интерполяцию, которая создаёт промежуточные интенсивности, но для дискретной class mask такая интерполяция может создавать значения несуществующих классов. Для маски обычно выбирают ближайшего соседа при сохранении целочисленных меток. При обрезке и resize координаты эталона и все соответствующие аннотации должны преобразовываться согласованно. Если оценка относится только к valid области фильтра, исключите необработанный край одинаково у результата и эталона; не обрезайте лишь неудачные области постфактум.\n\n**Практика.** Сначала сравните одинаковое изображение с самим собой: MSE должна быть нулевой, PSNR бесконечным в принятом определении. Добавьте известную константу в пределах диапазона и пересчитайте ожидаемую ошибку. Затем проверьте намеренный сдвиг, отличающийся по геометрии, чтобы выявить отсутствие согласования. Для реальной задачи сравнивайте несколько метрик и смотрите ошибки в важных областях: малые объекты, контуры, разные уровни контраста. MSE отражает квадрат разности в выбранном кодировании, а не автоматически качество восприятия. При выборе конфигурации используйте validation, а test сохраняйте для итоговой независимой оценки. В отчёте зафиксируйте формат, выравнивание, dtype, peak, интерполяцию, агрегацию и результат контрольных примеров. Для оценки ошибки на значимом участке допустимо использовать заранее заданную маску интереса. Тогда знаменатель MSE равен числу включённых скалярных значений, а не всему изображению. Если такая маска содержит ноль допустимых позиций, метрика не определена и должна отмечаться отдельно. Важно выбирать маску по известным требованиям задачи до сравнения моделей, а не строить её по тем местам, где конкретный результат оказался удачным. Отдельно показывайте качество на полной согласованной области и на заявленных подгруппах, не подменяя общий результат более выгодным частичным показателем.",
+            "en": "**Required conditions.** Pixel-level comparison requires coordinate correspondence. Suppose two images of equal shape contain the same object shifted right by one pixel in the second. For human vision this may be minor, but MSE rises around object boundaries because different locations are compared. Similarly, crop or resize requires aligning the reference and result. Matching (H,W,C) shape is insufficient when channels, orientation, crop or color encoding differ. For image restoration these are essential preconditions for evaluation.\n\n**Worked example.** Let reference values be [[10,20],[30,40]] and output [[12,18],[30,44]]. Their difference is [[2,−2],[0,4]], squared error sum 4+4+0+16=24 and absolute error sum 2+2+0+4=8. MSE=24/4=6, MAE=8/4=2. With L=255, PSNR is 10 log₁₀(65025/6)≈40.35 dB. Dividing both arrays by 255 changes MSE to 6/65025 and peak L to one, leaving PSNR unchanged under correct conversion. Keeping peak 255 after normalization would incorrectly inflate the result. The result contains positive and negative deviations; mean signed error (2−2+0+4)/4=1 does not describe all error magnitudes because opposite signs cancel.\n\n**Aggregation.** For images of different sizes, averaging individual MSEs can differ from MSE across their combined pixels. Image A has four positions and MSE=2; B has twelve positions and MSE=6. Pixel-level global MSE is (4·2+12·6)/16=5. Image-level mean MSE is (2+6)/2=4. The former gives equal weight to every pixel; the latter to every image. Choice depends on evaluation question. PSNR is a nonlinear transform, so averaging PSNR per image need not equal PSNR calculated from global MSE. Record the aggregation convention.\n\n**Transforms.** Bilinear interpolation can scale RGB images by generating intermediate intensities. For discrete class masks this may generate nonexistent class values. Nearest-neighbor interpolation commonly preserves integer labels. Cropping and resizing require consistent transformation of reference coordinates and all matching annotations. If evaluation applies only to valid filter output, exclude the unprocessed border consistently from reference and result; do not remove poor regions post hoc.\n\n**Practice.** First compare an image with itself: MSE should be zero and PSNR infinite under the definition. Add a known constant within the range and calculate expected error. Then check an intentional coordinate shift to reveal missing alignment checks. For a real task compare multiple measures and inspect important areas: small objects, contours, and contrast levels. MSE describes squared error in the chosen encoding and does not automatically measure perceived quality. Use validation for configuration choice and preserve test for independent evaluation. In a report record format, alignment, dtype, peak, interpolation, aggregation and probe outcomes. Distinguish a metric's numeric improvement from a proven improvement on the downstream task. A predefined region-of-interest mask can support targeted measurement. The masked MSE denominator is the number of included scalar values, not total image size. If no positions qualify, the metric is undefined. Specify regions before comparing outcomes."
+          }
+        },
+        {
+          "id": "vision-image-processing-quality-mask-overlap",
+          "type": "theory",
+          "heading": {
+            "ru": "Метрики бинарной маски",
+            "en": "Binary-mask metrics"
+          },
+          "text": {
+            "ru": "Для бинарной маски определите A как множество пикселей прогноза со значением 1, B — множество эталонных пикселей со значением 1. Intersection |A∩B| считает совпадающие единицы, union |A∪B|=|A|+|B|−|A∩B| считает пиксели, где хотя бы одна маска положительна. IoU=|A∩B|/|A∪B|, Dice=2|A∩B|/(|A|+|B|). Например, десять прогнозируемых пикселей, восемь эталонных и шесть общих дают IoU=6/12=0,5 и Dice=12/18≈0,667. При двух пустых масках оба знаменателя равны нулю: договоримся считать результат 1; при одной пустой другой непустой обе метрики 0. FP=|A|−|A∩B|, FN=|B|−|A∩B|, в данном случае четыре ложных пикселя и два пропуска. Сначала проверьте совпадение форм и геометрии; затем считайте метрику.",
+            "en": "For a binary mask, A is the set of predicted foreground pixels and B the reference foreground set. Intersection |A∩B| counts shared foreground; union |A∪B|=|A|+|B|−|A∩B| counts positive pixels in either. IoU=|A∩B|/|A∪B| and Dice=2|A∩B|/(|A|+|B|). For ten predicted foreground pixels, eight reference pixels and six shared, IoU=6/12=0.5 and Dice=12/18≈0.667. Two empty masks have zero denominators; define both values as one. If exactly one mask is empty both metrics are zero. FP=|A|−|A∩B| and FN=|B|−|A∩B|; here four false positives and two missed pixels. Check shape and coordinate alignment before measuring."
           }
         },
         {
@@ -1025,8 +1107,8 @@
           "id": "vision-image-processing-quality-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compute PSNR of [0,10] vs [0,0], peak 100: MSE=50, PSNR≈23.01 dB. 2. Implement the edge condition MSE=0→infinity. 3. Transfer: scale all inputs and peak down by 100; PSNR must remain the same. 4. Complete project: preserve clean reference; apply two noise levels and two filters; collect table of PSNR, mask IoU and visual errors. State which configuration was selected and why.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Посчитайте PSNR [0,10] против [0,0], peak 100: MSE=50, PSNR≈23,01 dB. 2. Реализуйте край MSE=0→бесконечность. 3. Перенос: масштабируйте все числа и peak в 100 раз вниз; PSNR неизменен. 4. Проект: сохраните чистый эталон, добавьте два шума и два фильтра, соберите таблицу PSNR, mask IoU и визуальных ошибок. Укажите выбранную конфигурацию и причину."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compute PSNR of [0,10] vs [0,0], peak 100: MSE=50, PSNR≈23.01 dB. 2. Implement the edge condition MSE=0→infinity. 3. Transfer: scale all inputs and peak down by 100; PSNR must remain the same. 4. Complete project: preserve clean reference; apply two noise levels and two filters; collect table of PSNR, mask IoU and visual errors. State which configuration was selected and why.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Посчитайте PSNR [0,10] против [0,0], peak 100: MSE=50, PSNR≈23,01 dB. 2. Реализуйте край MSE=0→бесконечность. 3. Перенос: масштабируйте все числа и peak в 100 раз вниз; PSNR неизменен. 4. Проект: сохраните чистый эталон, добавьте два шума и два фильтра, соберите таблицу PSNR, mask IoU и визуальных ошибок. Укажите выбранную конфигурацию и причину."
           }
         }
       ],
@@ -1143,6 +1225,170 @@
           }
         ]
       }
+    },
+    {
+      "id": "vision-image-processing-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: обработайте маску детали",
+        "en": "Practicum: process a part mask"
+      },
+      "summary": {
+        "ru": "Напишите фильтр и морфологическую операцию, затем проверьте локальную инспекцию на искусственных дефектах.",
+        "en": "Write a filter and morphological operation, then verify controlled inspection on synthetic defects."
+      },
+      "prerequisites": [
+        "vision-image-processing-quality"
+      ],
+      "blocks": [
+        {
+          "id": "vision-image-processing-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий порядок и проверка",
+            "en": "Workflow and verification"
+          },
+          "text": {
+            "ru": "Для этого занятия используется маленькая синтетическая сетка, на которой каждый пиксель можно проверить вручную. Вернитесь к урокам об оконной фильтрации, бинаризации и морфологии. В первом упражнении вычислите среднее значение каждого полного окна размера k на k. Пиксели за границей не добавляются; поэтому размер результата уменьшается. Выпишите размеры для одного прямоугольного массива, посчитайте два соседних окна вручную и сравните с Python. Не округляйте среднее до целого, пока функция не потребует это отдельно.\n\nВ самостоятельной альтернативе вычислите дилатацию бинарной маски крестом. Для каждого пикселя проверьте центр и четырёх ортогональных соседей. Если хотя бы один передний, выход получает единицу. Внешние позиции считаются нулём; диагональные соседи сами по себе не дают единицу. Используйте отдельный массив результата, иначе обновление маски по ходу цикла создаст не один проход расширения, а зависимую от направления обхода операцию.\n\nВ локальном примере создаются изображения прямоугольной детали с известной маской и несколькими уровнями искусственного шума. Стартовый threshold сравнивается с простым сглаживанием. Сопоставляйте результаты только на совпадающих пространственных координатах; valid-фильтр для отдельного упражнения сокращает размер, а для сравнения целого изображения применяется padding. Показатель IoU не является визуальным впечатлением: посчитайте число общих пикселей и объединение.\n\nПосле проверки функций решите три отдельных задания, затем измените локальный пример, добавив собственную морфологию или второй размер фильтра. Настраивайте на первых нескольких синтетических изображениях, а выбранный вариант оцените на следующих. Представьте значения при слабом и сильном шуме, а также изображение или таблицу для ошибочного случая. Это более полезно, чем сосредоточиться на красивом результате одного запуска. Промышленная инспекция реальных деталей требует отдельной разметки и контроля освещения, которые не входят в этот практикум.",
+            "en": "This practicum uses small synthetic grids whose pixels can be inspected manually. Revisit local filtering, thresholding and morphology. In the first exercise compute the arithmetic mean of every complete k-by-k window. No outside pixels are added, so output size decreases. Write expected dimensions for a rectangular array, calculate adjacent windows by hand, then compare against Python. Do not round averages to integers unless the function explicitly requires it.\n\nThe independent alternative implements cross dilation on a binary mask. At every pixel test the center and four orthogonal neighbors. If any belongs to foreground, output one. Outside-image positions are zero and diagonal neighbors alone do not produce foreground. Construct a separate result array: in-place updates during traversal would create direction-dependent repeated expansion rather than one morphological pass.\n\nThe local example generates rectangular part images with known masks at several artificial noise levels. A starting intensity threshold is compared with simple smoothing. Compare outputs only at aligned spatial coordinates; valid filtering in the small exercise shrinks shape, while whole-image evaluation uses padding. IoU is not a visual impression: count intersection and union pixels.\n\nAfter testing functions, solve three separate tasks and modify the local example by adding your own morphology or another filter size. Tune on the first few synthetic images and evaluate the chosen variant on the following ones. Report outcomes at low and high noise and include an image or table for a failed case. This gives more information than presenting one attractive result. Industrial inspection of real parts requires separate annotations and lighting controls, which the practicum does not cover. Preserve your mask processing parameters and compare each operation against the same reference geometry."
+          }
+        },
+        {
+          "id": "vision-image-processing-practicum-local-example",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "# LOCAL: NumPy, no GPU\nimport numpy as np\nrng=np.random.default_rng(71)\ntruth=np.zeros((32,32),bool);truth[9:23,8:24]=True\ndef iou(a,b):\n    u=np.logical_or(a,b).sum()\n    return np.logical_and(a,b).sum()/u if u else 1.\ndef smooth(x):\n    p=np.pad(x,1,mode='reflect')\n    return sum(p[i:i+32,j:j+32] for i in range(3) for j in range(3))/9\nfor idx in range(6):\n    sigma=10 if idx%2==0 else 40\n    x=np.where(truth,180.,30.)+rng.normal(0,sigma,(32,32))\n    x=np.clip(x,0,255)\n    print(idx,sigma,'raw',iou(x>=100,truth),\n          'smooth',iou(smooth(x)>=100,truth))\n# Add your own cross dilation; tune on ids 0..3, assess once on ids 4..5.\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Средний valid-фильтр",
+          "en": "Valid mean filter"
+        },
+        "description": {
+          "ru": "mean_filter(image,k), k≥1 и помещается во вход, возвращает вложенные списки средних.",
+          "en": "mean_filter(image,k), k≥1 and fits input, returns nested means."
+        },
+        "starter": "def mean_filter(image,k):\n    raise NotImplementedError",
+        "solution": "def mean_filter(image,k):\n    return [[sum(image[y+i][x+j] for i in range(k) for j in range(k))/(k*k) for x in range(len(image[0])-k+1)] for y in range(len(image)-k+1)]",
+        "hint": {
+          "ru": "Только полные окна.",
+          "en": "Use only complete windows."
+        },
+        "explanation": {
+          "ru": "Сумма k² значений делится на k².",
+          "en": "Divide sum of k² values by k²."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Два окна",
+              "en": "Two windows"
+            },
+            "expression": "mean_filter([[1,3,5],[5,7,9]],2)==[[4.0,6.0]]"
+          },
+          {
+            "label": {
+              "ru": "Один пиксель",
+              "en": "One pixel"
+            },
+            "expression": "mean_filter([[2,7]],1)==[[2.0,7.0]]"
+          },
+          {
+            "label": {
+              "ru": "Полное окно",
+              "en": "Full window"
+            },
+            "expression": "mean_filter([[0,2],[2,4]],2)==[[2.0]]"
+          },
+          {
+            "label": {
+              "ru": "Две строки",
+              "en": "Two rows"
+            },
+            "expression": "mean_filter([[1,1],[3,3],[5,5]],2)==[[2.0],[4.0]]"
+          }
+        ],
+        "id": "vision-image-processing-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Дилатация крестом",
+          "en": "Cross dilation"
+        },
+        "description": {
+          "ru": "dilate(mask) возвращает новую бинарную маску той же H×W; соседство центр+четыре стороны, вне кадра 0.",
+          "en": "dilate(mask) returns new binary mask same H×W; center+four orthogonal neighbors, outside zero."
+        },
+        "starter": "def dilate(mask):\n    raise NotImplementedError",
+        "solution": "def dilate(mask):\n    h,w=len(mask),len(mask[0])\n    offsets=[(0,0),(-1,0),(1,0),(0,-1),(0,1)]\n    return [[int(any(0<=y+a<h and 0<=x+b<w and mask[y+a][x+b] for a,b in offsets)) for x in range(w)] for y in range(h)]",
+        "hint": {
+          "ru": "Не меняйте mask при обходе.",
+          "en": "Do not modify mask during traversal."
+        },
+        "explanation": {
+          "ru": "Диагонали не входят в крест.",
+          "en": "Diagonals are excluded."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Одна точка",
+              "en": "Single point"
+            },
+            "expression": "dilate([[0,0,0],[0,1,0],[0,0,0]])==[[0,1,0],[1,1,1],[0,1,0]]"
+          },
+          {
+            "label": {
+              "ru": "Край",
+              "en": "Border"
+            },
+            "expression": "dilate([[1,0],[0,0]])==[[1,1],[1,0]]"
+          },
+          {
+            "label": {
+              "ru": "Пустая",
+              "en": "Empty foreground"
+            },
+            "expression": "dilate([[0,0]])==[[0,0]]"
+          },
+          {
+            "label": {
+              "ru": "Строка",
+              "en": "Single row"
+            },
+            "expression": "dilate([[0,1,0,0]])==[[1,1,1,0]]"
+          }
+        ],
+        "id": "vision-image-processing-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Почему нельзя обновлять маску прямо при обходе дилатации?",
+          "en": "Why avoid in-place updates while dilating?"
+        },
+        "choices": [
+          {
+            "ru": "Возникает зависимость от порядка обхода",
+            "en": "Output depends on traversal order"
+          },
+          {
+            "ru": "Меняется значение пикселя, но не результат",
+            "en": "Values change but output does not"
+          },
+          {
+            "ru": "Диагонали становятся цветными",
+            "en": "Diagonals become colored"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Нужно вычислять всё по исходной маске.",
+          "en": "Every output uses the original mask."
+        }
+      }
     }
   ],
   "project": {
@@ -1157,16 +1403,36 @@
     },
     "steps": [
       {
-        "en": "Generate simple parts with known masks, lighting gradients and noise.",
-        "ru": "Сгенерируйте простые детали с известными масками, градиентом света и шумом."
+        "ru": "Создайте скрипт, решите checkpoint threshold/IoU на 3×3 и на пустых масках; запишите ориентацию y,x.",
+        "en": "Create script, solve threshold/IoU checkpoint on 3×3 and empty masks; document y,x orientation."
       },
       {
-        "en": "Compare smoothing and thresholds, then apply morphology.",
-        "ru": "Сравните сглаживание и пороги, затем примените морфологию."
+        "ru": "Сгенерируйте маски окружностью или прямоугольником в фиксированных пределах внутри 64×64. Фон 30, foreground 180; добавьте горизонтальный градиент света ±20 и Gaussian noise указанных σ, затем clip/uint8. Сохраните чистую маску и вход отдельно.",
+        "en": "Generate circle or rectangle masks inside 64×64. Background 30, foreground 180; add horizontal lighting gradient ±20 and Gaussian noise at stated σ, then clip/uint8. Save clean mask separately from input."
       },
       {
-        "en": "Measure mask overlap and document conditions where the method fails.",
-        "ru": "Измерьте пересечение масок и опишите условия отказа."
+        "ru": "У каждой записи ID, seed, shape, noise и split; не копируйте преобразованные варианты одного изображения в разные части. Разбейте каждый уровень на 6/2/2.",
+        "en": "Each record carries ID, seed, shape, noise and split; never split variants of one source across partitions. Allocate 6/2/2 per noise level."
+      },
+      {
+        "ru": "Baseline: threshold ≥100 без фильтра. Реализуйте также mean filter 3×3 с отражённым padding, median 3×3, threshold grid 80/100/120 и cross opening 3×3. Проверяйте форму и края на контрпримерах.",
+        "en": "Baseline: threshold ≥100 with no filter. Also implement reflected-padding 3×3 mean, 3×3 median, threshold grid 80/100/120 and 3×3 cross opening. Check shapes and edges using probe cases."
+      },
+      {
+        "ru": "Сначала сравните варианты по среднему validation IoU; не используйте test для порога. Ablation: выбранная конфигурация без морфологии, выбранная без сглаживания. Пустые маски обрабатывайте однозначно.",
+        "en": "Compare variants by mean validation IoU without test tuning. Ablate morphology and smoothing separately from selected pipeline. Handle empty masks consistently."
+      },
+      {
+        "ru": "Зафиксируйте один pipeline. Однократно оцените на test IoU, Dice и count ошибочных пикселей FPs/FNs (Dice=2|intersection|/(|pred|+|truth|), empty-empty=1). Отдельно посчитайте средние по σ.",
+        "en": "Freeze one pipeline. Assess test IoU, Dice and FP/FN pixel counts once (Dice=2|intersection|/(|pred|+|truth|), empty-empty=1). Compute noise-level means separately."
+      },
+      {
+        "ru": "Составьте панели исходник/эталон/прогноз/карта ошибок для всех шести test; у худшего ID опишите ошибку границы, шум или потерю детали.",
+        "en": "Create input/reference/prediction/error panels for all six test records; diagnose boundary, noise or lost detail in worst ID."
+      },
+      {
+        "ru": "Передайте код, фиксированный config и CSV; уточните, что опыт полноценен для контролируемой инспекции, а реальные производственные дефекты требуют отдельной разметки, освещения и измерения ошибок.",
+        "en": "Deliver source, frozen config and CSV; clarify that controlled inspection is exercised, while actual manufacturing defects need dedicated labels, lighting and error assessment."
       }
     ],
     "exercise": {
@@ -1215,21 +1481,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Сгенерируйте 30 изображений 64×64 с простыми геометрическими деталями, эталонными масками и тремя уровнями шума/освещения. Разделите группами seed 18/6/6.",
-        "en": "Generate thirty 64×64 geometric images with ground-truth masks and three noise/illumination levels. Split by seed groups 18/6/6."
+        "ru": "30 синтетических grayscale изображений 64×64, 10 на каждый уровень шума σ=0,5,15 в шкале 0..255; группы seed 42..71: 18/6/6, по 6/2/2 на уровень. Выделяйте target-маску светлой детали с кругом/прямоугольником, позиция и размер меняются. Локально Python 3, NumPy и Pillow, matplotlib; OpenCV необязателен.",
+        "en": "30 synthetic 64×64 grayscale images, ten each at noise σ=0,5,15 on 0..255 scale; seeds 42..71, 18/6/6 split stratified 6/2/2 per level. Ground truth marks a bright circular/rectangular part varying in size and position. Local Python 3, NumPy and Pillow, matplotlib; OpenCV optional."
       },
       "deliverables": {
-        "ru": "Код генерации, threshold/морфология, исходное изображение, эталон и прогноз для каждого примера, таблица IoU по уровню шума.",
-        "en": "Generator, threshold/morphology pipeline, input/reference/prediction panels, IoU table by noise intensity."
+        "ru": "generate.py, inspect.py, CSV ID/split/noise/threshold, бинарные masks PNG, overlays, metric table для baseline и фильтров; примеры всех трёх уровней, включая худший test.",
+        "en": "generate.py, inspect.py, CSV ID/split/noise/threshold, binary mask PNGs, overlays, baseline/filter metrics and examples from every noise level including the worst test case."
       },
       "criteria": {
-        "ru": "Порог и kernel выбираются на validation; маски бинарные и выровнены, пустые маски обрилитаны по правилам задания; сравните baseline.",
-        "en": "Tune threshold/kernel on validation; binary aligned masks, defined empty-mask behavior, baseline comparison."
+        "ru": "Checkpoint thresholds aligned rectangular masks; значения 0/1, одинаковая геометрия, IoU empty-empty=1, один пустой=0. Threshold и операции выбраны на validation, test неизменен. Все 6 test ID и показатели групп сохранены; не требуется выигрыша фильтров, нужен разбор причин.",
+        "en": "Checkpoint verifies aligned rectangular threshold masks; masks 0/1, common geometry, empty-empty IoU=1, one empty=0. Threshold and operations selected on validation; test unchanged. All six test IDs and grouped scores recorded; improvement not mandatory, diagnosis required."
       },
       "lessons": [
+        "vision-image-processing-pixels",
+        "vision-image-processing-filter",
         "vision-image-processing-morphology",
-        "vision-image-processing-quality",
-        "vision-image-processing-pixels"
+        "vision-image-processing-quality"
       ]
     }
   }

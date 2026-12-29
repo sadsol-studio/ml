@@ -1,0 +1,978 @@
+{
+  "pytorch-practice-tensors": [
+    {
+      "title": {
+        "ru": "Смещения строк",
+        "en": "Row offsets"
+      },
+      "brief": {
+        "ru": "X=[[2,4,6],[1,3,5]], r=[[10],[20]]. Y=X+r.",
+        "en": "X=[[2,4,6],[1,3,5]], r=[[10],[20]]. Y=X+r."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Y[1,2] (индексы с нуля)?",
+            "en": "Y[1,2] (zero-based)?"
+          },
+          "explanation": {
+            "ru": "5+20=25.",
+            "en": "5+20=25."
+          },
+          "expected": "25",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма первой строки Y?",
+            "en": "Sum of first row Y?"
+          },
+          "explanation": {
+            "ru": "12+14+16=42.",
+            "en": "12+14+16=42."
+          },
+          "expected": "42",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-tensors-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Средние по осям",
+        "en": "Axis averages"
+      },
+      "brief": {
+        "ru": "X=[[1,3],[5,7],[9,11]], среднее без keepdim.",
+        "en": "X=[[1,3],[5,7],[9,11]], mean without keepdim."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Вторая координата X.mean(dim=0)?",
+            "en": "Second coordinate of X.mean(dim=0)?"
+          },
+          "explanation": {
+            "ru": "(3+7+11)/3=7.",
+            "en": "(3+7+11)/3=7."
+          },
+          "expected": "7",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее третьей строки?",
+            "en": "Mean of third row?"
+          },
+          "explanation": {
+            "ru": "(9+11)/2=10.",
+            "en": "(9+11)/2=10."
+          },
+          "expected": "10",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-tensors-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Проверка формы изображения",
+        "en": "Image shape check"
+      },
+      "brief": {
+        "ru": "Тензор NHWC имеет форму (2,3,5,4), требуется NCHW. Используйте permute.",
+        "en": "NHWC tensor has shape (2,3,5,4); need NCHW. Use permute."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "text",
+          "prompt": {
+            "ru": "Порядок осей (введите через запятую без пробелов)?",
+            "en": "Axis order (comma-separated, no spaces)?"
+          },
+          "explanation": {
+            "ru": "N,C,H,W.",
+            "en": "N,C,H,W."
+          },
+          "expected": "0,3,1,2",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Число элементов?",
+            "en": "Element count?"
+          },
+          "explanation": {
+            "ru": "2·3·5·4=120.",
+            "en": "2·3·5·4=120."
+          },
+          "expected": "120",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-tensors-applied-3"
+    }
+  ],
+  "pytorch-practice-autograd": [
+    {
+      "title": {
+        "ru": "Редукция вектора",
+        "en": "Vector reduction"
+      },
+      "brief": {
+        "ru": "w=3; y=[w²,2w], loss=sum(y).",
+        "en": "w=3; y=[w²,2w], loss=sum(y)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "loss?",
+            "en": "Loss?"
+          },
+          "explanation": {
+            "ru": "9+6=15.",
+            "en": "9+6=15."
+          },
+          "expected": "15",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "grad w?",
+            "en": "Gradient of w?"
+          },
+          "explanation": {
+            "ru": "2w+2=8.",
+            "en": "2w+2=8."
+          },
+          "expected": "8",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-autograd-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Накопление микробатчей",
+        "en": "Microbatch accumulation"
+      },
+      "brief": {
+        "ru": "Два микробатча: 2 примера со средним градиентом 3 и 6 примеров со средним градиентом 7.",
+        "en": "Two microbatches: 2 examples with mean gradient 3 and 6 examples with mean gradient 7."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Градиент суммы по 8 примерам?",
+            "en": "Gradient of sum over 8 examples?"
+          },
+          "explanation": {
+            "ru": "2·3+6·7=48.",
+            "en": "2·3+6·7=48."
+          },
+          "expected": "48",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Градиент общего среднего?",
+            "en": "Gradient of global mean?"
+          },
+          "explanation": {
+            "ru": "48/8=6.",
+            "en": "48/8=6."
+          },
+          "expected": "6",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-autograd-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Вес результата",
+        "en": "Output weighting"
+      },
+      "brief": {
+        "ru": "w=2; вектор y=[w, w³], начальные чувствительности (3,2).",
+        "en": "w=2; vector y=[w,w³], initial sensitivities (3,2)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Взвешенная скалярная цель?",
+            "en": "Weighted scalar objective?"
+          },
+          "explanation": {
+            "ru": "3·2+2·8=22.",
+            "en": "3·2+2·8=22."
+          },
+          "expected": "22",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Градиент веса?",
+            "en": "Gradient of weight?"
+          },
+          "explanation": {
+            "ru": "3+2·3·4=27.",
+            "en": "3+2·3·4=27."
+          },
+          "expected": "27",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-autograd-applied-3"
+    }
+  ],
+  "pytorch-practice-modules": [
+    {
+      "title": {
+        "ru": "Сеть без смещений",
+        "en": "Network without biases"
+      },
+      "brief": {
+        "ru": "Linear(5,4,bias=False), ReLU, Linear(4,3,bias=True).",
+        "en": "Linear(5,4,bias=False), ReLU, Linear(4,3,bias=True)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Число параметров первого слоя?",
+            "en": "First layer parameter count?"
+          },
+          "explanation": {
+            "ru": "5·4=20.",
+            "en": "5·4=20."
+          },
+          "expected": "20",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Общее число параметров?",
+            "en": "Total parameter count?"
+          },
+          "explanation": {
+            "ru": "20+4·3+3=35.",
+            "en": "20+4·3+3=35."
+          },
+          "expected": "35",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-modules-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Общий слой",
+        "en": "Shared layer"
+      },
+      "brief": {
+        "ru": "Используйте один Linear(3,3) с bias для двух ветвей. Для сравнения возьмите два независимых экземпляра такой же формы.",
+        "en": "Use one Linear(3,3) with bias for two branches. Compare with two independent instances of the same shape."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Параметров при общем слое?",
+            "en": "Parameters with shared layer?"
+          },
+          "explanation": {
+            "ru": "9+3=12.",
+            "en": "9+3=12."
+          },
+          "expected": "12",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Параметров при независимых слоях?",
+            "en": "Parameters with independent layers?"
+          },
+          "explanation": {
+            "ru": "2·12=24.",
+            "en": "2·12=24."
+          },
+          "expected": "24",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-modules-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Сохранённое состояние",
+        "en": "Persistent state"
+      },
+      "brief": {
+        "ru": "Слой содержит обучаемую матрицу (4,4), обучаемое смещение (4,), зарегистрированный постоянный вектор (4,) и временный рабочий выход (8,4).",
+        "en": "Layer has trainable matrix (4,4), bias (4,), registered persistent vector (4,) and temporary output (8,4)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Обучаемых скаляров?",
+            "en": "Trainable scalar count?"
+          },
+          "explanation": {
+            "ru": "16+4=20.",
+            "en": "16+4=20."
+          },
+          "expected": "20",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Всего скаляров в параметрах и постоянном буфере?",
+            "en": "Scalars in parameters and persistent buffer?"
+          },
+          "explanation": {
+            "ru": "20+4=24, временный выход не включён.",
+            "en": "20+4=24; temporary output excluded."
+          },
+          "expected": "24",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-modules-applied-3"
+    }
+  ],
+  "pytorch-practice-data": [
+    {
+      "title": {
+        "ru": "Групповое разделение",
+        "en": "Group split"
+      },
+      "brief": {
+        "ru": "Группы A:4, B:3, C:5, D:2. Train=A,C; validation=B; test=D. batch_size=4, drop_last=False.",
+        "en": "Groups A:4, B:3, C:5, D:2. Train=A,C; validation=B; test=D. batch_size=4, drop_last=False."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько train-примеров?",
+            "en": "Training examples?"
+          },
+          "explanation": {
+            "ru": "4+5=9.",
+            "en": "4+5=9."
+          },
+          "expected": "9",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Размер последнего train-батча?",
+            "en": "Size of last training batch?"
+          },
+          "explanation": {
+            "ru": "9=4+4+1.",
+            "en": "9=4+4+1."
+          },
+          "expected": "1",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-data-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Сборка последовательностей",
+        "en": "Sequence collation"
+      },
+      "brief": {
+        "ru": "Длины 1,3,5,2; дополняем до максимальной длины.",
+        "en": "Lengths 1,3,5,2; pad to maximum length."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Число настоящих позиций?",
+            "en": "Number of real positions?"
+          },
+          "explanation": {
+            "ru": "1+3+5+2=11.",
+            "en": "1+3+5+2=11."
+          },
+          "expected": "11",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Число дополненных позиций?",
+            "en": "Number of padding positions?"
+          },
+          "explanation": {
+            "ru": "4·5−11=9.",
+            "en": "4·5−11=9."
+          },
+          "expected": "9",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-data-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Нормализация только train",
+        "en": "Training-only normalization"
+      },
+      "brief": {
+        "ru": "Признак train=[2,4,6], validation=[10,12]. Вычитайте среднее train без масштабирования.",
+        "en": "Feature train=[2,4,6], validation=[10,12]. Subtract training mean without scaling."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее train?",
+            "en": "Training mean?"
+          },
+          "explanation": {
+            "ru": "(2+4+6)/3=4.",
+            "en": "(2+4+6)/3=4."
+          },
+          "expected": "4",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Преобразованное validation-значение 10?",
+            "en": "Transformed validation value 10?"
+          },
+          "explanation": {
+            "ru": "10−4=6.",
+            "en": "10−4=6."
+          },
+          "expected": "6",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-data-applied-3"
+    }
+  ],
+  "pytorch-practice-train": [
+    {
+      "title": {
+        "ru": "Одна итерация SGD",
+        "en": "One SGD iteration"
+      },
+      "brief": {
+        "ru": "ŷ=wx; w=2; x=[1,3], y=[1,4]. Средняя половина квадратов ошибок, η=0,1.",
+        "en": "ŷ=wx; w=2; x=[1,3], y=[1,4]. Mean half squared errors, η=0.1."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Градиент w?",
+            "en": "Gradient of w?"
+          },
+          "explanation": {
+            "ru": "(1·1+2·3)/2=3,5.",
+            "en": "(1·1+2·3)/2=3.5."
+          },
+          "expected": "3.5",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Новый w?",
+            "en": "New w?"
+          },
+          "explanation": {
+            "ru": "2−0,1·3,5=1,65.",
+            "en": "2−0.1·3.5=1.65."
+          },
+          "expected": "1.65",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-train-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Объединение потерь",
+        "en": "Combine losses"
+      },
+      "brief": {
+        "ru": "Validation: батчи 8 и 2 объекта, mean loss 0,25 и 0,75 соответственно.",
+        "en": "Validation batches 8 and 2 objects, mean losses 0.25 and 0.75 respectively."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Суммарная потеря всех объектов?",
+            "en": "Loss sum over all objects?"
+          },
+          "explanation": {
+            "ru": "8·0,25+2·0,75=3,5.",
+            "en": "8·0.25+2·0.75=3.5."
+          },
+          "expected": "3.5",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя потеря по объектам?",
+            "en": "Mean loss per object?"
+          },
+          "explanation": {
+            "ru": "3,5/10=0,35.",
+            "en": "3.5/10=0.35."
+          },
+          "expected": "0.35",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-train-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Сравнение результатов",
+        "en": "Compare outcomes"
+      },
+      "brief": {
+        "ru": "Модель A: 18 верных из 20 и 2 из 5. Модель B: 16 из 20 и 5 из 5.",
+        "en": "Model A: 18 correct of 20 and 2 of 5. Model B: 16 of 20 and 5 of 5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Accuracy A в процентах?",
+            "en": "Accuracy A in percent?"
+          },
+          "explanation": {
+            "ru": "20/25×100=80.",
+            "en": "20/25×100=80."
+          },
+          "expected": "80",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Accuracy B в процентах?",
+            "en": "Accuracy B in percent?"
+          },
+          "explanation": {
+            "ru": "21/25×100=84.",
+            "en": "21/25×100=84."
+          },
+          "expected": "84",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-train-applied-3"
+    }
+  ],
+  "pytorch-practice-device": [
+    {
+      "title": {
+        "ru": "Бюджет массивов",
+        "en": "Array memory budget"
+      },
+      "brief": {
+        "ru": "2 млн float32 параметров, градиенты float32 и два массива моментов float32. 1 MB=10⁶ байт.",
+        "en": "2 million float32 parameters, float32 gradients, and two float32 moment arrays. 1 MB=10⁶ bytes."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Память весов в MB?",
+            "en": "Weight storage in MB?"
+          },
+          "explanation": {
+            "ru": "2·4=8 MB.",
+            "en": "2·4=8 MB."
+          },
+          "expected": "8",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Общая память четырёх массивов в MB?",
+            "en": "Total storage for four arrays in MB?"
+          },
+          "explanation": {
+            "ru": "4·8=32 MB, не общий пик.",
+            "en": "4·8=32 MB, not total peak."
+          },
+          "expected": "32",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-device-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Снятие масштаба",
+        "en": "Unscaling"
+      },
+      "brief": {
+        "ru": "Loss scale=256, вычисленный масштабированный градиент=0,512; η=0,5 и простой SGD.",
+        "en": "Loss scale=256, resulting scaled gradient=0.512; η=0.5 and plain SGD."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Градиент после снятия масштаба?",
+            "en": "Unscaled gradient?"
+          },
+          "explanation": {
+            "ru": "0,512/256=0,002.",
+            "en": "0.512/256=0.002."
+          },
+          "expected": "0.002",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "На сколько уменьшится вес?",
+            "en": "Weight decrease?"
+          },
+          "explanation": {
+            "ru": "0,5·0,002=0,001.",
+            "en": "0.5·0.002=0.001."
+          },
+          "expected": "0.001",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-device-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Измерение пропускной способности",
+        "en": "Throughput measurement"
+      },
+      "brief": {
+        "ru": "Одинаковый полный измеряемый участок: CPU 240 объектов за 1,2 с, GPU 240 за 0,3 с, синхронизация включена.",
+        "en": "Same full timed region: CPU 240 objects in 1.2 s, GPU 240 in 0.3 s, synchronized."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Throughput GPU, объектов/с?",
+            "en": "GPU throughput, objects/s?"
+          },
+          "explanation": {
+            "ru": "240/0,3=800.",
+            "en": "240/0.3=800."
+          },
+          "expected": "800",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Ускорение GPU относительно CPU?",
+            "en": "GPU speedup versus CPU?"
+          },
+          "explanation": {
+            "ru": "1,2/0,3=4.",
+            "en": "1.2/0.3=4."
+          },
+          "expected": "4",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-device-applied-3"
+    }
+  ],
+  "pytorch-practice-checkpoint": [
+    {
+      "title": {
+        "ru": "Сопоставление прогнозов",
+        "en": "Compare restored predictions"
+      },
+      "brief": {
+        "ru": "Исходный ŷ=3x+2, восстановлены веса w=3,b=0; контрольные входы 1 и 4.",
+        "en": "Original ŷ=3x+2, restored w=3,b=0; probe inputs 1 and 4."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Восстановленный прогноз при x=4?",
+            "en": "Restored output at x=4?"
+          },
+          "explanation": {
+            "ru": "3·4=12.",
+            "en": "3·4=12."
+          },
+          "expected": "12",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Максимальное абсолютное расхождение по двум входам?",
+            "en": "Maximum absolute discrepancy on both inputs?"
+          },
+          "explanation": {
+            "ru": "Смещение потеряно на обеих точках.",
+            "en": "Bias missing at both points."
+          },
+          "expected": "2",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-checkpoint-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Несовместимый выходной слой",
+        "en": "Incompatible output layer"
+      },
+      "brief": {
+        "ru": "Старая модель 5→4→2; новая 5→4→3, везде bias. Первый слой загружается, второй новый.",
+        "en": "Old model 5→4→2; new 5→4→3, biases throughout. First layer restored, second new."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько обучаемых скаляров загружаем из первого слоя?",
+            "en": "Trainable scalars loaded from first layer?"
+          },
+          "explanation": {
+            "ru": "5·4+4=24.",
+            "en": "5·4+4=24."
+          },
+          "expected": "24",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько новых параметров второго слоя?",
+            "en": "New parameters in second layer?"
+          },
+          "explanation": {
+            "ru": "4·3+3=15.",
+            "en": "4·3+3=15."
+          },
+          "expected": "15",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-checkpoint-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Диагностика форм по журналу",
+        "en": "Diagnose shapes from log"
+      },
+      "brief": {
+        "ru": "Probe batch (7,5) → Linear(5,8) → ReLU → Linear(8,2). Hook сохраняет только форму выхода каждого Linear.",
+        "en": "Probe batch (7,5) → Linear(5,8) → ReLU → Linear(8,2). Hook records only each Linear output shape."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Число элементов первого выхода?",
+            "en": "First output element count?"
+          },
+          "explanation": {
+            "ru": "7·8=56.",
+            "en": "7·8=56."
+          },
+          "expected": "56",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Число элементов последнего выхода?",
+            "en": "Final output element count?"
+          },
+          "explanation": {
+            "ru": "7·2=14.",
+            "en": "7·2=14."
+          },
+          "expected": "14",
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-checkpoint-applied-3"
+    }
+  ],
+  "pytorch-practice-practicum": [
+    {
+      "title": {
+        "ru": "Учёт validation",
+        "en": "Validation accounting"
+      },
+      "brief": {
+        "ru": "Batch means 0,4 (6 объектов), 1,2 (2 объекта).",
+        "en": "Batch means 0.4 (6 objects), 1.2 (2 objects)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма ошибок?",
+            "en": "Loss sum?"
+          },
+          "expected": "4.8",
+          "explanation": {
+            "ru": "2,4+2,4=4,8.",
+            "en": "2.4+2.4=4.8."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее по объектам?",
+            "en": "Object mean?"
+          },
+          "expected": "0.6",
+          "explanation": {
+            "ru": "4,8/8=0,6.",
+            "en": "4.8/8=0.6."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-practicum-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Размер batch",
+        "en": "Batch size"
+      },
+      "brief": {
+        "ru": "23 объекта, batch_size=6, drop_last=False.",
+        "en": "23 objects,batch_size=6,drop_last=False."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Количество batch?",
+            "en": "Number of batches?"
+          },
+          "expected": "4",
+          "explanation": {
+            "ru": "6+6+6+5.",
+            "en": "6+6+6+5."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Последний размер?",
+            "en": "Final batch size?"
+          },
+          "expected": "5",
+          "explanation": {
+            "ru": "23−18=5.",
+            "en": "23−18=5."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-practicum-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Контроль восстановления",
+        "en": "Reload check"
+      },
+      "brief": {
+        "ru": "y=wx+b, ожидаемые w=1,5,b=2, после восстановления w=1,5,b=0. x=2 и x=4.",
+        "en": "y=wx+b, expected w=1.5,b=2, restored w=1.5,b=0. x=2 and x=4."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Исходный y при x=2?",
+            "en": "Original y at x=2?"
+          },
+          "expected": "5",
+          "explanation": {
+            "ru": "3+2=5.",
+            "en": "3+2=5."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Max absolute discrepancy?",
+            "en": "Max absolute discrepancy?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "Смещение потеряно.",
+            "en": "Bias lost."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "pytorch-practice-practicum-applied-3"
+    }
+  ]
+}

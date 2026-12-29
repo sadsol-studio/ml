@@ -1,0 +1,95 @@
+{
+  "lessonId": "nlp-transformers-practicum",
+  "mode": "local",
+  "title": {
+    "ru": "Проверка итогового эксперимента",
+    "en": "Final experiment verification"
+  },
+  "instructions": {
+    "ru": "Запустите локальное сравнение TF-IDF и DistilBERT с замороженным encoder. Проверка использует итоговую contextual голову и повторяет проверку PAD.",
+    "en": "Run local TF-IDF versus frozen DistilBERT comparison. Verification uses the final contextual head and repeats the padding test."
+  },
+  "starter": "import time, pandas as pd, torch, numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import f1_score,accuracy_score\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom transformers import AutoTokenizer,AutoModel\ndef sample(path,n):\n    d=pd.read_parquet(path);d=d[d.label.isin([0,1])].copy()\n    d[\"norm\"]=d.sentence.str.casefold().str.split().str.join(\" \")\n    return pd.concat([g.sample(n,random_state=43) for _,g in d.drop_duplicates(\"norm\").groupby(\"label\")])\na=sample(\"train.parquet\",150);tr,dev=train_test_split(a,test_size=.2,stratify=a.label,random_state=43)\nte=sample(\"validation.parquet\",50);te=te[~te.norm.isin(a.norm)]\ntok=AutoTokenizer.from_pretrained(\"encoder\",local_files_only=True)\nenc=AutoModel.from_pretrained(\"encoder\",local_files_only=True).eval()\n@torch.no_grad()\ndef vectors(texts):\n    result=[]\n    for i in range(0,len(texts),8):\n        inputs=tok(list(texts[i:i+8]),padding=True,truncation=True,max_length=128,return_tensors=\"pt\")\n        h=enc(**inputs).last_hidden_state\n        mask=inputs[\"attention_mask\"][...,None]\n        result.append(((h*mask).sum(1)/mask.sum(1).clamp(min=1)).cpu().numpy())\n    return np.concatenate(result)\nassert np.allclose(vectors([\"good film\"])[0],vectors([\"good film\",\"a longer sentence for this test\"])[0],atol=1e-4)\nvec=TfidfVectorizer().fit(tr.sentence)\nfor name,fn in [(\"tfidf\",lambda ts:vec.transform(ts)),(\"encoder\",vectors)]:\n    t=time.perf_counter();x=fn(tr.sentence.tolist());v=fn(dev.sentence.tolist());z=fn(te.sentence.tolist());elapsed=time.perf_counter()-t\n    options=[LogisticRegression(C=c,max_iter=500).fit(x,tr.label) for c in (.1,1)]\n    m=max(options,key=lambda m:f1_score(dev.label,m.predict(v),average=\"macro\"))\n    pred=m.predict(z)\n    print(name,\"seconds\",elapsed,\"accuracy\",accuracy_score(te.label,pred),\"F1\",f1_score(te.label,pred,average=\"macro\"),\"head params\",m.coef_.size+m.intercept_.size)\n    print(\"error IDs\",te.loc[pred!=te.label,\"idx\"].head(5).tolist())\n",
+  "validator": "\nfrom sklearn.metrics import accuracy_score\nimport numpy as np\nactual=te.label.astype(int).tolist(); predicted=m.predict(z).astype(int).tolist()\nprobe_a=vectors(['good film'])[0];probe_b=vectors(['good film','a longer sentence for this test'])[0]\nimport hashlib\ndef dig(s):return [hashlib.sha256(t.encode()).hexdigest() for t in s]\nevidence={'train_ids':dig(tr.norm),'dev_ids':dig(dev.norm),'test_ids':dig(te.norm),'y_true':actual,'y_pred':predicted}\nresults={'n_test':len(actual),'class_count':len(set(actual)), 'accuracy':float(accuracy_score(actual,predicted)),\n'padding_invariance':bool(np.allclose(probe_a,probe_b,atol=1e-4)), 'representation_width':int(z.shape[1]),'head_params':int(m.coef_.size+m.intercept_.size)}\n",
+  "rules": [
+    {
+      "id": "split_train_dev",
+      "label": {
+        "ru": "Train и development разделены",
+        "en": "Train and development are separate"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "dev_ids"
+    },
+    {
+      "id": "split_train_test",
+      "label": {
+        "ru": "Train и test разделены",
+        "en": "Train and test are separate"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "split_dev_test",
+      "label": {
+        "ru": "Development и test разделены",
+        "en": "Development and test are separate"
+      },
+      "kind": "disjoint",
+      "left": "dev_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "n_test",
+      "label": {
+        "ru": "Размер test",
+        "en": "Test size"
+      },
+      "kind": "range",
+      "min": 10,
+      "max": 100
+    },
+    {
+      "id": "class_count",
+      "label": {
+        "ru": "Оба класса",
+        "en": "Both classes"
+      },
+      "kind": "exact",
+      "expected": 2
+    },
+    {
+      "id": "accuracy",
+      "label": {
+        "ru": "Accuracy пересчитана",
+        "en": "Recomputed accuracy"
+      },
+      "kind": "accuracy",
+      "actual": "y_true",
+      "predicted": "y_pred",
+      "metric": "accuracy",
+      "tolerance": 1e-08
+    },
+    {
+      "id": "padding_invariance",
+      "label": {
+        "ru": "Pooling устойчив к PAD",
+        "en": "Pooling invariant to padding"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "representation_width",
+      "label": {
+        "ru": "Ширина представления DistilBERT",
+        "en": "DistilBERT representation width"
+      },
+      "kind": "exact",
+      "expected": 768
+    }
+  ]
+}

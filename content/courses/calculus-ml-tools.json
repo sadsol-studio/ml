@@ -1,0 +1,2486 @@
+{
+  "id": "calculus-ml-tools",
+  "direction": "mathematics",
+  "requires": [
+    "calculus"
+  ],
+  "module": "calculus-ml-tools-module",
+  "modules": [
+    {
+      "id": "calculus-ml-tools-module",
+      "title": {
+        "ru": "Прикладной анализ для машинного обучения",
+        "en": "Applied calculus for machine learning"
+      },
+      "lessons": [
+        "calculus-ml-tools-rules",
+        "calculus-ml-tools-elementary",
+        "calculus-ml-tools-composition",
+        "calculus-ml-tools-numerical",
+        "calculus-ml-tools-extrema",
+        "calculus-ml-tools-integration-methods",
+        "calculus-ml-tools-quadrature",
+        "calculus-ml-tools-matrix-regression",
+        "calculus-ml-tools-softmax-backprop"
+      ]
+    },
+    {
+      "id": "calculus-ml-tools-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "calculus-ml-tools-practicum"
+      ]
+    }
+  ],
+  "release": "0.1.0",
+  "title": {
+    "ru": "Математический анализ: производные, интегралы и градиенты ML",
+    "en": "Applied calculus: derivatives, integrals and ML gradients"
+  },
+  "track": {
+    "ru": "Математика для ML",
+    "en": "Mathematics for ML"
+  },
+  "summary": {
+    "ru": "От практических правил дифференцирования и интегрирования до проверенного градиента матричных моделей и softmax-классификатора.",
+    "en": "From calculus rules and integration to verified gradients for matrix models and softmax classifiers."
+  },
+  "observations": [],
+  "sources": [
+    {
+      "id": "calculus-ml-tools-mit-single",
+      "title": {
+        "ru": "MIT 18.01SC Математический анализ одной переменной",
+        "en": "MIT 18.01SC Single Variable Calculus"
+      },
+      "author": "MIT OpenCourseWare",
+      "href": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/",
+      "usage": "reference"
+    },
+    {
+      "id": "calculus-ml-tools-mit-multi",
+      "title": {
+        "ru": "MIT 18.02 Многомерный анализ",
+        "en": "MIT 18.02 Multivariable Calculus"
+      },
+      "author": "MIT OpenCourseWare",
+      "href": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/",
+      "usage": "reference"
+    },
+    {
+      "id": "calculus-ml-tools-mit-matrix",
+      "title": {
+        "ru": "MIT 18.S096 Матричное дифференцирование для ML",
+        "en": "MIT 18.S096 Matrix Calculus for Machine Learning"
+      },
+      "author": "MIT OpenCourseWare",
+      "href": "https://ocw.mit.edu/courses/18-s096-matrix-calculus-for-machine-learning-and-beyond-january-iap-2023/",
+      "usage": "reference"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "calculus-ml-tools-rules",
+      "title": {
+        "ru": "Производные степеней, многочленов, произведений и частных",
+        "en": "Derivative rules for powers, polynomials, products and quotients"
+      },
+      "summary": {
+        "ru": "Вычислять производную выражения и контролировать область определения.",
+        "en": "Differentiate composed algebraic expressions and track their domain."
+      },
+      "minutes": 120,
+      "prerequisites": [],
+      "blocks": [
+        {
+          "id": "calculus-ml-tools-rules-theory-1",
+          "type": "theory",
+          "heading": {
+            "ru": "Степенная формула",
+            "en": "Power rule"
+          },
+          "text": {
+            "ru": "Производная измеряет локальную скорость изменения функции, однако при практическом выводе формул не приходится каждый раз вычислять предел с нуля. Для натурального n степенная функция xⁿ имеет производную nxⁿ⁻¹. Формулу можно увидеть при раскрытии (x+h)ⁿ: после вычитания xⁿ и деления на h остаётся член nxⁿ⁻¹, остальные содержат положительную степень h и стремятся к нулю. Для n=0 постоянная функция равна единице и её производная ноль, даже в x=0; не вычисляйте бессмысленное 0·0⁻¹ буквально. Отрицательные целые степени допустимы при x≠0, например (x⁻²)′=−2x⁻³. Для произвольной вещественной степени стандартная формула применима при x>0, где xʳ=exp(r ln x). При других основаниях нужно проверять, определена ли конкретная функция и её производная. Например, корень √x определён при x≥0, но конечной двусторонней производной в нуле нет. Так область исходной функции и область производной могут различаться.",
+            "en": "Derivative measures local rate of change, but deriving practical formulas need not recompute the limit every time. For natural n the power xⁿ has derivative nxⁿ⁻¹. Expand (x+h)ⁿ: after subtracting xⁿ and dividing by h, term nxⁿ⁻¹ remains and others contain positive powers of h that vanish. With n=0 constant function one has derivative zero even at x=0; do not literally evaluate 0·0⁻¹. Negative integer powers require x≠0, for example derivative of x⁻² is −2x⁻³. Arbitrary real exponents follow standard formula for x>0 through xʳ=exp(r ln x). Other bases require checking whether the specific real function and its derivative exist. For example √x is defined for x≥0, but no finite two-sided derivative exists at zero. Function and derivative domains can differ."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-rules-theory-2",
+          "type": "theory",
+          "heading": {
+            "ru": "Линейность и многочлены",
+            "en": "Linearity and polynomials"
+          },
+          "text": {
+            "ru": "Для дифференцируемых функций f и g производная af+bg равна af′+bg′, если a и b постоянны. Это позволяет дифференцировать многочлен по членам. Для p(x)=3x⁴−5x²+7x−8 получаем p′(x)=12x³−10x+7. При x=2 это 96−20+7=83. Число 83 описывает наклон касательной, а не значение p(2). Если требуется приближение, то p(2+δ)≈p(2)+83δ при малом δ; чем больше δ, тем существеннее высшие члены. В ML линейность используется при усреднении производных потерь объектов: если средняя потеря определена как сумма n функций, делённая на постоянное n, производная равна среднему индивидуальных производных. Ошибка возникает, когда множитель зависит от x: тогда он уже не константа и требуется правило произведения. В коде храните коэффициенты многочлена в одном соглашении, например от постоянного члена к старшей степени. Для p(x)=2−3x+x³ список равен [2,−3,0,1]. Нулевой коэффициент x² нужно сохранить, иначе индексы степеней изменятся.",
+            "en": "For differentiable f and g, derivative of af+bg equals af′+bg′ when a and b are constants. Differentiate polynomial terms independently. For p(x)=3x⁴−5x²+7x−8, p′(x)=12x³−10x+7. At x=2 this equals 96−20+7=83. The number 83 is tangent slope, not p(2). To approximate, p(2+δ)≈p(2)+83δ for small δ; larger δ makes higher-order terms important. In ML linearity supports averaging sample loss derivatives: average loss is sum of n functions divided by constant n, so its derivative is average per-sample derivatives. A factor depending on x is not constant and requires product rule. Keep polynomial coefficients in a defined convention, e.g. constant through highest degree. For p(x)=2−3x+x³ list is [2,−3,0,1]. Preserve zero coefficient of x² to preserve exponent indices."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-rules-theory-3",
+          "type": "theory",
+          "heading": {
+            "ru": "Произведение и частное",
+            "en": "Product and quotient"
+          },
+          "text": {
+            "ru": "Из малых приращений произведения fg следует (fg)′=f′g+fg′: изменяется каждый сомножитель, а произведение двух малых приращений исчезает после деления на шаг в пределе. Например, f=x²+1, g=3x. При x=2 имеем f=5, f′=4, g=6, g′=3. Производная произведения равна 4·6+5·3=39. Можно проверить раскрытием (x²+1)3x=3x³+3x, производная 9x²+3 также даёт 39. Частное f/g дифференцируется как (f′g−fg′)/g² при g≠0. Например, (x²+1)/(x+2) при x=1 имеет производную (2·3−2·1)/9=4/9. Знак между слагаемыми отрицательный, квадрат относится ко всему знаменателю. Сокращение исходного выражения не восстанавливает автоматически удалённые точки: x²/x=x только при x≠0, и функция, определённая исходным выражением, остаётся без значения в нуле. Чтобы продолжить её, нужно явно задать новую функцию. В моделях нормировка через зависящий от параметра знаменатель требует дифференцировать этот знаменатель; использование только производной числителя даёт ошибочный градиент.",
+            "en": "From small increments of fg, (fg)′=f′g+fg′: both factors change, while product of two small increments vanishes after division by step in limit. For f=x²+1 and g=3x at x=2, f=5,f′=4,g=6,g′=3. Product derivative is 4·6+5·3=39. Expand (x²+1)3x=3x³+3x to verify derivative 9x²+3 also equals 39. Quotient f/g has derivative (f′g−fg′)/g² when g≠0. For (x²+1)/(x+2) at x=1 derivative is (2·3−2·1)/9=4/9. The middle sign is negative and square covers full denominator. Cancelling original expression does not automatically restore removed points: x²/x=x only for x≠0; original function has no value at zero. Extending it requires explicitly defining a new function. In models, normalization by a parameter-dependent denominator requires differentiating denominator; differentiating numerator alone gives incorrect gradient."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-rules-theory-4",
+          "type": "theory",
+          "heading": {
+            "ru": "Проверка формулы",
+            "en": "Checking a formula"
+          },
+          "text": {
+            "ru": "Вычисленную производную удобно проверить на специальном случае. Если g постоянна, то g′=0 и правило произведения сводится к умножению f′ на константу; правило частного — к делению на неё. Если f=g и g≠0, частное равно единице, и формула даёт ноль. Для многочлена можно также проверить производную в нескольких точках численно, хотя это не доказательство тождества. В дальнейшей практике реализуем вычисление коэффициентов и производных рациональной функции. Отдельно различайте математическую формулу и численную устойчивость: при очень маленьком знаменателе ошибка исходных значений может сильно усилиться. В таком случае проверка точного равенства двух чисел с плавающей точкой ненадёжна; используйте обоснованный допуск. Производная описывает чувствительность именно в допустимой точке. Если точка находится рядом с исключённой границей, не делайте вывод о поведении по обе стороны разрыва.",
+            "en": "Check a derived expression against special cases. If g is constant, g′=0 and product rule reduces to multiplying f′ by constant; quotient divides by it. If f=g where g≠0, quotient is one and expression gives zero. A polynomial derivative can also be checked numerically at several points, although that is not a proof of identity. In practice we compute coefficients and rational derivatives. Distinguish mathematical formula from numerical stability: near tiny denominator, error in original values can be strongly amplified. Exact equality of floating-point results can be unreliable; use justified tolerance. Derivative measures sensitivity at a permissible point. Near excluded boundaries, do not infer behavior across discontinuity."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-rules-theory-5",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор чувствительности потери",
+            "en": "Sensitivity of a loss"
+          },
+          "text": {
+            "ru": "Возьмём учебную функцию J(w)=(2w−5)², где w — один коэффициент модели, а 2w — её прогноз. До использования правила цепочки можно раскрыть квадрат: J=4w²−20w+25. По степенному правилу J′=8w−20. В w=1 потеря равна 9, производная −12. Это означает, что небольшое положительное изменение веса уменьшает потерю; например при w=1,1 прогноз становится 2,2, потеря 7,84. Линейное предсказание изменения −12×0,1=−1,2 близко к реальному изменению −1,16, но не совпадает точно: квадратичный член 4δ² составляет 0,04. Отрицательная производная не означает отрицательной потери и не гарантирует уменьшение при сколь угодно большом изменении параметра. Если шагнуть сразу от w=1 к w=5, новая потеря будет 25, больше исходной. При нулевой производной w=2,5 линейное приближение исчезает, но остаётся кривизна. Такая ручная проверка связывает формулы дифференцирования с численной оптимизацией. В дальнейшем составные функции позволят получить ту же производную без раскрытия квадратов, а критерий выбора шага обсудим после анализа экстремумов.",
+            "en": "Take a fictional loss J(w)=(2w−5)² with model coefficient w and prediction 2w. Before applying chain rule, expand J=4w²−20w+25. By power rule J′=8w−20. At w=1 loss is 9 and derivative −12. Thus a small positive change lowers loss; at w=1.1 prediction is 2.2 and loss 7.84. Linear predicted change −12×0.1=−1.2 is close to actual −1.16 but differs by quadratic term 4δ²=0.04. Negative derivative does not mean negative loss and does not guarantee reduction under arbitrarily large parameter movement. Moving directly from w=1 to w=5 gives new loss 25, higher than before. At stationary w=2.5 first-order term vanishes while curvature remains. Such hand checks connect differentiation formulas to numerical optimization. Later, chain rule gives same derivative without expanding squares, and step-size reasoning follows extrema analysis."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-rules-theory-6",
+          "type": "theory",
+          "heading": {
+            "ru": "Область допустимых возмущений",
+            "en": "Permissible perturbation domain"
+          },
+          "text": {
+            "ru": "При построении численного эксперимента с рациональной функцией сначала найдите исключённые значения знаменателя. Например для x/(x−2) точка x=2 недопустима. В x=3 можно исследовать небольшое изменение δ=0,01, но нельзя выбирать δ=−1: итоговая точка выходит из области. Равенство упрощённых формул следует проверять на их общей области, а не только там, где одна из них вычисляется. Это особенно полезно при предварительной валидации функций потерь и статистик, содержащих деление.",
+            "en": "Before a numeric experiment with a rational function, find excluded denominator values. For x/(x−2), x=2 is invalid. At x=3 a small perturbation δ=0.01 is permissible but δ=−1 leaves the domain. Check simplified formulas on shared domains rather than wherever one can be computed. This is especially useful when validating loss functions and statistics containing division."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-rules-lecture-product",
+          "type": "youtube-lecture",
+          "videoId": "kCPVBl953eY",
+          "title": {
+            "ru": "Производные произведений и частных",
+            "en": "Derivatives of products and quotients"
+          },
+          "author": "MIT OpenCourseWare",
+          "language": "en",
+          "source": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/resources/clip-1-introduction-of-product-and-quotient-rules/"
+        },
+        {
+          "id": "calculus-ml-tools-rules-math-1",
+          "type": "math",
+          "latex": "\\frac{d}{dx}x^n=nx^{n-1},\\qquad (fg)\\prime=f\\prime g+fg\\prime"
+        },
+        {
+          "id": "calculus-ml-tools-rules-math-2",
+          "type": "math",
+          "latex": "\\left(\\frac fg\\right)\\prime=\\frac{f\\prime g-fg\\prime}{g^2}"
+        },
+        {
+          "id": "calculus-ml-tools-rules-visual",
+          "type": "visualization",
+          "kind": "derivative"
+        }
+      ],
+      "exercise": {
+        "id": "calculus-ml-tools-rules-polynomial",
+        "title": {
+          "ru": "Коэффициенты производной",
+          "en": "Derivative coefficients"
+        },
+        "description": {
+          "ru": "coeff описывает многочлен от младшей степени к старшей. Верните коэффициенты производной (константа → [0]).",
+          "en": "coeff is ascending polynomial powers. Return derivative coefficients (constant → [0])."
+        },
+        "starter": "def derivative_coeff(coeff):\n    return None",
+        "solution": "def derivative_coeff(coeff):\n    return [i*coeff[i] for i in range(1,len(coeff))] or [0]",
+        "hint": {
+          "ru": "Индекс равен степени.",
+          "en": "Index is exponent."
+        },
+        "explanation": {
+          "ru": "Множитель степени переходит в коэффициент, степень уменьшается на один.",
+          "en": "Multiply by exponent and reduce exponent by one."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "derivative_coeff([2,-3,0,1])==[-3,0,3]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "derivative_coeff([5])==[0]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "derivative_coeff([0,0,4])==[0,8]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "derivative_coeff([1,1,1,1])==[1,2,3]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "calculus-ml-tools-rules-quotient",
+        "title": {
+          "ru": "Производная частного из локальных значений",
+          "en": "Quotient derivative from local values"
+        },
+        "description": {
+          "ru": "Получены значения f, df=f′, g, dg=g′ в допустимой точке. g≠0. Верните производную f/g.",
+          "en": "Given f, df=f′, g, dg=g′ at valid point, g≠0. Return derivative f/g."
+        },
+        "starter": "def quotient(f,df,g,dg):\n    return None",
+        "solution": "def quotient(f,df,g,dg):\n    return (df*g-f*dg)/(g*g)",
+        "hint": {
+          "ru": "Используйте знак минус в числителе.",
+          "en": "Use subtraction in numerator."
+        },
+        "explanation": {
+          "ru": "Оба сомножителя учитывают изменение знаменателя.",
+          "en": "Both terms account for changing denominator."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "abs(quotient(2,2,3,1)-4/9)<1e-10"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "quotient(4,2,4,2)==0"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "quotient(6,4,2,0)==2"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "quotient(1,0,2,4)==-1"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Если g′=0 и g≠0, чему равна производная f/g?",
+          "en": "If g′=0 and g≠0, what is derivative of f/g?"
+        },
+        "choices": [
+          {
+            "ru": "f′/g",
+            "en": "f′/g"
+          },
+          {
+            "ru": "f/g′",
+            "en": "f/g′"
+          },
+          {
+            "ru": "f′g",
+            "en": "f′g"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Константа выносится за производную.",
+          "en": "A constant factor can leave differentiation."
+        }
+      }
+    },
+    {
+      "id": "calculus-ml-tools-elementary",
+      "title": {
+        "ru": "Экспонента, логарифм и тригонометрические функции",
+        "en": "Exponential, logarithmic and trigonometric functions"
+      },
+      "summary": {
+        "ru": "Различать области определения, производные и численные ограничения.",
+        "en": "Track domains, derivatives and numerical limits."
+      },
+      "minutes": 120,
+      "prerequisites": [
+        "calculus-ml-tools-rules"
+      ],
+      "blocks": [
+        {
+          "id": "calculus-ml-tools-elementary-theory-1",
+          "type": "theory",
+          "heading": {
+            "ru": "Экспонента и основания",
+            "en": "Exponential functions and bases"
+          },
+          "text": {
+            "ru": "Функция exp(x)=eˣ определена на всей вещественной прямой и принимает положительные значения. Её производная совпадает с ней самой. Для основания a>0 функция aˣ выражается как exp(x ln a), поэтому производная равна aˣ ln a. При a=1 функция постоянна и производная ноль; при 0<a<1 производная отрицательна. Например, производная 2ˣ в x=3 равна 8 ln 2≈5,545. Это не 8 и не 3·2²: последняя формула относится к степенной функции x³, где меняется основание, а не показатель. При вычислении экспоненты в ограниченной арифметике большие положительные аргументы могут вызвать переполнение, очень отрицательные — округление к нулю. Математически exp(x) всегда положительна, но число floating point может стать нулём. Поэтому формулы для вероятностей и функций потерь преобразуют к численно устойчивому виду. В ML экспонента используется в softmax, моделях положительных параметров и экспоненциальных распределениях; в каждом случае необходимо понимать, какая величина является переменной.",
+            "en": "The function exp(x)=eˣ is defined on the real line and positive. Its derivative equals itself. For base a>0, aˣ=exp(x ln a), so derivative is aˣ ln a. At a=1 function constant and derivative zero; for 0<a<1 derivative negative. For example derivative of 2ˣ at x=3 is 8 ln 2≈5.545. It is neither 8 nor 3·2²: latter rule belongs to power x³, whose base changes instead of exponent. In finite arithmetic exp may overflow for large positive arguments and underflow for very negative ones. Mathematically exp(x) is always positive but floating-point value may round to zero. Transform probability and loss expressions into numerically stable forms. In ML exp appears in softmax, positive parameter models and exponential distributions; identify variable in each case."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-elementary-theory-2",
+          "type": "theory",
+          "heading": {
+            "ru": "Логарифм и ограничения",
+            "en": "Logarithm and domains"
+          },
+          "text": {
+            "ru": "Натуральный логарифм ln x является обратной функцией к exp и определён только при x>0. Его производная равна 1/x. Для log_a x=ln x/ln a, где a>0 и a≠1, производная равна 1/(x ln a). В x=2 наклон ln составляет 0,5, а при x=0,1 равен 10: логарифм особенно чувствителен рядом с нулём. Это не позволяет вычислять ln(0) как конечное число. Функция ln|x| для x≠0 имеет производную 1/x как на положительной, так и на отрицательной области, но ln x и ln|x| — разные функции. В вероятностной модели отрицательный логарифм вероятности имеет производную −1/p по p, которая растёт по модулю при малой p. Устойчивые реализации cross-entropy используют logits и logsumexp, а не произвольную замену нулей малой константой; такая замена меняет заданную функцию и иногда применяется лишь как отдельно документированное приближение.",
+            "en": "Natural logarithm ln x is inverse of exp and defined only for x>0. Its derivative is 1/x. For log_a x=ln x/ln a, a>0 and a≠1, derivative is 1/(x ln a). At x=2 ln slope is 0.5, while at x=0.1 it is 10: log becomes very sensitive near zero. That does not allow finite ln(0). Function ln|x| for x≠0 has derivative 1/x on both positive and negative regions, but ln x and ln|x| differ. Negative log probability has derivative −1/p with respect to p, increasing in magnitude for tiny p. Stable cross-entropy computes from logits and logsumexp rather than arbitrary zero replacement with a small constant; such substitution changes the objective and if used is a documented approximation."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-elementary-theory-3",
+          "type": "theory",
+          "heading": {
+            "ru": "Синус и косинус",
+            "en": "Sine and cosine"
+          },
+          "text": {
+            "ru": "В радианном измерении (sin x)′=cos x, (cos x)′=−sin x. Если вход задан в градусах, предварительно умножают угол на π/180, и производная по градусам дополнительно содержит этот коэффициент. Например sin(π/6)=1/2, его производная cos(π/6)=√3/2≈0,866. Производная cos(x) при x=π/2 равна −1. Функция tan x=sin x/cos x не определена при cos x=0; по правилу частного получаем 1/cos²x при допустимом x. Около вертикальной асимптоты производная резко возрастает, но сигнал не является конечным на самой асимптоте. Тригонометрические функции удобны для периодических признаков: пара sin(2πt/T), cos(2πt/T) сохраняет близость начала и конца периода. Производная первой по времени содержит множитель 2π/T, поэтому короткий период даёт более быстрые изменения. Важно использовать согласованные единицы времени, иначе численное значение частоты теряет смысл.",
+            "en": "In radians, derivative of sin x is cos x and derivative of cos x is −sin x. For degrees convert with π/180; derivative with respect to degrees includes that factor. Example sin(π/6)=1/2 and derivative cos(π/6)=√3/2≈0.866. Derivative of cos(x) at x=π/2 is −1. Function tan x=sin x/cos x is undefined when cos x=0; quotient rule yields 1/cos²x where valid. Near vertical asymptotes derivatives grow but signal is not finite at asymptote itself. Trigonometric functions make periodic features: pair sin(2πt/T), cos(2πt/T) preserves adjacency across cycle boundary. Derivative of first with respect to time includes 2π/T, so shorter periods give faster changes. Keep time units consistent or frequency values lose meaning."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-elementary-theory-4",
+          "type": "theory",
+          "heading": {
+            "ru": "Типичные ошибки области",
+            "en": "Common domain errors"
+          },
+          "text": {
+            "ru": "Различайте значение и производную. У exp(0) значение и производная действительно равны единице; это особенность экспоненты, а не общее правило. Для ln(1)=0 производная равна единице, а не нулю. Производная sin имеет положительные и отрицательные участки, поэтому одинаковые значения синуса при разных углах могут сопровождаться различными направлениями изменения. Например sin(π/6)=sin(5π/6)=0,5, но производные противоположны. В Python функции math.sin и math.cos принимают радианы, math.log без основания означает натуральный логарифм. Для ln отрицательного аргумента math.log вызывает ошибку; это полезный сигнал, а не повод скрыть проблему подстановкой абсолютного значения. При проверке формулы на численных примерах сначала перечислите допустимые входы, затем крайние случаи. Например, x=0 является корректным для exp, sin и cos, но не для ln. При выводе композиции логарифма нужно дополнительно потребовать положительность её внутреннего выражения.",
+            "en": "Distinguish value from derivative. At exp(0) value and derivative both equal one, a special property of exp rather than general rule. ln(1)=0 has derivative one, not zero. Sine derivative has positive and negative segments, so equal sine values at different angles can have different rates. For example sin(π/6)=sin(5π/6)=0.5 but derivatives have opposite signs. In Python, math.sin and math.cos use radians; math.log without base means natural log. Negative argument to math.log raises an error, a useful signal rather than a reason to silently use absolute value. When testing formulas, list valid inputs and boundary cases first. For example x=0 is valid for exp, sin and cos but not ln. Deriving logarithmic composition additionally requires positive inner expression."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-elementary-theory-5",
+          "type": "theory",
+          "heading": {
+            "ru": "Пример связи с моделью",
+            "en": "Connection to a model"
+          },
+          "text": {
+            "ru": "Рассмотрим простую функцию s(x)=1/(1+exp(−x)), которая отображает действительное число в интервал от нуля до единицы. Производная s′ можно вывести по правилам произведения, частного и цепочки. После упрощения получается s(x)(1−s(x)). В x=0 значение s равно 0,5, наклон равен 0,25. При больших положительных и отрицательных x наклон стремится к нулю, хотя функция всё ещё изменяется. Это наглядно объясняет насыщение активации: большое абсолютное значение логита способно приводить к малому градиенту. Не делайте вывод о производной только по форме выхода. Для вычисления sigmoid на больших отрицательных x полезно использовать эквивалентную форму exp(x)/(1+exp(x)), чтобы не переполнить exp(−x). Равенство формул справедливо математически, однако численная реализация должна выбирать подходящую ветвь. Следующий урок систематизирует именно правило цепочки, используемое при таком выводе. Сдвиг аргумента на одинаковую величину изменяет exp гораздо сильнее около большого положительного входа, чем около отрицательного. При общем learning rate масштаб признаков и выбор активации поэтому влияют на величину обновлений параметров. Устойчивая численная формула предотвращает ошибки представления, но не устраняет эту математическую зависимость.",
+            "en": "Consider simple function s(x)=1/(1+exp(−x)), mapping real values into zero-to-one interval. Its derivative follows quotient, product and chain rules, simplifying to s(x)(1−s(x)). At x=0, s=0.5 and slope 0.25. For large positive or negative x slope tends to zero though function continues changing. This illustrates activation saturation: large absolute logits may yield small gradients. Do not infer derivative merely from output appearance. To compute sigmoid at large negative x use equivalent exp(x)/(1+exp(x)) to avoid overflowing exp(−x). Formulas are mathematically equivalent but numeric code chooses an appropriate branch. Next lesson formalizes chain rule used in this derivation. It is also instructive to compare slopes of two outputs with different scales. For example shifting x by the same amount changes exp far more near a large positive input than near a negative input. In a training routine that multiplies gradients by a common learning rate, feature scaling and activation choice therefore influence the magnitude of parameter updates. A stable numeric expression prevents representational failures but does not remove this mathematical dependence."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-elementary-lecture-exp",
+          "type": "youtube-lecture",
+          "videoId": "9v25gg2qJYE",
+          "title": {
+            "ru": "Лекция 6: экспонента и логарифм",
+            "en": "Lecture 6: Exponential and Log"
+          },
+          "author": "MIT OpenCourseWare",
+          "language": "en",
+          "source": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-6-exponential-and-log/"
+        },
+        {
+          "id": "calculus-ml-tools-elementary-lecture-product",
+          "type": "youtube-lecture",
+          "videoId": "kCPVBl953eY",
+          "title": {
+            "ru": "Производные произведений и частных",
+            "en": "Derivatives of products and quotients"
+          },
+          "author": "MIT OpenCourseWare",
+          "language": "en",
+          "source": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/resources/clip-1-introduction-of-product-and-quotient-rules/"
+        },
+        {
+          "id": "calculus-ml-tools-elementary-math-1",
+          "type": "math",
+          "latex": "(e^x)\\prime=e^x,\\quad (\\ln x)\\prime=\\frac 1x,\\quad (a^x)\\prime=a^x\\ln a"
+        },
+        {
+          "id": "calculus-ml-tools-elementary-math-2",
+          "type": "math",
+          "latex": "(\\sin x)\\prime=\\cos x,\\quad (\\cos x)\\prime=-\\sin x"
+        }
+      ],
+      "exercise": {
+        "id": "calculus-ml-tools-elementary-exp",
+        "title": {
+          "ru": "Экспоненциальная производная",
+          "en": "Exponential derivative"
+        },
+        "description": {
+          "ru": "Для a>0 верните производную a**x по x.",
+          "en": "Given a>0 return derivative a**x in x."
+        },
+        "starter": "def d_exp(a,x):\n    return None",
+        "solution": "import math\ndef d_exp(a,x):\n    return a**x*math.log(a)",
+        "hint": {
+          "ru": "Показатель переменный, множитель ln(a).",
+          "en": "Exponent varies; factor ln(a)."
+        },
+        "explanation": {
+          "ru": "a**x вычисляется при постоянном основании.",
+          "en": "a**x has constant base."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "abs(d_exp(2,3)-5.545177444479562)<1e-10"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "d_exp(1,5)==0"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "d_exp(.5,2)<0"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "abs(d_exp(2,0)-0.6931471805599453)<1e-10"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "calculus-ml-tools-elementary-slopes",
+        "title": {
+          "ru": "Пара производных периодического признака",
+          "en": "Periodic feature derivative pair"
+        },
+        "description": {
+          "ru": "Верните (d_sin, d_cos) для sin(ωt), cos(ωt), угол в радианах.",
+          "en": "Return (d_sin,d_cos) for sin(ωt),cos(ωt), angle radians."
+        },
+        "starter": "def periodic_grad(t,omega):\n    return None",
+        "solution": "import math\ndef periodic_grad(t,omega):\n    return omega*math.cos(omega*t),-omega*math.sin(omega*t)",
+        "hint": {
+          "ru": "Учитывайте множитель ω.",
+          "en": "Include factor ω."
+        },
+        "explanation": {
+          "ru": "Правило цепочки масштабирует производные по углу.",
+          "en": "Chain rule scales derivatives in angle."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "periodic_grad(0,2)==(2.0,-0.0)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "abs(periodic_grad(1.5707963267948966,1)[1]+1)<1e-10"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "periodic_grad(5,0)==(0.0,-0.0)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "abs(periodic_grad(0.7853981633974483,2)[1]+2)<1e-10"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Где определён ln(x)?",
+          "en": "Where is ln(x) defined?"
+        },
+        "choices": [
+          {
+            "ru": "x>0",
+            "en": "x>0"
+          },
+          {
+            "ru": "x≥0",
+            "en": "x≥0"
+          },
+          {
+            "ru": "все x",
+            "en": "all x"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "В нуле логарифм не определён.",
+          "en": "Log undefined at zero."
+        }
+      }
+    },
+    {
+      "id": "calculus-ml-tools-composition",
+      "title": {
+        "ru": "Составные функции и неявное дифференцирование",
+        "en": "Composite functions and implicit differentiation"
+      },
+      "summary": {
+        "ru": "Прослеживать зависимость переменных и вычислять локальные производные.",
+        "en": "Track variable dependencies and calculate local derivatives."
+      },
+      "minutes": 120,
+      "prerequisites": [
+        "calculus-ml-tools-elementary"
+      ],
+      "blocks": [
+        {
+          "id": "calculus-ml-tools-composition-theory-1",
+          "type": "theory",
+          "heading": {
+            "ru": "Правило цепочки как распространение изменения",
+            "en": "Chain rule as change propagation"
+          },
+          "text": {
+            "ru": "Если y=f(u), u=g(x), изменение x сначала изменяет u, а затем y. При дифференцируемости в соответствующих точках производная композиции равна f′(g(x))·g′(x). Внешняя производная вычисляется в значении внутренней функции, а не в самом x. Для y=(3x²+1)⁴ внутреннее u=3x²+1, u′=6x, внешнее f(u)=u⁴, f′(u)=4u³; итог 24x(3x²+1)³. При x=1 значение u=4, производная 24·64=1536. У функции может быть несколько вложенных стадий. Например exp(sin(2x)) имеет производную exp(sin(2x))·cos(2x)·2. Каждый множитель относится к конкретной стрелке графа вычислений. На практике удобно именовать промежуточные значения и сохранять их при прямом проходе, затем двигаться назад от выхода. Это устраняет необходимость раскрывать большие степени и повторно вычислять промежуточные функции. Результат зависит от выбранного входа и всех параметров, участвующих в вычислении.",
+            "en": "If y=f(u), u=g(x), changing x changes u first and then y. With differentiability at appropriate points, composite derivative is f′(g(x))·g′(x). Evaluate outer derivative at inner function value, not at x. For y=(3x²+1)⁴ inner u=3x²+1, u′=6x, outer f(u)=u⁴, f′(u)=4u³; result 24x(3x²+1)³. At x=1 inner u=4 and derivative 24·64=1536. Functions can have multiple nested stages. For exp(sin(2x)), derivative is exp(sin(2x))·cos(2x)·2. Each factor belongs to one edge in computation graph. Naming intermediate values and keeping them during forward pass before moving backward from output avoids expanding high powers and recomputing intermediates. Result depends on chosen input and all parameters involved."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-composition-theory-2",
+          "type": "theory",
+          "heading": {
+            "ru": "Разветвление вычислительного графа",
+            "en": "Branching computation graphs"
+          },
+          "text": {
+            "ru": "Когда одна переменная влияет на результат через несколько ветвей, производные соответствующих путей складываются. Пусть u=x², v=3x, L=u·v+u. Переменная x изменяет и u, и v, а u участвует дважды. Производная ∂L/∂u=v+1, ∂L/∂v=u. Поэтому dL/dx=(v+1)·2x+u·3. При x=2 имеем u=4, v=6, итог 7·4+4·3=40. Раскрытие L=3x³+x² даёт 9x²+2x=40. Ошибка распространения градиента часто возникает, когда при обратном проходе одну ветвь перезаписывают, а не добавляют. В ML один параметр может участвовать во множестве предсказаний и регуляризаторе; все его вклады должны накопиться до обновления. При использовании общего параметра нельзя обновлять его сразу после вычисления первой ветви: производные остальных должны относиться к тем же исходным параметрам. Такой принцип особенно важен при реализации собственных автоматических дифференциаторов. Обратный проход вычисляет чувствительность скалярного результата относительно всех узлов, которые влияют на него.",
+            "en": "When one variable influences output through multiple branches, derivative contributions from paths are added. Let u=x², v=3x and L=u·v+u. x changes both u and v, and u appears twice. Partial derivatives ∂L/∂u=v+1 and ∂L/∂v=u give dL/dx=(v+1)·2x+u·3. At x=2, u=4,v=6, result 7·4+4·3=40. Expanding L=3x³+x² yields 9x²+2x=40. Backpropagation mistakes occur when one branch overwrites previous contributions rather than adding. In ML a shared parameter can affect many predictions and regularization; all contributions accumulate before update. Do not update shared parameter immediately after first branch because other derivatives must refer to the same original parameters. This principle matters when implementing automatic differentiation. Reverse pass computes sensitivity of scalar output to all contributing graph nodes."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-composition-theory-3",
+          "type": "theory",
+          "heading": {
+            "ru": "Неявная зависимость",
+            "en": "Implicit dependence"
+          },
+          "text": {
+            "ru": "Не всякая зависимость записана как одна формула y=h(x). Например окружность x²+y²=25 содержит верхнюю и нижнюю ветви. Вблизи точки с y≠0 можно рассматривать y как локальную функцию x, не выбирая глобальную формулу ветви. Дифференцируем обе части по x: 2x+2y y′=0, отсюда y′=−x/y. В точке (3,4) наклон −3/4, а в (3,−4) наклон +3/4. Одна и та же координата x не определяет производную без выбора y. В точке (5,0) формула делит на ноль: касательная вертикальна, и конечной локальной производной y(x) нет. В общем случае F(x,y)=0 при дифференцируемости и F_y≠0 даёт y′=−F_x/F_y. Важно проверить, удовлетворяет ли точка исходному уравнению. Например (3,5) не лежит на окружности радиуса 5, поэтому подстановка в −x/y не является производной этой кривой в указанной точке.",
+            "en": "Not every dependency is a single expression y=h(x). Circle x²+y²=25 has upper and lower branches. Near a point with y≠0 treat y as local function of x without globally choosing a branch. Differentiate both sides: 2x+2y y′=0, so y′=−x/y. At (3,4) slope −3/4; at (3,−4) it is +3/4. Same x does not determine derivative without y. At (5,0) formula divides by zero: tangent is vertical and finite local derivative y(x) fails. Generally F(x,y)=0, differentiable with F_y≠0, gives y′=−F_x/F_y. Verify point actually satisfies original equation. For example (3,5) is not on radius-five circle, so substitution into −x/y is not derivative of that curve there."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-composition-theory-4",
+          "type": "theory",
+          "heading": {
+            "ru": "Область композиции и локальность",
+            "en": "Composition domains and locality"
+          },
+          "text": {
+            "ru": "Для ln(g(x)) необходимо g(x)>0, а не только допустимость g. Если g(x)=x²−1, композиция определена при x<−1 или x>1, производная 2x/(x²−1). При x=0 выражение производной формально даёт ноль, но исходный логарифм не определён, поэтому это не корректная производная композиции. Для √(g(x)) требуется g≥0, а стандартная формула g′/(2√g) применима при g>0; границы исследуют отдельно. Например √(x²)=|x|, и её производная не существует в нуле, хотя внутренний многочлен гладкий. Проверка области должна идти до подстановки в формулу. Неявная теорема является локальным утверждением около невырожденной точки; одно вычисление не доказывает глобальную однозначную функцию решения. При работе с задачами оптимизации, где условие задаётся равенством, отдельно учитывают допустимую область и её границу.",
+            "en": "For ln(g(x)) require g(x)>0, not merely valid g. With g(x)=x²−1 composition valid for x<−1 or x>1, derivative 2x/(x²−1). At x=0 derivative expression formally gives zero, but original log undefined, so this is not derivative of composition. For √g require g≥0, while standard g′/(2√g) applies for g>0; check endpoints separately. For example √(x²)=|x| has no derivative at zero despite inner polynomial being smooth. Check domain before formula substitution. Implicit theorem is a local statement near a nondegenerate point; one derivative does not establish global single-valued solution. For constrained optimization with equality conditions consider feasible domain and boundaries independently."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-composition-theory-5",
+          "type": "theory",
+          "heading": {
+            "ru": "Пример нелинейной потери",
+            "en": "A nonlinear loss example"
+          },
+          "text": {
+            "ru": "Пусть прогноз a=exp(w), а цель t=2. Потеря L=(a−t)². Прямой проход при w=0 даёт a=1, L=1. Локальная производная потери по a равна 2(a−t)=−2, производная a по w равна a=1, поэтому dL/dw=−2. Здесь нельзя подставить −2 как производную экспоненты: это чувствительность другой стадии. При w=ln2 прогноз совпадает с целью, первая производная ноль. В коде меняем t как постоянную метку, а w — как параметр, поэтому производная по t не требуется для обновления. Если в задаче t сама вычисляется из w, граф зависимостей меняется и появляется дополнительный путь. В следующих упражнениях вы отдельно вычислите составную производную и наклон неявной кривой, а затем проверите результат на новых числах, не используя готовое значение из разобранного примера. Для проверки длинного выражения удобно рисовать стрелки с локальными производными. Начав с единицы у конечного скалярного выхода, умножайте чувствительность на метку каждой входящей стрелки. Если при обратном движении несколько стрелок сходятся, складывайте их вклады. Нулевая локальная производная перекрывает конкретный путь, но не обязательно остальные: при наличии параллельной линейной ветви градиент может быть ненулевым. Все значения градиентов должны вычисляться относительно сохранённого прямого прохода.",
+            "en": "Let predictor a=exp(w) and target t=2. Loss L=(a−t)². Forward pass at w=0 gives a=1 and L=1. Local derivative of loss in a is 2(a−t)=−2, derivative of a in w is a=1, so dL/dw=−2. Do not use −2 as derivative of exp; it belongs to another stage. At w=ln2 prediction equals target and first derivative zero. In code t is a constant label and w parameter, so no t derivative needed for update. If t itself depends on w, dependency graph changes and an additional path appears. Upcoming exercises separately calculate composite derivative and implicit curve slope and test new values, not hard-code the worked examples. A useful way to audit a longer expression is to draw arrows labeled with local derivatives. Starting with derivative one at the final scalar, multiply by the label of each incoming edge. When edges converge backward, sum contributions to that intermediate or input. A local zero blocks that path without necessarily blocking every other path. For instance, if a shared variable enters both a saturated nonlinear unit and an independent linear branch, the second branch can still contribute a gradient. Check the graph before simplifying the equation and make sure every derivative is evaluated at the same stored forward-pass values."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-composition-lecture-implicit",
+          "type": "youtube-lecture",
+          "videoId": "5q_3FDOkVRQ",
+          "title": {
+            "ru": "Лекция 5: неявное дифференцирование",
+            "en": "Lecture 5: Implicit Differentiation"
+          },
+          "author": "MIT OpenCourseWare",
+          "language": "en",
+          "source": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-5-implicit-differentiation/"
+        },
+        {
+          "id": "calculus-ml-tools-composition-lecture-chain",
+          "type": "youtube-lecture",
+          "videoId": "7eZVshlT33Q",
+          "title": {
+            "ru": "Лекция 11: правило цепочки",
+            "en": "Lecture 11: Chain rule"
+          },
+          "author": "MIT OpenCourseWare",
+          "language": "en",
+          "source": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-11-chain-rule/"
+        },
+        {
+          "id": "calculus-ml-tools-composition-math-1",
+          "type": "math",
+          "latex": "\\frac{dy}{dx}=\\frac{dy}{du}\\frac{du}{dx}"
+        },
+        {
+          "id": "calculus-ml-tools-composition-math-2",
+          "type": "math",
+          "latex": "F(x,y)=0\\quad\\Rightarrow\\quad y\\prime=-\\frac{F_x}{F_y}\\quad (F_y\\ne0)"
+        }
+      ],
+      "exercise": {
+        "id": "calculus-ml-tools-composition-power",
+        "title": {
+          "ru": "Составная степенная функция",
+          "en": "Composite power"
+        },
+        "description": {
+          "ru": "Для целого n≥1 верните d[(a*x*x+b)**n]/dx.",
+          "en": "For integer n≥1 return derivative d[(a*x*x+b)**n]/dx."
+        },
+        "starter": "def composite(a,b,n,x):\n    return None",
+        "solution": "def composite(a,b,n,x):\n    return n*(a*x*x+b)**(n-1)*2*a*x",
+        "hint": {
+          "ru": "Внутреннее выражение a*x*x+b.",
+          "en": "Inner expression is a*x*x+b."
+        },
+        "explanation": {
+          "ru": "Умножаем внешнюю производную на 2ax.",
+          "en": "Multiply outer derivative by 2ax."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "composite(3,1,4,1)==1536"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "composite(2,1,2,3)==456"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "composite(3,2,1,2)==12"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "composite(5,1,3,0)==0"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "calculus-ml-tools-composition-implicit",
+        "title": {
+          "ru": "Локальный наклон F(x,y)=0",
+          "en": "Local slope of F(x,y)=0"
+        },
+        "description": {
+          "ru": "Даны частные производные fx, fy, fy≠0. Верните y′.",
+          "en": "Given partial derivatives fx, fy, fy≠0, return y′."
+        },
+        "starter": "def implicit_slope(fx,fy):\n    return None",
+        "solution": "def implicit_slope(fx,fy):\n    return -fx/fy",
+        "hint": {
+          "ru": "Из fx+fy*y′=0.",
+          "en": "From fx+fy*y′=0."
+        },
+        "explanation": {
+          "ru": "Решаем линейное уравнение по y′.",
+          "en": "Solve linear equation in y′."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "implicit_slope(6,8)==-.75"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "implicit_slope(6,-8)==.75"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "implicit_slope(0,2)==0"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "implicit_slope(-3,2)==1.5"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Для ln(x²−1) допустим x=0?",
+          "en": "Is x=0 valid for ln(x²−1)?"
+        },
+        "choices": [
+          {
+            "ru": "Да, производная выражения равна нулю",
+            "en": "Yes, derivative expression is zero"
+          },
+          {
+            "ru": "Нет, логарифм отрицательного аргумента не определён",
+            "en": "No, negative log argument is undefined"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "ru": "Нужно начать с исходной функции.",
+          "en": "Start with original domain."
+        }
+      }
+    },
+    {
+      "id": "calculus-ml-tools-numerical",
+      "title": {
+        "ru": "Численные производные и gradient check",
+        "en": "Numerical derivatives and gradient checks"
+      },
+      "summary": {
+        "ru": "Оценивать производную конечными разностями и диагностировать реализации.",
+        "en": "Approximate derivatives with finite differences and diagnose implementations."
+      },
+      "minutes": 120,
+      "prerequisites": [
+        "calculus-ml-tools-composition"
+      ],
+      "blocks": [
+        {
+          "id": "calculus-ml-tools-numerical-theory-1",
+          "type": "theory",
+          "heading": {
+            "ru": "Односторонние и центральные разности",
+            "en": "One-sided and central differences"
+          },
+          "text": {
+            "ru": "Вычисление аналитической производной даёт формулу, а конечные разности позволяют проверить её значение без символьного вывода. Правая разность D⁺=(f(x+h)−f(x))/h измеряет наклон секущей вперёд. Левая разность D⁻=(f(x)−f(x−h))/h измеряет наклон назад. Если функция достаточно гладкая, обе приближают f′ при h→0. Центральная разность D_c=(f(x+h)−f(x−h))/(2h) использует симметричные точки. Для f(x)=x² в x=2 при h=0,1 правая равна (4,41−4)/0,1=4,1, левая (4−3,61)/0,1=3,9, центральная (4,41−3,61)/0,2=4. Аналитическая производная 2x равна 4. Центральная разность здесь точна при идеальной арифметике, потому что квадратный член устраняется симметрией. Для других функций равенство лишь приближённое. В gradient check мы применяем разности к функции потерь, а не к уже вычисленной производной. Иначе оценивалась бы следующая производная, например кривизна, а не проверялся исходный градиент.",
+            "en": "Analytic differentiation provides a formula; finite differences let us check its value without symbolic derivation. Forward difference D⁺=(f(x+h)−f(x))/h gives forward secant slope. Backward difference D⁻=(f(x)−f(x−h))/h gives backward slope. For sufficiently smooth functions both approach f′ as h→0. Central difference D_c=(f(x+h)−f(x−h))/(2h) uses symmetric points. For f(x)=x² at x=2 and h=0.1, forward=(4.41−4)/0.1=4.1, backward=(4−3.61)/0.1=3.9, central=(4.41−3.61)/0.2=4. Analytic derivative equals 4. Central difference is exact for this quadratic in ideal arithmetic because quadratic term cancels. For other functions it only approximates. During gradient check use differences on the loss function, not the already computed derivative, or you would estimate next derivative, curvature rather than original gradient."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-numerical-theory-2",
+          "type": "theory",
+          "heading": {
+            "ru": "Погрешность аппроксимации",
+            "en": "Approximation error"
+          },
+          "text": {
+            "ru": "Тейлоровское разложение объясняет порядок ошибки. При достаточной гладкости f(x+h)=f(x)+h f′(x)+h² f″(x)/2+O(h³). После деления правой разности остаётся ошибка порядка h. Для центральной разности чётные члены взаимно сокращаются, и ведущая ошибка порядка h² при существовании третьей производной. Например f(x)=x³, x=2: центральная разность точно в вещественной арифметике равна 12+h². При h=0,1 получается 12,01, h=0,01 даёт 12,0001. Это позволяет диагностировать, соответствует ли наблюдаемое снижение ошибки ожидаемому порядку. Но численная арифметика добавляет округление: близкие значения f(x+h) и f(x−h) вычитаются, что теряет значащие разряды. При чрезвычайно малом h обе точки могут совпасть с x в формате float, и вычисленная разность станет нулём. Поэтому уменьшать h бесконечно нельзя. Выбирают несколько величин шага и смотрят, появляется ли устойчивый интервал согласия.",
+            "en": "Taylor expansion explains error order. With sufficient smoothness f(x+h)=f(x)+h f′(x)+h² f″(x)/2+O(h³). Dividing forward difference leaves order-h error. Central difference cancels even terms and has leading order-h² error with third derivative. For f(x)=x³ at x=2, central difference equals 12+h² in real arithmetic. With h=0.1 it gives 12.01; h=0.01 gives 12.0001. This lets us diagnose whether improvement agrees with expected order. Numeric arithmetic adds rounding: subtracting close f(x+h), f(x−h) loses significant digits. With extremely tiny h both points may round to x in float, and computed difference becomes zero. Therefore shrinking h indefinitely is not valid. Try several step sizes and look for stable agreement range."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-numerical-theory-3",
+          "type": "theory",
+          "heading": {
+            "ru": "Проверка отдельных параметров",
+            "en": "Checking individual parameters"
+          },
+          "text": {
+            "ru": "Пусть L(w,b)=(wx+b−y)² для одного наблюдения x=2,y=5, w=1,b=0. Аналитически ∂L/∂w=2(wx+b−y)x=−12, ∂L/∂b=2(wx+b−y)=−6. Чтобы проверить вес, изменяют только w на ±h и оставляют b прежним. Для смещения изменяют только b. Одновременное изменение обоих на h приблизит производную по направлению (1,1), равную −18, а не каждую компоненту отдельно. Для вектора параметров θ аналогично используют базисный вектор e_i и вычисляют [L(θ+h e_i)−L(θ−h e_i)]/(2h). Каждый вызов функции должен получать собственную копию параметров; изменение исходного списка на месте без восстановления исказит последующие проверки. Сложность полной проверки растёт с числом параметров, поэтому на большой сети проверяют небольшие блоки и выбранные координаты. Направленная проверка дополняет, но не заменяет точечную проверку: разные ошибки могут случайно компенсироваться в выбранном направлении.",
+            "en": "Let L(w,b)=(wx+b−y)² for one example x=2,y=5 with w=1,b=0. Analytic ∂L/∂w=2(wx+b−y)x=−12 and ∂L/∂b=2(wx+b−y)=−6. To check weight vary only w by ±h and keep b unchanged. To check bias perturb only b. Perturbing both by h estimates directional derivative along (1,1), equal to −18, not either component. For vector θ similarly use basis vector e_i and compute [L(θ+h e_i)−L(θ−h e_i)]/(2h). Each loss call should receive its own parameter copy; mutation without restoration corrupts subsequent checks. Full check scales with parameter count, so test small blocks and selected coordinates for big networks. Directional check complements but cannot replace coordinate checks: distinct errors may cancel along chosen direction."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-numerical-theory-4",
+          "type": "theory",
+          "heading": {
+            "ru": "Контракт численного теста",
+            "en": "Numerical test contract"
+          },
+          "text": {
+            "ru": "Для надёжной проверки зафиксируйте входные данные, random seed, режим модели и dtype. Dropout, обновление статистики BatchNorm и случайные аугментации могут менять функцию между вызовами L, приводя к ложному расхождению. Численный тест обычно выполняют в детерминированном режиме, совпадающем с проверяемой математической функцией. Сравнивайте абсолютную ошибку |g_analytic−g_numeric| и относительную, например делённую на max(1,|g_analytic|,|g_numeric|). Такая нормировка избегает деления на ноль и не позволяет большому градиенту скрыть существенную относительную ошибку. Допуск зависит от масштаба данных, dtype и выбранного шага; нет универсального числа. При недифференцируемости центральная разность может дать средний наклон двух ветвей, не истинную производную. Для |x| в нуле результат равен нулю, хотя производная не существует. Для ReLU проверяйте точки вдали от излома и отдельно документируйте выбранное поведение в нуле.",
+            "en": "For reliable checking fix data, random seed, model mode and dtype. Dropout, changing BatchNorm statistics and random augmentation can change objective between calls, causing spurious mismatch. Numeric checks use deterministic mode matching mathematical objective under test. Compare absolute error |g_analytic−g_numeric| and relative form dividing by max(1,|g_analytic|,|g_numeric|). This normalization avoids division by zero and does not let large gradient hide material relative discrepancy. Tolerance depends on data scale, dtype and step; no universal number. At nondifferentiability central difference may average branch slopes rather than real derivative. For |x| at zero it yields zero despite derivative not existing. For ReLU check points away from kink and separately document chosen behavior at zero."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-numerical-theory-5",
+          "type": "theory",
+          "heading": {
+            "ru": "Как расследовать расхождение",
+            "en": "Investigating mismatch"
+          },
+          "text": {
+            "ru": "Если численная проверка не совпадает, сначала проверьте знак и порядок координат. Далее убедитесь, что аналитическая формула и численный loss применяют одинаковую нормировку: сумма квадратов и среднее квадратов отличаются множителем n. Проверьте, включён ли регуляризатор в обе реализации и совпадают ли параметры. Например L=mean((wx−y)²)+λw² имеет дополнительную производную 2λw; если численный loss включает её, а аналитический нет, расхождение систематически зависит от w. Затем повторите с несколькими h. Постоянное различие при умеренных шагах часто указывает на неверную формулу, а резкое ухудшение только при микроскопическом h — на округление. Сам тест подтверждает согласие двух вычислений при данном входе, но не доказывает корректность всей модели: нужна отдельная проверка формы, данных и ожидаемых функциональных результатов. Полезен отдельный случай с точным предсказанием: для квадратичной потери остаток равен нулю, аналитический градиент тоже нулевой, а симметричные изменения дают одинаковые потери. Проверка абсолютной ошибки удобна около такого нуля. Для очень большого градиента сопоставьте относительное отличие, поскольку небольшая абсолютная разность может быть несущественной. В таблице численного эксперимента храните значение h, аналитический результат, численный результат и обе меры расхождения. Повторяйте процедуру для разных параметров и убедитесь, что проверяемые векторы не были изменены побочными эффектами.",
+            "en": "When numeric check disagrees, start with signs and coordinate ordering. Ensure analytic expression and numeric loss use same normalization: sum and mean squares differ by factor n. Check whether regularization is included in both and parameters match. For L=mean((wx−y)²)+λw² additional derivative is 2λw; if numeric loss includes it but analytic gradient does not, mismatch systematically depends on w. Repeat with several h values. Persistent mismatch at moderate steps often suggests formula error; deterioration only at microscopic h suggests rounding. The check establishes agreement at tested inputs, not global model correctness: separately validate shapes, data and expected functional behavior. Include a special case with perfect prediction: for squared loss residual and analytic gradient both zero, and symmetric perturbations yield equal losses. Absolute discrepancy is useful near such a zero. For a large gradient compare normalized discrepancy because a small absolute difference may be insignificant. Keep a numeric experiment table with h, analytic result, numerical result and both discrepancy metrics. Repeat for different parameters and ensure evaluated parameter vectors were not changed by side effects. An optimizer should not be called between positive and negative perturbations: compare two evaluations of the same fixed mathematical objective."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-numerical-lecture-taylor",
+          "type": "youtube-lecture",
+          "videoId": "BSAA0akmPEU",
+          "title": {
+            "ru": "Квадратичное приближение",
+            "en": "The formula for quadratic approximation"
+          },
+          "author": "MIT OpenCourseWare",
+          "language": "en",
+          "source": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/resources/clip-1-the-formula-for-quadratic-approximation/"
+        },
+        {
+          "id": "calculus-ml-tools-numerical-math-1",
+          "type": "math",
+          "latex": "D_c=\\frac{f(x+h)-f(x-h)}{2h}"
+        },
+        {
+          "id": "calculus-ml-tools-numerical-math-2",
+          "type": "math",
+          "latex": "\\frac{\\partial L}{\\partial \\theta_i}\\approx\\frac{L(\\theta+h e_i)-L(\\theta-h e_i)}{2h}"
+        },
+        {
+          "id": "calculus-ml-tools-numerical-visual",
+          "type": "visualization",
+          "kind": "derivative"
+        }
+      ],
+      "exercise": {
+        "id": "calculus-ml-tools-numerical-central",
+        "title": {
+          "ru": "Центральная разность функции",
+          "en": "Central difference"
+        },
+        "description": {
+          "ru": "Для callable f, x и h>0 верните центральную разность.",
+          "en": "For callable f,x and h>0 return central difference."
+        },
+        "starter": "def central(f,x,h):\n    return None",
+        "solution": "def central(f,x,h):\n    return (f(x+h)-f(x-h))/(2*h)",
+        "hint": {
+          "ru": "Две симметричные точки.",
+          "en": "Use two symmetric points."
+        },
+        "explanation": {
+          "ru": "Знаменатель — 2h.",
+          "en": "Denominator is 2h."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "abs(central(lambda t:t*t,2,.1)-4)<1e-10"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "abs(central(lambda t:t**3,2,.1)-12.01)<1e-8"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "abs(central(lambda t:3*t+1,4,.01)-3)<1e-10"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "central(lambda t:7,3,.1)==0"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "calculus-ml-tools-numerical-vector",
+        "title": {
+          "ru": "Численный градиент списка",
+          "en": "Numerical list gradient"
+        },
+        "description": {
+          "ru": "loss принимает список параметров. Верните список центральных производных всех координат, не изменяя theta.",
+          "en": "loss accepts parameter list. Return list of central derivatives without changing theta."
+        },
+        "starter": "def numgrad(loss,theta,h):\n    return None",
+        "solution": "def numgrad(loss,theta,h):\n    out=[]\n    for i in range(len(theta)):\n        a=theta.copy(); b=theta.copy(); a[i]+=h; b[i]-=h\n        out.append((loss(a)-loss(b))/(2*h))\n    return out",
+        "hint": {
+          "ru": "Копируйте параметры для каждой стороны.",
+          "en": "Copy parameters for each perturbation."
+        },
+        "explanation": {
+          "ru": "Другие координаты неизменны.",
+          "en": "Other coordinates unchanged."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "all(abs(a-b)<1e-7 for a,b in zip(numgrad(lambda t:t[0]**2+t[1]**2,[2,3],1e-4),[4,6]))"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "abs(numgrad(lambda t:t[0]*t[1],[3,5],1e-4)[0]-5)<1e-7"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "abs(numgrad(lambda t:t[0]*t[1],[3,5],1e-4)[1]-3)<1e-7"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "len(numgrad(lambda t:sum(t),[1,2,3],1e-4))==3"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Проверка |x| центральной разностью при x=0 даёт ноль. Существует ли производная?",
+          "en": "Central difference of |x| at zero gives zero. Does derivative exist?"
+        },
+        "choices": [
+          {
+            "ru": "Да",
+            "en": "Yes"
+          },
+          {
+            "ru": "Нет",
+            "en": "No"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "ru": "Односторонние наклоны различаются.",
+          "en": "One-sided slopes differ."
+        }
+      }
+    },
+    {
+      "id": "calculus-ml-tools-extrema",
+      "title": {
+        "ru": "Экстремумы, выпуклость и критические точки",
+        "en": "Extrema, convexity and critical points"
+      },
+      "summary": {
+        "ru": "Находить и классифицировать кандидаты на оптимум, учитывать границы.",
+        "en": "Identify and classify optimization candidates including boundaries."
+      },
+      "minutes": 120,
+      "prerequisites": [
+        "calculus-ml-tools-numerical"
+      ],
+      "blocks": [
+        {
+          "id": "calculus-ml-tools-extrema-theory-1",
+          "type": "theory",
+          "heading": {
+            "ru": "Критические точки и область",
+            "en": "Critical points and domain"
+          },
+          "text": {
+            "ru": "Локальный минимум в точке x₀ означает, что в некоторой окрестности допустимые значения f(x) не меньше f(x₀); глобальный минимум сравнивается со всей областью. Для дифференцируемого внутреннего локального экстремума необходимо f′(x₀)=0, но условие не является достаточным. Например f=x³ имеет f′(0)=0, однако значения слева отрицательны, справа положительны: минимума и максимума нет. Кандидаты включают недифференцируемые точки, например |x| при x=0, и границы допустимой области. На замкнутом отрезке непрерывная функция достигает минимума и максимума; вычисление состоит из поиска внутренних критических точек, добавления границ и сравнения значений. При открытой области инфимум может не достигаться. Например f=x на (0,1) имеет инфимум ноль, но минимального элемента нет. Поэтому оптимизационный результат должен включать допустимость точки, а не только число функции. В задачах ML потеря может иметь ограничения на параметры, и глобальное условие f′=0 не описывает все оптимальные решения.",
+            "en": "A local minimum x₀ means nearby feasible f(x) values are no smaller than f(x₀); a global minimum compares the entire domain. For a differentiable interior local extremum, f′(x₀)=0 is necessary but not sufficient. For x³, derivative at zero is zero, yet left values negative and right positive: neither min nor max. Candidates also include nondifferentiable points, such as |x| at zero, and boundaries. On a closed interval a continuous function attains min and max; find interior critical points, add endpoints and compare values. In an open domain infimum may not be achieved. For f=x on (0,1), infimum zero but no minimum. An optimization result must therefore include feasibility, not merely objective value. ML losses may constrain parameters, so global stationarity condition alone cannot describe every constrained optimum."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-extrema-theory-2",
+          "type": "theory",
+          "heading": {
+            "ru": "Первый и второй тесты",
+            "en": "First and second derivative tests"
+          },
+          "text": {
+            "ru": "Первый тест рассматривает знак производной по сторонам критической точки. Изменение с минуса на плюс означает локальный минимум, с плюса на минус — максимум, одинаковый знак не даёт экстремума. Второй тест при f′(x₀)=0 и непрерывной второй производной: f″(x₀)>0 — локальный минимум, f″(x₀)<0 — локальный максимум. Если f″=0, тест не решает задачу. Например x⁴ и −x⁴ обе имеют в нуле нулевые первую и вторую производные, но первая функция имеет минимум, вторая максимум. Для f=x²−6x+10 производная 2x−6, критическая точка 3, вторая производная 2>0 и значение 1. На отрезке [0,2] точка 3 недопустима; f убывает на всём отрезке, минимум достигается в x=2 со значением 2. Такой пример показывает необходимость оценивать границы даже у гладкой выпуклой функции. Не путайте тест второго порядка в стационарной точке с произвольным знаком кривизны в другой точке.",
+            "en": "First derivative test examines signs on either side of critical point. Negative to positive gives local minimum, positive to negative maximum, unchanged sign gives neither. Second derivative test at f′(x₀)=0 with continuous second derivative: f″(x₀)>0 implies local min, <0 local max. If f″=0 test is inconclusive. Both x⁴ and −x⁴ have zero first and second derivatives at zero, yet first has min and second max. For f=x²−6x+10, derivative 2x−6, critical point 3, second derivative 2>0 and value 1. On [0,2] point 3 is infeasible; f decreases on interval, minimum attained at x=2 with value 2. This shows why boundaries matter even for smooth convex functions. Do not confuse second-order test at stationary point with arbitrary curvature sign elsewhere."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-extrema-theory-3",
+          "type": "theory",
+          "heading": {
+            "ru": "Выпуклость и глобальный минимум",
+            "en": "Convexity and global minimum"
+          },
+          "text": {
+            "ru": "Выпуклая функция на выпуклой области удовлетворяет f(λx+(1−λ)y)≤λ f(x)+(1−λ)f(y) для 0≤λ≤1. Геометрически график не поднимается над хордой между двумя точками. Дифференцируемая выпуклая функция лежит не ниже касательной: f(y)≥f(x)+f′(x)(y−x) в одномерном случае. Поэтому если f′(x)=0, x глобальный минимум. Если функция дважды дифференцируема на интервале и f″≥0 везде, она выпуклая. Строго положительная f″ обеспечивает строгую выпуклость и не более одного минимума при его существовании. Но f″≥0 не гарантирует достижение минимума: exp(x) строго выпукла на всей прямой, инфимум ноль достигается лишь в пределе. Для многомерного квадратичного J(θ)=||Xθ−y||²/n гессиан 2XᵀX/n положительно полуопределён, поскольку vᵀXᵀXv=||Xv||²≥0. Если признаки линейно зависимы, минимум может быть неединственным. Нейросетевые потери обычно невыпуклые, поэтому стационарная точка может быть минимумом, максимумом или седлом.",
+            "en": "A convex function on a convex domain satisfies f(λx+(1−λ)y)≤λf(x)+(1−λ)f(y) for 0≤λ≤1. Geometrically graph lies no higher than chord connecting two points. A differentiable convex function lies above its tangent: f(y)≥f(x)+f′(x)(y−x) in one dimension. Thus a stationary point is a global minimum. A twice differentiable function with f″≥0 throughout interval is convex. Strictly positive f″ implies strict convexity and at most one minimum if attained. But f″≥0 does not guarantee attainment: exp(x) is strictly convex on real line with infimum zero only in limit. Multivariate quadratic J(θ)=||Xθ−y||²/n has positive semidefinite Hessian 2XᵀX/n since vᵀXᵀXv=||Xv||²≥0. Dependent features may permit nonunique minima. Neural network losses are often nonconvex, so stationary points may be minima, maxima or saddles."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-extrema-theory-4",
+          "type": "theory",
+          "heading": {
+            "ru": "Шаг градиентного спуска",
+            "en": "Gradient-descent step"
+          },
+          "text": {
+            "ru": "Для f(x)=a(x−m)² при a>0 градиент 2a(x−m), и обновление x_new=x−ηf′(x). Ошибка относительно m после обновления равна (1−2aη)(x−m). При 0<η<1/a модуль множителя меньше единицы, поэтому расстояние уменьшается; слишком большой шаг приводит к расходимости, хотя производная рассчитана правильно. Например a=2,m=3,x=1,η=0,2: f′=−8, x_new=2,6 и f снижается с 8 до 0,32. При η=0,8 новое x=7,4, потеря 38,72 возрастает. Для многомерных квадратичных задач допустимый шаг связан с максимальной кривизной, а характеристики плохо обусловленных направлений могут замедлить сходимость. Снижение ошибки на тренировочной выборке не гарантирует качество на новых данных, но проверка отдельного шага отличает ошибку знака градиента от проблемы выбора η. При ограничениях используйте допустимое проецирование или отдельный метод оптимизации.",
+            "en": "For f(x)=a(x−m)², a>0, gradient is 2a(x−m), update x_new=x−ηf′(x). Error relative to m becomes (1−2aη)(x−m). When 0<η<1/a factor magnitude below one shrinks distance; excessive step diverges despite correct gradient. With a=2,m=3,x=1,η=0.2, f′=−8, x_new=2.6 and loss falls from 8 to 0.32. With η=0.8 x_new=7.4 and loss 38.72 increases. For multivariate quadratics feasible step relates to maximum curvature and ill-conditioned directions may slow convergence. Training loss reduction does not prove quality on new data, but checking a single update distinguishes gradient-sign error from η selection. With constraints use appropriate projection or another optimizer."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-extrema-theory-5",
+          "type": "theory",
+          "heading": {
+            "ru": "Седло и проверка ограничений",
+            "en": "Saddles and constraints"
+          },
+          "text": {
+            "ru": "Для f(x,y)=x²−y² градиент (2x,−2y) равен нулю в начале координат. Двигаясь вдоль оси x, функция возрастает; вдоль y убывает. Это седло, а не минимум. Гессиан диагонален с собственными значениями 2 и −2, поэтому имеет направления различной кривизны. Для положительно определённого гессиана при нулевом градиенте и гладкости получаем строгий локальный минимум; при полуопределённости тест может быть неокончательным. В численной задаче нельзя считать малую норму градиента доказательством глобальной оптимальности. Сравнивайте значение функции на допустимых возмущениях, исследуйте кривизну и учитывайте ограничения. В частности, если минимум ищется в прямоугольной области, внутренний стационарный кандидат дополняется границами. На границе допустимы лишь некоторые направления изменения, поэтому обычное условие нулевого градиента перестаёт быть необходимым. Если x ограничен неотрицательными числами, функция (x+2)² имеет минимум при x=0 с производной 4. Уменьшение x было бы выгодно для функции, но нарушило бы ограничение. Проецирование пробного шага возвращает допустимое значение. Для проверки алгоритма составьте отдельные случаи: вершина внутри интервала, вершина левее границы, вершина правее и вырожденный отрезок из одной точки. Они проверяют не только вычисление производной, но и правила работы с областью.",
+            "en": "For f(x,y)=x²−y² gradient (2x,−2y) vanishes at origin. Moving along x increases function; along y decreases it. This is a saddle, not minimum. Diagonal Hessian eigenvalues 2 and −2 give directions of opposite curvature. Positive definite Hessian at zero gradient under smoothness gives strict local minimum; semidefinite case may be inconclusive. A small numerical gradient norm is not proof of global optimality. Compare objective under feasible perturbations, examine curvature and account for constraints. For a rectangle, interior stationary candidates are supplemented by boundaries. On a boundary only selected directions remain feasible, so ordinary zero-gradient condition no longer necessary. If x is constrained nonnegative, function (x+2)² has minimum at x=0 despite derivative 4. Reducing x would benefit objective but violate constraint. Projecting trial step restores a feasible value. Test an algorithm with separate cases: vertex inside interval, vertex left of boundary, vertex right of boundary and degenerate single-point interval. These test domain-handling rules in addition to differentiation formulas. A successful unconstrained update is therefore not interchangeable with a valid constrained solution."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-extrema-lecture-extrema",
+          "type": "youtube-lecture",
+          "videoId": "3_goGnJm5sA",
+          "title": {
+            "ru": "Лекция 10: тест вторых производных",
+            "en": "Lecture 10: Second derivative test"
+          },
+          "author": "MIT OpenCourseWare",
+          "language": "en",
+          "source": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-10-second-derivative-test/"
+        },
+        {
+          "id": "calculus-ml-tools-extrema-math-1",
+          "type": "math",
+          "latex": "f(\\lambda x+(1-\\lambda)y)\\leq\\lambda f(x)+(1-\\lambda)f(y)"
+        },
+        {
+          "id": "calculus-ml-tools-extrema-math-2",
+          "type": "math",
+          "latex": "x_{new}=x-\\eta f\\prime(x)"
+        }
+      ],
+      "exercise": {
+        "id": "calculus-ml-tools-extrema-interval",
+        "title": {
+          "ru": "Минимум квадратичной функции на отрезке",
+          "en": "Quadratic interval minimum"
+        },
+        "description": {
+          "ru": "Для f=a*x*x+b*x+c, a>0,l≤r верните координату минимума на [l,r].",
+          "en": "For f=a*x*x+b*x+c,a>0,l≤r return minimizing coordinate on [l,r]."
+        },
+        "starter": "def quad_min(a,b,c,l,r):\n    return None",
+        "solution": "def quad_min(a,b,c,l,r):\n    return min(r,max(l,-b/(2*a)))",
+        "hint": {
+          "ru": "Найдите вершину и спроецируйте на отрезок.",
+          "en": "Find vertex and project to interval."
+        },
+        "explanation": {
+          "ru": "Выпуклая парабола уменьшается до вершины и растёт после.",
+          "en": "Convex parabola decreases before vertex and increases after."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "quad_min(1,-6,10,0,2)==2"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "quad_min(1,-6,10,0,5)==3"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "quad_min(2,4,0,0,1)==0"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "quad_min(2,-4,0,1,1)==1"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "calculus-ml-tools-extrema-descent",
+        "title": {
+          "ru": "Один шаг и новая потеря",
+          "en": "One update and new loss"
+        },
+        "description": {
+          "ru": "Для f=a*(x-m)**2 верните (x_new, f(x_new)) после шага eta>0.",
+          "en": "For f=a*(x-m)**2 return (x_new,f(x_new)) after eta>0 step."
+        },
+        "starter": "def step(a,m,x,eta):\n    return None",
+        "solution": "def step(a,m,x,eta):\n    z=x-eta*2*a*(x-m)\n    return z,a*(z-m)**2",
+        "hint": {
+          "ru": "Вычитайте eta, умноженную на градиент.",
+          "en": "Subtract eta times gradient."
+        },
+        "explanation": {
+          "ru": "Новую потерю считайте после обновления.",
+          "en": "Calculate new loss after update."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "step(1,3,1,.5)==(3.0,0.0)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "abs(step(2,3,1,.2)[1]-.32)<1e-10"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "step(2,3,3,.1)==(3.0,0.0)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "step(2,0,2,1)[1]>8"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Что следует из f′=0 и f″=0?",
+          "en": "What follows from f′=0 and f″=0?"
+        },
+        "choices": [
+          {
+            "ru": "Минимум",
+            "en": "Minimum"
+          },
+          {
+            "ru": "Максимум",
+            "en": "Maximum"
+          },
+          {
+            "ru": "Тест второго порядка не даёт ответа",
+            "en": "Second derivative test inconclusive"
+          }
+        ],
+        "answer": 2,
+        "explanation": {
+          "ru": "x⁴ и −x⁴ имеют противоположные экстремумы.",
+          "en": "x⁴ and −x⁴ have opposite extrema."
+        }
+      }
+    },
+    {
+      "id": "calculus-ml-tools-integration-methods",
+      "title": {
+        "ru": "Интегрирование подстановкой и по частям",
+        "en": "Integration by substitution and by parts"
+      },
+      "summary": {
+        "ru": "Распознавать обратное правило цепочки и произведения, вычислять определённый интеграл.",
+        "en": "Recognize reverse chain/product rules and evaluate definite integrals."
+      },
+      "minutes": 120,
+      "prerequisites": [
+        "calculus-ml-tools-extrema"
+      ],
+      "blocks": [
+        {
+          "id": "calculus-ml-tools-integration-methods-theory-1",
+          "type": "theory",
+          "heading": {
+            "ru": "Подстановка как обратная цепочка",
+            "en": "Substitution as reverse chain rule"
+          },
+          "text": {
+            "ru": "Неопределённый интеграл семейства f — это множество первообразных F+C, где F′=f. Подстановка помогает узнать составную производную в подынтегральном выражении. Если u=g(x) и du=g′(x)dx, то интеграл ∫h(g(x))g′(x)dx превращается в ∫h(u)du. Например ∫2x cos(x²)dx: берём u=x², du=2x dx, получаем sin(u)+C=sin(x²)+C. Проверка дифференцированием восстанавливает 2x cos(x²). Если исходный множитель отличается на постоянное число, его выносят. Для ∫x exp(x²)dx требуется 1/2, потому что du=2x dx: результат exp(x²)/2+C. Типичная ошибка — заменить внутреннюю функцию на u, оставив в интеграле необъяснимый x. Нужно преобразовать всё выражение и дифференциал или выбрать другую подстановку. Если в результате остаются x и u, проверьте, можно ли выразить x через u в рассматриваемой области. Некоторые подстановки локальны и требуют учитывать ветвь.",
+            "en": "An indefinite integral represents antiderivatives F+C where F′=f. Substitution recognizes a composite derivative inside integrand. If u=g(x) and du=g′(x)dx, integral ∫h(g(x))g′(x)dx becomes ∫h(u)du. For ∫2x cos(x²)dx take u=x², du=2x dx, obtain sin(u)+C=sin(x²)+C. Differentiation verifies original expression. If multiplier differs by a constant, factor it out. For ∫x exp(x²)dx include 1/2 because du=2x dx: exp(x²)/2+C. Common error is replacing inner function by u while leaving unexplained x. Transform entire integrand and differential or choose another substitution. If mixed x and u remain, check whether x can be expressed through u within domain. Some substitutions are local and require tracking branch."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-integration-methods-theory-2",
+          "type": "theory",
+          "heading": {
+            "ru": "Определённые интегралы и пределы",
+            "en": "Definite integral boundaries"
+          },
+          "text": {
+            "ru": "При подстановке в определённом интеграле есть два равноправных способа: вернуться к x перед подстановкой исходных границ или перевести сами границы в u. Нельзя одновременно использовать первообразную по u и пределы x без преобразования. Рассмотрим ∫ от 0 до 2 2x(x²+1)² dx. Выбор u=x²+1 даёт du=2x dx, нижняя граница u(0)=1, верхняя u(2)=5. Новый интеграл ∫₁⁵u²du=(5³−1³)/3=124/3. Если забыть изменить нижнюю границу с 0 на 1, ответ станет 125/3, отличаясь на 1/3. При убывающей подстановке пределы меняют порядок, и знак определяется правильной ориентацией интеграла. Например u=1−x превращает x от 0 до 1 в u от 1 до 0; дифференциал du=−dx. Оба знака учитываются совместно. Оценка результата по положительности функции помогает заметить ошибку: интеграл неотрицательной функции на отрезке с возрастающими пределами не должен быть отрицательным.",
+            "en": "For definite substitution, either return to x before evaluating original bounds or transform bounds to u. Do not apply x bounds directly to antiderivative in u. Consider ∫ from 0 to 2 of 2x(x²+1)² dx. Let u=x²+1, du=2x dx; lower u(0)=1, upper u(2)=5. New integral ∫₁⁵u²du=(5³−1³)/3=124/3. Forgetting lower bound change from zero to one yields 125/3, off by 1/3. Decreasing substitution reverses bounds, and correct sign follows oriented integral. For u=1−x, x from zero to one maps u from one to zero and du=−dx. Handle both signs together. Positivity sanity check helps detect mistakes: integral of a nonnegative function over ascending interval cannot be negative."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-integration-methods-theory-3",
+          "type": "theory",
+          "heading": {
+            "ru": "Интегрирование по частям",
+            "en": "Integration by parts"
+          },
+          "text": {
+            "ru": "Правило произведения (uv)′=u′v+uv′ даёт после интегрирования ∫u dv=uv−∫v du. Метод полезен, когда производная одного множителя проще, а другой множитель легко интегрировать. Рассмотрим ∫x exp(x) dx: выбираем u=x, dv=exp(x)dx, получаем du=dx, v=exp(x). Тогда результат x exp(x)−exp(x)+C=(x−1)exp(x)+C. Дифференцирование произведения даёт exp(x)+(x−1)exp(x)=x exp(x), проверяя ответ. Определённая версия включает граничный член [uv]_a^b: ∫₀¹x exp(x)dx=[x exp(x)]₀¹−∫₀¹exp(x)dx=e−(e−1)=1. Если забыть нижнюю границу в uv или интеграле, появится неверное число. Для ∫ln x dx при x>0 можно выбрать u=ln x, dv=dx, v=x, du=dx/x, результат x ln x−x+C. Нельзя считать отсутствие явного произведения препятствием: умножение на единицу достаточно. Выбор u и dv определяет сложность оставшегося интеграла.",
+            "en": "Product rule (uv)′=u′v+uv′ integrates to ∫u dv=uv−∫v du. Method helps when derivative of one factor simplifies and other integrates easily. For ∫x exp(x) dx choose u=x, dv=exp(x)dx, du=dx, v=exp(x). Result x exp(x)−exp(x)+C=(x−1)exp(x)+C; differentiation yields exp(x)+(x−1)exp(x)=x exp(x). Definite version includes boundary term [uv]_a^b. ∫₀¹x exp(x)dx=[x exp(x)]₀¹−∫₀¹exp(x)dx=e−(e−1)=1. Forgetting a lower boundary in either term changes result. For ∫ln x dx with x>0 use u=ln x,dv=dx,v=x,du=dx/x; result x ln x−x+C. Lack of an explicit product does not prevent method: multiply by one. Choice of u and dv determines complexity of remaining integral."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-integration-methods-theory-4",
+          "type": "theory",
+          "heading": {
+            "ru": "Повторение метода и моменты",
+            "en": "Repeated integration and moments"
+          },
+          "text": {
+            "ru": "Иногда интегрирование по частям требуется несколько раз. Для ∫x² exp(x)dx первая стадия даёт x²exp(x)−2∫x exp(x)dx. Подставляя предыдущий результат, получаем (x²−2x+2)exp(x)+C. Проверка: производная многочлена (2x−2)exp(x) плюс само произведение с exp(x) приводит к x² exp(x). В вероятностных моделях интегралы используются для нормировки плотности и вычисления моментов. Например плотность p(x)=2x на [0,1] имеет интеграл [x²]₀¹=1. Среднее E[X]=∫₀¹x·2x dx=2/3, второй момент E[X²]=∫₀¹2x³dx=1/2, дисперсия равна 1/2−(2/3)²=1/18. Плотность в точке может иметь значение выше единицы, но вероятность интервала равна интегралу. Ошибка возникает при попытке получить вероятность точки как значение плотности без диапазона. Интегрирование по частям также полезно для моментов экспоненциальных распределений, но на бесконечных границах требуется отдельно проверить сходимость и предел граничного члена.",
+            "en": "Sometimes integrate by parts repeatedly. For ∫x² exp(x)dx first step yields x²exp(x)−2∫x exp(x)dx. Substitute earlier result to obtain (x²−2x+2)exp(x)+C. Differentiate: polynomial derivative (2x−2)exp(x) plus original polynomial times exp(x) gives x²exp(x). Probability models use integrals to normalize density and compute moments. Density p(x)=2x on [0,1] integrates to [x²]₀¹=1. Mean E[X]=∫₀¹x·2x dx=2/3, second moment E[X²]=∫₀¹2x³dx=1/2, variance 1/2−(2/3)²=1/18. Density at a point can exceed one, whereas interval probability is integral. Treating density value as point probability is wrong. Integration by parts also helps moments of exponential distributions, but infinite boundaries require convergence and boundary-limit checks."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-integration-methods-theory-5",
+          "type": "theory",
+          "heading": {
+            "ru": "Контроль первообразной",
+            "en": "Validating an antiderivative"
+          },
+          "text": {
+            "ru": "При выборе метода спросите, видна ли внутренняя функция с её производной или произведение, которое упрощается после дифференцирования. Для неопределённого интеграла обязательно оставляют C; для определённого постоянная сокращается между границами. Не каждый интеграл имеет элементарную первообразную: у exp(−x²) нет элементарной формулы, хотя определённые интегралы существуют и могут вычисляться приближённо. В таком случае рационально применять численную квадратуру, а не продолжать бесконечно искать замену. Проверяйте полученную формулу дифференцированием и отдельно проверяйте численный результат на небольшом отрезке. Если исходная функция имеет разрыв внутри области, основная теорема анализа требует осторожности; обычная подстановка границ одной формулы может скрыть несобственный расходящийся интеграл. Например ∫₋₁¹1/x dx не становится нулём обычным вычислением симметрии, потому что стандартный несобственный интеграл требует сходимости обеих частей отдельно. Рассмотрим дополнительную подстановку ∫₀¹ x/(1+x²)dx. При u=1+x² выполняется du=2x dx, и интеграл равен 1/2∫₁²du/u=(ln2)/2≈0,3466. Положительный знаменатель 1+x² никогда не равен нулю, поэтому на данном отрезке преобразование допустимо. Первообразная ln(1+x²)/2 отличается от ln(1+x) и имеет производную x/(1+x²). Если предположить другую первообразную только по внешнему сходству логарифма, легко получить неверное число. В задачах с вероятностями такие проверки полезны для контроля нормировки аналитических плотностей. Сравните полученное 0,3466 с грубой оценкой по прямоугольнику: на [0,1] функция неотрицательна и не превосходит 0,5, поэтому интеграл лежит между 0 и 0,5. В следующем уроке расширяем подход на численное и многомерное интегрирование.",
+            "en": "When choosing method ask whether inner function with its derivative is visible or product simplifies upon differentiation. Include C for indefinite integrals; definite integral constants cancel between bounds. Not all integrals have elementary antiderivatives: exp(−x²) has none despite definite integrals being computable approximately. Use numerical quadrature rather than endlessly seeking substitution. Verify resulting expression by differentiation and separately check numeric value on a short interval. A discontinuity inside domain requires care with fundamental theorem; simply plugging bounds into one antiderivative may conceal divergent improper integral. For example ∫₋₁¹1/x dx is not zero by ordinary symmetry computation, as standard improper integration requires convergence of both sides individually. Consider another substitution ∫₀¹ x/(1+x²)dx. Let u=1+x² so du=2x dx; integral is 1/2∫₁²du/u=(ln2)/2≈0.3466. Denominator 1+x² positive throughout real line, so transformation valid on stated interval. Antiderivative ln(1+x²)/2 differs from ln(1+x) and derivative is x/(1+x²). Guessing another antiderivative merely because it resembles log may give wrong answer. For probability tasks these checks help verify analytic density normalization. Compare 0.3466 with a rough rectangular bound: on [0,1] function is nonnegative and no greater than 0.5, so integral lies between zero and 0.5. This coarse independent check can catch sign, factor or endpoint mistakes before a more exact validation. Next lesson extends to numerical and multivariate integration, where the integration region and local area scale also matter."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-integration-methods-lecture-substitution",
+          "type": "youtube-lecture",
+          "videoId": "-MI0b4h3rS0",
+          "title": {
+            "ru": "Интегрирование подстановкой",
+            "en": "Integration by substitution"
+          },
+          "author": "MIT OpenCourseWare",
+          "language": "en",
+          "source": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/resources/clip-1-substitution/"
+        },
+        {
+          "id": "calculus-ml-tools-integration-methods-lecture-parts",
+          "type": "youtube-lecture",
+          "videoId": "aeXp1zC6Hls",
+          "title": {
+            "ru": "Интегрирование по частям",
+            "en": "Integration by parts"
+          },
+          "author": "MIT OpenCourseWare",
+          "language": "en",
+          "source": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/resources/clip-1-introduction-to-integration-by-parts/"
+        },
+        {
+          "id": "calculus-ml-tools-integration-methods-math-1",
+          "type": "math",
+          "latex": "\\int h(g(x))g\\prime(x)\\,dx=\\int h(u)\\,du"
+        },
+        {
+          "id": "calculus-ml-tools-integration-methods-math-2",
+          "type": "math",
+          "latex": "\\int_a^b u\\,dv=\\left[uv\\right]_a^b-\\int_a^b v\\,du"
+        },
+        {
+          "id": "calculus-ml-tools-integration-methods-visual",
+          "type": "visualization",
+          "kind": "integration"
+        }
+      ],
+      "exercise": {
+        "id": "calculus-ml-tools-integration-substitution",
+        "title": {
+          "ru": "Определённый интеграл после замены",
+          "en": "Definite substitution integral"
+        },
+        "description": {
+          "ru": "Верните интеграл 2x (x²+c)^n от a до b, n≥0 целое.",
+          "en": "Return integral of 2x (x²+c)^n over [a,b], integer n≥0."
+        },
+        "starter": "def subst_int(a,b,c,n):\n    return None",
+        "solution": "def subst_int(a,b,c,n):\n    return ((b*b+c)**(n+1)-(a*a+c)**(n+1))/(n+1)",
+        "hint": {
+          "ru": "u=x²+c.",
+          "en": "u=x²+c."
+        },
+        "explanation": {
+          "ru": "Первообразная u^(n+1)/(n+1), границы преобразованы.",
+          "en": "Antiderivative u^(n+1)/(n+1), transform bounds."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "abs(subst_int(0,2,1,2)-124/3)<1e-10"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "subst_int(0,2,0,0)==4"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "subst_int(1,1,3,4)==0"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "subst_int(2,0,0,0)==-4"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "calculus-ml-tools-integration-parts",
+        "title": {
+          "ru": "Интеграл x exp(x)",
+          "en": "Integral of x exp(x)"
+        },
+        "description": {
+          "ru": "Верните определённый интеграл x*exp(x) от a до b.",
+          "en": "Return definite integral x*exp(x) from a to b."
+        },
+        "starter": "def exp_moment(a,b):\n    return None",
+        "solution": "import math\ndef exp_moment(a,b):\n    return (b-1)*math.exp(b)-(a-1)*math.exp(a)",
+        "hint": {
+          "ru": "Первообразная (x−1)exp(x).",
+          "en": "Antiderivative (x−1)exp(x)."
+        },
+        "explanation": {
+          "ru": "Подставляем верхнюю границу минус нижнюю.",
+          "en": "Evaluate upper minus lower."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "exp_moment(0,1)==1"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "exp_moment(1,0)==-1"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "exp_moment(2,2)==0"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "abs(exp_moment(0,2)-8.38905609893065)<1e-10"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Что следует преобразовать при u=g(x) в определённом интеграле?",
+          "en": "What must transform under u=g(x) in a definite integral?"
+        },
+        "choices": [
+          {
+            "ru": "Только выражение",
+            "en": "Only expression"
+          },
+          {
+            "ru": "Выражение, дифференциал и пределы (или вернуться к x)",
+            "en": "Expression, differential and bounds (or back-substitute)"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "ru": "Пределы должны соответствовать переменной первообразной.",
+          "en": "Bounds must correspond to antiderivative variable."
+        }
+      }
+    },
+    {
+      "id": "calculus-ml-tools-quadrature",
+      "title": {
+        "ru": "Численная квадратура, двойные интегралы и замена переменных",
+        "en": "Numerical quadrature, double integrals and change of variables"
+      },
+      "summary": {
+        "ru": "Вычислять приближённые интегралы, учитывать область и масштаб Jacobian.",
+        "en": "Approximate integrals while tracking domain and Jacobian scale."
+      },
+      "minutes": 120,
+      "prerequisites": [
+        "calculus-ml-tools-integration-methods"
+      ],
+      "blocks": [
+        {
+          "id": "calculus-ml-tools-quadrature-theory-1",
+          "type": "theory",
+          "heading": {
+            "ru": "Квадратура на сетке",
+            "en": "Quadrature on a grid"
+          },
+          "text": {
+            "ru": "Определённый интеграл можно приближать даже при отсутствии элементарной первообразной. Разделим [a,b] на n равных отрезков ширины h=(b−a)/n. Левые прямоугольники используют узлы a+ih при i=0…n−1; правые — a+(i+1)h. Метод средних точек использует a+(i+1/2)h. Для f=x² на [0,2] с n=2 шаг h=1, сумма левых прямоугольников (0²+1²)·1=1, правых (1²+2²)·1=5, средних (0,5²+1,5²)·1=2,5. Истинный интеграл 8/3≈2,6667. Метод трапеций использует среднее значений на краях каждого отрезка: h·[(f(a)+f(b))/2+Σ внутренних значений]. Здесь (0+4)/2+1=3. Для линейной функции трапеции точны в вещественной арифметике, а для гладких нелинейных функций уменьшающаяся сетка обычно увеличивает точность. При наличии разрывов или острых пиков такая закономерность может быть сложнее, поэтому рассматривайте отдельно поведение функции и политику разбиения.",
+            "en": "Definite integrals can be approximated even without elementary antiderivative. Split [a,b] into n equal pieces of width h=(b−a)/n. Left rectangles sample a+ih for i=0…n−1, right a+(i+1)h, midpoint a+(i+1/2)h. For f=x² over [0,2] with n=2, h=1, left sum (0²+1²)·1=1, right (1²+2²)·1=5, midpoint (0.5²+1.5²)·1=2.5. True integral 8/3≈2.6667. Trapezoids average endpoint values: h·[(f(a)+f(b))/2+Σ interior values]. Here (0+4)/2+1=3. Trapezoids exactly integrate linear function in real arithmetic, and finer grids typically improve smooth nonlinear approximation. Discontinuities or narrow peaks complicate convergence, so inspect function behavior and partition policy separately."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-quadrature-theory-2",
+          "type": "theory",
+          "heading": {
+            "ru": "Уточнение сетки и ошибки",
+            "en": "Grid refinement and error"
+          },
+          "text": {
+            "ru": "Численный интеграл обязан быть вычислен по корректной области. Если n=0, ширина неопределённа; n положительное целое. При a=b интеграл ноль, а при b<a ориентация отрицательная. В составном методе трапеций каждый внутренний узел входит один раз, поскольку половинные вклады соседних трапеций складываются. Начальные и конечные значения получают половинный вес. Ошибки на один индекс могут серьёзно исказить результат даже для константы. Для проверки метода используйте f=1: ожидаемое значение b−a известно. Затем линейную функцию, для которой трапеции точны; далее многочлен с известной первообразной. При неизвестном точном интеграле сравните n и 2n, оцените изменение и убедитесь, что результат стабилизируется. Малая разница двух сеток является сигналом, но не строгой гарантией: обе могут пропустить узкий пик. Например при периодической функции сетка, совпадающая с периодом, способна постоянно видеть одинаковые значения. Поэтому сетку и особенности функции изучают вместе.",
+            "en": "Numerical integration must follow correct domain. With n=0 width undefined; require positive integer n. For a=b integral zero; for b<a orientation negative. In composite trapezoids interior samples enter once because half contributions from adjacent trapezoids combine. Initial and final nodes carry half weights. An off-by-one mistake can severely corrupt even constant integral. Validate first with f=1, known value b−a. Then linear function, for which trapezoids exact, then polynomial with known primitive. Without exact integral compare n and 2n, assess change and see if estimate stabilizes. Small difference between grids is evidence but no strict guarantee: both may miss a narrow peak. For periodic functions a grid aligned to period may repeatedly sample same values. Inspect grid and function features together."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-quadrature-theory-3",
+          "type": "theory",
+          "heading": {
+            "ru": "Двойной интеграл",
+            "en": "Double integral"
+          },
+          "text": {
+            "ru": "Для функции f(x,y) на прямоугольнике интеграл ∫∫ f(x,y) dxdy накапливает значения по площади, а не длине. На сетке с шагами Δx,Δy одна ячейка имеет площадь ΔxΔy, поэтому приближение суммирует значения в выбранных точках ячеек, умноженные на эту площадь. Если функция интегрируема по прямоугольнику, можно вычислять повторный интеграл. Например ∫_{x=0}²∫_{y=0}¹ (x+2y)dy dx: внутренний интеграл по y равен x+1, внешний ∫₀²(x+1)dx=4. Для треугольника 0≤x≤1, 0≤y≤x внутренний верхний предел зависит от x; при f=1 площадь равна ∫₀¹x dx=1/2. Ошибка использования прямоугольных границ на треугольнике удваивает площадь. Изменение порядка интегрирования требует заново описать область: тот же треугольник можно записать 0≤y≤1, y≤x≤1. При наличии несобственных интегралов перестановка порядка нуждается в дополнительных предпосылках сходимости.",
+            "en": "For f(x,y) on a rectangle, ∫∫ f(x,y) dxdy accumulates values over area rather than length. Grid cell with widths Δx,Δy has area ΔxΔy, so approximation sums values at selected cell points weighted by area. For integrable function over rectangle, compute iterated integral. Example ∫_{x=0}²∫_{y=0}¹ (x+2y)dy dx: inner integral gives x+1, outer ∫₀²(x+1)dx=4. For triangle 0≤x≤1,0≤y≤x upper inner bound depends on x; with f=1 area=∫₀¹x dx=1/2. Using rectangular bounds doubles area. Changing order requires describing domain again: same triangle is 0≤y≤1,y≤x≤1. For improper integrals changing order requires additional convergence assumptions."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-quadrature-theory-4",
+          "type": "theory",
+          "heading": {
+            "ru": "Замена переменных и якобиан",
+            "en": "Change of variables and Jacobian"
+          },
+          "text": {
+            "ru": "Локальный масштаб площади при преобразовании (u,v)→(x,y) определяется модулем определителя матрицы Якоби: dxdy=|det ∂(x,y)/∂(u,v)|dudv. Для x=2u,y=3v якобиан diag(2,3), определитель 6; единичный квадрат (u,v) преобразуется в прямоугольник площади 6. При вычислении ∫∫1 dxdy получаем 6, а забытый множитель дал бы ошибочное 1. Для полярных координат x=r cosθ,y=r sinθ определитель равен r при r≥0. Площадь диска радиуса R равна ∫₀^{2π}∫₀^R r dr dθ=πR². Множитель r отражает рост площади углового сектора с радиусом. Если параметризация покрывает область несколько раз, простой интеграл может повторно учитывать её; выбирают однозначную область параметров почти всюду. В машинном обучении изменение переменных лежит в основе нормирующих потоков: плотность меняется обратно масштабу объёма при переходе между координатами. Это нельзя заменить одной подстановкой значений без jacobian-фактора.",
+            "en": "Local area scale of mapping (u,v)→(x,y) is absolute determinant of Jacobian: dxdy=|det ∂(x,y)/∂(u,v)|dudv. For x=2u,y=3v Jacobian diag(2,3) has determinant 6; unit square maps to rectangle area 6. Integrating one over target gives 6, omitting factor gives erroneous 1. Polar coordinates x=r cosθ,y=r sinθ have determinant r for r≥0. Disk area is ∫₀^{2π}∫₀^R r dr dθ=πR². Factor r accounts for radial sector area increase. Covering domain multiple times may double count; choose parameter domain injective almost everywhere. In ML change of variables underlies normalizing flows: density changes inversely with volume scale across coordinates. Substituting values without Jacobian factor is insufficient."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-quadrature-theory-5",
+          "type": "theory",
+          "heading": {
+            "ru": "Практический выбор метода",
+            "en": "Practical method selection"
+          },
+          "text": {
+            "ru": "Для малой размерности сеточная квадратура помогает проверить расчёт нормировки, математическое ожидание или маргинальную плотность. Например совместная плотность p(x,y)=2x на единичном квадрате интегрируется в единицу, так как ∫₀¹2x dx=1 и ∫₀¹1 dy=1. Маргинальная плотность по x равна интегралу p по y, то есть 2x. Это иллюстрирует, что интегрирование исключает переменную с сохранением распределения другой. На высоких размерностях равномерная сетка становится дорогой: если по каждой из d осей n точек, число ячеек n^d. Для d=6,n=10 это миллион ячеек. Случайная оценка интеграла через Monte Carlo может быть полезнее, но требует оценки статистической неопределённости. На малой размерности проверяйте численные решения аналитическими примерами. Масштабирование области особенно важно для средней величины: среднее значение функции по прямоугольнику равно интегралу, поделённому на площадь, а не самому интегралу. Это различие существенно при сравнении областей разного размера. В учебном примере f(x,y)=x на прямоугольнике шириной 2 и высотой 3 интеграл равен 6, а среднее равно 1. Если удвоить высоту области до 6, интеграл станет 12, но среднее останется 1: распределение координаты x не изменилось. Подобная проверка помогает не спутать сумму потерь с их средним в модели. Если функция взвешена нормированной плотностью, её интеграл представляет математическое ожидание без дополнительного деления на геометрическую площадь.",
+            "en": "For low dimensions grid quadrature helps verify normalization, expectation and marginal density. Example joint density p(x,y)=2x over unit square integrates to one since ∫₀¹2x dx=1 and ∫₀¹1 dy=1. Marginal density in x integrates out y and remains 2x. Integration eliminates one variable while preserving distribution of the other. In high dimensions uniform grid becomes expensive: with n cells per d axes there are n^d total. For d=6,n=10 this is one million cells. Monte Carlo estimation may be preferable but requires statistical uncertainty assessment. In low dimensions validate numerical approximations against analytic cases. Domain scale matters for averages: mean value over rectangle is integral divided by area, not integral itself. This distinction is essential when comparing differently sized regions. For f(x,y)=x on rectangle width two and height three, integral equals six while mean equals one. Doubling height to six yields integral twelve but mean remains one, as distribution of x coordinate did not change. This check helps avoid confusing sum of losses with their average. If the function is weighted by a normalized density, its integral already represents expectation without additional division by geometric area. For numerical validation, apply the same idea to constant and linear functions before trying sharply peaked or irregular fields; discrepancies then often isolate missing cell-area factors or boundary mistakes."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-quadrature-lecture-double",
+          "type": "youtube-lecture",
+          "videoId": "YP_B0AapU0c",
+          "title": {
+            "ru": "Лекция 16: двойные интегралы",
+            "en": "Lecture 16: Double integrals"
+          },
+          "author": "MIT OpenCourseWare",
+          "language": "en",
+          "source": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-16-double-integrals/"
+        },
+        {
+          "id": "calculus-ml-tools-quadrature-lecture-quadrature",
+          "type": "youtube-lecture",
+          "videoId": "jBkXbAgMj6s",
+          "title": {
+            "ru": "Численное интегрирование",
+            "en": "Numerical integration"
+          },
+          "author": "MIT OpenCourseWare",
+          "language": "en",
+          "source": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-24-numerical-integration/"
+        },
+        {
+          "id": "calculus-ml-tools-quadrature-math-1",
+          "type": "math",
+          "latex": "T_n=h\\left[\\frac{f(a)+f(b)}2+\\sum_{i=1}^{n-1} f(a+ih)\\right]"
+        },
+        {
+          "id": "calculus-ml-tools-quadrature-math-2",
+          "type": "math",
+          "latex": "dx\\,dy=\\left|\\det\\frac{\\partial(x,y)}{\\partial(u,v)}\\right|\\,du\\,dv"
+        },
+        {
+          "id": "calculus-ml-tools-quadrature-visual",
+          "type": "visualization",
+          "kind": "integration"
+        }
+      ],
+      "exercise": {
+        "id": "calculus-ml-tools-quadrature-trapezoid",
+        "title": {
+          "ru": "Составной метод трапеций",
+          "en": "Composite trapezoids"
+        },
+        "description": {
+          "ru": "Для функции f и n>0 верните приближённый интеграл на [a,b] методом трапеций.",
+          "en": "For callable f and n>0 return trapezoidal estimate over [a,b]."
+        },
+        "starter": "def trap(f,a,b,n):\n    return None",
+        "solution": "def trap(f,a,b,n):\n    h=(b-a)/n\n    return h*((f(a)+f(b))/2+sum(f(a+i*h) for i in range(1,n)))",
+        "hint": {
+          "ru": "Крайние узлы имеют половинный вес.",
+          "en": "Endpoints have half weight."
+        },
+        "explanation": {
+          "ru": "Каждый внутренний узел входит один раз.",
+          "en": "Interior nodes counted once."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "trap(lambda x:1,0,4,5)==4"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "trap(lambda x:2*x+1,0,2,4)==6"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "trap(lambda x:x*x,0,2,2)==3"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "trap(lambda x:1,3,1,2)==-2"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "calculus-ml-tools-quadrature-double",
+        "title": {
+          "ru": "Двойная квадратура средних точек",
+          "en": "Double midpoint quadrature"
+        },
+        "description": {
+          "ru": "f(x,y), a≤b,c≤d, nx,ny>0. Верните сумму средних точек с весом площади.",
+          "en": "f(x,y), a≤b,c≤d,nx,ny>0. Return area-weighted midpoint sum."
+        },
+        "starter": "def double_mid(f,a,b,c,d,nx,ny):\n    return None",
+        "solution": "def double_mid(f,a,b,c,d,nx,ny):\n    dx=(b-a)/nx; dy=(d-c)/ny\n    return dx*dy*sum(f(a+(i+.5)*dx,c+(j+.5)*dy) for i in range(nx) for j in range(ny))",
+        "hint": {
+          "ru": "Переберите каждую пару индексов.",
+          "en": "Iterate all index pairs."
+        },
+        "explanation": {
+          "ru": "Вес одной ячейки dx*dy.",
+          "en": "One cell weight dx*dy."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "double_mid(lambda x,y:1,0,2,0,3,2,3)==6"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "double_mid(lambda x,y:x+2*y,0,2,0,1,2,2)==4"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "double_mid(lambda x,y:x*y,0,2,0,2,2,2)==4"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "double_mid(lambda x,y:5,1,1,0,2,2,2)==0"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "При x=2u,y=3v чему равен множитель площади?",
+          "en": "For x=2u,y=3v what area factor is used?"
+        },
+        "choices": [
+          {
+            "ru": "5",
+            "en": "5"
+          },
+          {
+            "ru": "6",
+            "en": "6"
+          },
+          {
+            "ru": "1/6",
+            "en": "1/6"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "ru": "|det diag(2,3)|=6.",
+          "en": "|det diag(2,3)|=6."
+        }
+      }
+    },
+    {
+      "id": "calculus-ml-tools-matrix-regression",
+      "title": {
+        "ru": "Матричное дифференцирование линейной регрессии",
+        "en": "Matrix differentiation for linear regression"
+      },
+      "summary": {
+        "ru": "Выводить градиент и гессиан MSE, сверять размерности и вычисления.",
+        "en": "Derive MSE gradient and Hessian; verify dimensions and computations."
+      },
+      "minutes": 120,
+      "prerequisites": [
+        "calculus-ml-tools-quadrature"
+      ],
+      "blocks": [
+        {
+          "id": "calculus-ml-tools-matrix-regression-theory-1",
+          "type": "theory",
+          "heading": {
+            "ru": "Матричная постановка",
+            "en": "Matrix formulation"
+          },
+          "text": {
+            "ru": "Пусть матрица признаков X имеет n строк объектов и d столбцов признаков, вектор весов w∈Rᵈ, целевой вектор y∈Rⁿ. Прогноз yhat=Xw. Если требуется свободный член, добавляем столбец единиц в X и соответствующую компоненту веса либо храним b отдельно. Остаток e=Xw−y, функция потерь J(w)=eᵀe/n. Это один скаляр, поскольку eᵀ имеет форму 1×n, а e — n×1. В некоторых источниках J=||e||²/(2n), тогда множитель 2 исчезает из градиента. Нельзя переносить формулу без проверки выбранного определения. В NumPy одномерные массивы могут скрывать ориентацию вектора; полезно явно записывать размеры перед вычислением. Для матрицы (n,d) и w длины d результат имеет длину n, а градиент по w должен иметь длину d. Случайное broadcasting может создать матрицу n×n из разности вектора (n,1) и массива (n,), что математически уже другая функция потерь.",
+            "en": "Let feature matrix X have n example rows and d feature columns, weight vector w∈Rᵈ and target y∈Rⁿ. Prediction is yhat=Xw. Include intercept as a column of ones in X and corresponding weight, or store b separately. Residual e=Xw−y and loss J(w)=eᵀe/n. This is scalar: eᵀ shape 1×n, e n×1. Some sources define J=||e||²/(2n), removing factor two from gradient. Check convention before reusing formula. NumPy one-dimensional arrays can obscure orientation; write dimensions before computing. Matrix (n,d) times d-vector produces length n, gradient in w must have length d. Accidental broadcasting can produce n×n matrix from subtracting (n,1) and (n,) arrays, defining a different objective."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-matrix-regression-theory-2",
+          "type": "theory",
+          "heading": {
+            "ru": "Вывод градиента через дифференциал",
+            "en": "Gradient derivation using differentials"
+          },
+          "text": {
+            "ru": "При малом приращении dw прогноз изменяется на Xdw, то есть de=Xdw, поскольку X и y считаются постоянными. Дифференциал eᵀe равен (de)ᵀe+eᵀde=2eᵀde, так как оба слагаемых — один скаляр. Следовательно dJ=2eᵀXdw/n. По определению градиента dJ=(∇J)ᵀdw, поэтому ∇J=(2/n)Xᵀe. Размер Xᵀ равен d×n, умножение на e даёт d×1. Для отдельного b, если прогноз Xw+b, производная (2/n)Σe_i. Для регуляризованной потери J+λ||w||² добавляется 2λw, если свободный член не входит в штраф. Изменение коэффициента регуляризации меняет градиент, даже если остатки равны нулю. Не следует включать свободный член в L2 автоматически: это должно соответствовать определению функции. В коде вычислите остатки один раз и используйте их при накоплении всех компонент, не меняя w до окончания вычисления.",
+            "en": "Under small dw prediction changes by Xdw, so de=Xdw with X,y fixed. Differential of eᵀe is (de)ᵀe+eᵀde=2eᵀde because both terms are scalars. Thus dJ=2eᵀXdw/n. By definition dJ=(∇J)ᵀdw, hence ∇J=(2/n)Xᵀe. Xᵀ shape d×n times e gives d×1. For independent b in Xw+b, derivative is (2/n)Σe_i. With regularized J+λ||w||² add 2λw except intercept when excluded by specification. Changing regularization changes gradient even if residuals zero. Do not automatically regularize intercept: follow objective definition. Compute residuals once and use them to accumulate all components, without changing w until calculation finishes."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-matrix-regression-theory-3",
+          "type": "theory",
+          "heading": {
+            "ru": "Числовой пример двух признаков",
+            "en": "Two-feature worked example"
+          },
+          "text": {
+            "ru": "Возьмём X=[[1,2],[2,1]], y=[4,5], w=[1,1]. Прогнозы [3,3], остатки [−1,−2], MSE=(1+4)/2=2,5. Первый элемент Xᵀe равен 1·(−1)+2·(−2)=−5, второй равен 2·(−1)+1·(−2)=−4. Множитель 2/n=1, градиент [−5,−4]. При шаге η=0,1 новые веса [1,5;1,4]. Прогнозы [4,3;4,4], остатки [0,3;−0,6], loss=(0,09+0,36)/2=0,225. Оба веса обновляются одновременно из старого градиента; если изменить первый и пересчитать второй до завершения шага, это уже другой алгоритм. Отдельная проверка численной производной по w₁ и w₂ должна дать примерно −5 и −4. Наш пример мал, поэтому легко обнаружить ошибку транспонирования вручную. Для квадратной матрицы X размерности не позволяют заметить перепутанное X и Xᵀ, поэтому полезно добавить тест с n≠d и несимметричными признаками.",
+            "en": "Take X=[[1,2],[2,1]], y=[4,5], w=[1,1]. Predictions [3,3], residuals [−1,−2], MSE=(1+4)/2=2.5. First coordinate of Xᵀe is 1·(−1)+2·(−2)=−5; second 2·(−1)+1·(−2)=−4. Factor 2/n=1, gradient [−5,−4]. At η=0.1 new weights [1.5,1.4]. Predictions [4.3,4.4], residuals [0.3,−0.6], loss=(0.09+0.36)/2=0.225. Both weights update simultaneously from original gradient. Updating first and recomputing second before finishing would be another algorithm. Separate numeric differences for w₁,w₂ should be near −5 and −4. Small example enables hand detection of transpose mistakes. For square X dimensions cannot expose mistaken X versus Xᵀ, so add nonsquare, asymmetric feature tests."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-matrix-regression-theory-4",
+          "type": "theory",
+          "heading": {
+            "ru": "Гессиан и невырожденность",
+            "en": "Hessian and rank"
+          },
+          "text": {
+            "ru": "Поскольку e=Xw−y линейно по w, производная градиента по w равна H=2XᵀX/n, постоянной матрице d×d. Для любого v получаем vᵀHv=2||Xv||²/n≥0, следовательно квадратичная потеря выпукла. Если существует v≠0 с Xv=0, потеря не меняется вдоль этого направления и решение может быть неединственным. Например два одинаковых столбца признаков позволяют распределять вес между ними с одинаковой суммой. Штраф λ||w||² при λ>0 добавляет к H матрицу 2λI и устраняет плоские направления у регуляризуемых весов. Нельзя говорить, что псевдообратная всегда нужна или что normal equations обязательно вычисляют прямым обращением XᵀX: при плохой обусловленности прямое обращение численно нестабильно. Практически используют устойчивые решатели, QR или SVD и анализируют масштаб признаков. Значение потери и градиента при оптимуме зависит также от возможности самого линейного класса представить целевую зависимость.",
+            "en": "Since e=Xw−y is linear in w, gradient derivative in w is constant Hessian H=2XᵀX/n of shape d×d. For every v, vᵀHv=2||Xv||²/n≥0, so quadratic loss convex. If nonzero v satisfies Xv=0, objective does not change along this direction and optimum may be nonunique. Identical feature columns allow weight redistribution with same sum. Penalty λ||w||² with λ>0 adds 2λI to H and removes flat directions among penalized weights. Do not claim pseudoinverse always necessary or normal equations must explicitly invert XᵀX: ill-conditioned direct inversion is unstable. Use stable solvers, QR or SVD and analyze feature scale. Loss and gradient at optimum also depend on whether linear model family can represent target relation."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-matrix-regression-theory-5",
+          "type": "theory",
+          "heading": {
+            "ru": "Проверка реализации",
+            "en": "Implementation verification"
+          },
+          "text": {
+            "ru": "В упражнении реализуем градиент без тяжёлой библиотеки: для каждого объекта вычислим скалярный прогноз, остаток и вклад 2e_i x_ij/n по каждому признаку. Сумма по объектам в точности соответствует матричной формуле. Отдельно вычислим гессиан как сумму внешних произведений признаков 2x_i x_iᵀ/n. Для пустого набора среднее не определено, поэтому контракт упражнений требует n>0; строки должны иметь одинаковую длину. При регуляризации контролируйте коэффициент и политику intercept. Не сравнивайте результаты двух формул, если одна использует сумму, а другая среднее. Проверка на точном соответствии прогнозов должна давать нулевой градиент без регуляризации, а при ненулевой регуляризации — вклад штрафа. Ещё один полезный тест: признак, равный нулю во всех строках, создаёт нулевую компоненту градиента MSE. Гессиан должен быть симметричен, а квадратичная форма неотрицательна на выбранных тестовых направлениях. Это не доказывает все свойства реализации, но выявляет распространённые ошибки индексации. Для одного признака x=[1,2,3], y=[2,4,6] и w=1 остатки [−1,−2,−3], градиент 2(−1−4−9)/3=−28/3, гессиан 2(1+4+9)/3=28/3. Поскольку кривизна положительна, шаг η=3/28 приводит к w_new=2, точному минимуму этой одномерной квадратичной функции. Для нескольких признаков такой выбор не переносится автоматически: различные собственные значения гессиана определяют различные скорости изменения по направлениям. Удобно сохранять отдельно матрицу признаков, вектор целей, старые веса, результат градиента и новые веса. Такой журнал позволяет вручную восстановить один шаг и заметить, если был использован прогноз другой версии параметров. При большом числе объектов суммирование по строкам может быть заменено оптимизированным матричным умножением без изменения математического определения.",
+            "en": "Practice implements gradient without heavy libraries: compute scalar prediction, residual and contribution 2e_i x_ij/n for every feature and example. Summing examples matches matrix expression exactly. Separately compute Hessian as sum of outer products 2x_i x_iᵀ/n. Mean undefined for empty dataset, so contract n>0 and equal row widths. For regularization verify coefficient and intercept policy. Do not compare formulas where one uses sum and other mean. Perfect-fit test gives zero gradient without regularization but penalty contribution with nonzero regularization. Another useful test: a feature equal to zero in all rows yields zero MSE gradient component. Hessian should be symmetric and quadratic form nonnegative on selected test directions. These checks do not prove all implementation properties but identify common indexing defects. With one feature x=[1,2,3],y=[2,4,6],w=1, residuals [−1,−2,−3], gradient 2(−1−4−9)/3=−28/3 and Hessian 2(1+4+9)/3=28/3. Positive curvature and step η=3/28 lead to w_new=2, the exact minimum of this one-dimensional quadratic. In multiple dimensions that step does not automatically generalize: different Hessian eigenvalues govern change along different directions. Keep feature matrix, targets, old weights, gradient and updated weights separately. Such records let a reviewer reconstruct one step and detect use of predictions from another parameter revision. With large sample count rowwise sums can be replaced by optimized matrix multiplication without altering mathematical definition. Check numerical tolerance when computation order differs between libraries and devices."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-matrix-regression-lecture-matrix",
+          "type": "youtube-lecture",
+          "videoId": "v8EIBpBEC6A",
+          "title": {
+            "ru": "Якобианы и матричные функции",
+            "en": "Jacobians and matrix functions"
+          },
+          "author": "MIT OpenCourseWare",
+          "language": "en",
+          "source": "https://ocw.mit.edu/courses/18-s096-matrix-calculus-for-machine-learning-and-beyond-january-iap-2023/resources/ocw_18s096_lecture02-part1_2023jan20_mp4/"
+        },
+        {
+          "id": "calculus-ml-tools-matrix-regression-math-1",
+          "type": "math",
+          "latex": "J=\\frac1n\\Vert Xw-y\\Vert_2^2,\\qquad\\nabla_w J=\\frac2nX^\\top(Xw-y)"
+        },
+        {
+          "id": "calculus-ml-tools-matrix-regression-math-2",
+          "type": "math",
+          "latex": "H=\\frac2nX^\\top X"
+        }
+      ],
+      "exercise": {
+        "id": "calculus-ml-tools-matrix-regression-grad",
+        "title": {
+          "ru": "Градиент MSE для матрицы",
+          "en": "Matrix MSE gradient"
+        },
+        "description": {
+          "ru": "X непустой список строк одинаковой длины, y и w соответствуют размерам. Верните список градиента J=mean(error²).",
+          "en": "X nonempty equal-width rows, y and w matching sizes. Return gradient list for J=mean(error²)."
+        },
+        "starter": "def mse_grad(X,y,w):\n    return None",
+        "solution": "def mse_grad(X,y,w):\n    e=[sum(a*b for a,b in zip(row,w))-t for row,t in zip(X,y)]\n    return [2*sum(row[j]*r for row,r in zip(X,e))/len(X) for j in range(len(w))]",
+        "hint": {
+          "ru": "Градиент 2Xᵀe/n.",
+          "en": "Gradient 2Xᵀe/n."
+        },
+        "explanation": {
+          "ru": "Суммируйте вклад каждого объекта по признаку.",
+          "en": "Sum each example contribution per feature."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "mse_grad([[1,2],[2,1]],[4,5],[1,1])==[-5,-4]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "mse_grad([[1,2],[2,1]],[3,3],[1,1])==[0,0]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "mse_grad([[1,0],[2,0],[3,0]],[1,2,3],[0,0])==[-28/3,0]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "mse_grad([[1,2,3]],[1],[0,0,0])==[-2,-4,-6]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "calculus-ml-tools-matrix-regression-hessian",
+        "title": {
+          "ru": "Гессиан MSE",
+          "en": "MSE Hessian"
+        },
+        "description": {
+          "ru": "Верните вложенный список 2XᵀX/n; X непустая прямоугольная матрица.",
+          "en": "Return nested list 2XᵀX/n; X is nonempty rectangular matrix."
+        },
+        "starter": "def mse_hessian(X):\n    return None",
+        "solution": "def mse_hessian(X):\n    d=len(X[0]); n=len(X)\n    return [[2*sum(row[i]*row[j] for row in X)/n for j in range(d)] for i in range(d)]",
+        "hint": {
+          "ru": "Каждый элемент — сумма произведений двух столбцов.",
+          "en": "Each entry sums products of two columns."
+        },
+        "explanation": {
+          "ru": "Гессиан симметричен и не зависит от y,w.",
+          "en": "Hessian symmetric and independent of y,w."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "mse_hessian([[1,2],[2,1]])==[[5,4],[4,5]]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "mse_hessian([[1,0],[0,1]])==[[1,0],[0,1]]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "mse_hessian([[1,2,3]])==[[2,4,6],[4,8,12],[6,12,18]]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "mse_hessian([[2],[4]])==[[20]]"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "X имеет форму n×d. Размерность ∇w?",
+          "en": "X has shape n×d. Shape of ∇w?"
+        },
+        "choices": [
+          {
+            "ru": "n",
+            "en": "n"
+          },
+          {
+            "ru": "d",
+            "en": "d"
+          },
+          {
+            "ru": "n×n",
+            "en": "n×n"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "ru": "Xᵀe имеет длину d.",
+          "en": "Xᵀe has length d."
+        }
+      }
+    },
+    {
+      "id": "calculus-ml-tools-softmax-backprop",
+      "title": {
+        "ru": "Softmax, cross-entropy и обратное распространение",
+        "en": "Softmax, cross-entropy and backpropagation"
+      },
+      "summary": {
+        "ru": "Вывести градиент классификации по логитам и параметрам, проверить численно.",
+        "en": "Derive classification gradients in logits and parameters, then check numerically."
+      },
+      "minutes": 120,
+      "prerequisites": [
+        "calculus-ml-tools-matrix-regression"
+      ],
+      "blocks": [
+        {
+          "id": "calculus-ml-tools-softmax-backprop-theory-1",
+          "type": "theory",
+          "heading": {
+            "ru": "Логиты и нормировка softmax",
+            "en": "Logits and softmax normalization"
+          },
+          "text": {
+            "ru": "Логиты z∈Rᴷ — произвольные действительные оценки K взаимоисключающих классов. Softmax формирует p_i=exp(z_i)/Σ_j exp(z_j), все вероятности положительны и суммируются в единицу в точной арифметике. Общий сдвиг логитов c не меняет p: числитель и знаменатель умножаются на exp(c). Это позволяет вычесть m=max(z) перед вычислением экспонент. Тогда наибольший аргумент ноль, и ни одна экспонента не превосходит единицу. Для z=[0,ln2,ln3] экспоненты [1,2,3], сумма 6, вероятности [1/6,1/3,1/2]. Softmax применяется по оси классов отдельно для каждого объекта, а не по batch. Если ошибочно нормировать вдоль объектов, результат одного наблюдения станет зависеть от соседних наблюдений. Для multilabel-классификации, когда несколько классов могут быть одновременно истинными, часто используют независимый sigmoid вместо softmax, что задаёт другую функцию потерь и производные.",
+            "en": "Logits z∈Rᴷ are real-valued scores for K mutually exclusive classes. Softmax p_i=exp(z_i)/Σ_j exp(z_j) produces positive probabilities summing to one in exact arithmetic. Adding common shift c does not change p because numerator and denominator both multiply by exp(c). Subtract m=max(z) before exponentiation: largest argument becomes zero and no exp exceeds one. For z=[0,ln2,ln3], exponentials [1,2,3], sum six, probabilities [1/6,1/3,1/2]. Apply softmax over class axis per example, not over batch. Incorrect batch normalization would make one example dependent on neighbors. For multilabel classification where several classes may simultaneously be true, independent sigmoids often replace softmax, defining different objective and derivatives."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-softmax-backprop-theory-2",
+          "type": "theory",
+          "heading": {
+            "ru": "Производная softmax и cross-entropy",
+            "en": "Softmax and cross-entropy derivative"
+          },
+          "text": {
+            "ru": "Обозначим S=Σ exp(z_j). Производная p_i по z_k вычисляется правилом частного. Производная числителя равна exp(z_i), если i=k, иначе нулю; производная S по z_k равна exp(z_k). Поэтому ∂p_i/∂z_k=p_i(δ_ik−p_k), где δ_ik=1 при i=k и 0 иначе. Диагональные элементы p_i(1−p_i) положительны, внедиагональные −p_i p_k отрицательны. Увеличение одного логита повышает его вероятность и уменьшает остальные. Для целевого распределения y, где Σ y_i=1, cross-entropy L=−Σ y_i ln p_i. Подставив ln p_i=z_i−logsumexp(z), получаем L=logsumexp(z)−Σ y_i z_i. Производная logsumexp по z_k равна p_k; производная линейного члена −y_k. Итог ∂L/∂z_k=p_k−y_k. Эта формула учитывает, что все вероятности связаны через знаменатель. Она справедлива и для мягких целей с нормировкой, а не только one-hot. Если веса целей не суммируются в единицу, результат будет p_kΣ y_i−y_k, и это уже иной контракт.",
+            "en": "Let S=Σ exp(z_j). Derivative of p_i in z_k follows quotient rule. Numerator derivative equals exp(z_i) when i=k, otherwise zero; derivative of S in z_k equals exp(z_k). Hence ∂p_i/∂z_k=p_i(δ_ik−p_k), with δ_ik=1 for i=k and zero otherwise. Diagonal p_i(1−p_i) is positive and off-diagonal −p_i p_k negative. Increasing one logit raises own probability and lowers the others. For target distribution y with Σ y_i=1, cross-entropy L=−Σ y_i ln p_i. Substitute ln p_i=z_i−logsumexp(z): L=logsumexp(z)−Σ y_i z_i. Derivative of logsumexp in z_k is p_k; linear term derivative −y_k. Thus ∂L/∂z_k=p_k−y_k, accounting for shared normalization. Formula also applies to normalized soft targets, not merely one-hot. With targets not summing to one result becomes p_kΣ y_i−y_k, a different contract."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-softmax-backprop-theory-3",
+          "type": "theory",
+          "heading": {
+            "ru": "Пример градиента и устойчивость",
+            "en": "Worked gradient and stability"
+          },
+          "text": {
+            "ru": "Для p=[1/6,1/3,1/2] и истинного класса с индексом 1 (индексация с нуля), y=[0,1,0]. Loss=−ln(1/3)=ln3≈1,0986, градиент [1/6,−2/3,1/2]. Сумма компонент ноль, что согласуется с инвариантностью общему сдвигу логитов. Отрицательный градиент истинного логита означает, что малое его увеличение уменьшает потерю; положительные градиенты остальных означают противоположное. При достаточно малой вероятности истинного класса вычисление −ln(p) через явный softmax может потерять точность или столкнуться с ln(0) после underflow. Устойчивая logsumexp вычисляется как m+lnΣ exp(z_i−m). Для one-hot loss=m−z_true+lnΣ exp(z_i−m). Эта форма математически эквивалентна −ln p_true, но не требует брать логарифм уже округлённой к нулю вероятности. Например при z=[1000,999] разность ограничена, хотя exp(1000) напрямую переполняет double. Для обучения используйте устойчивые библиотечные функции, а ручная формула полезна как контроль на небольшой задаче.",
+            "en": "For p=[1/6,1/3,1/2] and true class index 1 with zero-based indexing, y=[0,1,0]. Loss=−ln(1/3)=ln3≈1.0986 and gradient [1/6,−2/3,1/2]. Sum of components zero reflects shift invariance. Negative true-logit gradient means increasing it slightly reduces loss; positive gradients on others mean opposite. For extremely small true-class probability computing −ln(p) through explicit softmax may lose precision or encounter ln(0) after underflow. Stable logsumexp is m+lnΣ exp(z_i−m). For one-hot loss=m−z_true+lnΣ exp(z_i−m). This is mathematically equivalent to −ln p_true without taking logarithm of already rounded zero. With z=[1000,999], differences remain bounded although exp(1000) directly overflows double. Use stable library routines for training; hand formula helps validate small cases."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-softmax-backprop-theory-4",
+          "type": "theory",
+          "heading": {
+            "ru": "Градиенты линейного классификатора",
+            "en": "Linear classifier gradients"
+          },
+          "text": {
+            "ru": "Пусть один объект x∈Rᵈ, W имеет K строк по d признаков, b∈Rᴷ. Логиты z=Wx+b. Обозначим r=p−y. Тогда ∂L/∂W=r xᵀ, внешнее произведение K×d; ∂L/∂b=r. Градиент по входу ∂L/∂x=Wᵀr полезен, если x — выход предыдущего обучаемого слоя. Для примера x=[2,−1], r=[0,25,−0,25] матрица градиента [[0,5,−0,25],[−0,5,0,25]]. Первая строка связана с первым классом, второй столбец со вторым признаком. При batch из n объектов и средней потере суммируют внешние произведения каждого r_i x_iᵀ и делят на n. В реализации с X размера n×d и W размера d×K логиты вычисляют XW+b; тогда градиент W равен XᵀR/n. Это та же математика при транспонированном соглашении о W. Не смешивайте ориентации в одном коде. Для проверки используйте неквадратные матрицы и проверяйте каждую форму.",
+            "en": "For one example x∈Rᵈ, let W have K rows of d features and b∈Rᴷ. Logits z=Wx+b. Define r=p−y. Then ∂L/∂W=r xᵀ, K×d outer product; ∂L/∂b=r. Input gradient ∂L/∂x=Wᵀr matters if x is a previous trainable layer output. With x=[2,−1],r=[0.25,−0.25], weight gradient is [[0.5,−0.25],[−0.5,0.25]]. First row relates to class one and second column to feature two. For batch n and mean loss sum each outer product r_i x_iᵀ and divide by n. With X shape n×d and W shape d×K, logits XW+b; weight gradient equals XᵀR/n. Same mathematics under transposed W convention. Do not mix orientations. Test nonsquare matrices and explicitly check each shape."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-softmax-backprop-theory-5",
+          "type": "theory",
+          "heading": {
+            "ru": "Обратный проход через предыдущий слой",
+            "en": "Backpropagation through a previous layer"
+          },
+          "text": {
+            "ru": "Представим, что x=relu(Au+c) вычисляется скрытым слоем. Из градиента по x получаем чувствительность по предактивации a=Au+c через поэлементное умножение на производную ReLU: 1 при a>0, 0 при a<0, в нуле требуется определить соглашение. Затем формула внешнего произведения переносится на A: ∂L/∂A=ga uᵀ, градиент c равен ga, где ga — чувствительность по a. В обратном проходе используют старые веса W, а не уже обновлённые, иначе градиент по x не относится к исходной функции потерь. Все параметры обновляются после вычисления градиентов. Для численной проверки берут маленькую сеть без случайных операций, фиксируют параметры и вычисляют центральные разности от устойчивой cross-entropy. Отдельные проверки softmax-суммы, инвариантности сдвига и нулевой суммы градиента быстро выявляют ошибки оси или пропущенный знаменатель. Затем проверяют внешнее произведение, форму матрицы и один шаг обучения. Совпадение градиента не доказывает хорошую обобщающую способность, но является важным предварительным условием корректного обучения. Например для двух одинаковых логитов вероятности равны 0,5. Если истинный класс первый, градиент [−0,5;0,5]. При x=[2,1] первый ряд весового градиента [−1;−0,5], второй [1;0,5]. Малый шаг спуска увеличит различие логитов в пользу первого класса. Если сменить истинную метку, знаки поменяются. Такой тест проверяет направление обучения, а не только размерность. При soft targets симметричная метка [0,5;0,5] и одинаковые логиты дают нулевой градиент.",
+            "en": "Suppose x=relu(Au+c) is hidden layer output. From input gradient get sensitivity of preactivation a=Au+c by elementwise multiplying ReLU derivative: one for a>0, zero for a<0, and defined convention at zero. Outer product applies to A: ∂L/∂A=ga uᵀ, c gradient ga, where ga is preactivation sensitivity. Reverse pass uses original W, not already updated weights, or x gradient no longer corresponds to original objective. Update all parameters after gradients computed. For numerical validation use small deterministic network, fix parameters and central differences of stable cross-entropy. Softmax sum, shift invariance and zero-sum logit gradient tests quickly uncover incorrect axis or missing denominator. Then test outer product, matrix shape and one optimizer step. Matching gradient does not prove generalization but is an important prerequisite for correct training. For two equal logits probabilities are 0.5 each. If first class is true, gradient is [−0.5,0.5]. With x=[2,1] first weight gradient row is [−1,−0.5], second [1,0.5]. A small descent step increases logit margin in favor of first class. Changing true label reverses signs. This test checks training direction rather than only shape. With symmetric soft target [0.5,0.5] and equal logits, gradient is zero. Verify these contrasting cases before a more complex network."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-softmax-backprop-lecture-matrix",
+          "type": "youtube-lecture",
+          "videoId": "v8EIBpBEC6A",
+          "title": {
+            "ru": "Якобианы и матричные функции",
+            "en": "Jacobians and matrix functions"
+          },
+          "author": "MIT OpenCourseWare",
+          "language": "en",
+          "source": "https://ocw.mit.edu/courses/18-s096-matrix-calculus-for-machine-learning-and-beyond-january-iap-2023/resources/ocw_18s096_lecture02-part1_2023jan20_mp4/"
+        },
+        {
+          "id": "calculus-ml-tools-softmax-backprop-lecture-chain",
+          "type": "youtube-lecture",
+          "videoId": "7eZVshlT33Q",
+          "title": {
+            "ru": "Лекция 11: правило цепочки",
+            "en": "Lecture 11: Chain rule"
+          },
+          "author": "MIT OpenCourseWare",
+          "language": "en",
+          "source": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-11-chain-rule/"
+        },
+        {
+          "id": "calculus-ml-tools-softmax-backprop-math-1",
+          "type": "math",
+          "latex": "p_i=\\frac{e^{z_i-m}}{\\sum_j e^{z_j-m}},\\qquad m=\\max_j z_j"
+        },
+        {
+          "id": "calculus-ml-tools-softmax-backprop-math-2",
+          "type": "math",
+          "latex": "\\frac{\\partial L}{\\partial z_k}=p_k-y_k,\\qquad \\nabla_W L=(p-y)x^\\top"
+        }
+      ],
+      "exercise": {
+        "id": "calculus-ml-tools-softmax-grad",
+        "title": {
+          "ru": "Устойчивый softmax-градиент",
+          "en": "Stable softmax gradient"
+        },
+        "description": {
+          "ru": "z непустой список логитов, target индекс правильного класса. Верните p−onehot(target).",
+          "en": "z nonempty logits list, target true-class index. Return p−onehot(target)."
+        },
+        "starter": "def ce_grad(z,target):\n    return None",
+        "solution": "import math\ndef ce_grad(z,target):\n    m=max(z); e=[math.exp(v-m) for v in z]; s=sum(e)\n    return [a/s-(1 if i==target else 0) for i,a in enumerate(e)]",
+        "hint": {
+          "ru": "Вычтите max перед exp.",
+          "en": "Subtract max before exp."
+        },
+        "explanation": {
+          "ru": "Нормировка неизменна при общем сдвиге.",
+          "en": "Normalization invariant to common shift."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "ce_grad([0,0],0)==[-.5,.5]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "ce_grad([1000,1000],1)==[.5,-.5]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "abs(sum(ce_grad([1,2,3],2)))<1e-10"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "ce_grad([5],0)==[0]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "calculus-ml-tools-softmax-outer",
+        "title": {
+          "ru": "Внешнее произведение градиента",
+          "en": "Gradient outer product"
+        },
+        "description": {
+          "ru": "r вектор производных по K логитам, x вектор d признаков. Верните K×d градиент W.",
+          "en": "r gradient in K logits, x d features. Return K×d W gradient."
+        },
+        "starter": "def outer_grad(r,x):\n    return None",
+        "solution": "def outer_grad(r,x):\n    return [[v*a for a in x] for v in r]",
+        "hint": {
+          "ru": "Каждая строка масштабирует x своим r.",
+          "en": "Each row scales x by its r."
+        },
+        "explanation": {
+          "ru": "∂z_k/∂W_kj=x_j.",
+          "en": "∂z_k/∂W_kj=x_j."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "outer_grad([.25,-.25],[2,-1])==[[.5,-.25],[-.5,.25]]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "outer_grad([0,0],[1,2,3])==[[0,0,0],[0,0,0]]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "outer_grad([1,-1,0],[2])==[[2],[-2],[0]]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "outer_grad([.5],[2,4])==[[1,2]]"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Почему Σ_k(p_k−y_k)=0 при нормированных метках?",
+          "en": "Why does Σ_k(p_k−y_k)=0 for normalized targets?"
+        },
+        "choices": [
+          {
+            "ru": "Обе суммы равны единице",
+            "en": "Both sums equal one"
+          },
+          {
+            "ru": "Все градиенты равны нулю",
+            "en": "All gradients are zero"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Разность двух единичных сумм равна нулю.",
+          "en": "Difference of two unit sums is zero."
+        }
+      }
+    },
+    {
+      "id": "calculus-ml-tools-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: устойчивый softmax и проверка градиента",
+        "en": "Practicum: stable softmax and gradient checking"
+      },
+      "summary": {
+        "ru": "Реализуйте классификационную функцию потерь и независимую проверку производной.",
+        "en": "Implement classification loss and independently verify its derivative."
+      },
+      "prerequisites": [
+        "calculus-ml-tools-softmax-backprop"
+      ],
+      "blocks": [
+        {
+          "id": "calculus-ml-tools-practicum-guide-1",
+          "type": "theory",
+          "heading": {
+            "ru": "Сценарий и ручная разминка",
+            "en": "Scenario and hand calculation"
+          },
+          "text": {
+            "ru": "Для трёх классов используйте логиты [2,1,0] и правильный индекс 0. Повторите уроки о составных функциях, численных производных, softmax и backprop. Softmax превращает логиты в вероятности p_i=exp(z_i)/Σexp(z_j); поскольку экспонента растёт быстро, для устойчивости сначала вычтите максимальный логит из всех. Вручную получите exp(0),exp(−1),exp(−2), затем разделите каждый вес на сумму. Ожидаемые вероятности примерно [0,6652,0,2447,0,0900]. Для правильного класса loss=−ln(p_0). Перенос всех логитов на одну константу не меняет отношения весов. Для одинаковых логитов вероятности равны. При трёх классах каждый получает одну треть; следовательно аналитический градиент целевой позиции равен −2/3. Проверьте это вручную.",
+            "en": "For three classes use logits [2,1,0] and true index zero. Review composition, numerical derivatives, softmax and backprop. Softmax converts logits to probabilities p_i=exp(z_i)/Σexp(z_j). Because exponential grows rapidly, subtract the largest logit first for stability. By hand find exp(0),exp(−1),exp(−2), then divide each weight by their sum. Expected probabilities are approximately [0.6652,0.2447,0.0900]. For the correct class loss=−ln(p_0). Shifting all logits by one constant preserves weight ratios. Identical logits produce equal probabilities. With three classes each receives one third; therefore the analytic gradient at the target index is −2/3. Verify this by hand."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-practicum-guide-2",
+          "type": "theory",
+          "heading": {
+            "ru": "Потеря и градиент",
+            "en": "Loss and gradient"
+          },
+          "text": {
+            "ru": "Реализуйте loss через сумму exp(z_i−m): L=m−z_y+ln(Σexp(z_i−m)), где m=max(z). Такая форма устойчива даже если вероятность неверного целевого класса очень мала. Из урока о softmax известно, что градиент по каждому логиту равен p_i−1(i=y). Для каждого i независимо меняйте только один логит на ±h; рассчитайте центральную разность loss. Сравните с формулой при h=10⁻³ и 10⁻⁵. Сохраните таблицу p_i, аналитической и численной производной, абсолютной ошибки. Сумма градиентов должна быть примерно нулевой, так как общий сдвиг не меняет loss.",
+            "en": "Implement loss through sum exp(z_i−m): L=m−z_y+ln(Σexp(z_i−m)), with m=max(z). This form remains stable even if target-class probability is very small. The softmax lesson gives the derivative for each logit p_i−1(i=y). For each i independently perturb only that logit by ±h; compute central loss difference. Compare at h=10⁻³ and 10⁻⁵. Save a table of p_i, analytic and numeric derivatives, and absolute error. Gradient sum should be near zero because a common shift leaves loss unchanged."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-practicum-guide-3",
+          "type": "theory",
+          "heading": {
+            "ru": "Независимый эксперимент",
+            "en": "Independent experiment"
+          },
+          "text": {
+            "ru": "Используйте новые логиты [1000,999,998], затем [−1000,−1000,−1000], чтобы проверить стабильность и равномерный случай. В локальном окружении при наличии NumPy повторите вычисление массива, а браузерные задания выполняйте только стандартным Python. Не требуется установка библиотеки для прохождения математических проверок. Сравните loss модели с равномерным baseline ln(3) и сделайте один шаг уменьшения логитов z_new=z−0,1*g, используя старый градиент целиком. Проверьте уменьшение loss и сохранение конечных значений. При неправильном индексе класса и пустом списке явно отклоните вход. Объясните отличие между производной по логитам и производной по параметрам предшествующей модели.",
+            "en": "Use new logits [1000,999,998], then [−1000,−1000,−1000] to check stability and the uniform case. In a local environment with NumPy repeat array computation, while browser exercises use standard Python only. Installing a library is not required for the mathematical checks. Compare loss with uniform baseline ln(3), then take one update z_new=z−0.1*g using the complete old gradient. Verify loss falls and results remain finite. Reject invalid target index and empty list explicitly. Explain the difference between differentiating logits and differentiating earlier model parameters."
+          }
+        },
+        {
+          "id": "calculus-ml-tools-practicum-local",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "\nimport numpy as np\nz=np.array([1000.,999.,998.])\na=np.exp(z-z.max())\np=a/a.sum()\nprint(p, p.sum())"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Устойчивый softmax",
+          "en": "Stable softmax"
+        },
+        "description": {
+          "ru": "Верните список вероятностей для непустых logits.",
+          "en": "Return probability list for nonempty logits."
+        },
+        "starter": "def softmax(logits):\n    return None",
+        "solution": "def softmax(logits):\n    from math import exp\n    m=max(logits); a=[exp(z-m) for z in logits]; s=sum(a)\n    return [v/s for v in a]",
+        "hint": {
+          "ru": "Вычтите максимум перед exp.",
+          "en": "Subtract the maximum before exp."
+        },
+        "explanation": {
+          "ru": "Нормируйте сумму весов до единицы.",
+          "en": "Normalize weights to unit sum."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "abs(sum(softmax([1000,999,998]))-1)<1e-12"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "softmax([3,3,3])==[1/3]*3"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "all(abs(a-b)<1e-12 for a,b in zip(softmax([2,1,0]),softmax([1002,1001,1000])))"
+          }
+        ],
+        "id": "calculus-ml-tools-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Градиент cross-entropy",
+          "en": "Cross-entropy gradient"
+        },
+        "description": {
+          "ru": "Верните p_i−1(i=y) для допустимого индекса y и непустых logits.",
+          "en": "Return p_i−1(i=y) for valid index y and nonempty logits."
+        },
+        "starter": "def gradient(logits,y):\n    return None",
+        "solution": "def gradient(logits,y):\n    from math import exp\n    m=max(logits); a=[exp(v-m) for v in logits]; s=sum(a)\n    return [v/s-(i==y) for i,v in enumerate(a)]",
+        "hint": {
+          "ru": "Рассчитайте устойчивые вероятности и вычтите единицу в целевой позиции.",
+          "en": "Compute stable probabilities and subtract one at target position."
+        },
+        "explanation": {
+          "ru": "Это производная cross-entropy по логитам.",
+          "en": "This is cross-entropy derivative with respect to logits."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "abs(sum(gradient([2,1,0],0)))<1e-12"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "gradient([0,0],0)==[-.5,.5]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "all(abs(a-b)<1e-12 for a,b in zip(gradient([1000,999],1),gradient([1,0],1)))"
+          }
+        ],
+        "id": "calculus-ml-tools-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Зачем вычитать максимум?",
+          "en": "Why subtract maximum?"
+        },
+        "choices": [
+          {
+            "ru": "Чтобы избежать переполнения экспоненты без изменения вероятностей.",
+            "en": "To avoid exponential overflow without changing probabilities."
+          },
+          {
+            "ru": "Чтобы увеличить вероятность первого класса.",
+            "en": "To increase first-class probability."
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Общий сдвиг сокращается при нормировке.",
+          "en": "Common shift cancels in normalization."
+        }
+      }
+    }
+  ],
+  "project": {
+    "id": "calculus-ml-tools-project",
+    "title": {
+      "ru": "Проверяемый двухклассовый классификатор",
+      "en": "Verifiable two-class classifier"
+    },
+    "summary": {
+      "ru": "Реализуйте устойчивую CE и точные градиенты матричной модели, выполните gradient check и контрольный шаг обучения.",
+      "en": "Implement stable CE and exact matrix model gradients, perform gradient check and one controlled training step."
+    },
+    "steps": [
+      {
+        "ru": "Используйте заданные X,y,W,b; рассчитайте логиты и loss каждого объекта.",
+        "en": "Use supplied X,y,W,b; calculate logits and per-sample loss."
+      },
+      {
+        "ru": "Реализуйте функцию classifier и проверьте результаты всех автотестов.",
+        "en": "Implement classifier and run all automatic checks."
+      },
+      {
+        "ru": "Проверяйте каждой центральной разностью отдельные компоненты W и b, h=10^-5, сохраняя остальные параметры.",
+        "en": "Check individual W,b components with central differences, h=1e-5, keeping other parameters fixed."
+      },
+      {
+        "ru": "Обновите W,b одновременно с η=0,1 и пересчитайте среднюю потерю. Зафиксируйте результаты.",
+        "en": "Update W,b simultaneously with η=0.1 and recompute mean loss. Record outcomes."
+      },
+      {
+        "ru": "Повторите один расчёт после добавления константы 1000 к обоим b и проверьте инвариантность.",
+        "en": "Repeat one calculation after adding common constant 1000 to both b and verify invariance."
+      },
+      {
+        "ru": "Расширьте одно обновление на 20 шагов обучения по 28 точкам. На каждом шаге сохраняйте значение средней CE; сравните learning rate 0,05 и 0,2 на одинаковой начальной модели.",
+        "en": "Extend one update to 20 training steps on 28 points. Save mean CE after each step; compare learning rates 0.05 and 0.2 from the same initialization."
+      },
+      {
+        "ru": "Сравните аналитический градиент и центральные разности для двух компонент на ином наборе точек, используя h=10^-3, 10^-5, 10^-7. Постройте таблицу ошибок.",
+        "en": "Compare analytical gradients and central differences for two components on a different set of points using h=10^-3, 10^-5, 10^-7. Tabulate errors."
+      },
+      {
+        "ru": "Выберите learning rate на validation, один раз сравните точность и CE выбранной модели на test с константным baseline: вероятности классов pₖ=(nₖ+1)/(n+2) по train, класс выбирается по максимуму вероятности. Постройте границу решения либо таблицу ошибочных точек.",
+        "en": "Select the learning rate on validation; evaluate accuracy and CE of the chosen model once on test against a constant baseline with smoothed class probabilities pₖ=(nₖ+1)/(n+2) estimated on training, using argmax for accuracy. Plot the decision boundary or tabulate misclassified points."
+      }
+    ],
+    "brief": {
+      "data": {
+        "ru": "X=[[2,1],[−1,2],[1,−2],[−2,−1]], y=[0,1,0,1], W=[[0,0],[0,0]], b=[0,0]. Соглашение: классы по строкам W, CE средняя по объектам. Для проверки используйте только этот синтетический набор.\n\nПосле встроенного этапа создайте 40 двумерных точек с помощью random.Random(42), равномерно в квадрате [−2,2]², метки y=1[x₁−0,5x₂>0]. Первые 28 точек — train, следующие 6 — validation, последние 6 — test. Перемешивание или генерация должны воспроизводиться с тем же seed.",
+        "en": "X=[[2,1],[-1,2],[1,-2],[-2,-1]], y=[0,1,0,1], W=[[0,0],[0,0]], b=[0,0]. Classes are W rows, CE averaged across samples. Use only this synthetic set for checking.\n\nAfter the checkpoint generate 40 two-dimensional points using random.Random(42), uniformly on [−2,2]², with labels y=1[x₁−0.5x₂>0]. First 28 train, next 6 validation, final 6 test. Generation must reproduce with the same seed."
+      },
+      "deliverables": {
+        "ru": "Функция classifier; таблица всех шести аналитических и численных производных; значения loss до/после шага; проверка инвариантности общего сдвига логитов.\n\nПрограммный эксперимент на 40 точках, таблица проверки градиента для трёх шагов h, кривые потерь и сравнительная таблица validation/test.",
+        "en": "classifier function; table of all six analytic and numeric derivatives; loss before/after update; shift invariance check.\n\nCode experiment on 40 points, gradient-check table across three h values, loss curves and a validation/test comparison."
+      },
+      "criteria": {
+        "ru": "Все пять встроенных проверок пройдены; абсолютные ошибки шести компонент gradient check ≤10^-5; шаг использует исходный градиент и снижает loss; сдвиг логитов не меняет среднюю CE более чем на 10^-9. Покажите все вычисления и единицы/формы.\n\nМетки/границы split воспроизводятся; все результаты validation и test рассчитаны отдельно. Градиент проверен на новых точках. Если модель не обошла baseline, сохраните результат и объясните причину вместо подбора по test.",
+        "en": "All five built-in checks pass; absolute errors for all six gradient components ≤1e-5; update uses original gradient and lowers loss; logit shift changes mean CE by no more than 1e-9. Show calculations and shapes.\n\nLabels and split boundaries reproduce; validation and test results are calculated separately. Gradients are verified on new points. If the model fails to beat the baseline, retain the result and explain rather than tune on test."
+      },
+      "lessons": [
+        "calculus-ml-tools-numerical",
+        "calculus-ml-tools-matrix-regression",
+        "calculus-ml-tools-softmax-backprop"
+      ]
+    },
+    "exercise": {
+      "id": "calculus-ml-tools-project-gradient",
+      "title": {
+        "ru": "Потеря и градиенты softmax-классификатора",
+        "en": "Softmax classifier loss and gradients"
+      },
+      "description": {
+        "ru": "X непустая прямоугольная матрица, y индексы классов, W имеет K строк признаков, b длины K. Верните (среднюю CE, матрицу dW, список db) в указанном порядке.",
+        "en": "X is a nonempty rectangular matrix, y contains class indices, W has K class rows of d features, b has length K. Return (mean CE, dW matrix, db list) in stated order."
+      },
+      "starter": "def classifier(X,y,W,b):\n    return None",
+      "solution": "import math\ndef classifier(X,y,W,b):\n    K=len(W); d=len(W[0]); n=len(X)\n    loss=0.0; dW=[[0.0]*d for _ in range(K)]; db=[0.0]*K\n    for x,t in zip(X,y):\n        z=[sum(a*v for a,v in zip(row,x))+c for row,c in zip(W,b)]\n        m=max(z); e=[math.exp(v-m) for v in z]; s=sum(e)\n        loss+=(m-z[t])+math.log(s)\n        r=[v/s-(1 if k==t else 0) for k,v in enumerate(e)]\n        for k in range(K):\n            db[k]+=r[k]/n\n            for j in range(d):\n                dW[k][j]+=r[k]*x[j]/n\n    return loss/n,dW,db",
+      "hint": {
+        "ru": "Используйте exp(z−max(z)), r=p−onehot и усреднение по числу объектов.",
+        "en": "Use exp(z−max(z)), r=p−onehot and mean across examples."
+      },
+      "explanation": {
+        "ru": "Прямой проход даёт loss, обратный — внешнее произведение по каждому объекту.",
+        "en": "Forward gives loss; backward gives per-example outer product."
+      },
+      "checks": [
+        {
+          "label": {
+            "ru": "Проверка 1",
+            "en": "Check 1"
+          },
+          "expression": "abs(classifier([[2,1]],[0],[[0,0],[0,0]],[0,0])[0]-0.6931471805599453)<1e-10"
+        },
+        {
+          "label": {
+            "ru": "Проверка 2",
+            "en": "Check 2"
+          },
+          "expression": "classifier([[2,1]],[0],[[0,0],[0,0]],[0,0])[1]==[[-1.0,-0.5],[1.0,0.5]]"
+        },
+        {
+          "label": {
+            "ru": "Проверка 3",
+            "en": "Check 3"
+          },
+          "expression": "classifier([[1,0],[1,0]],[0,1],[[0,0],[0,0]],[0,0])[2]==[0,0]"
+        },
+        {
+          "label": {
+            "ru": "Проверка 4",
+            "en": "Check 4"
+          },
+          "expression": "abs(classifier([[0,0]],[1],[[0,0],[0,0]],[1000,1000])[0]-0.6931471805599453)<1e-10"
+        },
+        {
+          "label": {
+            "ru": "Проверка 5",
+            "en": "Check 5"
+          },
+          "expression": "abs(sum(classifier([[3,1]],[0],[[1,2],[-1,1]],[0,0])[2]))<1e-10"
+        }
+      ]
+    }
+  }
+}

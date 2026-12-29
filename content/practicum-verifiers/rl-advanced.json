@@ -1,0 +1,77 @@
+{
+  "lessonId": "rl-advanced-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Сравнение покрытия и динамики",
+    "en": "Coverage and dynamics benchmark"
+  },
+  "instructions": {
+    "ru": "Реализуйте audit(logs,actions,mincount,plans,upper), logs ID→список (action,reward,behavior probability); actions — упорядоченный список ID. Для каждого log верните (dict action→(count,mean или None), greedy ID среди count≥mincount с ties по порядку actions или None, coverage). Plans ID→(start,deltas). Истинная динамика clip(x+delta,0,upper), прогнозивная без clip рекурсивно, верните (true path,predicted path,MAE) для каждого плана. Общий итог (dict logs,dict plans), метрики 4 знака, None если нет шагов. mincount>=1.",
+    "en": "Implement audit(logs,actions,mincount,plans,upper), logs maps ID to list (action,reward,behavior probability); actions is ordered ID list. Per log return (dict action→(count,mean or None), greedy ID among count≥mincount with action-order ties or None, coverage). Plans maps ID→(start,deltas). True dynamics clip(x+delta,0,upper), forecast recursively without clip; per plan return (true path,predicted path,MAE). Overall (dict logs,dict plans), metrics rounded to 4 places, None for no steps. mincount>=1."
+  },
+  "exercise": {
+    "id": "rl-advanced-practicum-final",
+    "title": {
+      "ru": "Сравнение покрытия и динамики",
+      "en": "Coverage and dynamics benchmark"
+    },
+    "description": {
+      "ru": "Реализуйте audit(logs,actions,mincount,plans,upper), logs ID→список (action,reward,behavior probability); actions — упорядоченный список ID. Для каждого log верните (dict action→(count,mean или None), greedy ID среди count≥mincount с ties по порядку actions или None, coverage). Plans ID→(start,deltas). Истинная динамика clip(x+delta,0,upper), прогнозивная без clip рекурсивно, верните (true path,predicted path,MAE) для каждого плана. Общий итог (dict logs,dict plans), метрики 4 знака, None если нет шагов. mincount>=1.",
+      "en": "Implement audit(logs,actions,mincount,plans,upper), logs maps ID to list (action,reward,behavior probability); actions is ordered ID list. Per log return (dict action→(count,mean or None), greedy ID among count≥mincount with action-order ties or None, coverage). Plans maps ID→(start,deltas). True dynamics clip(x+delta,0,upper), forecast recursively without clip; per plan return (true path,predicted path,MAE). Overall (dict logs,dict plans), metrics rounded to 4 places, None for no steps. mincount>=1."
+    },
+    "starter": "def audit(logs,actions,mincount,plans,upper):\n    return None\n",
+    "solution": "def audit(logs,actions,mincount,plans,upper):\n    lr={};pr={}\n    for key,rows in logs.items():\n        vals={a:[r for i,r,p in rows if i==a] for a in actions}\n        av={a:sum(v)/len(v) if v else None for a,v in vals.items()}\n        eligible=[a for a in actions if len(vals[a])>=mincount]\n        best=max(eligible,key=lambda a:av[a]) if eligible else None\n        lr[key]=({a:(len(vals[a]),round(av[a],4) if av[a] is not None else None) for a in actions},best,round(sum(bool(v) for v in vals.values())/len(actions),4) if actions else None)\n    for key,(start,deltas) in plans.items():\n        x=y=start;true=[];pred=[]\n        for d in deltas:\n            x=min(upper,max(0,x+d)); y+=d;true.append(x);pred.append(y)\n        pr[key]=(true,pred,round(sum(abs(a-b) for a,b in zip(true,pred))/len(true),4) if true else None)\n    return lr,pr\n",
+    "checks": [
+      {
+        "label": {
+          "ru": "Полные логи и многошаговые планы",
+          "en": "Full logs and multistep plans"
+        },
+        "expression": "audit({'a':[('L',1,.5),('L',3,.5),('R',4,.5)]},['L','R','Z'],2,{'p':(2,[2,1,-1])},3)==({'a':({'L':(2,2.0),'R':(1,4.0),'Z':(0,None)},'L',.6667)},{'p':([3,3,2],[4,5,4],1.6667)})"
+      },
+      {
+        "label": {
+          "ru": "Нет покрытия",
+          "en": "No coverage"
+        },
+        "expression": "audit({'a':[]},['L'],1,{},3)[0]['a']==({'L':(0,None)},None,0)"
+      },
+      {
+        "label": {
+          "ru": "Разрешение ties",
+          "en": "Tie break"
+        },
+        "expression": "audit({'a':[('R',2,.5),('L',2,.5)]},['L','R'],1,{},3)[0]['a'][1]=='L'"
+      },
+      {
+        "label": {
+          "ru": "Нижняя граница",
+          "en": "Lower boundary"
+        },
+        "expression": "audit({},[],1,{'p':(0,[-2,1])},3)[1]['p']==([0,1],[-2,-1],2.0)"
+      },
+      {
+        "label": {
+          "ru": "Нулевой горизонт",
+          "en": "Zero horizon"
+        },
+        "expression": "audit({},[],1,{'p':(1,[])},3)[1]['p']==([],[],None)"
+      },
+      {
+        "label": {
+          "ru": "Без ошибок в пределах",
+          "en": "No error within bounds"
+        },
+        "expression": "audit({},[],1,{'p':(1,[1,-1])},3)[1]['p']==([2,1],[2,1],0)"
+      }
+    ],
+    "hint": {
+      "ru": "Не назначайте среднее невидимому действию. При прогнозе не подставляйте истинный state вместо предыдущего прогноза.",
+      "en": "Do not assign a mean to unobserved action. Never replace prior predicted state with ground truth."
+    },
+    "explanation": {
+      "ru": "Проверяется покрытие, недостаток наблюдений, честный выбор по логу и накопленная ошибка нескольких планов.",
+      "en": "Tests coverage, observation scarcity, logged action selection, and compounding errors over multiple plans."
+    }
+  }
+}

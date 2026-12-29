@@ -19,9 +19,19 @@
         "time-series-statistical-residuals",
         "time-series-statistical-intervals"
       ]
+    },
+    {
+      "id": "time-series-statistical-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "time-series-statistical-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Statistical forecasting",
     "ru": "Статистическое прогнозирование"
@@ -60,7 +70,7 @@
   "lessons": [
     {
       "id": "time-series-statistical-stationarity",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Stationarity and differencing",
         "ru": "Стационарность и разности"
@@ -152,6 +162,18 @@
           "author": "Yury Kashnitsky / mlcourse.ai",
           "language": "en",
           "source": "https://mlcourse.ai/book/topic09/videolecture09.html"
+        },
+        {
+          "id": "time-series-statistical-stationarity-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Слабая стационарность означает постоянное математическое ожидание, конечную постоянную дисперсию и ковариацию, зависящую только от лага. Это не означает, что каждое значение одинаково. Тренд и меняющаяся сезонность нарушают предпосылку; визуальное сравнение окон помогает выявить изменения, но не доказывает стационарность. Первая разность d[t]=y[t]−y[t−1] удаляет постоянный линейный прирост; сезонная разность использует лаг периода. Разностный ряд может оставаться нестационарным, а чрезмерное дифференцирование усиливает шум. Прогноз разностей нужно перевести обратно в уровни, начиная с последнего известного значения.\n\n**Первая разность.** Положительная разность означает рост между соседними наблюдениями; равная разность не доказывает стационарность всего ряда. В учебном примере исходные наблюдения таковы: текущий уровень: 57; предыдущий уровень: 54. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 3. Порог для данного примера установлен заранее: не более 5. Следовательно, измерение удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Временные метки являются частью определения показателя: измерение на другом горизонте может иметь иной смысл даже при совпадающем числе. Для интерпретации следует указать, когда прогноз был выдан и когда выбранное фактическое наблюдение стало доступно.\n\n**Сдвиг среднего окна.** Окна одинаковой длины и с одинаковой сезонной фазой; в общем случае проверяют также дисперсию и зависимость. В учебном примере исходные наблюдения таковы: среднее позднего окна: 30; среднее раннего окна: 24. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 6. Порог для данного примера установлен заранее: не более 4. Следовательно, измерение не удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Оценку следует повторять на разных временных окнах с сохранением порядка, а не считать отдельную удачную дату подтверждением пригодности. Разбиение по времени обеспечивает проверку метода в условиях, когда будущие значения ещё недоступны.\n\n**Возврат к уровню.** Разности складывают последовательно; прогноз второго горизонта уровня включает оба изменения. В учебном примере исходные наблюдения таковы: последний уровень: 70; прогноз разности 1: 3; прогноз разности 2: -1. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b + …. Подстановка этих данных даёт 72. Порог для данного примера установлен заранее: не более 90. Следовательно, измерение удовлетворяет этому количественному условию. Сумма имеет смысл, только когда слагаемые выражены в совместимых единицах и не пересекаются в отношении учитываемого ресурса. Времена последовательных стадий складываются, а для параллельных стадий требуется учитывать перекрытие. При сложении объёмов памяти важно, удерживаются ли буферы одновременно. Количество уникальных записей разных групп складывается без повторного счёта. Суммарный бюджет не гарантирует выполнение каждого отдельного ограничения; итоговое решение может требовать дополнительных критериев. Поэтому полезно сохранить вклад каждого слагаемого, чтобы увидеть, какая составляющая определяет итог. Результат полезно хранить с меткой горизонта или интервала, потому что одно среднее по всем датам может скрыть ухудшение после смены режима. Условие рассматриваемого примера включительное, а решение относится лишь к указанной величине.",
+            "en": "Weak stationarity means constant expectation, finite constant variance and covariance depending only on lag. It does not mean each value is identical. Trend and changing seasonality violate assumptions; comparison across windows may reveal changes but does not prove stationarity. First difference d[t]=y[t]−y[t−1] removes a constant linear increment; seasonal differencing uses period lag. Differenced series may remain nonstationary and excessive differencing amplifies noise. Convert differenced forecasts back to levels using the last observed value.\n\n**First difference.** Positive difference means growth between adjacent observations; equal difference does not establish stationarity of entire series. In a worked synthetic example, the observations are: current level: 57; previous level: 54. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 3. The predefined threshold for this illustration is at most 5. Therefore the measurement satisfies this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. Timestamps are part of metric definition: a value at another horizon may have different meaning even if numerically equal. Interpretation requires recording when forecast was issued and when chosen actual became available.\n\n**Window mean shift.** Windows have equal length and seasonal phase; general review also examines variance and dependence. In a worked synthetic example, the observations are: later window mean: 30; earlier window mean: 24. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 6. The predefined threshold for this illustration is at most 4. Therefore the measurement does not satisfy this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. Repeat on different temporal windows while preserving order rather than treating a favorable date as evidence of suitability. Temporal splits assess a method under conditions where future values are unavailable.\n\n**Reconstruct level.** Accumulate differences sequentially; second-horizon level forecast includes both changes. In a worked synthetic example, the observations are: last level: 70; forecast difference 1: 3; forecast difference 2: -1. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b + …. Substitution gives 72. The predefined threshold for this illustration is at most 90. Therefore the measurement satisfies this quantitative criterion. A sum is meaningful when terms have compatible units and are nonoverlapping in the resource being counted. Sequential durations add; parallel durations require overlap analysis. When adding memory buffers, determine whether they are live concurrently. Counts of distinct groups add without double counting. A total budget does not ensure every individual constraint holds; additional gates may apply. Preserve the contribution of every term to identify what drives the total. Retain horizon or interval labels with the result because one average across dates may hide deterioration after regime changes. The criterion is inclusive and applies only to the stated measurement."
+          }
         }
       ],
       "exercise": {
@@ -259,7 +281,7 @@
     },
     {
       "id": "time-series-statistical-smoothing",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Exponential smoothing",
         "ru": "Экспоненциальное сглаживание"
@@ -361,6 +383,18 @@
           "author": "Christoph Bergmeir / ACML",
           "language": "en",
           "source": "https://cbergmeir.com/talks/acml-tutorial/"
+        },
+        {
+          "id": "time-series-statistical-smoothing-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Простое экспоненциальное сглаживание обновляет оценку уровня рекурсивно: l[t]=α·y[t]+(1−α)·l[t−1], где 0≤α≤1. Большой α быстро реагирует на новые измерения, малый подавляет кратковременные колебания. Вес более старых наблюдений уменьшается геометрически. Метод уровня не описывает устойчивый тренд и сезонность; для них выделяют дополнительные компоненты Holt и Holt–Winters. Начальное состояние влияет на ранние значения, особенно при малом α. Параметры выбирают по хронологической проверке, не по будущему тесту. При пропусках заранее определяют, пропустить обновление или использовать обоснованное восстановление.\n\n**Один шаг уровня.** Полученное состояние расположено между старым и новым уровнем при α в допустимом диапазоне. В учебном примере исходные наблюдения таковы: alpha: 0.25; новое наблюдение: 30; старый уровень: 20. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b + (1 − a) × c. Подстановка этих данных даёт 22.5. Порог для данного примера установлен заранее: не более 40. Следовательно, измерение удовлетворяет этому количественному условию. Коэффициенты α и 1−α суммируются в единицу. При α=0 оценка не реагирует на новое наблюдение, при α=1 целиком заменяется им. При промежуточных значениях результат является выпуклой комбинацией двух уровней и лежит между ними. Последовательное применение создаёт геометрически убывающие веса истории. Не путайте α со сроком усреднения в целых шагах: сглаживание не отбрасывает всю дальнюю историю за резкой границей. Проверяйте α и состояние на обучающем отрезке, а не на целевом факте. Временные метки являются частью определения показателя: измерение на другом горизонте может иметь иной смысл даже при совпадающем числе. Для интерпретации следует указать, когда прогноз был выдан и когда выбранное фактическое наблюдение стало доступно.\n\n**Прогноз Holt с трендом.** Состояния уровня и тренда уже оценены; формула не включает сезонный компонент. В учебном примере исходные наблюдения таковы: текущий сглаженный уровень: 40; сглаженный тренд: 1.5; горизонт: 4. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b × c. Подстановка этих данных даёт 46. Порог для данного примера установлен заранее: не более 65. Следовательно, измерение удовлетворяет этому количественному условию. Формула сочетает исходное состояние и произведение коэффициента с величиной воздействия. В прогнозе тренда это уровень плюс прирост, умноженный на число шагов; при авторегрессии это константа плюс коэффициент, умноженный на прошлое значение. Слагаемые должны иметь одинаковые единицы. Коэффициент не оценивают по целевому факту периода, который прогнозируется. Простая линейная зависимость не допускает вывода о точности вне интервала обучения; для больших горизонтов и новых режимов необходимо проверить качество отдельно. Оценку следует повторять на разных временных окнах с сохранением порядка, а не считать отдельную удачную дату подтверждением пригодности. Разбиение по времени обеспечивает проверку метода в условиях, когда будущие значения ещё недоступны.\n\n**Ошибка обновлённого прогноза.** Факт разрешено использовать только при оценке уже выданного прогноза; после этого можно обновить уровень. В учебном примере исходные наблюдения таковы: наблюдённый факт: 24; ранее рассчитанный уровень: 25.5. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: |a − b|. Подстановка этих данных даёт 1.5. Порог для данного примера установлен заранее: не более 3. Следовательно, измерение удовлетворяет этому количественному условию. Модуль устраняет знак отклонения и измеряет расстояние между фактом и прогнозом. Положительная или отрицательная ошибка одинаковой величины получает одинаковый штраф. При нуле отклонения прогноз совпал с наблюдением, но это свойство одной точки, а не доказательство качества на горизонте. Ошибка измеряется в единицах ряда; перенос порога между задачами с разными шкалами требует обоснования. Чтобы судить о направлении систематической ошибки, рядом анализируют исходный подписанный остаток. Результат полезно хранить с меткой горизонта или интервала, потому что одно среднее по всем датам может скрыть ухудшение после смены режима. Условие рассматриваемого примера включительное, а решение относится лишь к указанной величине.",
+            "en": "Simple exponential smoothing recursively updates level l[t]=α·y[t]+(1−α)·l[t−1], with 0≤α≤1. Larger α reacts quickly to new measurements, smaller α suppresses short fluctuations. Weights of older observations decay geometrically. A level-only model cannot capture persistent trend or seasonality; Holt and Holt–Winters add components. Initialization influences early values, particularly at low α. Tune via chronological validation, not future test values. Predefine whether missing observations skip updates or use justified imputation.\n\n**Level update.** Updated state lies between old level and observation for α within valid range. In a worked synthetic example, the observations are: alpha: 0.25; new observation: 30; old level: 20. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b + (1 − a) × c. Substitution gives 22.5. The predefined threshold for this illustration is at most 40. Therefore the measurement satisfies this quantitative criterion. Weights α and 1−α sum to one. At α=0 the level ignores the new observation; at α=1 it completely replaces the old state. Intermediate values create a convex combination between both levels. Repeated updates create geometrically decaying history weights. α is not an integer averaging-window length: smoothing does not discard distant history sharply. Fit α and state on training segment rather than a target actual. Timestamps are part of metric definition: a value at another horizon may have different meaning even if numerically equal. Interpretation requires recording when forecast was issued and when chosen actual became available.\n\n**Holt trend forecast.** Level and trend states are supplied; no seasonal component is included. In a worked synthetic example, the observations are: current smoothed level: 40; smoothed trend: 1.5; horizon: 4. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b × c. Substitution gives 46. The predefined threshold for this illustration is at most 65. Therefore the measurement satisfies this quantitative criterion. The expression combines an initial term and product of coefficient with another quantity. In trend forecasting it is level plus increment times steps; in autoregression it is intercept plus coefficient times past value. Terms must have matching units. Do not estimate coefficients using target values of the period being forecast. A simple linear relation does not establish accuracy outside the development interval; validate longer horizons and new regimes separately. Repeat on different temporal windows while preserving order rather than treating a favorable date as evidence of suitability. Temporal splits assess a method under conditions where future values are unavailable.\n\n**Next-step level error.** Actual becomes available for evaluating an issued forecast; update level afterward. In a worked synthetic example, the observations are: observed actual: 24; previously estimated level: 25.5. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is |a − b|. Substitution gives 1.5. The predefined threshold for this illustration is at most 3. Therefore the measurement satisfies this quantitative criterion. Absolute value removes the sign and measures distance between actual and prediction. Positive or negative error of the same magnitude receives equal penalty. Zero means the prediction matched one observation, not demonstrated forecasting quality. Error is in the target units; transferring thresholds between different scales needs justification. To assess directional bias, also retain signed residuals. Retain horizon or interval labels with the result because one average across dates may hide deterioration after regime changes. The criterion is inclusive and applies only to the stated measurement."
+          }
         }
       ],
       "exercise": {
@@ -479,7 +513,7 @@
     },
     {
       "id": "time-series-statistical-autoregression",
-      "minutes": 65,
+      "minutes": 115,
       "title": {
         "en": "Autoregression and ARIMA",
         "ru": "Авторегрессия и ARIMA"
@@ -581,6 +615,18 @@
           "author": "Jeffrey Yau / PyData",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=_vQ0W_qXMxk"
+        },
+        {
+          "id": "time-series-statistical-autoregression-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Авторегрессия AR(p) описывает текущее значение через p прошлых значений и случайный остаток. ARIMA включает авторегрессию AR, порядок интегрирования I (сколько раз берут разности) и MA-компонент прошлых инноваций, а не скользящее среднее наблюдений. Коэффициенты оценивают по обучающей истории. При известном лаговом состоянии одношаговый прогноз является условным ожиданием, но для нескольких шагов неизвестные будущие лаги заменяются прогнозами. Предпосылки проверяют на остатках и хронологической выборке; увеличение порядка модели может подстроиться под шум.\n\n**Прогноз AR(1).** Формула одношагового условного прогноза без MA-части; новый остаток имеет ожидаемое значение ноль. В учебном примере исходные наблюдения таковы: константа: 4; коэффициент: 0.7; последнее наблюдение: 20. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b × c. Подстановка этих данных даёт 18. Порог для данного примера установлен заранее: не более 24. Следовательно, измерение удовлетворяет этому количественному условию. Формула сочетает исходное состояние и произведение коэффициента с величиной воздействия. В прогнозе тренда это уровень плюс прирост, умноженный на число шагов; при авторегрессии это константа плюс коэффициент, умноженный на прошлое значение. Слагаемые должны иметь одинаковые единицы. Коэффициент не оценивают по целевому факту периода, который прогнозируется. Простая линейная зависимость не допускает вывода о точности вне интервала обучения; для больших горизонтов и новых режимов необходимо проверить качество отдельно. Временные метки являются частью определения показателя: измерение на другом горизонте может иметь иной смысл даже при совпадающем числе. Для интерпретации следует указать, когда прогноз был выдан и когда выбранное фактическое наблюдение стало доступно.\n\n**Прогноз AR(2) без константы.** Коэффициенты умножают на соответствующие лаги, не на соседние будущие значения. В учебном примере исходные наблюдения таковы: коэффициент 1: 0.6; лаг 1: 20; коэффициент 2: 0.2; лаг 2: 15. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b + c × d. Подстановка этих данных даёт 15. Порог для данного примера установлен заранее: не более 24. Следовательно, измерение удовлетворяет этому количественному условию. Взвешенная сумма умножает каждую величину на собственный коэффициент и складывает вклады. В авторегрессии веса могут быть отрицательными и не обязаны суммироваться в единицу. В механизме нормализованного внимания неотрицательные веса обычно дают единицу в сумме, поэтому результат расположен между значениями. В рекуррентной ячейке коэффициенты ворот регулируют разные источники состояния и не обязаны иметь единичную сумму. Смыслы весов отличаются; используйте именно заявленный контракт и не переносите ограничение одного механизма на другой. Оценку следует повторять на разных временных окнах с сохранением порядка, а не считать отдельную удачную дату подтверждением пригодности. Разбиение по времени обеспечивает проверку метода в условиях, когда будущие значения ещё недоступны.\n\n**Восстановление ARIMA уровней.** Для d=1 последовательно прибавляют прогнозы разностей; d>1 потребовал бы дополнительной интеграции. В учебном примере исходные наблюдения таковы: известный уровень: 100; прогноз первой разности: 2; прогноз второй разности: 1. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b + …. Подстановка этих данных даёт 103. Порог для данного примера установлен заранее: не менее 116. Следовательно, измерение не удовлетворяет этому количественному условию. Сумма имеет смысл, только когда слагаемые выражены в совместимых единицах и не пересекаются в отношении учитываемого ресурса. Времена последовательных стадий складываются, а для параллельных стадий требуется учитывать перекрытие. При сложении объёмов памяти важно, удерживаются ли буферы одновременно. Количество уникальных записей разных групп складывается без повторного счёта. Суммарный бюджет не гарантирует выполнение каждого отдельного ограничения; итоговое решение может требовать дополнительных критериев. Поэтому полезно сохранить вклад каждого слагаемого, чтобы увидеть, какая составляющая определяет итог. Результат полезно хранить с меткой горизонта или интервала, потому что одно среднее по всем датам может скрыть ухудшение после смены режима. Условие рассматриваемого примера включительное, а решение относится лишь к указанной величине.",
+            "en": "Autoregression AR(p) models a current value through p past observations and an innovation. ARIMA includes AR, integration order I (number of differences), and MA terms of past innovations, not a moving average of observations. Estimate coefficients from training history. With known lag state a one-step prediction is a conditional expectation, but multistep horizons replace unknown later lags with forecasts. Check assumptions on residuals and chronological validation; larger order can fit noise.\n\n**AR(1) forecast.** One-step conditional forecast without MA part; new innovation has expected value zero. In a worked synthetic example, the observations are: intercept: 4; coefficient: 0.7; last observation: 20. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b × c. Substitution gives 18. The predefined threshold for this illustration is at most 24. Therefore the measurement satisfies this quantitative criterion. The expression combines an initial term and product of coefficient with another quantity. In trend forecasting it is level plus increment times steps; in autoregression it is intercept plus coefficient times past value. Terms must have matching units. Do not estimate coefficients using target values of the period being forecast. A simple linear relation does not establish accuracy outside the development interval; validate longer horizons and new regimes separately. Timestamps are part of metric definition: a value at another horizon may have different meaning even if numerically equal. Interpretation requires recording when forecast was issued and when chosen actual became available.\n\n**AR(2) forecast without intercept.** Multiply each coefficient by its corresponding past lag, not later future values. In a worked synthetic example, the observations are: coefficient 1: 0.6; lag 1: 20; coefficient 2: 0.2; lag 2: 15. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b + c × d. Substitution gives 15. The predefined threshold for this illustration is at most 24. Therefore the measurement satisfies this quantitative criterion. A weighted sum multiplies each input by its own coefficient and adds contributions. In autoregression weights may be negative and need not sum to one. In normalized attention nonnegative weights typically sum to one, keeping output between values. In recurrent cells gate coefficients control different state sources and need not sum to one. Weight semantics differ; apply the stated contract rather than transferring constraints from another mechanism. Repeat on different temporal windows while preserving order rather than treating a favorable date as evidence of suitability. Temporal splits assess a method under conditions where future values are unavailable.\n\n**ARIMA level reconstruction.** With d=1 accumulate predicted differences; d>1 requires additional integration. In a worked synthetic example, the observations are: known level: 100; first forecast difference: 2; second forecast difference: 1. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b + …. Substitution gives 103. The predefined threshold for this illustration is at least 116. Therefore the measurement does not satisfy this quantitative criterion. A sum is meaningful when terms have compatible units and are nonoverlapping in the resource being counted. Sequential durations add; parallel durations require overlap analysis. When adding memory buffers, determine whether they are live concurrently. Counts of distinct groups add without double counting. A total budget does not ensure every individual constraint holds; additional gates may apply. Preserve the contribution of every term to identify what drives the total. Retain horizon or interval labels with the result because one average across dates may hide deterioration after regime changes. The criterion is inclusive and applies only to the stated measurement."
+          }
         }
       ],
       "exercise": {
@@ -693,7 +739,7 @@
     },
     {
       "id": "time-series-statistical-residuals",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Residual diagnostics",
         "ru": "Диагностика остатков"
@@ -791,6 +837,18 @@
           "author": "Yury Kashnitsky / mlcourse.ai",
           "language": "en",
           "source": "https://mlcourse.ai/book/topic09/videolecture09.html"
+        },
+        {
+          "id": "time-series-statistical-residuals-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Остаток модели — наблюдаемое значение минус fitted или прогнозное значение. Остатки оценивают отдельно от тестовой ошибки, поскольку параметры могли быть подогнаны под обучающие данные. Белый шум имеет около нулевого среднего, стабильную дисперсию и отсутствие автокорреляции; это идеализированная диагностическая цель, а не гарантия независимости. Серии положительных остатков могут указывать на систематическую недооценку, кластер крупных отклонений — на меняющуюся дисперсию. ACF остатков помогает проверить остаточную зависимость, но малые выборки дают шумные оценки. Исправления модели проверяют на новой хронологической валидации.\n\n**Знак остатка.** Положительная величина означает недооценку в данном наблюдении, а не доказанное смещение всех прогнозов. В учебном примере исходные наблюдения таковы: фактическое значение: 47; прогноз: 43. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 4. Порог для данного примера установлен заранее: не более 5. Следовательно, измерение удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Временные метки являются частью определения показателя: измерение на другом горизонте может иметь иной смысл даже при совпадающем числе. Для интерпретации следует указать, когда прогноз был выдан и когда выбранное фактическое наблюдение стало доступно.\n\n**Средний остаток.** Критерий здесь односторонний для недооценки; для общего смещения рассматривают модуль среднего. В учебном примере исходные наблюдения таковы: остаток 1: -2; остаток 2: 1; остаток 3: 0; остаток 4: 3. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: сумма значений / количество. Подстановка этих данных даёт 0.5. Порог для данного примера установлен заранее: не более 1. Следовательно, измерение удовлетворяет этому количественному условию. Среднее даёт одно значение центра выборки и предполагает, что каждый элемент получает одинаковый вес. Оно чувствительно к крайним наблюдениям и не описывает разброс. Если наблюдения относятся к группам разной численности, среднее групповых средних может быть неверным; вес должен соответствовать единице анализа. Повторные измерения одного объекта не считаются автоматически независимыми объектами. Сохраняйте исходный ряд, объём выборки и отдельно показатели вариации. При отсутствии наблюдений среднее неопределено. Округлять отдельные элементы до вычисления не следует, поскольку ошибки округления могут накапливаться. Оценку следует повторять на разных временных окнах с сохранением порядка, а не считать отдельную удачную дату подтверждением пригодности. Разбиение по времени обеспечивает проверку метода в условиях, когда будущие значения ещё недоступны.\n\n**Число устойчивых признаков.** Даже среднее около нуля не заменяет проверку временной структуры, дисперсии и выбросов. В учебном примере исходные наблюдения таковы: проверенные диагностики: 3; плановые диагностики: 4. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 75. Порог для данного примера установлен заранее: не менее 100. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Результат полезно хранить с меткой горизонта или интервала, потому что одно среднее по всем датам может скрыть ухудшение после смены режима. Условие рассматриваемого примера включительное, а решение относится лишь к указанной величине.",
+            "en": "A residual is observed value minus fitted or forecast value. Analyze residuals separately from test errors since training parameters fit observed data. White noise has roughly zero mean, stable variance and no autocorrelation; this is an ideal diagnostic objective, not guaranteed independence. Positive residual runs may suggest underprediction; clusters of large deviations may suggest changing variance. Residual ACF checks remaining dependence, but small samples produce noisy estimates. Verify model changes on new chronological validation.\n\n**Residual sign.** Positive residual means underprediction for this observation, not proven global bias. In a worked synthetic example, the observations are: actual: 47; forecast: 43. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 4. The predefined threshold for this illustration is at most 5. Therefore the measurement satisfies this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. Timestamps are part of metric definition: a value at another horizon may have different meaning even if numerically equal. Interpretation requires recording when forecast was issued and when chosen actual became available.\n\n**Mean residual.** Here criterion is one-sided for underprediction; general bias assessment examines absolute mean. In a worked synthetic example, the observations are: residual 1: -2; residual 2: 1; residual 3: 0; residual 4: 3. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is sum of values / count. Substitution gives 0.5. The predefined threshold for this illustration is at most 1. Therefore the measurement satisfies this quantitative criterion. A mean summarizes a sample center and gives every element equal weight. It is sensitive to extremes and does not describe dispersion. If observations represent groups of different sizes, averaging group means may be wrong; weights must match the unit of analysis. Repeated measurements of one item are not automatically independent entities. Preserve raw observations, sample size and separate variability metrics. Without observations mean is undefined. Avoid rounding individual elements before computing because rounding errors may accumulate. Repeat on different temporal windows while preserving order rather than treating a favorable date as evidence of suitability. Temporal splits assess a method under conditions where future values are unavailable.\n\n**Residual cross-check coverage.** A near-zero mean does not replace temporal structure, variance and outlier checks. In a worked synthetic example, the observations are: completed diagnostics: 3; planned diagnostics: 4. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 75. The predefined threshold for this illustration is at least 100. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. Retain horizon or interval labels with the result because one average across dates may hide deterioration after regime changes. The criterion is inclusive and applies only to the stated measurement."
+          }
         }
       ],
       "exercise": {
@@ -898,7 +956,7 @@
     },
     {
       "id": "time-series-statistical-intervals",
-      "minutes": 55,
+      "minutes": 105,
       "title": {
         "en": "Prediction intervals",
         "ru": "Прогнозные интервалы"
@@ -1011,6 +1069,18 @@
           "runtime": "local",
           "language": "python",
           "code": "import numpy as np\nrng=np.random.default_rng(17); t=np.arange(96); y=12+.12*t+2*np.sin(2*np.pi*t/12)+rng.normal(0,.6,len(t))\ndef forecast(history,method,h=12):\n    if method==\"seasonal\":return np.resize(history[-12:],h)\n    if method.startswith(\"SES\"):\n        alpha=float(method.split(\":\")[1]);level=history[0]\n        for z in history[1:]:level=alpha*z+(1-alpha)*level\n        return np.repeat(level,h)\n    X=np.column_stack([np.ones(len(history)-1),history[:-1]])\n    c,w=np.linalg.lstsq(X,history[1:],rcond=None)[0]\n    out=[];last=history[-1]\n    for _ in range(h):\n        last=c+w*last;out.append(last)\n    return np.array(out)\nmethods=[\"seasonal\",\"SES:.2\",\"SES:.8\",\"AR1\"]\ndef residual(m,o):return y[o:o+12]-forecast(y[:o],m)\nval={m:float(np.mean(abs(residual(m,60)))) for m in methods};best=min(val,key=val.get)\nradius=np.quantile(abs(residual(best,72)),.9,method=\"higher\");test=residual(best,84)\nprint(\"validation\",val,\"selected\",best)\nprint(\"test MAE\",np.mean(abs(test)),\"bias\",np.mean(test),\"coverage\",np.mean(abs(test)<=radius),\"width\",2*radius)\n"
+        },
+        {
+          "id": "time-series-statistical-intervals-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Прогнозный интервал описывает неопределённость будущего наблюдения, а доверительный интервал параметра — неопределённость оцениваемого параметра или среднего. Номинальное покрытие 90% означает приблизительную долгосрочную долю будущих фактов в интервалах при выполнении предпосылок; отдельное наблюдение не гарантировано внутри. Степень покрытия оценивают на отложенном хронологическом наборе, используя включительные границы. Широкие интервалы увеличивают покрытие, но снижают информативность. Неопределённость обычно растёт с горизонтом, однако точная форма зависит от модели. Прогнозные интервалы проверяют отдельно по горизонту и режиму ряда.\n\n**Фактическое покрытие.** Числитель включает наблюдения точно на границе; пропущенные цели не превращают в неуспех автоматически. В учебном примере исходные наблюдения таковы: факты внутри интервала: 42; все факты: 50. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 84. Порог для данного примера установлен заранее: не менее 90. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Временные метки являются частью определения показателя: измерение на другом горизонте может иметь иной смысл даже при совпадающем числе. Для интерпретации следует указать, когда прогноз был выдан и когда выбранное фактическое наблюдение стало доступно.\n\n**Ширина интервала.** Ширина оценивает информативность, но должна рассматриваться вместе с покрытием. В учебном примере исходные наблюдения таковы: верхняя граница: 48; нижняя граница: 32. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 16. Порог для данного примера установлен заранее: не более 25. Следовательно, измерение удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Оценку следует повторять на разных временных окнах с сохранением порядка, а не считать отдельную удачную дату подтверждением пригодности. Разбиение по времени обеспечивает проверку метода в условиях, когда будущие значения ещё недоступны.\n\n**Прогнозная верхняя граница.** Формула симметричного верхнего предела иллюстративна; множитель выбирают по калибровочной процедуре, не объявляют универсальным. В учебном примере исходные наблюдения таковы: точечный прогноз: 40; множитель: 1.5; оценка масштаба ошибки: 4. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b × c. Подстановка этих данных даёт 46. Порог для данного примера установлен заранее: не более 75. Следовательно, измерение удовлетворяет этому количественному условию. Формула сочетает исходное состояние и произведение коэффициента с величиной воздействия. В прогнозе тренда это уровень плюс прирост, умноженный на число шагов; при авторегрессии это константа плюс коэффициент, умноженный на прошлое значение. Слагаемые должны иметь одинаковые единицы. Коэффициент не оценивают по целевому факту периода, который прогнозируется. Простая линейная зависимость не допускает вывода о точности вне интервала обучения; для больших горизонтов и новых режимов необходимо проверить качество отдельно. Результат полезно хранить с меткой горизонта или интервала, потому что одно среднее по всем датам может скрыть ухудшение после смены режима. Условие рассматриваемого примера включительное, а решение относится лишь к указанной величине.",
+            "en": "A prediction interval describes uncertainty in a future observation; parameter confidence intervals concern an estimated parameter or mean. Nominal 90% coverage describes approximate long-run fraction of future actuals lying within intervals under assumptions, not a guarantee for any one observation. Evaluate coverage on chronological holdout using inclusive bounds. Wider intervals raise coverage but reduce informativeness. Uncertainty often increases with horizon, depending on model. Check prediction intervals by horizon and regime.\n\n**Observed interval coverage.** Include actuals at endpoints; missing targets are not silently treated as failures. In a worked synthetic example, the observations are: actuals inside interval: 42; all actuals: 50. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 84. The predefined threshold for this illustration is at least 90. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. Timestamps are part of metric definition: a value at another horizon may have different meaning even if numerically equal. Interpretation requires recording when forecast was issued and when chosen actual became available.\n\n**Interval width.** Width measures informativeness but must be evaluated alongside coverage. In a worked synthetic example, the observations are: upper endpoint: 48; lower endpoint: 32. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 16. The predefined threshold for this illustration is at most 25. Therefore the measurement satisfies this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. Repeat on different temporal windows while preserving order rather than treating a favorable date as evidence of suitability. Temporal splits assess a method under conditions where future values are unavailable.\n\n**Forecast upper bound.** Symmetric upper-bound formula is illustrative; choose multiplier by calibration rather than assuming universality. In a worked synthetic example, the observations are: point forecast: 40; multiplier: 1.5; estimated error scale: 4. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b × c. Substitution gives 46. The predefined threshold for this illustration is at most 75. Therefore the measurement satisfies this quantitative criterion. The expression combines an initial term and product of coefficient with another quantity. In trend forecasting it is level plus increment times steps; in autoregression it is intercept plus coefficient times past value. Terms must have matching units. Do not estimate coefficients using target values of the period being forecast. A simple linear relation does not establish accuracy outside the development interval; validate longer horizons and new regimes separately. Retain horizon or interval labels with the result because one average across dates may hide deterioration after regime changes. The criterion is inclusive and applies only to the stated measurement."
+          }
         }
       ],
       "exercise": {
@@ -1115,6 +1185,165 @@
           }
         ]
       }
+    },
+    {
+      "id": "time-series-statistical-practicum",
+      "kind": "practicum",
+      "title": {
+        "ru": "Практикум: сглаживание и сезонная ARIMA",
+        "en": "Practicum: smoothing and seasonal ARIMA"
+      },
+      "summary": {
+        "ru": "Сравните модели на одном временном горизонте и разберите остатки.",
+        "en": "Compare models on matching forecast horizons and examine residuals."
+      },
+      "minutes": 150,
+      "prerequisites": [
+        "time-series-statistical-intervals"
+      ],
+      "blocks": [
+        {
+          "id": "time-series-statistical-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Задание и рабочий план",
+            "en": "Assignment and workflow"
+          },
+          "text": {
+            "ru": "Вы исследуете недельные атмосферные измерения CO₂, используя встроенный statsmodels набор Mauna Loa. В отличие от предыдущего практикума, теперь цели — построить более сложный прогноз, проверить остатки и объяснить выбор модели. Переведите временной ряд в месячную частоту, вычисляя среднее известных наблюдений внутри каждого месяца. Отмечайте пустые месяцы; для пропусков выберите понятное правило на основе только предшествующих значений. Отдельно сохраните долю реально измеренных значений и не оцените прогноз по искусственно заполненной цели.\n\nВыделите последние 24 месяца как окончательный тест и предшествующие 24 месяца как валидацию. Остальное — обучение. Начните с сезонного baseline, использующего тот же месяц предыдущего года. Реализуйте экспоненциальное сглаживание из курса. Затем сравните два заранее выбранных порядка сезонной ARIMA, например SARIMAX с (1,1,0) и (0,1,1) и сезонным компонентом (0,1,1,12). Выбор объясните с помощью графика, разностного оператора и остатков на train. В полном эксперименте используйте statsmodels и pandas. Не копируйте тестовые факты в обучение, даже при подборе параметров. Сравните прогнозы на одинаковом горизонте 12 месяцев из конца train, затем ещё 12 из следующего допустимого конца истории. Для каждого окна сохраните MAE/RMSE, а не только среднее.\n\nВыберите модель по validation, затем оцените её на test двумя последовательными фиксированными окнами по 12 месяцев, обновляя модель только известной прошлой историей. Постройте графики, таблицу остатков и их знаковое среднее. Для статистической модели сравните заявленные интервалы с фактическими измерениями и долей попаданий. Если обучению не хватает данных или оно не сошлось, сообщите это в отчёте; не заменяйте значения выдуманными. Опишите, почему улучшение в одном окне не гарантирует победу в другом.",
+            "en": "Investigate weekly atmospheric CO₂ with the built-in statsmodels Mauna Loa series. Unlike the earlier practicum, now build a more complex forecast, inspect residuals, and justify model choice. Resample to monthly averages of known observations. Mark entirely absent months; use an explicit imputation rule using past values only. Retain genuine observation coverage and do not score forecasts against imputed targets.\n\nHold out the final 24 months for test and the preceding 24 for validation; all earlier months train. Begin with the same-month-last-year seasonal baseline. Implement exponential smoothing from the course. Then compare two prespecified seasonal ARIMA orders, for instance SARIMAX (1,1,0) and (0,1,1) with seasonal (0,1,1,12). Explain orders using training plots, differencing and residuals. Use statsmodels and pandas for the full experiment. Do not include test observations during model selection. Compare matching 12-month forecasts from the end of training and another admissible historical origin. Save MAE/RMSE for each window rather than only their mean.\n\nChoose the model on validation, then evaluate on test in two consecutive fixed twelve-month windows, updating the model only with past known history. Plot forecasts and actuals, tabulate residuals and signed mean. For the statistical model compare reported forecast intervals with genuine measurements and coverage fraction. Report convergence problems or insufficient data; never invent successful output. Explain why a win in one time window does not guarantee a win in another. Submit the notebook with split dates, candidate configuration, evaluation table and residual analysis, and mark any excluded missing targets."
+          }
+        },
+        {
+          "id": "time-series-statistical-practicum-source",
+          "type": "link",
+          "href": "https://www.statsmodels.org/stable/datasets/generated/co2.html",
+          "title": {
+            "ru": "Описание исходных измерений",
+            "en": "Dataset documentation"
+          }
+        },
+        {
+          "id": "time-series-statistical-practicum-local",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import statsmodels.api as sm\nfrom statsmodels.tsa.statespace.sarimax import SARIMAX\nseries = sm.datasets.co2.load_pandas().data[\"co2\"].resample(\"MS\").mean()\nraw = series.copy()\ntrain = series.iloc[:-48].ffill().dropna()\ncandidate = SARIMAX(train, order=(1,1,0), seasonal_order=(0,1,1,12)).fit(disp=False)\nforecast = candidate.get_forecast(steps=12)\nprint(forecast.predicted_mean)\n# TODO: compare candidate and baseline on held-out validation; retain raw actuals"
+        }
+      ],
+      "quiz": {
+        "question": {
+          "ru": "На какой части выбирают порядок ARIMA?",
+          "en": "Which part is used to choose ARIMA order?"
+        },
+        "choices": [
+          {
+            "ru": "Валидация после обучения",
+            "en": "Validation after training"
+          },
+          {
+            "ru": "Итоговый тест",
+            "en": "Final test"
+          },
+          {
+            "ru": "Только случайный день из будущего",
+            "en": "A random future day"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Тест оставляют до итоговой оценки.",
+          "en": "Reserve test for final evaluation."
+        }
+      },
+      "exercise": {
+        "id": "time-series-statistical-practicum-checkpoint",
+        "title": {
+          "ru": "Экспоненциальное сглаживание",
+          "en": "Exponential smoothing"
+        },
+        "description": {
+          "ru": "Реализуйте ses(values,alpha): первый прогноз уровня — первое значение, далее новый уровень. Верните уровни списка.",
+          "en": "Implement SES levels initialized with first value; return all updated levels."
+        },
+        "starter": "def ses(values,alpha):\n    pass",
+        "solution": "def ses(values,alpha):\n    if not values:return []\n    out=[values[0]]\n    for v in values[1:]:out.append(alpha*v+(1-alpha)*out[-1])\n    return out",
+        "hint": {
+          "ru": "Разбейте вычисление на шаги и проверьте каждый на малом примере.",
+          "en": "Break the computation into steps and verify each on a small example."
+        },
+        "explanation": {
+          "ru": "Эталонное решение выполняет вычисление из входных данных и отдельно обрабатывает граничные случаи. Сопоставьте его с собственной реализацией.",
+          "en": "The reference computes from the given inputs and handles boundaries separately. Compare it with your implementation."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "ses([10,14,18],.5)==[10,12,15]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "ses([],0.5)==[]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "ses([10,20,5],1)==[10,20,5]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "time-series-statistical-practicum-transfer",
+        "title": {
+          "ru": "Покрытие интервала",
+          "en": "Interval coverage"
+        },
+        "description": {
+          "ru": "Верните долю actual, попавших в замкнутый интервал (low,high); пустой вход None.",
+          "en": "Return fraction of actuals in closed intervals (low,high); empty input None."
+        },
+        "starter": "def coverage(actual,intervals):\n    pass",
+        "solution": "def coverage(actual,intervals):\n    if not actual:return None\n    return sum(lo<=a<=hi for a,(lo,hi) in zip(actual,intervals))/len(actual)",
+        "hint": {
+          "ru": "Разбейте вычисление на шаги и проверьте каждый на малом примере.",
+          "en": "Break the computation into steps and verify each on a small example."
+        },
+        "explanation": {
+          "ru": "Эталонное решение выполняет вычисление из входных данных и отдельно обрабатывает граничные случаи. Сопоставьте его с собственной реализацией.",
+          "en": "The reference computes from the given inputs and handles boundaries separately. Compare it with your implementation."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "coverage([1,3,5],[(0,1),(3,4),(1,4)])==2/3"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "coverage([],[]) is None"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "coverage([2],[(2,2)])==1"
+          }
+        ]
+      }
     }
   ],
   "project": {
@@ -1143,6 +1372,26 @@
       {
         "en": "Run the final statistical experiment and compare a second AR order.",
         "ru": "Выполните итоговый статистический эксперимент и сравните альтернативный порядок AR."
+      },
+      {
+        "ru": "Постройте график, автокорреляцию по лагам 1 и 7, оцените поведение разностей. Определите, какие методы требуют стационарности и почему.",
+        "en": "Plot each series, compute lag-1 and lag-7 autocorrelation, and inspect differences. Explain which methods require stationarity and why."
+      },
+      {
+        "ru": "Сравните сезонный baseline, экспоненциальное сглаживание и простую AR-модель; настройку коэффициентов делайте на validation, не test.",
+        "en": "Compare seasonal baseline, exponential smoothing and simple AR. Tune coefficients on validation, not test."
+      },
+      {
+        "ru": "Проведите несколько последовательных validation окон с одинаковым горизонтом и запишите ошибки каждого окна, а не только среднее.",
+        "en": "Run several successive validation windows with the same horizon and record every window error, not just the mean."
+      },
+      {
+        "ru": "Для выбранной модели разберите остатки по времени и знаку, оцените покрытие простого прогностического интервала из прошлых остатков.",
+        "en": "For the selected model inspect residuals over time and sign, and estimate coverage of a simple forecast interval constructed from past residuals."
+      },
+      {
+        "ru": "На втором ряду повторите сравнение, сохраняя методику, и объясните, какой компонент изменения данных влияет на порядок моделей.",
+        "en": "Repeat on the second series using the same procedure and explain which data property affects model ordering."
       }
     ],
     "exercise": {
@@ -1191,16 +1440,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Сгенерируйте 140 наблюдений с трендом, недельной сезонностью и шумом. Первые 84 — обучение, следующие 28 — validation, последние 28 — test.",
-        "en": "Generate 140 trend/weekly/ noisy observations. First 84 training, next 28 validation, last 28 test."
+        "ru": "Сгенерируйте 140 наблюдений с трендом, недельной сезонностью и шумом. Первые 84 — обучение, следующие 28 — validation, последние 28 — test.\n\nДополнительно создайте второй синтетический ряд из 168 дней без тренда, но с устойчивой недельной сезонностью. На обоих рядах сохраняйте фиксированные seed, границы split и горизонты 1/7 дней.",
+        "en": "Generate 140 trend/weekly/ noisy observations. First 84 training, next 28 validation, last 28 test.\n\nCreate a second 168-day synthetic series without trend but with weekly seasonality. Preserve fixed seeds, split boundaries, and 1/7-day horizons for both series."
       },
       "deliverables": {
-        "ru": "Сезонный baseline, SES и AR, перебор alpha и AR order на validation, финальные MAE, prediction intervals с оценкой покрытия, графики прогнозов.",
-        "en": "Seasonal baseline, SES and AR, validation alpha/order search, final MAE, prediction interval coverage and forecast plots."
+        "ru": "Сезонный baseline, SES и AR, перебор alpha и AR order на validation, финальные MAE, prediction intervals с оценкой покрытия, графики прогнозов.\n\nДва набора данных, код трёх моделей, журнал validation-хронологии, графики остатка и прогноза, таблица test-метрик и охвата.",
+        "en": "Seasonal baseline, SES and AR, validation alpha/order search, final MAE, prediction interval coverage and forecast plots.\n\nTwo datasets, three model implementations, validation-window log, residual and forecast plots, test metrics and interval coverage table."
       },
       "criteria": {
-        "ru": "В каждом окне параметры обучены только на прошлом; test не используется для выбора; приводите фактическое покрытие и ширину интервалов.",
-        "en": "Fit only on past in each window; no test tuning; report observed coverage and interval width."
+        "ru": "В каждом окне параметры обучены только на прошлом; test не используется для выбора; приводите фактическое покрытие и ширину интервалов.\n\nПараметры не настроены по test. Интервалы не используют остатки из будущих точек; вывод о точности отделён от вывода о покрытии.",
+        "en": "Fit only on past in each window; no test tuning; report observed coverage and interval width.\n\nNo test-based tuning. Intervals do not use future residuals; accuracy conclusions are separated from coverage conclusions."
       },
       "lessons": [
         "time-series-statistical-intervals",

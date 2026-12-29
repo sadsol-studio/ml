@@ -1,0 +1,298 @@
+{
+  "id": "data-scientist-sales-cleaning",
+  "role": "data-scientist",
+  "level": "foundation",
+  "title": {
+    "ru": "Исследование качества продаж",
+    "en": "Sales data quality"
+  },
+  "brief": {
+    "ru": "Подготовьте синтетическую выгрузку продаж, проверьте пропуски и дубли по идентификатору. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Prepare a synthetic sales export, audit missingness and duplicate identifiers. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Подготовьте синтетическую выгрузку продаж, проверьте пропуски и дубли по идентификатору.\nPrepare a synthetic sales export, audit missingness and duplicate identifiers.",
+      "localized": {
+        "ru": "Подготовьте синтетическую выгрузку продаж, проверьте пропуски и дубли по идентификатору. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Prepare a synthetic sales export, audit missingness and duplicate identifiers. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: rows",
+        "en": "Input: rows"
+      },
+      "content": "rows = [('A', 10), ('B', None), ('C', 15), ('A', 10), ('D', 5), ('E', 20)]"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: group",
+        "en": "Input: group"
+      },
+      "content": "group = ['north', 'north', 'south', 'north', 'south', 'north']"
+    },
+    {
+      "id": "A04",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Дубликат — повтор того же ID, сохраняйте первую запись. None пропущено; это не ноль.\nDeduplicate by ID, keeping the first row. None means missing, not zero.",
+      "localized": {
+        "ru": "Дубликат — повтор того же ID, сохраняйте первую запись. None пропущено; это не ноль.",
+        "en": "Deduplicate by ID, keeping the first row. None means missing, not zero."
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nraw_count: Raw rows?\nduplicates: Duplicate IDs removed?\nunique_count: Unique rows?\nmissing: Missing values after deduplication?\nnet_total: Valid sales sum?\nmean_value: Mean valid sale?\nsouth_total: Known south sales total?\nnorth_valid: Valid north count?",
+      "localized": {
+        "ru": "Переменные результата:\nraw_count: Число исходных строк?\nduplicates: Число удаляемых повторов ID?\nunique_count: Уникальных строк?\nmissing: Пропусков после удаления дублей?\nnet_total: Сумма валидных продаж?\nmean_value: Средняя валидная продажа?\nsouth_total: Сумма известных продаж south?\nnorth_valid: Число валидных north?",
+        "en": "Result variables:\nraw_count: Raw rows?\nduplicates: Duplicate IDs removed?\nunique_count: Unique rows?\nmissing: Missing values after deduplication?\nnet_total: Valid sales sum?\nmean_value: Mean valid sale?\nsouth_total: Known south sales total?\nnorth_valid: Valid north count?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "raw-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число исходных строк?",
+            "en": "Raw rows?"
+          },
+          "expected": "6",
+          "feedback": {
+            "ru": "Проверьте вычисление raw_count: len(rows). Для этих данных результат 6.",
+            "en": "Review raw_count: len(rows). On these data the result is 6."
+          }
+        },
+        {
+          "id": "duplicates",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число удаляемых повторов ID?",
+            "en": "Duplicate IDs removed?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление duplicates: len(rows)-len(clean). Для этих данных результат 1.",
+            "en": "Review duplicates: len(rows)-len(clean). On these data the result is 1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "unique-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Уникальных строк?",
+            "en": "Unique rows?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление unique_count: len(clean). Для этих данных результат 5.",
+            "en": "Review unique_count: len(clean). On these data the result is 5."
+          }
+        },
+        {
+          "id": "missing",
+          "kind": "number",
+          "prompt": {
+            "ru": "Пропусков после удаления дублей?",
+            "en": "Missing values after deduplication?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление missing: sum(v is None for _,v,_ in clean). Для этих данных результат 1.",
+            "en": "Review missing: sum(v is None for _,v,_ in clean). On these data the result is 1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "net-total",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма валидных продаж?",
+            "en": "Valid sales sum?"
+          },
+          "expected": "50",
+          "feedback": {
+            "ru": "Проверьте вычисление net_total: sum(valid). Для этих данных результат 50.",
+            "en": "Review net_total: sum(valid). On these data the result is 50."
+          }
+        },
+        {
+          "id": "mean-value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя валидная продажа?",
+            "en": "Mean valid sale?"
+          },
+          "expected": "12.5",
+          "feedback": {
+            "ru": "Проверьте вычисление mean_value: sum(valid)/len(valid). Для этих данных результат 12.5.",
+            "en": "Review mean_value: sum(valid)/len(valid). On these data the result is 12.5."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "south-total",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма известных продаж south?",
+            "en": "Known south sales total?"
+          },
+          "expected": "20",
+          "feedback": {
+            "ru": "Проверьте вычисление south_total: sum(v for _,v,g in clean if g==\"south\" and v is not None). Для этих данных результат 20.",
+            "en": "Review south_total: sum(v for _,v,g in clean if g==\"south\" and v is not None). On these data the result is 20."
+          }
+        },
+        {
+          "id": "north-valid",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число валидных north?",
+            "en": "Valid north count?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление north_valid: sum(v is not None and g==\"north\" for _,v,g in clean). Для этих данных результат 2.",
+            "en": "Review north_valid: sum(v is not None and g==\"north\" for _,v,g in clean). On these data the result is 2."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Сохраните правила очистки, реестр дублей и пропусков, агрегаты до и после. Объясните, почему None нельзя заменить нулём без основания.",
+    "en": "Record cleaning rules, duplicate and missing-value inventory, and summaries before and after. Explain why None should not be replaced by zero without justification."
+  },
+  "exercise": {
+    "id": "data-scientist-sales-cleaning-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: raw_count, duplicates, unique_count, missing, net_total, mean_value, south_total, north_valid. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: raw_count, duplicates, unique_count, missing, net_total, mean_value, south_total, north_valid. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "rows = [('A', 10), ('B', None), ('C', 15), ('A', 10), ('D', 5), ('E', 20)]\ngroup = ['north', 'north', 'south', 'north', 'south', 'north']\n\n# TODO: implement the requested computations.\nraw_count = None  # Raw rows?\nduplicates = None  # Duplicate IDs removed?\nunique_count = None  # Unique rows?\nmissing = None  # Missing values after deduplication?\nnet_total = None  # Valid sales sum?\nmean_value = None  # Mean valid sale?\nsouth_total = None  # Known south sales total?\nnorth_valid = None  # Valid north count?\n",
+    "solution": "rows = [('A', 10), ('B', None), ('C', 15), ('A', 10), ('D', 5), ('E', 20)]\ngroup = ['north', 'north', 'south', 'north', 'south', 'north']\nseen=set();clean=[]\nfor (key,value),g in zip(rows,group):\n if key not in seen:\n  seen.add(key);clean.append((key,value,g))\nvalid=[v for k,v,g in clean if v is not None]\nraw_count = len(rows)\nduplicates = len(rows)-len(clean)\nunique_count = len(clean)\nmissing = sum(v is None for _,v,_ in clean)\nnet_total = sum(valid)\nmean_value = sum(valid)/len(valid)\nsouth_total = sum(v for _,v,g in clean if g==\"south\" and v is not None)\nnorth_valid = sum(v is not None and g==\"north\" for _,v,g in clean)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Число исходных строк?",
+          "en": "Raw rows?"
+        },
+        "expression": "abs(raw_count - 6) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Число удаляемых повторов ID?",
+          "en": "Duplicate IDs removed?"
+        },
+        "expression": "abs(duplicates - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Уникальных строк?",
+          "en": "Unique rows?"
+        },
+        "expression": "abs(unique_count - 5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Пропусков после удаления дублей?",
+          "en": "Missing values after deduplication?"
+        },
+        "expression": "abs(missing - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сумма валидных продаж?",
+          "en": "Valid sales sum?"
+        },
+        "expression": "abs(net_total - 50) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Средняя валидная продажа?",
+          "en": "Mean valid sale?"
+        },
+        "expression": "abs(mean_value - 12.5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сумма известных продаж south?",
+          "en": "Known south sales total?"
+        },
+        "expression": "abs(south_total - 20) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Число валидных north?",
+          "en": "Valid north count?"
+        },
+        "expression": "abs(north_valid - 2) < 0.0001"
+      }
+    ]
+  }
+}

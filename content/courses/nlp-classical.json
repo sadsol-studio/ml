@@ -6,7 +6,7 @@
     "ml-foundations"
   ],
   "module": "nlp-classical-module",
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Classical NLP",
     "ru": "Классический NLP"
@@ -45,7 +45,7 @@
   "lessons": [
     {
       "id": "nlp-classical-tokenization",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Unicode and tokenization",
         "ru": "Unicode и токенизация"
@@ -109,6 +109,18 @@
           }
         },
         {
+          "id": "nlp-classical-tokenization-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "В реальном конвейере обработки строк удобно отделять исходное представление от представления для модели. Исходный текст нужен, например, чтобы показать пользователю найденное упоминание названия города; обработанная версия нужна для сопоставления документов. Преобразования нельзя считать обратимыми: после casefold слово Straße превращается в strasse, после удаления пробелов восстановить их исходные позиции невозможно. Поэтому для извлечения сущностей токенизатор должен сохранять соответствие диапазонов исходной строки и обработанной. Граница диапазона обычно задаётся полуинтервалом [start,end): начало входит, конец не входит. Строка «кот» занимает три кодовые точки, но шесть байтов UTF-8, и диапазон [0,3) в индексах символов совсем не тот же диапазон в байтах.\n\nРазберём правила построения словаря на маленьком корпусе. В обучающем наборе есть два документа: «Кот, кот!» и «Кот спит». Приведём регистр к нижнему, извлечём последовательности букв, пунктуацию отбросим. Получатся списки [кот,кот] и [кот,спит]. Положим, порядок индексов лексикографический: кот получает ID 0, спит ID 1. Первый документ превратится в [0,0], второй в [0,1]. Документ «кот играет» в контрольном наборе содержит знакомый кот и новый токен играет. Если есть специальный UNK с ID 2, последовательность будет [0,2]. Если вместо последовательности нужен мешок слов, неизвестное слово в классической модели часто пропускают. Эти стратегии различны по смыслу: пропуск сжимает последовательность, UNK сохраняет позицию, но теряет различие незнакомых слов.\n\nСлова в языках различаются по способу образования форм. Для поисковой задачи разумно сопоставлять «машина» и «машины», однако морфологический преобразователь должен учитывать контекст: слово «стали» может обозначать материал либо действие. Эвристическое усечение окончания не даёт словарного значения и способно объединить неродственные слова. Если важна грамотность текста либо анализ тональности, чрезмерное преобразование может убрать существенный сигнал. Сравнивайте несколько конвейеров по одной и той же независимой выборке, а не по интуитивной аккуратности списка токенов.\n\nУ обработки есть важные граничные случаи. Каноническая нормализация не превращает похожие латинские и кириллические буквы в одинаковые. Emoji может состоять из нескольких кодовых точек; визуальный символ не равен длине строки. При разбиении по пробелам пустая строка и строка из нескольких пробелов не дают слов. Нужно заранее решить, оставляет ли правило числа, дефисы и апострофы. Непоследовательность между обучением и проверкой приводит к расхождению индексов и неверным признакам. Прежде чем подключать модель, сохраните небольшой набор эталонных строк с ожидаемыми токенами и проверяйте неизменность результатов после любого изменения правил.",
+            "en": "A real text processing pipeline should distinguish the original representation from the representation consumed by a model. The original is needed, for example, when highlighting a detected city name for a user, while the processed form supports document matching. Transformations are not generally reversible: casefold converts Straße to strasse, and deleted whitespace cannot be reconstructed at its original positions. For entity extraction, a tokenizer must therefore preserve mappings between spans in the source and transformed strings. A span usually uses the half-open interval [start,end): the start is included and the end excluded. The Cyrillic string «кот» contains three code points but six UTF-8 bytes; character interval [0,3) is not the equivalent byte interval.\n\nWork through vocabulary construction on a tiny corpus. The training set contains “Cat, cat!” and “Cat sleeps”. Convert case, extract alphabetic runs and omit punctuation. The resulting lists are [cat,cat] and [cat,sleeps]. Suppose the index order is lexicographic: cat gets ID 0 and sleeps gets ID 1. The first document becomes [0,0], the second [0,1]. The held-out document “cat plays” contains a known token and an unknown token. If a special UNK token has ID 2, the sequence becomes [0,2]. If instead you are building a bag of words, a classical system often ignores unknown words. The strategies have different meanings: omission shortens the sequence, while UNK preserves position but loses distinctions among unknown terms.\n\nLanguage morphology matters. A search application may reasonably match “machines” with “machine”, but morphology tools must consider context: for example, the word “left” may denote a direction or the past tense of leaving. Heuristic suffix stripping does not provide a dictionary meaning and may merge unrelated words. If grammatical structure matters, or the application analyzes sentiment, excessive normalization can discard meaningful signals. Compare pipelines on the same independent dataset rather than relying on how tidy the resulting token list looks.\n\nThere are important boundary cases. Canonical normalization does not merge visually similar Latin and Cyrillic letters. An emoji can contain several code points; a displayed character need not equal the string length. Whitespace splitting gives no words for an empty string or a string with only spaces. Decide explicitly whether the rules preserve numbers, hyphens and apostrophes. Inconsistent training and evaluation preprocessing yields mismatched indexes and incorrect features. Before introducing a model, maintain a small collection of reference strings and expected tokens and verify consistency whenever tokenization rules change."
+          }
+        },
+        {
           "id": "nlp-classical-tokenization-lab",
           "type": "markdown",
           "text": {
@@ -123,14 +135,6 @@
           "title": {
             "en": "Further study: Stanford CS224N",
             "ru": "Дополнительное изучение: Stanford CS224N"
-          }
-        },
-        {
-          "id": "nlp-classical-tokenization-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -270,7 +274,7 @@
     },
     {
       "id": "nlp-classical-ngrams",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Bag of words and n-grams",
         "ru": "Мешок слов и n-граммы"
@@ -328,6 +332,18 @@
           }
         },
         {
+          "id": "nlp-classical-ngrams-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Чтобы превратить документы в матрицу признаков, сначала фиксируют единый словарь и идентификаторы его элементов. Строки матрицы относятся к документам, столбцы — к признакам, а значение в ячейке зависит от выбранного способа кодирования. Счётчики учитывают все повторения, бинарная схема записывает единицу при наличии хотя бы одного вхождения. Если пользователь отправляет длинное описание с повтором названия продукта, счётчики могут усилить вклад этого названия, а бинарные признаки удержат его вклад на одном уровне. Признаки не обязаны быть отдельными словами: префикс «uni:» позволяет отличить токен от строки, представляющей целую пару слов. На практике пары удобно хранить кортежами, чтобы исключить неоднозначное склеивание.\n\nПример: после токенизации получены документы [снег,идёт,снег], [снег,тает]. Словарь униграмм: идёт, снег, тает; словарь биграмм: идёт снег, снег идёт, снег тает. Для первого документа счётчики униграмм в указанном порядке [1,2,0], биграмм [1,1,0]. Для второго [0,1,1] и [0,0,1]. Всего шесть координат; в первом документе четыре ненулевых, во втором три. В бинарном варианте первые три координаты первого документа станут [1,1,0]. Линейный классификатор может назначить каждой координате свой коэффициент. Так, при весах 2 для признака идёт снег и -1 для снег тает вклады биграмм первого и второго документов равны соответственно 2 и -1. Это не доказывает смысловое понимание: модель лишь использует статистическую связь выбранной последовательности с классом.\n\nПри большом словаре хранение плотной матрицы неэффективно. Если в корпусе тысяча документов и сто тысяч возможных признаков, получится сто миллионов ячеек. Даже 32-битные целые числа займут 400 миллионов байтов без служебных структур. Но документ из ста токенов содержит не больше ста униграмм и девяноста девяти биграмм, причём повторения сокращают число уникальных координат. Хранить пары индекс–значение гораздо выгоднее. В формате CSR массив значений и массив столбцов описывают ненулевые элементы, а указатели строк позволяют определить диапазон каждого документа. Порядок индексов лучше выбирать детерминированно. Если при повторном запуске словарь меняется, линейные веса начинают относиться к другим признакам.\n\nРазмер n-граммы выбирают по цели и объёму данных. Униграммы устойчивее на маленькой выборке, но теряют порядок. Биграммы помогают учитывать краткие связки, а триграммы улавливают длиннее локальный контекст ценой роста числа редких признаков. Символьные n-граммы полезны при опечатках, словоформах или неизвестных словах: даже если полное слово отсутствует в словаре, его часть может встретиться в обучении. Нельзя объявлять символьную схему универсально лучшей, поскольку короткие подстроки могут совпадать случайно.\n\nОтдельно рассмотрим разбиение данных. Словарь, минимальный порог документной частоты и максимальное число признаков подгоняют по train и validation. Если посмотреть на тестовые документы, чтобы заранее включить их редкие слова, качество уже не отражает независимую проверку. На одном наборе сравнивают счётчики, бинарные признаки и комбинацию n-грамм; для каждого варианта измеряют число ненулевых элементов, время преобразования и целевую метрику. Документ длины один не имеет биграмм, пустой документ не имеет ни одной униграммы. В таких случаях сохраняйте строку матрицы длины словаря с нулевыми значениями, иначе сопоставление документа и его метки нарушится.\n\nОсобенно полезно проверять преобразователь на искусственном корпусе, где порядок и повторения спроектированы специально: переставьте два слова, сохранив остальные. Униграммные счётчики останутся прежними, а хотя бы одна биграмма может измениться. Такой эксперимент позволяет проверить, что компонент действительно извлекает нужные признаки, прежде чем подключать обучение.",
+            "en": "To turn documents into a feature matrix, first fix a shared vocabulary and identifier for every feature. Rows correspond to documents, columns to features, and the cell value depends on the encoding choice. Counts preserve every repetition; binary encoding stores one for any presence. When a user submits a long description repeating a product name, counts may amplify that name while binary features limit its contribution. Features need not be individual words: prefixing features with “uni:” distinguishes a token from a string representing an entire word pair. Tuples are often better for n-grams because ambiguous string concatenation is avoided.\n\nConsider two tokenized documents: [snow,falls,snow] and [snow,melts]. The unigram vocabulary ordered as falls, snow, melts and the bigram vocabulary falls snow, snow falls, snow melts together define six columns. The first document has unigram counts [1,2,0] and bigram counts [1,1,0]. The second has [0,1,1] and [0,0,1]. The first document has four nonzero coordinates, the second three. The binary version changes the first three coordinates of the first document to [1,1,0]. A linear classifier assigns a coefficient to every coordinate. If the coefficient for falls snow is 2 and snow melts is -1, the bigram contributions for the two documents are respectively 2 and -1. This does not establish semantic understanding: the model is merely using a statistical relationship between a local sequence and a class.\n\nA dense matrix is inefficient when the vocabulary is large. A corpus of one thousand documents with one hundred thousand possible features has one hundred million matrix entries. Even 32-bit integers require four hundred million bytes excluding metadata. But a one-hundred-token document contains at most one hundred unigram occurrences and ninety-nine bigram occurrences, and repetitions decrease the number of distinct coordinates. Storing index-value pairs is much more efficient. In a CSR representation, arrays of column indices and values hold nonzero entries while row pointers specify each document's entries. Index ordering should be deterministic. If vocabulary indexing changes between runs, fitted linear weights correspond to the wrong features.\n\nChoose the n-gram size according to the task and volume of data. Unigrams are more stable on small samples but discard order. Bigrams capture short phrases and trigrams retain a longer local context at the cost of more rare coordinates. Character n-grams help when dealing with misspellings, inflected forms or unfamiliar words: even if the whole word was unseen, parts of it may have been observed during training. Character representations are not universally superior, because short substrings can coincide by accident.\n\nData splitting also matters. The vocabulary, minimum document frequency and maximum feature count are tuned using training and validation sets. Inspecting test documents in advance to include their rare terms means the eventual score is no longer an independent evaluation. On a fixed split, compare counts, binary features and n-gram combinations; measure nonzero counts, transformation time and the target metric for each variant. A document of length one has no bigrams; an empty document has no unigrams. In these cases retain a matrix row with zero-valued features of the correct vocabulary dimension, otherwise document-label correspondence will be broken."
+          }
+        },
+        {
           "id": "nlp-classical-ngrams-math",
           "type": "math",
           "latex": "c_g=\\sum_i \\mathbf{1}[w_{i:i+n}=g]"
@@ -347,14 +363,6 @@
           "title": {
             "en": "Further study: LLM Course",
             "ru": "Дополнительное изучение: LLM Course"
-          }
-        },
-        {
-          "id": "nlp-classical-ngrams-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -494,7 +502,7 @@
     },
     {
       "id": "nlp-classical-tfidf",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "TF-IDF and cosine",
         "ru": "TF-IDF и косинусная мера сходства"
@@ -552,6 +560,18 @@
           }
         },
         {
+          "id": "nlp-classical-tfidf-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "В поиске часто важно различить популярные служебные слова и термины, которые лучше описывают конкретный документ. Частота термина TF может быть сырым числом вхождений, долей от количества токенов или величиной 1+ln(count) для ненулевого count. Выбор влияет на длину вектора и степень усиления повторений. Документная частота DF учитывает присутствие, а не повторение: если слово встречается десять раз в одном документе и больше нигде, DF равна единице. Признаки, встречавшиеся слишком редко, могут быть опечатками, поэтому иногда их исключают перед вычислением весов. Порог подбирают по данным, а не считают обязательным для всех применений.\n\nРассчитаем небольшой пример со сглаживанием IDF(t)=1+ln((N+1)/(DF(t)+1)). Имеются три учебных документа: D1 «лампа лампа свет», D2 «лампа стол», D3 «стол свет». Все три слова встречаются в двух документах, поэтому IDF равно 1+ln(4/3), то есть примерно 1,288. Для D1 в порядке лампа, свет, стол сырой TF равен [2,1,0], TF-IDF [2,576,1,288,0]. Для запроса «лампа» вектор [1,288,0,0]. При сравнении центральный множитель сократится: косинус между D1 и запросом равен 2/√5≈0,894. Для D2 получается 1/√2≈0,707, для D3 ноль. Несмотря на одинаковый IDF, повторения и относительные доли влияют на результат. Если добавить к D1 десять вхождений стол, его направление сместится, и косинус к запросу уменьшится.\n\nIDF может различаться между словами. В четырёх документах слово отчёт присутствует во всех, слово микроскоп только в одном. Первое получает вес 1, второе 1+ln(5/2)≈1,916. При одинаковой сырой частоте редкое слово даёт почти вдвое больший вес. Однако его полезность зависит от задачи: редкий случайный идентификатор скорее шум, а название редкой детали может быть лучшим поисковым признаком. Сравните варианты с минимальной документной частотой и без неё. Нормировать длину после вычисления TF-IDF полезно в задачах, где короткое описание и подробный документ должны сравниваться по направлению, а не по абсолютной величине.\n\nКосинусное сходство вычисляется скалярным произведением, делённым на обе нормы. Норма — квадратный корень из суммы квадратов координат. При неотрицательных TF-IDF результат находится между нулём и единицей. Единица означает одинаковое направление, а не обязательно одинаковый текст: если один документ содержит пропорционально больше всех слов, направления совпадут. Для двух нулевых векторов формула математически не определена; поисковая система может явно присвоить нулевой балл и показать сообщение об отсутствии распознанных слов. При совпадении баллов задайте детерминированное дополнительное правило, например сортировку по идентификатору документа.\n\nПрактический конвейер состоит из обучения словаря и DF на фиксированной коллекции, сохранения весов, преобразования документов и применения абсолютно такого же преобразования к запросу. Если пользователь ищет незнакомое слово, нельзя пересчитать словарь только по запросу и сравнивать несовместимые координаты. В большом индексе можно хранить предвычисленные нормированные разреженные векторы и использовать скалярное произведение, поскольку их нормы уже равны единице. Контроль качества заключается в проверке известных запросов с размеченной релевантностью и в измерении ошибок на запросах с редкими или многозначными терминами.\n\nДиагностировать расхождение можно по отдельным промежуточным величинам. Выведите для одного термина список документов, где он присутствует, полученное DF, вычисленный вес и норму конкретного вектора. Если равные по составу документы дают разные направления, проверьте порядок координат. Если все результаты нулевые, сначала убедитесь, что словарь и токенизация запроса совпадают с обучением.",
+            "en": "Search often distinguishes common function words from terms that describe an individual document. Term frequency can use raw counts, proportions of a document's token count or 1+ln(count) for nonzero counts. This choice influences vector length and how strongly repetition is emphasized. Document frequency counts presence rather than repetitions. If a term occurs ten times within a single document and nowhere else, its DF is one. Very rare features may be spelling mistakes, so sometimes they are filtered before weights are fitted. Tune the threshold against data rather than treating it as a universal requirement.\n\nWork through a small example with smoothed IDF(t)=1+ln((N+1)/(DF(t)+1)). Three training documents are D1 “lamp lamp light”, D2 “lamp desk” and D3 “desk light”. All three terms occur in two documents, so IDF is 1+ln(4/3), approximately 1.288. For D1, using order lamp, light, desk, raw TF is [2,1,0] and TF-IDF is [2.576,1.288,0]. The query “lamp” has vector [1.288,0,0]. The common multiplier cancels in cosine comparison: cosine between D1 and query is 2/√5≈0.894. D2 gives 1/√2≈0.707; D3 gives zero. Even with identical IDF, repetitions and relative proportions affect the result. Adding ten occurrences of desk to D1 would shift its direction and lower similarity to that query.\n\nIDF can differ among terms. Suppose the word report appears in all four documents and microscope appears in only one. The first has weight 1; the second has 1+ln(5/2)≈1.916. With the same raw term frequency, the rare term provides nearly twice the weight. Its actual value depends on the application: a rare random identifier is likely noise but the rare name of a component might be a strong search feature. Compare configurations with and without minimum document frequency. Normalizing vector lengths after TF-IDF calculation is useful when short descriptions and detailed documents should be compared by direction instead of absolute magnitude.\n\nCosine similarity is the dot product divided by both vector norms. The norm is the square root of the sum of squared coordinates. With nonnegative TF-IDF, similarity lies between zero and one. One means the directions agree, not necessarily the texts: if one document contains proportionally more of every term, their directions coincide. For two zero vectors the formula is mathematically undefined; a search system can explicitly assign zero and report that none of the query words were recognized. When scores tie, define a deterministic secondary rule such as sorting by document identifier.\n\nThe practical pipeline fits the vocabulary and DF on a fixed collection, saves the weights, transforms documents and applies exactly the same transformation to queries. When a user searches for an unknown term, do not refit vocabulary from the query and compare incompatible coordinates. For a large index, store precomputed normalized sparse vectors and use dot products because their norms are already one. Quality control measures known queries with relevance labels and investigates errors for rare or ambiguous terms."
+          }
+        },
+        {
           "id": "nlp-classical-tfidf-math",
           "type": "math",
           "latex": "\\mathrm{idf}(t)=1+\\ln\\frac{N+1}{df(t)+1}"
@@ -579,14 +599,6 @@
           "title": {
             "en": "Further study: Stanford CS224N",
             "ru": "Дополнительное изучение: Stanford CS224N"
-          }
-        },
-        {
-          "id": "nlp-classical-tfidf-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -727,7 +739,7 @@
     },
     {
       "id": "nlp-classical-classification",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "Naive Bayes and text classification",
         "ru": "Наивный Байес и классификация"
@@ -782,6 +794,18 @@
           "text": {
             "en": "Do not use number of documents as the likelihood denominator: it is total tokens of this class plus smoothing mass. Verify that conditional probabilities sum to one over vocabulary. Compare train and held-out F1, and inspect examples rather than interpreting score as confidence.",
             "ru": "Не используйте число документов в знаменателе правдоподобия: это число токенов класса плюс сглаживание. Проверьте сумму условных вероятностей по словарю. Сравните train и test F1, разберите примеры, не трактуйте балл как уверенность."
+          }
+        },
+        {
+          "id": "nlp-classical-classification-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Классификация документа предполагает заранее определённый набор меток. Для каждого класса оценивают априорную вероятность из числа учебных документов. Затем для каждого слова подсчитывают суммарное число вхождений в документах класса. При наличии признаков, сформированных как целочисленные счётчики, мультиномиальная модель естественно интерпретирует документ как последовательность независимых выборов из распределения слов класса. Это приближение намеренно не учитывает, что соседние слова связаны. Оно даёт простую модель, небольшое число параметров и возможность объяснить результат через вклад отдельных координат.\n\nРассмотрим два равновероятных класса A и B. Словарь состоит из x и y. В A наблюдались три x и один y, в B один x и три y. При α=1 получаем P(x|A)=4/6=2/3, P(y|A)=2/6=1/3; для B вероятности обращаются. Документ [x,x,y] имеет ненормированный вес класса A: 1/2×(2/3)^2×1/3=2/27. Для B: 1/2×(1/3)^2×2/3=1/27. A выигрывает. Если разделить оба веса на их сумму, формальная апостериорная вероятность A составит 2/3 в рамках модели. Но это условный расчёт зависит от допущения независимости, которое не обязательно соответствует реальному тексту. При повторении одного слова модель может завышать уверенность по сравнению с независимой оценкой. Поэтому число 2/3 не следует автоматически воспринимать как надёжность решения.\n\nПереход к логарифмам не меняет сравнение, так как логарифм строго возрастает на положительных числах. Для класса A вычислим ln(1/2)+2ln(2/3)+ln(1/3), для B соответствующий логарифм. Разность равна ln2. Если документы длиннее, перемножение тысяч вероятностей может дать машинный ноль даже при положительных отдельных величинах. Суммы логарифмов остаются пригодными для сравнения. После сглаживания знаменатель должен включать суммарный счётчик токенов и αV. При V=2 и четырёх наблюдавшихся токенах он равен шести. Если класс никогда не наблюдал отдельное слово, α предотвращает нулевую вероятность. При очень большом α различия распределений сглаживаются почти полностью, поэтому параметр следует оценивать на валидации.\n\nДругой подход, логистическая регрессия, обучает веса признаков непосредственно для разграничения классов, а не оценивает генеративное распределение слов. Для бинарной задачи вычисляется линейный балл z=b+Σw_ix_i и применяется сигмоида 1/(1+exp(-z)). При z=0 значение равно 0,5, при z=ln3 — 0,75. Порог решения подбирают согласно стоимости ошибок и целевой метрике. Линейная SVM выбирает разделяющую границу с большим запасом; выходной балл также не является вероятностью без калибровки. Эти базовые методы полезно сравнивать с Байесом на одинаковом разбиении и признаках.\n\nПри отсутствии знакомых токенов Байес выбирает класс по априорным вероятностям; это не означает, что модель поняла документ. Отдельно оценивайте подмножество пустых или незнакомых текстов. Для имбаланса считайте precision и recall по каждому классу, а не только долю правильных решений. Фиксируйте, какой из классов считается положительным, и анализируйте конкретные ошибки перед изменением признаков или порогов.",
+            "en": "Document classification assumes a predefined set of labels. Estimate the prior probability of each class from the number of training documents. Then sum each word's occurrences across documents in that class. With integer count features, multinomial Naive Bayes interprets the document as independent draws from a class-specific word distribution. This approximation deliberately ignores dependencies among adjacent words. It yields a simple model, relatively few parameters and explanations based on individual feature contributions.\n\nConsider two equally likely classes A and B with vocabulary x and y. Class A contains three x and one y; B contains one x and three y. With α=1, P(x|A)=4/6=2/3 and P(y|A)=2/6=1/3; the probabilities are reversed for B. Document [x,x,y] has unnormalized class-A weight 1/2×(2/3)^2×1/3=2/27. For B the weight is 1/2×(1/3)^2×2/3=1/27. A wins. Dividing both weights by their sum gives formal posterior probability 2/3 for class A within the model. But this calculation depends on conditional independence, which need not reflect real text. Repeating a word may inflate model confidence relative to independent evaluation. Therefore the value 2/3 should not automatically be interpreted as decision reliability.\n\nMoving to logarithms does not change comparison because the logarithm is strictly increasing on positive numbers. For class A the score is ln(1/2)+2ln(2/3)+ln(1/3); B has the corresponding log score. Their difference equals ln2. For longer documents, multiplying thousands of probabilities may underflow to machine zero even when every factor is positive. Sums of logarithms remain useful for comparison. The smoothed denominator must include the total token count plus αV. For V=2 and four observed tokens it is six. If a class has never seen a word, α prevents zero probability. A very large α removes most distinctions between distributions, so evaluate the parameter on validation data.\n\nA different technique, logistic regression, learns feature weights directly to discriminate classes instead of estimating generative word distributions. For binary classification it computes z=b+Σw_ix_i and applies sigmoid 1/(1+exp(-z)). With z=0 the value is 0.5; with z=ln3 it is 0.75. Choose a decision threshold according to error costs and the target metric. A linear SVM chooses a decision boundary with a large margin; its score likewise requires calibration before it can be interpreted as probability. Compare these baseline methods with Naive Bayes using the same data split and features.\n\nWhen there are no known tokens, Naive Bayes uses class priors, which does not mean it understood the text. Evaluate a separate subset of empty or unfamiliar documents. Under class imbalance, calculate precision and recall per class rather than only the fraction of correct decisions. State which class is considered positive and inspect individual errors before changing features or thresholds."
           }
         },
         {
@@ -840,14 +864,6 @@
           "language": "python",
           "runtime": "browser",
           "code": "import math\nfrom collections import Counter\ntrain=[(\"repair\",\"broken broken\"),(\"billing\",\"invoice invoice\")]\ntest=[(\"billing\",\"broken invoice invoice\"),(\"repair\",\"broken\")]\nvocab={w for _,s in train for w in s.split()}\ncounts={y:Counter(w for z,s in train if z==y for w in s.split()) for y,_ in train}\npriors=Counter(y for y,_ in train)\ndef predict(s):\n    def score(y):\n        den=sum(counts[y].values())+len(vocab)\n        return math.log(priors[y]/len(train))+sum(math.log((counts[y][w]+1)/den) for w in s.split() if w in vocab)\n    return max(counts,key=score)\nfor label,text in test: print(label,predict(text))\n"
-        },
-        {
-          "id": "nlp-classical-classification-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 40 minutes; then spend 60 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.\n\n**Extended local/Colab experiment:** Using locally installed scikit-learn, create 12 invented support messages split by distinct message source, fit CountVectorizer only on train, compare MultinomialNB to majority baseline on untouched test. Deliver train/test texts, vocabulary size, per-class F1, confusion matrix and one error explanation; no external API.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 40 минут; затем 60 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается.\n\n**Расширенный локальный/Colab эксперимент:** С локальным scikit-learn создайте 12 вымышленных обращений, разделите по источнику сообщения, обучите CountVectorizer только на train, сравните MultinomialNB с большинством на test. Сдайте train/test, размер словаря, F1 классов, матрицу ошибок и разбор одной ошибки; без API."
-          }
         },
         {
           "id": "nlp-classical-classification-local-lab-code",
@@ -973,7 +989,7 @@
     },
     {
       "id": "nlp-classical-evaluation",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "NER, sentiment and evaluation",
         "ru": "NER, тональность и оценка"
@@ -1031,6 +1047,18 @@
           }
         },
         {
+          "id": "nlp-classical-evaluation-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "При проектировании NLP-задачи важно определить единицу оценки заранее. Для классификации тональности единицей обычно является целый документ либо предложение. Для распознавания сущностей единицей считается фрагмент с границами и типом. Даже если сущность LONDON найдена в правильном месте, но размечена как ORGANIZATION вместо LOCATION, точное совпадение не выполнено. В задаче извлечения значений из документов может понадобиться не только обнаружить фрагмент, но и связать его с полем формы или нормализованным значением. Такие требования оцениваются отдельными метриками, а не одной усреднённой accuracy.\n\nВозьмём последовательность токенов с индексами от нуля: [Анна, живёт, в, Нижнем, Новгороде]. Эталон содержит сущности PERSON [0,1) и LOCATION [3,5). Модель предсказала PERSON [0,1), LOCATION [3,4) и LOCATION [4,5). При точной оценке совпало только имя. Значит, TP=1, FP=2, FN=1, precision=1/3, recall=1/2, F1=2×1/(2×1+2+1)=2/5=0,4. Две части местоположения не являются правильным предсказанием целой сущности, хотя каждый токен места найден. Если оценивать только попадание типа для каждого токена, ошибочное разделение сущности вообще может стать незаметным.\n\nСхема BIO различает начало сущности, продолжение и внешние токены. Эталонная последовательность меток в примере: B-PER, O, O, B-LOC, I-LOC. Предсказание двух отдельных местоположений имеет B-LOC у обоих последних токенов. При восстановлении диапазонов переход к B начинает новую сущность, а I продолжает текущую сущность того же типа. Метка I-LOC после O либо после B-PER противоречит обычной интерпретации BIO. При создании оценочного кода заранее определите поведение для некорректного перехода: например, сигнализировать о нарушении и считать его отдельно. Автоматическое исправление может скрыть дефект модели, поэтому правило должно быть задокументировано и одинаково применено ко всем вариантам модели.\n\nМикроусреднение полезно, когда интересует совокупный поток предсказаний. Например, для класса A получили TP=8, FP=2, FN=2, а для B TP=1, FP=1, FN=4. F1 класса A равна 16/20=0,8, класса B — 2/7≈0,286. Macro F1=(0,8+0,286)/2≈0,543. Micro F1 вычисляется по суммарным счётчикам TP=9, FP=3, FN=6 и равна 18/27≈0,667. Различие объясняется весом частого класса. Если редкий класс принципиально важен, вместе с агрегатами нужно показать его собственную метрику и число наблюдений. При нуле предсказаний precision требует заранее определённого соглашения: например, присваивать 0 и одновременно сообщать размер выборки.\n\nВ тональности часто встречаются неоднозначные фразы, контекст, отрицание и сарказм. Набор с искусственно одинаковым числом положительных и отрицательных примеров может отличаться от реального распределения пользовательских сообщений. Для честной проверки выделите независимые документы, источники либо периоды; близкие копии нельзя распределять по train и test. Обязательно сохраните случаи, где разметчики расходятся, и отдельно сравните их с однозначными примерами. Это помогает отличить проблему недостатка обучающих данных от принципиальной неоднозначности формулировок. В результате отчёт должен содержать не только итоговый балл, но и размер выборки, политику границ, правило усреднения, главные типы ошибок и предложения для следующего цикла улучшений.\n\nЕсли предсказания повторяются в списке, сравнивайте их с эталонами однозначным сопоставлением: одна эталонная сущность может засчитать не более одного истинно положительного результата. В противном случае повторение правильного диапазона искусственно увеличит число TP. Для контрольного примера создайте две одинаковые записи модели и единственный эталон; ожидайте ровно одно совпадение, вторую запись обработайте по заранее зафиксированному правилу дублей.",
+            "en": "Define the evaluation unit explicitly before designing an NLP task. For sentiment classification the unit is usually an entire document or sentence. For named entity recognition the unit is a span with boundaries and a type. Although an entity LONDON may be found in the right position, predicting ORGANIZATION rather than LOCATION is not an exact match. A document extraction task might also require attaching the span to a form field or normalizing its value. Such requirements need separate metrics rather than a single averaged accuracy.\n\nTake a zero-indexed token sequence [Anna, lives, in, New, York]. Gold entities are PERSON [0,1) and LOCATION [3,5). The model predicts PERSON [0,1), LOCATION [3,4) and LOCATION [4,5). Under exact-span evaluation only the person matches. TP=1, FP=2, FN=1, precision=1/3, recall=1/2 and F1=2×1/(2×1+2+1)=2/5=0.4. Two partial locations are not correct predictions of the entire entity, despite identifying all location tokens. If the evaluation checks only the entity type for each token, the incorrectly split entity may be invisible.\n\nBIO distinguishes an entity beginning, inside and outside tokens. The example's gold tags are B-PER, O, O, B-LOC, I-LOC. Predicting two separate locations has B-LOC for both final tokens. When recovering spans, a B tag starts a new entity and an I tag continues the current entity of the same type. I-LOC after O or after B-PER violates ordinary BIO interpretation. When building evaluation code, define handling for invalid transitions explicitly, for example report these violations and count them separately. Silent correction may conceal a model defect, so document the policy and apply it consistently to all model variants.\n\nMicro averaging is useful when combined prediction volume matters. Suppose class A gives TP=8, FP=2, FN=2 and class B gives TP=1, FP=1, FN=4. Class A F1 equals 16/20=0.8; B equals 2/7≈0.286. Macro F1=(0.8+0.286)/2≈0.543. Micro F1 uses pooled counts TP=9, FP=3, FN=6, and equals 18/27≈0.667. The difference arises because the frequent class carries more weight. If a rare class is important, report its individual metric and observation count alongside aggregates. When there are no predictions, precision requires a predefined convention, such as zero while also reporting the sample size.\n\nSentiment classification often includes ambiguous phrases, context, negation and sarcasm. A dataset with artificially equal numbers of positive and negative examples may differ from the actual distribution of user messages. For honest evaluation reserve independent documents, origins or time periods; near duplicates should not cross train and test splits. Preserve cases with annotator disagreement and compare them separately to unambiguous examples. This distinguishes a lack of training data from inherent ambiguity in language. The final report should include not just a score, but sample size, span boundary policy, averaging convention, major error types and recommendations for the next improvement cycle."
+          }
+        },
+        {
           "id": "nlp-classical-evaluation-math",
           "type": "math",
           "latex": "F_1=\\frac{2TP}{2TP+FP+FN}"
@@ -1058,14 +1086,6 @@
           "title": {
             "en": "Further study: Stanford CS224N",
             "ru": "Дополнительное изучение: Stanford CS224N"
-          }
-        },
-        {
-          "id": "nlp-classical-evaluation-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -1202,6 +1222,179 @@
           }
         ]
       }
+    },
+    {
+      "id": "nlp-classical-practicum",
+      "kind": "practicum",
+      "minutes": 130,
+      "title": {
+        "ru": "Практикум: тональность реальных отзывов SST-2",
+        "en": "Practicum: sentiment on real SST-2 reviews"
+      },
+      "summary": {
+        "ru": "Независимый практикум: выполните расчёты, затем локальный эксперимент и оформите проверяемый результат.",
+        "en": "Independent practicum: complete calculations, run a local experiment, and deliver verifiable results."
+      },
+      "prerequisites": [
+        "nlp-classical-evaluation"
+      ],
+      "blocks": [
+        {
+          "id": "nlp-classical-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Практическая работа: данные, эксперимент, отчёт",
+            "en": "Hands-on work: data, experiment, report"
+          },
+          "text": {
+            "ru": "Здесь предстоит применить токенизацию, TF-IDF и линейную классификацию к реальному открытому для исследования датасету SST-2, а не к вымышленным обращениям итогового проекта. Вернитесь к урокам «TF-IDF и косинусная мера сходства» и «NER, тональность и оценка», если забыли, как построить независимую матрицу признаков или посчитать macro-F1. Источник — карточка Stanford NLP по ссылке ниже. В ней описаны поля sentence, label, idx и официальные разделы. У test метки скрыты, не используйте их как нулевые. Работайте с train и размеченным validation; соблюдайте условия источника и не публикуйте исходные фразы вместе с отчётом.\n\nПервый браузерный checkpoint проверяет построение статистики DF без двойного счёта. Второй самостоятельно оценивает точность двух классов. Затем вручную скачайте два parquet-файла train и validation из карточки, назовите их train.parquet и validation.parquet и положите рядом с локальным ноутбуком. Локальный пример читает эти файлы; в нём нет внешних вызовов и данные не загружаются на платформу. Для окружения нужны pandas, scikit-learn и pyarrow. Если они уже есть в вашем окружении, используйте его. На обычном CPU достаточно малой выборки.\n\nЗафиксируйте seed=42. Возьмите по 300 строк каждого обучающего класса, затем разделите эту выборку стратифицированно 480/120 на train и development. Для final test возьмите по 100 размеченных строк из официального validation; удалите совпадающие нормализованные тексты с train и development, зафиксируйте фактическое число оставшихся строк. Majority baseline обучается только по train. Сравните TF-IDF с униграммами и униграммами+биграммами с MultinomialNB; выберите вариант по macro-F1 на development, только затем измерьте final test. Не передавайте test в fit. Разберите не менее пяти ошибочных предсказаний либо все, если их меньше, укажите классы и характерную причину: отрицание, контекст или редкое слово. Если ошибок нет, честно сообщите. Сдайте ноутбук, split IDs, метрики baseline и модели, confusion matrix и небольшой текстовый классификатор для своих оригинальных фраз. В отчёте сохраняйте ID примеров, а не копии исходных отзывов. Критерий завершения — воспроизводимый расчёт и аргументированное сравнение, а не заранее обещанный балл.",
+            "en": "Apply tokenization, TF-IDF and linear classification to the publicly available SST-2 research dataset rather than the fictional messages used in the course project. Return to “TF-IDF and cosine similarity” and “NER, sentiment and evaluation” if needed for fitting independent features or calculating macro-F1. The source is the Stanford NLP dataset card below. It describes sentence, label, idx and official splits. Test labels are hidden; do not interpret them as zeroes. Use train and labeled validation. Follow source terms; do not republish source sentences in the report.\n\nThe first browser checkpoint computes document frequency without counting repetitions twice. The second independently evaluates the two classes. Then manually obtain the two parquet files for train and validation from the dataset card, name them train.parquet and validation.parquet, and place beside a local notebook. The local example reads these files without external calls or platform uploads. It needs pandas, scikit-learn and pyarrow. Use a suitable existing environment; the small sample fits a normal CPU.\n\nFix seed 42. Take 300 rows from each training class, stratify this sample into 480/120 train and development. For final test take 100 labeled rows per class from official validation; remove normalized duplicate texts matching train or development and record actual remaining count. Fit majority baseline only on train. Compare unigram TF-IDF and unigram+bigram TF-IDF using MultinomialNB; choose with development macro-F1, then evaluate final test. Never fit on test. Inspect at least five incorrect predictions or all when fewer; classify likely causes such as negation, context or rare words. If there are no errors, report that. Submit notebook, split IDs, baseline and model metrics, confusion matrix and a tiny text classifier accepting your original messages. In the report use example IDs rather than republishing reviews. Completion requires reproducible calculation and an evidence-based comparison, not a guaranteed score."
+          }
+        },
+        {
+          "id": "nlp-classical-practicum-dataset",
+          "type": "link",
+          "href": "https://huggingface.co/datasets/stanfordnlp/sst2",
+          "title": {
+            "ru": "SST-2 — карточка Stanford NLP",
+            "en": "SST-2 — Stanford NLP dataset card"
+          }
+        },
+        {
+          "id": "nlp-classical-practicum-local-demo",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import f1_score, confusion_matrix\n\ndef balanced(path, n):\n    df = pd.read_parquet(path)\n    df = df[df.label.isin([0,1])].copy()\n    df[\"norm\"] = df.sentence.str.casefold().str.split().str.join(\" \")\n    df = df.drop_duplicates(\"norm\")\n    return pd.concat([g.sample(n=n,random_state=42) for _,g in df.groupby(\"label\")])\na = balanced(\"train.parquet\",300)\ntr, dev = train_test_split(a,test_size=.2,stratify=a.label,random_state=42)\nte = balanced(\"validation.parquet\",100)\nte = te[~te.norm.isin(a.norm)]\nassert te.label.nunique()==2\nbaseline = DummyClassifier(strategy=\"most_frequent\").fit(tr.sentence,tr.label)\nbest = None\nfor gram in [(1,1),(1,2)]:\n    pipe=make_pipeline(TfidfVectorizer(ngram_range=gram),MultinomialNB(alpha=1))\n    pipe.fit(tr.sentence,tr.label)\n    score=f1_score(dev.label,pipe.predict(dev.sentence),average=\"macro\")\n    if best is None or score>best[0]:best=(score,pipe,gram)\npred=best[1].predict(te.sentence)\nprint(\"N\",len(te),\"baseline\", f1_score(te.label,baseline.predict(te.sentence),average=\"macro\"))\nprint(\"model\",best[2],f1_score(te.label,pred,average=\"macro\"))\nprint(confusion_matrix(te.label,pred,labels=[0,1]))\nprint(\"error IDs\",te.loc[pred!=te.label,\"idx\"].head(5).tolist())\n"
+        }
+      ],
+      "exercise": {
+        "id": "nlp-classical-practicum-df",
+        "title": {
+          "ru": "Документная частота",
+          "en": "Document frequency"
+        },
+        "description": {
+          "ru": "Реализуйте df_counts(docs): список уже токенизированных документов → словарь токен: число документов, где он встречается. Не изменяйте вход.",
+          "en": "Implement df_counts(docs): list of tokenized documents → token: number of documents containing it. Preserve input."
+        },
+        "starter": "def df_counts(docs):\n    return {}",
+        "solution": "def df_counts(docs):\n    out={}\n    for doc in docs:\n        for token in set(doc):\n            out[token]=out.get(token,0)+1\n    return out",
+        "hint": {
+          "ru": "Для каждого документа используйте set.",
+          "en": "Use set per document."
+        },
+        "explanation": {
+          "ru": "Один токен даёт не более единицы в одном документе.",
+          "en": "A term contributes at most one per document."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Повтор",
+              "en": "Repeat"
+            },
+            "expression": "df_counts([[\"a\",\"a\"],[\"a\",\"b\"]])=={\"a\":2,\"b\":1}"
+          },
+          {
+            "label": {
+              "ru": "Пустой",
+              "en": "Empty"
+            },
+            "expression": "df_counts([[]])=={}"
+          },
+          {
+            "label": {
+              "ru": "Раздельные",
+              "en": "Separate"
+            },
+            "expression": "df_counts([[\"x\"],[\"y\"],[\"y\"]])=={\"x\":1,\"y\":2}"
+          },
+          {
+            "label": {
+              "ru": "Один",
+              "en": "Single"
+            },
+            "expression": "df_counts([[\"a\",\"b\",\"a\"]])=={\"a\":1,\"b\":1}"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "nlp-classical-practicum-macro",
+        "title": {
+          "ru": "Macro-F1 двух классов",
+          "en": "Two-class macro F1"
+        },
+        "description": {
+          "ru": "Реализуйте macro_f1(gold,pred) для меток 0/1, одинаковой длины. Для отсутствующего знаменателя F1 класса равен 0. Верните среднее двух значений.",
+          "en": "Implement macro_f1(gold,pred) for equally sized binary label lists. Undefined class F1 is zero. Return mean of both classes."
+        },
+        "starter": "def macro_f1(gold,pred):\n    return 0.0",
+        "solution": "def macro_f1(gold,pred):\n    scores=[]\n    for c in (0,1):\n        tp=sum(a==b==c for a,b in zip(gold,pred))\n        fp=sum(a!=c and b==c for a,b in zip(gold,pred))\n        fn=sum(a==c and b!=c for a,b in zip(gold,pred))\n        den=2*tp+fp+fn\n        scores.append(2*tp/den if den else 0.0)\n    return sum(scores)/2",
+        "hint": {
+          "ru": "Считайте TP/FP/FN отдельно для каждого класса.",
+          "en": "Compute TP/FP/FN separately per class."
+        },
+        "explanation": {
+          "ru": "Macro усредняет F1 по классам, не по строкам.",
+          "en": "Macro averages per-class F1 rather than rows."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Совпадение",
+              "en": "Match"
+            },
+            "expression": "macro_f1([0,1],[0,1])==1"
+          },
+          {
+            "label": {
+              "ru": "Отсутствующий класс",
+              "en": "Absent class"
+            },
+            "expression": "macro_f1([0,0],[0,0])==.5"
+          },
+          {
+            "label": {
+              "ru": "Переворот",
+              "en": "Flip"
+            },
+            "expression": "macro_f1([0,1],[1,0])==0"
+          },
+          {
+            "label": {
+              "ru": "Несбалансированность",
+              "en": "Imbalance"
+            },
+            "expression": "abs(macro_f1([0,0,1],[0,1,1])-2/3)<1e-9"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Где выбирается размер n-граммы?",
+          "en": "Where choose n-gram size?"
+        },
+        "choices": [
+          {
+            "ru": "На development",
+            "en": "On development"
+          },
+          {
+            "ru": "По итоговому test",
+            "en": "On final test"
+          },
+          {
+            "ru": "По скрытым меткам",
+            "en": "Using hidden labels"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Test используется после выбора.",
+          "en": "Test is used after selection."
+        }
+      }
     }
   ],
   "project": {
@@ -1216,16 +1409,36 @@
     },
     "steps": [
       {
-        "en": "Create a labeled train/test split before fitting vocabulary.",
-        "ru": "Создайте размеченные train/test до построения словаря."
+        "ru": "Создайте таблицу messages.csv со столбцами id,template_id,text,label. Три класса: payment,delivery,return. Для каждого придумайте пять действительно разных шаблонов обращений и по четыре синтетические вариации; добавьте номера или названия только как вымышленные данные. Получатся 60 строк.",
+        "en": "Create messages.csv with id,template_id,text,label. Classes: payment,delivery,return. Invent five distinct templates per class with four synthetic variants each; names or numbers must be fictional. Produce 60 records."
       },
       {
-        "en": "Compare unigram and bigram scores, calculate per-class F1.",
-        "ru": "Сравните униграммы и биграммы, вычислите F1 по классам."
+        "ru": "В каждом классе назначьте три целых шаблона в train, один в validation, один в test. Сохраните manifest.csv с ID и split: 36/12/12. Проверьте уникальность текстов после NFC/casefold и отсутствие общего template_id между выборками.",
+        "en": "Assign three complete templates per class to train, one to validation and one to test. Save manifest.csv with IDs and split: 36/12/12. Check uniqueness after NFC/casefold and disjoint template IDs."
       },
       {
-        "en": "Inspect five errors and document unsupported languages.",
-        "ru": "Разберите не менее двух ошибок и опишите языковые ограничения."
+        "ru": "Реализуйте токенизацию и фиксированный словарь train. Проверьте на вручную вычисленных примерах: повтор, пунктуация, пустой запрос, неизвестный токен. Сохраните словарь и документные частоты.",
+        "en": "Implement tokenization and a fixed training vocabulary. Check manually calculated repetition, punctuation, empty-query and unseen-token examples. Save vocabulary and document frequencies."
+      },
+      {
+        "ru": "Пройдите встроенную контрольную задачу rank_docs. Затем создайте 12 вымышленных поисковых запросов (4 на класс, не совпадающих дословно с текстами). Вручную отметьте релевантные ID документов из train-коллекции (36 документов), оцените поиск TF-IDF и простой поиск по числу совпавших уникальных слов через Recall@3.",
+        "en": "Complete the embedded rank_docs checkpoint. Create 12 synthetic search queries (four per class, not verbatim messages). Manually label relevant IDs within the 36-document training collection and evaluate TF-IDF versus unique-word-overlap retrieval using Recall@3."
+      },
+      {
+        "ru": "Для классификации получите baseline наиболее частого класса train; равенства разрешайте по имени класса. Обучите мультиномиальный Naive Bayes со сглаживанием на униграммах, затем добавьте биграммы. Сравните alpha=0.5 и 1 на validation macro-F1, выберите один вариант до открытия test.",
+        "en": "Train a majority-class baseline from train, breaking ties by class name. Fit smoothed multinomial Naive Bayes on unigrams then add bigrams. Compare alpha=0.5 and 1 on validation macro-F1 and freeze a configuration before inspecting test."
+      },
+      {
+        "ru": "На test сформируйте predictions.csv со столбцами id,true,predicted; выведите confusion matrix, accuracy, precision/recall/F1 по классам и macro-F1 для baseline и выбранной модели. Не переобучайте после просмотра test.",
+        "en": "On test produce predictions.csv with id,true,predicted; show confusion matrix, accuracy, per-class precision/recall/F1 and macro-F1 for baseline and selected model. Do not retune after reading test."
+      },
+      {
+        "ru": "Разберите до пяти ошибочных случаев, либо все, если ошибок меньше. Для каждого укажите исходный текст, истинную метку, прогноз, вклад двух наиболее влиятельных слов и предположение о причине. При отсутствии ошибок дополнительно проверьте заранее придуманные многозначные обращения, не добавляя их к test-метрике.",
+        "en": "Inspect up to five mistaken cases, or all when fewer exist. Record text, gold label, prediction, two influential terms and a hypothesized cause. If no errors, probe separately created ambiguous messages without adding them to the test metric."
+      },
+      {
+        "ru": "Сдайте воспроизводимый локальный ноутбук и мини-интерфейс: введённая вымышленная фраза → метка категории, баллы классов и top-3 найденных обращений с ID. README содержит запуск, seed (если использован), таблицы метрик и ограничения; не называйте байесовский балл калиброванной вероятностью.",
+        "en": "Submit a reproducible local notebook and tiny interface: fictional input message → predicted category, class scores and three retrieved cases with IDs. README includes run instructions, seed if applicable, metric tables and limits; do not call the Bayes score a calibrated probability."
       }
     ],
     "exercise": {
@@ -1274,16 +1487,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Напишите минимум 60 вымышленных обращений трёх типов (оплата, доставка, возврат), разбейте по шаблонам на 36/12/12; исключите одинаковые фразы между выборками.",
-        "en": "Write at least 60 fictional messages in three classes (payment, delivery, returns), split by template 36/12/12; exclude duplicates across splits."
+        "ru": "Самостоятельно созданные 60 вымышленных обращений: 3 класса × 5 разных шаблонов × 4 вариации. Полные шаблоны разделены на 36/12/12. Дополнительный фиксированный набор 12 поисковых запросов с размеченными релевантными ID. Никаких личных данных.",
+        "en": "Create 60 fictional messages: three classes × five distinct templates × four variations. Entire templates split 36/12/12. Add a fixed 12-query retrieval set with relevance IDs. No personal data."
       },
       "deliverables": {
-        "ru": "TF-IDF поиск, baseline большинства, Naive Bayes, матрица ошибок, macro-F1, 5 размеченных ошибок и объяснение вклада слов.",
-        "en": "TF-IDF search, majority baseline, Naive Bayes, confusion matrix, macro-F1, 5 annotated errors and term-impact explanation."
+        "ru": "messages.csv, manifest.csv, queries.csv, ноутбук/скрипт со словарём, TF-IDF и Naive Bayes, predictions.csv, матрица ошибок, Recall@3, macro-F1, мини-интерфейс текстового ввода и README с анализом.",
+        "en": "messages.csv, manifest.csv, queries.csv, notebook/script with vocabulary, TF-IDF and Naive Bayes, predictions.csv, confusion matrix, Recall@3, macro-F1, tiny text-input interface and analytical README."
       },
       "criteria": {
-        "ru": "Словарь/IDF обучаются только на train, одинаковые фразы не попадают в разные выборки, test не используется для настройки.",
-        "en": "Fit vocabulary/IDF on train only, no duplicate phrases spanning splits, no test tuning."
+        "ru": "Шаблоны и нормализованные дубли не пересекают split; IDF и словарь только train, параметры выбираются по validation. Контрольная задача пройдена, метрики обеих моделей и поиска воспроизводимы, каждый разбор ссылается на реальное prediction. Если baseline выигрывает, объясните результат: порога качества ради галочки нет.",
+        "en": "Template IDs and normalized duplicates do not cross splits; vocabulary and IDF fit only train, choices made on validation. Checkpoint passes; both model and retrieval metrics reproducible; analyses cite actual predictions. If baseline wins, explain rather than force a quality threshold."
       },
       "lessons": [
         "nlp-classical-classification"
@@ -1303,6 +1516,16 @@
         "nlp-classical-tfidf",
         "nlp-classical-classification",
         "nlp-classical-evaluation"
+      ]
+    },
+    {
+      "id": "nlp-classical-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "nlp-classical-practicum"
       ]
     }
   ]

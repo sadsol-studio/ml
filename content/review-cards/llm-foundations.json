@@ -1,0 +1,1124 @@
+[
+  {
+    "id": "llm-foundations-card-001",
+    "lessonId": "llm-foundations-bpe",
+    "kind": "problem",
+    "prompt": {
+      "ru": "В последовательности a b a b a выполняются неперекрывающиеся слияния a b → X. Сколько токенов после одного прохода?",
+      "en": "In a b a b a merge non-overlapping a b → X. How many tokens remain?"
+    },
+    "answer": {
+      "ru": "3",
+      "en": "3"
+    },
+    "explanation": {
+      "ru": "Каждая пара заменяется одним токеном, последний a остаётся.",
+      "en": "Each pair becomes one token; the last a remains."
+    }
+  },
+  {
+    "id": "llm-foundations-card-002",
+    "lessonId": "llm-foundations-tokenizers-lab",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Словарь содержит 256 байтов, 4 спецтокена и 12 уникальных слияний. Каков размер?",
+      "en": "Vocabulary has 256 bytes, 4 specials, and 12 unique merges. What size?"
+    },
+    "answer": {
+      "ru": "272",
+      "en": "272"
+    },
+    "explanation": {
+      "ru": "Складываем все непересекающиеся группы.",
+      "en": "Add the disjoint groups."
+    }
+  },
+  {
+    "id": "llm-foundations-card-003",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "В каждом из 3 документов по 7 обычных токенов. Добавили BOS/EOS. Сколько целей next-token?",
+      "en": "3 documents each contain 7 ordinary tokens plus BOS/EOS. How many next-token targets?"
+    },
+    "answer": {
+      "ru": "24",
+      "en": "24"
+    },
+    "explanation": {
+      "ru": "BOS не является целью, EOS является.",
+      "en": "BOS is not a target; EOS is."
+    }
+  },
+  {
+    "id": "llm-foundations-card-004",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Все 4 цели получили вероятность 1/2. Чему равна PPL?",
+      "en": "All 4 targets received probability 1/2. What is perplexity?"
+    },
+    "answer": {
+      "ru": "2",
+      "en": "2"
+    },
+    "explanation": {
+      "ru": "PPL = exp(mean(-ln p)) = 1/p.",
+      "en": "PPL = exp(mean(-ln p)) = 1/p."
+    }
+  },
+  {
+    "id": "llm-foundations-card-005",
+    "lessonId": "llm-foundations-gpt",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Embedding: V=64, d=8. Сколько параметров без смещения?",
+      "en": "Embedding: V=64, d=8. How many parameters without bias?"
+    },
+    "answer": {
+      "ru": "512",
+      "en": "512"
+    },
+    "explanation": {
+      "ru": "Одна строка на токен, d столбцов.",
+      "en": "One row per token, d columns."
+    }
+  },
+  {
+    "id": "llm-foundations-card-006",
+    "lessonId": "llm-foundations-gpt",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Полносвязная голова преобразует d=12 в V=100, включая bias. Сколько весов и смещений?",
+      "en": "Linear head maps d=12 to V=100, with bias. How many weights and biases?"
+    },
+    "answer": {
+      "ru": "1300",
+      "en": "1300"
+    },
+    "explanation": {
+      "ru": "dV+V.",
+      "en": "dV+V."
+    }
+  },
+  {
+    "id": "llm-foundations-card-007",
+    "lessonId": "llm-foundations-sampling",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Вероятности отсортированы: 0.4, 0.3, 0.2, 0.1. Top-p=0.35. Сколько токенов сохраняется в минимальном префиксе?",
+      "en": "Sorted probabilities: 0.4, 0.3, 0.2, 0.1. Top-p=0.35. How many tokens in smallest retained prefix?"
+    },
+    "answer": {
+      "ru": "1",
+      "en": "1"
+    },
+    "explanation": {
+      "ru": "Накопленная сумма должна достичь порога.",
+      "en": "Cumulative probability must reach the threshold."
+    }
+  },
+  {
+    "id": "llm-foundations-card-008",
+    "lessonId": "llm-foundations-context",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Батч длинами [2, 5, 9] дополняется до максимума. Сколько PAD?",
+      "en": "Batch lengths [2, 5, 9] padded to maximum. How many PAD tokens?"
+    },
+    "answer": {
+      "ru": "11",
+      "en": "11"
+    },
+    "explanation": {
+      "ru": "Разности 7+4+0.",
+      "en": "Differences are 7+4+0."
+    }
+  },
+  {
+    "id": "llm-foundations-card-009",
+    "lessonId": "llm-foundations-context",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Контекст вмещает 32 токенов, вход содержит 20. Сколько новых токенов влезет без обрезки?",
+      "en": "Context capacity 32, input length 20. How many new tokens fit without truncation?"
+    },
+    "answer": {
+      "ru": "12",
+      "en": "12"
+    },
+    "explanation": {
+      "ru": "Вычитаем длину входа.",
+      "en": "Subtract input length."
+    }
+  },
+  {
+    "id": "llm-foundations-card-010",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "В train за входом A наблюдался B 2 раз из 6; словарь 4. Каков знаменатель add-one вероятности P(B|A)?",
+      "en": "In train token B followed A 2 times out of 6; vocabulary 4. What is denominator of add-one P(B|A)?"
+    },
+    "answer": {
+      "ru": "10",
+      "en": "10"
+    },
+    "explanation": {
+      "ru": "К общему количеству переходов добавляем V.",
+      "en": "Add V to total outgoing transitions."
+    }
+  },
+  {
+    "id": "llm-foundations-card-011",
+    "lessonId": "llm-foundations-bpe",
+    "kind": "problem",
+    "prompt": {
+      "ru": "В последовательности a b a b a b a выполняются неперекрывающиеся слияния a b → X. Сколько токенов после одного прохода?",
+      "en": "In a b a b a b a merge non-overlapping a b → X. How many tokens remain?"
+    },
+    "answer": {
+      "ru": "4",
+      "en": "4"
+    },
+    "explanation": {
+      "ru": "Каждая пара заменяется одним токеном, последний a остаётся.",
+      "en": "Each pair becomes one token; the last a remains."
+    }
+  },
+  {
+    "id": "llm-foundations-card-012",
+    "lessonId": "llm-foundations-tokenizers-lab",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Словарь содержит 256 байтов, 4 спецтокена и 19 уникальных слияний. Каков размер?",
+      "en": "Vocabulary has 256 bytes, 4 specials, and 19 unique merges. What size?"
+    },
+    "answer": {
+      "ru": "279",
+      "en": "279"
+    },
+    "explanation": {
+      "ru": "Складываем все непересекающиеся группы.",
+      "en": "Add the disjoint groups."
+    }
+  },
+  {
+    "id": "llm-foundations-card-013",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "В каждом из 4 документов по 8 обычных токенов. Добавили BOS/EOS. Сколько целей next-token?",
+      "en": "4 documents each contain 8 ordinary tokens plus BOS/EOS. How many next-token targets?"
+    },
+    "answer": {
+      "ru": "36",
+      "en": "36"
+    },
+    "explanation": {
+      "ru": "BOS не является целью, EOS является.",
+      "en": "BOS is not a target; EOS is."
+    }
+  },
+  {
+    "id": "llm-foundations-card-014",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Все 5 цели получили вероятность 1/3. Чему равна PPL?",
+      "en": "All 5 targets received probability 1/3. What is perplexity?"
+    },
+    "answer": {
+      "ru": "3",
+      "en": "3"
+    },
+    "explanation": {
+      "ru": "PPL = exp(mean(-ln p)) = 1/p.",
+      "en": "PPL = exp(mean(-ln p)) = 1/p."
+    }
+  },
+  {
+    "id": "llm-foundations-card-015",
+    "lessonId": "llm-foundations-gpt",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Embedding: V=80, d=10. Сколько параметров без смещения?",
+      "en": "Embedding: V=80, d=10. How many parameters without bias?"
+    },
+    "answer": {
+      "ru": "800",
+      "en": "800"
+    },
+    "explanation": {
+      "ru": "Одна строка на токен, d столбцов.",
+      "en": "One row per token, d columns."
+    }
+  },
+  {
+    "id": "llm-foundations-card-016",
+    "lessonId": "llm-foundations-gpt",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Полносвязная голова преобразует d=16 в V=110, включая bias. Сколько весов и смещений?",
+      "en": "Linear head maps d=16 to V=110, with bias. How many weights and biases?"
+    },
+    "answer": {
+      "ru": "1870",
+      "en": "1870"
+    },
+    "explanation": {
+      "ru": "dV+V.",
+      "en": "dV+V."
+    }
+  },
+  {
+    "id": "llm-foundations-card-017",
+    "lessonId": "llm-foundations-sampling",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Вероятности отсортированы: 0.4, 0.3, 0.2, 0.1. Top-p=0.6. Сколько токенов сохраняется в минимальном префиксе?",
+      "en": "Sorted probabilities: 0.4, 0.3, 0.2, 0.1. Top-p=0.6. How many tokens in smallest retained prefix?"
+    },
+    "answer": {
+      "ru": "2",
+      "en": "2"
+    },
+    "explanation": {
+      "ru": "Накопленная сумма должна достичь порога.",
+      "en": "Cumulative probability must reach the threshold."
+    }
+  },
+  {
+    "id": "llm-foundations-card-018",
+    "lessonId": "llm-foundations-context",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Батч длинами [3, 6, 10] дополняется до максимума. Сколько PAD?",
+      "en": "Batch lengths [3, 6, 10] padded to maximum. How many PAD tokens?"
+    },
+    "answer": {
+      "ru": "11",
+      "en": "11"
+    },
+    "explanation": {
+      "ru": "Разности 7+4+0.",
+      "en": "Differences are 7+4+0."
+    }
+  },
+  {
+    "id": "llm-foundations-card-019",
+    "lessonId": "llm-foundations-context",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Контекст вмещает 48 токенов, вход содержит 33. Сколько новых токенов влезет без обрезки?",
+      "en": "Context capacity 48, input length 33. How many new tokens fit without truncation?"
+    },
+    "answer": {
+      "ru": "15",
+      "en": "15"
+    },
+    "explanation": {
+      "ru": "Вычитаем длину входа.",
+      "en": "Subtract input length."
+    }
+  },
+  {
+    "id": "llm-foundations-card-020",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "В train за входом A наблюдался B 3 раз из 7; словарь 4. Каков знаменатель add-one вероятности P(B|A)?",
+      "en": "In train token B followed A 3 times out of 7; vocabulary 4. What is denominator of add-one P(B|A)?"
+    },
+    "answer": {
+      "ru": "11",
+      "en": "11"
+    },
+    "explanation": {
+      "ru": "К общему количеству переходов добавляем V.",
+      "en": "Add V to total outgoing transitions."
+    }
+  },
+  {
+    "id": "llm-foundations-card-021",
+    "lessonId": "llm-foundations-bpe",
+    "kind": "problem",
+    "prompt": {
+      "ru": "В последовательности a b a b a b a b a выполняются неперекрывающиеся слияния a b → X. Сколько токенов после одного прохода?",
+      "en": "In a b a b a b a b a merge non-overlapping a b → X. How many tokens remain?"
+    },
+    "answer": {
+      "ru": "5",
+      "en": "5"
+    },
+    "explanation": {
+      "ru": "Каждая пара заменяется одним токеном, последний a остаётся.",
+      "en": "Each pair becomes one token; the last a remains."
+    }
+  },
+  {
+    "id": "llm-foundations-card-022",
+    "lessonId": "llm-foundations-tokenizers-lab",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Словарь содержит 256 байтов, 4 спецтокена и 26 уникальных слияний. Каков размер?",
+      "en": "Vocabulary has 256 bytes, 4 specials, and 26 unique merges. What size?"
+    },
+    "answer": {
+      "ru": "286",
+      "en": "286"
+    },
+    "explanation": {
+      "ru": "Складываем все непересекающиеся группы.",
+      "en": "Add the disjoint groups."
+    }
+  },
+  {
+    "id": "llm-foundations-card-023",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "В каждом из 5 документов по 9 обычных токенов. Добавили BOS/EOS. Сколько целей next-token?",
+      "en": "5 documents each contain 9 ordinary tokens plus BOS/EOS. How many next-token targets?"
+    },
+    "answer": {
+      "ru": "50",
+      "en": "50"
+    },
+    "explanation": {
+      "ru": "BOS не является целью, EOS является.",
+      "en": "BOS is not a target; EOS is."
+    }
+  },
+  {
+    "id": "llm-foundations-card-024",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Все 6 цели получили вероятность 1/4. Чему равна PPL?",
+      "en": "All 6 targets received probability 1/4. What is perplexity?"
+    },
+    "answer": {
+      "ru": "4",
+      "en": "4"
+    },
+    "explanation": {
+      "ru": "PPL = exp(mean(-ln p)) = 1/p.",
+      "en": "PPL = exp(mean(-ln p)) = 1/p."
+    }
+  },
+  {
+    "id": "llm-foundations-card-025",
+    "lessonId": "llm-foundations-gpt",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Embedding: V=96, d=12. Сколько параметров без смещения?",
+      "en": "Embedding: V=96, d=12. How many parameters without bias?"
+    },
+    "answer": {
+      "ru": "1152",
+      "en": "1152"
+    },
+    "explanation": {
+      "ru": "Одна строка на токен, d столбцов.",
+      "en": "One row per token, d columns."
+    }
+  },
+  {
+    "id": "llm-foundations-card-026",
+    "lessonId": "llm-foundations-gpt",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Полносвязная голова преобразует d=20 в V=120, включая bias. Сколько весов и смещений?",
+      "en": "Linear head maps d=20 to V=120, with bias. How many weights and biases?"
+    },
+    "answer": {
+      "ru": "2520",
+      "en": "2520"
+    },
+    "explanation": {
+      "ru": "dV+V.",
+      "en": "dV+V."
+    }
+  },
+  {
+    "id": "llm-foundations-card-027",
+    "lessonId": "llm-foundations-sampling",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Вероятности отсортированы: 0.4, 0.3, 0.2, 0.1. Top-p=0.65. Сколько токенов сохраняется в минимальном префиксе?",
+      "en": "Sorted probabilities: 0.4, 0.3, 0.2, 0.1. Top-p=0.65. How many tokens in smallest retained prefix?"
+    },
+    "answer": {
+      "ru": "2",
+      "en": "2"
+    },
+    "explanation": {
+      "ru": "Накопленная сумма должна достичь порога.",
+      "en": "Cumulative probability must reach the threshold."
+    }
+  },
+  {
+    "id": "llm-foundations-card-028",
+    "lessonId": "llm-foundations-context",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Батч длинами [4, 7, 11] дополняется до максимума. Сколько PAD?",
+      "en": "Batch lengths [4, 7, 11] padded to maximum. How many PAD tokens?"
+    },
+    "answer": {
+      "ru": "11",
+      "en": "11"
+    },
+    "explanation": {
+      "ru": "Разности 7+4+0.",
+      "en": "Differences are 7+4+0."
+    }
+  },
+  {
+    "id": "llm-foundations-card-029",
+    "lessonId": "llm-foundations-context",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Контекст вмещает 64 токенов, вход содержит 46. Сколько новых токенов влезет без обрезки?",
+      "en": "Context capacity 64, input length 46. How many new tokens fit without truncation?"
+    },
+    "answer": {
+      "ru": "18",
+      "en": "18"
+    },
+    "explanation": {
+      "ru": "Вычитаем длину входа.",
+      "en": "Subtract input length."
+    }
+  },
+  {
+    "id": "llm-foundations-card-030",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "В train за входом A наблюдался B 4 раз из 8; словарь 4. Каков знаменатель add-one вероятности P(B|A)?",
+      "en": "In train token B followed A 4 times out of 8; vocabulary 4. What is denominator of add-one P(B|A)?"
+    },
+    "answer": {
+      "ru": "12",
+      "en": "12"
+    },
+    "explanation": {
+      "ru": "К общему количеству переходов добавляем V.",
+      "en": "Add V to total outgoing transitions."
+    }
+  },
+  {
+    "id": "llm-foundations-card-031",
+    "lessonId": "llm-foundations-bpe",
+    "kind": "problem",
+    "prompt": {
+      "ru": "В последовательности a b a b a b a b a b a выполняются неперекрывающиеся слияния a b → X. Сколько токенов после одного прохода?",
+      "en": "In a b a b a b a b a b a merge non-overlapping a b → X. How many tokens remain?"
+    },
+    "answer": {
+      "ru": "6",
+      "en": "6"
+    },
+    "explanation": {
+      "ru": "Каждая пара заменяется одним токеном, последний a остаётся.",
+      "en": "Each pair becomes one token; the last a remains."
+    }
+  },
+  {
+    "id": "llm-foundations-card-032",
+    "lessonId": "llm-foundations-tokenizers-lab",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Словарь содержит 256 байтов, 4 спецтокена и 33 уникальных слияний. Каков размер?",
+      "en": "Vocabulary has 256 bytes, 4 specials, and 33 unique merges. What size?"
+    },
+    "answer": {
+      "ru": "293",
+      "en": "293"
+    },
+    "explanation": {
+      "ru": "Складываем все непересекающиеся группы.",
+      "en": "Add the disjoint groups."
+    }
+  },
+  {
+    "id": "llm-foundations-card-033",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "В каждом из 6 документов по 10 обычных токенов. Добавили BOS/EOS. Сколько целей next-token?",
+      "en": "6 documents each contain 10 ordinary tokens plus BOS/EOS. How many next-token targets?"
+    },
+    "answer": {
+      "ru": "66",
+      "en": "66"
+    },
+    "explanation": {
+      "ru": "BOS не является целью, EOS является.",
+      "en": "BOS is not a target; EOS is."
+    }
+  },
+  {
+    "id": "llm-foundations-card-034",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Все 7 цели получили вероятность 1/5. Чему равна PPL?",
+      "en": "All 7 targets received probability 1/5. What is perplexity?"
+    },
+    "answer": {
+      "ru": "5",
+      "en": "5"
+    },
+    "explanation": {
+      "ru": "PPL = exp(mean(-ln p)) = 1/p.",
+      "en": "PPL = exp(mean(-ln p)) = 1/p."
+    }
+  },
+  {
+    "id": "llm-foundations-card-035",
+    "lessonId": "llm-foundations-gpt",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Embedding: V=112, d=14. Сколько параметров без смещения?",
+      "en": "Embedding: V=112, d=14. How many parameters without bias?"
+    },
+    "answer": {
+      "ru": "1568",
+      "en": "1568"
+    },
+    "explanation": {
+      "ru": "Одна строка на токен, d столбцов.",
+      "en": "One row per token, d columns."
+    }
+  },
+  {
+    "id": "llm-foundations-card-036",
+    "lessonId": "llm-foundations-gpt",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Полносвязная голова преобразует d=24 в V=130, включая bias. Сколько весов и смещений?",
+      "en": "Linear head maps d=24 to V=130, with bias. How many weights and biases?"
+    },
+    "answer": {
+      "ru": "3250",
+      "en": "3250"
+    },
+    "explanation": {
+      "ru": "dV+V.",
+      "en": "dV+V."
+    }
+  },
+  {
+    "id": "llm-foundations-card-037",
+    "lessonId": "llm-foundations-sampling",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Вероятности отсортированы: 0.4, 0.3, 0.2, 0.1. Top-p=0.85. Сколько токенов сохраняется в минимальном префиксе?",
+      "en": "Sorted probabilities: 0.4, 0.3, 0.2, 0.1. Top-p=0.85. How many tokens in smallest retained prefix?"
+    },
+    "answer": {
+      "ru": "3",
+      "en": "3"
+    },
+    "explanation": {
+      "ru": "Накопленная сумма должна достичь порога.",
+      "en": "Cumulative probability must reach the threshold."
+    }
+  },
+  {
+    "id": "llm-foundations-card-038",
+    "lessonId": "llm-foundations-context",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Батч длинами [5, 8, 12] дополняется до максимума. Сколько PAD?",
+      "en": "Batch lengths [5, 8, 12] padded to maximum. How many PAD tokens?"
+    },
+    "answer": {
+      "ru": "11",
+      "en": "11"
+    },
+    "explanation": {
+      "ru": "Разности 7+4+0.",
+      "en": "Differences are 7+4+0."
+    }
+  },
+  {
+    "id": "llm-foundations-card-039",
+    "lessonId": "llm-foundations-context",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Контекст вмещает 80 токенов, вход содержит 59. Сколько новых токенов влезет без обрезки?",
+      "en": "Context capacity 80, input length 59. How many new tokens fit without truncation?"
+    },
+    "answer": {
+      "ru": "21",
+      "en": "21"
+    },
+    "explanation": {
+      "ru": "Вычитаем длину входа.",
+      "en": "Subtract input length."
+    }
+  },
+  {
+    "id": "llm-foundations-card-040",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "В train за входом A наблюдался B 5 раз из 9; словарь 4. Каков знаменатель add-one вероятности P(B|A)?",
+      "en": "In train token B followed A 5 times out of 9; vocabulary 4. What is denominator of add-one P(B|A)?"
+    },
+    "answer": {
+      "ru": "13",
+      "en": "13"
+    },
+    "explanation": {
+      "ru": "К общему количеству переходов добавляем V.",
+      "en": "Add V to total outgoing transitions."
+    }
+  },
+  {
+    "id": "llm-foundations-card-041",
+    "lessonId": "llm-foundations-bpe",
+    "kind": "problem",
+    "prompt": {
+      "ru": "В последовательности a b a b a b a b a b a b a выполняются неперекрывающиеся слияния a b → X. Сколько токенов после одного прохода?",
+      "en": "In a b a b a b a b a b a b a merge non-overlapping a b → X. How many tokens remain?"
+    },
+    "answer": {
+      "ru": "7",
+      "en": "7"
+    },
+    "explanation": {
+      "ru": "Каждая пара заменяется одним токеном, последний a остаётся.",
+      "en": "Each pair becomes one token; the last a remains."
+    }
+  },
+  {
+    "id": "llm-foundations-card-042",
+    "lessonId": "llm-foundations-tokenizers-lab",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Словарь содержит 256 байтов, 4 спецтокена и 40 уникальных слияний. Каков размер?",
+      "en": "Vocabulary has 256 bytes, 4 specials, and 40 unique merges. What size?"
+    },
+    "answer": {
+      "ru": "300",
+      "en": "300"
+    },
+    "explanation": {
+      "ru": "Складываем все непересекающиеся группы.",
+      "en": "Add the disjoint groups."
+    }
+  },
+  {
+    "id": "llm-foundations-card-043",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "В каждом из 7 документов по 11 обычных токенов. Добавили BOS/EOS. Сколько целей next-token?",
+      "en": "7 documents each contain 11 ordinary tokens plus BOS/EOS. How many next-token targets?"
+    },
+    "answer": {
+      "ru": "84",
+      "en": "84"
+    },
+    "explanation": {
+      "ru": "BOS не является целью, EOS является.",
+      "en": "BOS is not a target; EOS is."
+    }
+  },
+  {
+    "id": "llm-foundations-card-044",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Все 8 цели получили вероятность 1/6. Чему равна PPL?",
+      "en": "All 8 targets received probability 1/6. What is perplexity?"
+    },
+    "answer": {
+      "ru": "6",
+      "en": "6"
+    },
+    "explanation": {
+      "ru": "PPL = exp(mean(-ln p)) = 1/p.",
+      "en": "PPL = exp(mean(-ln p)) = 1/p."
+    }
+  },
+  {
+    "id": "llm-foundations-card-045",
+    "lessonId": "llm-foundations-gpt",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Embedding: V=128, d=16. Сколько параметров без смещения?",
+      "en": "Embedding: V=128, d=16. How many parameters without bias?"
+    },
+    "answer": {
+      "ru": "2048",
+      "en": "2048"
+    },
+    "explanation": {
+      "ru": "Одна строка на токен, d столбцов.",
+      "en": "One row per token, d columns."
+    }
+  },
+  {
+    "id": "llm-foundations-card-046",
+    "lessonId": "llm-foundations-gpt",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Полносвязная голова преобразует d=28 в V=140, включая bias. Сколько весов и смещений?",
+      "en": "Linear head maps d=28 to V=140, with bias. How many weights and biases?"
+    },
+    "answer": {
+      "ru": "4060",
+      "en": "4060"
+    },
+    "explanation": {
+      "ru": "dV+V.",
+      "en": "dV+V."
+    }
+  },
+  {
+    "id": "llm-foundations-card-047",
+    "lessonId": "llm-foundations-sampling",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Вероятности отсортированы: 0.4, 0.3, 0.2, 0.1. Top-p=0.95. Сколько токенов сохраняется в минимальном префиксе?",
+      "en": "Sorted probabilities: 0.4, 0.3, 0.2, 0.1. Top-p=0.95. How many tokens in smallest retained prefix?"
+    },
+    "answer": {
+      "ru": "4",
+      "en": "4"
+    },
+    "explanation": {
+      "ru": "Накопленная сумма должна достичь порога.",
+      "en": "Cumulative probability must reach the threshold."
+    }
+  },
+  {
+    "id": "llm-foundations-card-048",
+    "lessonId": "llm-foundations-context",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Батч длинами [6, 9, 13] дополняется до максимума. Сколько PAD?",
+      "en": "Batch lengths [6, 9, 13] padded to maximum. How many PAD tokens?"
+    },
+    "answer": {
+      "ru": "11",
+      "en": "11"
+    },
+    "explanation": {
+      "ru": "Разности 7+4+0.",
+      "en": "Differences are 7+4+0."
+    }
+  },
+  {
+    "id": "llm-foundations-card-049",
+    "lessonId": "llm-foundations-context",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Контекст вмещает 96 токенов, вход содержит 72. Сколько новых токенов влезет без обрезки?",
+      "en": "Context capacity 96, input length 72. How many new tokens fit without truncation?"
+    },
+    "answer": {
+      "ru": "24",
+      "en": "24"
+    },
+    "explanation": {
+      "ru": "Вычитаем длину входа.",
+      "en": "Subtract input length."
+    }
+  },
+  {
+    "id": "llm-foundations-card-050",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "В train за входом A наблюдался B 6 раз из 10; словарь 4. Каков знаменатель add-one вероятности P(B|A)?",
+      "en": "In train token B followed A 6 times out of 10; vocabulary 4. What is denominator of add-one P(B|A)?"
+    },
+    "answer": {
+      "ru": "14",
+      "en": "14"
+    },
+    "explanation": {
+      "ru": "К общему количеству переходов добавляем V.",
+      "en": "Add V to total outgoing transitions."
+    }
+  },
+  {
+    "id": "llm-foundations-term-001",
+    "lessonId": "llm-foundations-bpe",
+    "kind": "term",
+    "prompt": {
+      "ru": "BPE",
+      "en": "BPE"
+    },
+    "answer": {
+      "ru": "Итеративное слияние частых соседних токенов.",
+      "en": "Iterative merging of frequent adjacent tokens."
+    },
+    "explanation": {
+      "ru": "Вспомните это определение перед решением задач по уроку.",
+      "en": "Recall this definition before solving lesson problems."
+    }
+  },
+  {
+    "id": "llm-foundations-term-002",
+    "lessonId": "llm-foundations-tokenizers-lab",
+    "kind": "term",
+    "prompt": {
+      "ru": "Byte-level",
+      "en": "Byte-level"
+    },
+    "answer": {
+      "ru": "Представление текста через байты с обратимым декодированием.",
+      "en": "Text representation using bytes with reversible decoding."
+    },
+    "explanation": {
+      "ru": "Вспомните это определение перед решением задач по уроку.",
+      "en": "Recall this definition before solving lesson problems."
+    }
+  },
+  {
+    "id": "llm-foundations-term-003",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "term",
+    "prompt": {
+      "ru": "NLL",
+      "en": "NLL"
+    },
+    "answer": {
+      "ru": "Среднее отрицательное логарифмическое правдоподобие.",
+      "en": "Mean negative log-likelihood."
+    },
+    "explanation": {
+      "ru": "Вспомните это определение перед решением задач по уроку.",
+      "en": "Recall this definition before solving lesson problems."
+    }
+  },
+  {
+    "id": "llm-foundations-term-004",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "term",
+    "prompt": {
+      "ru": "PPL",
+      "en": "PPL"
+    },
+    "answer": {
+      "ru": "Экспонента средней NLL.",
+      "en": "Exponential of mean NLL."
+    },
+    "explanation": {
+      "ru": "Вспомните это определение перед решением задач по уроку.",
+      "en": "Recall this definition before solving lesson problems."
+    }
+  },
+  {
+    "id": "llm-foundations-term-005",
+    "lessonId": "llm-foundations-gpt",
+    "kind": "term",
+    "prompt": {
+      "ru": "Causal mask",
+      "en": "Causal mask"
+    },
+    "answer": {
+      "ru": "Маска, исключающая будущие позиции из внимания.",
+      "en": "Mask excluding future positions from attention."
+    },
+    "explanation": {
+      "ru": "Вспомните это определение перед решением задач по уроку.",
+      "en": "Recall this definition before solving lesson problems."
+    }
+  },
+  {
+    "id": "llm-foundations-term-006",
+    "lessonId": "llm-foundations-gpt",
+    "kind": "term",
+    "prompt": {
+      "ru": "Embedding",
+      "en": "Embedding"
+    },
+    "answer": {
+      "ru": "Обучаемый вектор токена.",
+      "en": "Learnable token vector."
+    },
+    "explanation": {
+      "ru": "Вспомните это определение перед решением задач по уроку.",
+      "en": "Recall this definition before solving lesson problems."
+    }
+  },
+  {
+    "id": "llm-foundations-term-007",
+    "lessonId": "llm-foundations-sampling",
+    "kind": "term",
+    "prompt": {
+      "ru": "Temperature",
+      "en": "Temperature"
+    },
+    "answer": {
+      "ru": "Параметр масштабирования логитов перед softmax.",
+      "en": "Logit scaling parameter before softmax."
+    },
+    "explanation": {
+      "ru": "Вспомните это определение перед решением задач по уроку.",
+      "en": "Recall this definition before solving lesson problems."
+    }
+  },
+  {
+    "id": "llm-foundations-term-008",
+    "lessonId": "llm-foundations-sampling",
+    "kind": "term",
+    "prompt": {
+      "ru": "Top-p",
+      "en": "Top-p"
+    },
+    "answer": {
+      "ru": "Выбор минимального префикса распределения с заданной суммарной вероятностью.",
+      "en": "Selecting minimum probability-ranked prefix meeting cumulative mass."
+    },
+    "explanation": {
+      "ru": "Вспомните это определение перед решением задач по уроку.",
+      "en": "Recall this definition before solving lesson problems."
+    }
+  },
+  {
+    "id": "llm-foundations-term-009",
+    "lessonId": "llm-foundations-context",
+    "kind": "term",
+    "prompt": {
+      "ru": "PAD",
+      "en": "PAD"
+    },
+    "answer": {
+      "ru": "Маркер дополнения последовательностей.",
+      "en": "Sequence padding marker."
+    },
+    "explanation": {
+      "ru": "Вспомните это определение перед решением задач по уроку.",
+      "en": "Recall this definition before solving lesson problems."
+    }
+  },
+  {
+    "id": "llm-foundations-term-010",
+    "lessonId": "llm-foundations-context",
+    "kind": "term",
+    "prompt": {
+      "ru": "Context window",
+      "en": "Context window"
+    },
+    "answer": {
+      "ru": "Предельная последовательность позиций, доступная модели.",
+      "en": "Maximum sequence of positions available to a model."
+    },
+    "explanation": {
+      "ru": "Вспомните это определение перед решением задач по уроку.",
+      "en": "Recall this definition before solving lesson problems."
+    }
+  },
+  {
+    "id": "llm-foundations-scenario-01",
+    "lessonId": "llm-foundations-bpe",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Слияние a a → X применяется слева направо к a a a. Запишите через пробел.",
+      "en": "Merge a a → X left-to-right on a a a. Write space-separated tokens."
+    },
+    "answer": {
+      "ru": "X a",
+      "en": "X a"
+    },
+    "explanation": {
+      "ru": "Последняя a без пары.",
+      "en": "Last a has no pair."
+    }
+  },
+  {
+    "id": "llm-foundations-scenario-02",
+    "lessonId": "llm-foundations-tokenizers-lab",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Токенизатор декодировал « кот» в «кот», потеряв пробел. Назовите тип проверки: round-trip или perplexity?",
+      "en": "Tokenizer decoded “ cat” to “cat” losing space. Which check detects it: round-trip or perplexity?"
+    },
+    "answer": {
+      "ru": "round-trip",
+      "en": "round-trip"
+    },
+    "explanation": {
+      "ru": "Проверяется обратимость encode/decode.",
+      "en": "Check encode/decode reversibility."
+    }
+  },
+  {
+    "id": "llm-foundations-scenario-03",
+    "lessonId": "llm-foundations-objectives",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Цели [4,7,9], предсказанные вероятности [0.5,0.25,0.125]. Каково произведение вероятностей?",
+      "en": "Targets [4,7,9], predicted probabilities [0.5,0.25,0.125]. Product of probabilities?"
+    },
+    "answer": {
+      "ru": "0.015625",
+      "en": "0.015625"
+    },
+    "explanation": {
+      "ru": "Перемножаем условные вероятности.",
+      "en": "Multiply conditional probabilities."
+    }
+  },
+  {
+    "id": "llm-foundations-scenario-04",
+    "lessonId": "llm-foundations-gpt",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Модель предсказывает третий токен и использует четвёртый из той же строки. Какой механизм нарушен: causal mask или embedding?",
+      "en": "Model predicts token 3 using token 4 in same row. Which mechanism is violated: causal mask or embedding?"
+    },
+    "answer": {
+      "ru": "causal mask",
+      "en": "causal mask"
+    },
+    "explanation": {
+      "ru": "Будущая информация должна быть недоступна.",
+      "en": "Future information must be inaccessible."
+    }
+  },
+  {
+    "id": "llm-foundations-scenario-05",
+    "lessonId": "llm-foundations-sampling",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Логиты [1,3,2], greedy. Какой индекс при нумерации с нуля?",
+      "en": "Logits [1,3,2], greedy. Zero-based index?"
+    },
+    "answer": {
+      "ru": "1",
+      "en": "1"
+    },
+    "explanation": {
+      "ru": "Максимум 3 стоит на индексе 1.",
+      "en": "Maximum 3 at index 1."
+    }
+  },
+  {
+    "id": "llm-foundations-scenario-06",
+    "lessonId": "llm-foundations-context",
+    "kind": "problem",
+    "prompt": {
+      "ru": "Две отдельные истории завершаются EOS; вторая начинается BOS. Должен ли биграммный подсчёт включать переход EOS→BOS? Ответ 0/1.",
+      "en": "Two separate stories end with EOS and next starts BOS. Include transition EOS→BOS in bigram counts? Answer 0/1."
+    },
+    "answer": {
+      "ru": "0",
+      "en": "0"
+    },
+    "explanation": {
+      "ru": "Документы не следует соединять.",
+      "en": "Do not join documents."
+    }
+  }
+]

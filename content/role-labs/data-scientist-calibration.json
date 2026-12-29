@@ -1,0 +1,324 @@
+{
+  "id": "data-scientist-calibration",
+  "role": "data-scientist",
+  "level": "advanced",
+  "title": {
+    "ru": "Калибровка прогнозов",
+    "en": "Prediction calibration"
+  },
+  "brief": {
+    "ru": "Оцените вероятности модели по группам; сопоставьте средние прогнозы и фактические события. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Evaluate model probability calibration by comparing mean forecasts and outcomes in bins. Round fractional answers to four decimal places."
+  },
+  "minutes": 95,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Оцените вероятности модели по группам; сопоставьте средние прогнозы и фактические события.\nEvaluate model probability calibration by comparing mean forecasts and outcomes in bins.",
+      "localized": {
+        "ru": "Оцените вероятности модели по группам; сопоставьте средние прогнозы и фактические события. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Evaluate model probability calibration by comparing mean forecasts and outcomes in bins. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: probs",
+        "en": "Input: probs"
+      },
+      "content": "probs = [0.1, 0.2, 0.3, 0.4, 0.6, 0.7, 0.8, 0.9]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.6,
+          0.7,
+          0.8,
+          0.9
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: outcomes",
+        "en": "Input: outcomes"
+      },
+      "content": "outcomes = [0, 0, 1, 0, 1, 0, 1, 1]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Граница групп 0.5 включается в верхнюю. ECE — средняя абсолютная ошибка калибровки с весами долей примеров.\n0.5 belongs to the upper bin. ECE is the sample-weighted mean absolute calibration gap.",
+      "localized": {
+        "ru": "Граница групп 0.5 включается в верхнюю. ECE — средняя абсолютная ошибка калибровки с весами долей примеров.",
+        "en": "0.5 belongs to the upper bin. ECE is the sample-weighted mean absolute calibration gap."
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\ncount: Total predictions?\nlow_conf: Lower bin mean confidence?\nlow_acc: Lower bin observed rate?\nhigh_conf: Upper bin mean confidence?\nhigh_acc: Upper bin observed rate?\nbrier: Brier score, mean square p−y?\nece: ECE of the two equally sized bins?\npositive_rate: Overall observed event rate?",
+      "localized": {
+        "ru": "Переменные результата:\ncount: Суммарно прогнозов?\nlow_conf: Средняя вероятность нижней группы?\nlow_acc: Фактическая доля события нижней группы?\nhigh_conf: Средняя вероятность верхней группы?\nhigh_acc: Фактическая доля события верхней группы?\nbrier: Brier score, средний квадрат p−y?\nece: ECE с двумя равновесными группами?\npositive_rate: Фактическая общая доля событий?",
+        "en": "Result variables:\ncount: Total predictions?\nlow_conf: Lower bin mean confidence?\nlow_acc: Lower bin observed rate?\nhigh_conf: Upper bin mean confidence?\nhigh_acc: Upper bin observed rate?\nbrier: Brier score, mean square p−y?\nece: ECE of the two equally sized bins?\npositive_rate: Overall observed event rate?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Суммарно прогнозов?",
+            "en": "Total predictions?"
+          },
+          "expected": "8",
+          "feedback": {
+            "ru": "Проверьте вычисление count: len(probs). Для этих данных результат 8.",
+            "en": "Review count: len(probs). On these data the result is 8."
+          }
+        },
+        {
+          "id": "low-conf",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя вероятность нижней группы?",
+            "en": "Lower bin mean confidence?"
+          },
+          "expected": "0.25",
+          "feedback": {
+            "ru": "Проверьте вычисление low_conf: lo[0]. Для этих данных результат 0.25.",
+            "en": "Review low_conf: lo[0]. On these data the result is 0.25."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "low-acc",
+          "kind": "number",
+          "prompt": {
+            "ru": "Фактическая доля события нижней группы?",
+            "en": "Lower bin observed rate?"
+          },
+          "expected": "0.25",
+          "feedback": {
+            "ru": "Проверьте вычисление low_acc: lo[1]. Для этих данных результат 0.25.",
+            "en": "Review low_acc: lo[1]. On these data the result is 0.25."
+          }
+        },
+        {
+          "id": "high-conf",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя вероятность верхней группы?",
+            "en": "Upper bin mean confidence?"
+          },
+          "expected": "0.75",
+          "feedback": {
+            "ru": "Проверьте вычисление high_conf: hi[0]. Для этих данных результат 0.75.",
+            "en": "Review high_conf: hi[0]. On these data the result is 0.75."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "high-acc",
+          "kind": "number",
+          "prompt": {
+            "ru": "Фактическая доля события верхней группы?",
+            "en": "Upper bin observed rate?"
+          },
+          "expected": "0.75",
+          "feedback": {
+            "ru": "Проверьте вычисление high_acc: hi[1]. Для этих данных результат 0.75.",
+            "en": "Review high_acc: hi[1]. On these data the result is 0.75."
+          }
+        },
+        {
+          "id": "brier",
+          "kind": "number",
+          "prompt": {
+            "ru": "Brier score, средний квадрат p−y?",
+            "en": "Brier score, mean square p−y?"
+          },
+          "expected": "0.175",
+          "feedback": {
+            "ru": "Проверьте вычисление brier: round(sum((p-y)**2 for p,y in zip(probs,outcomes))/len(probs),4). Для этих данных результат 0.175.",
+            "en": "Review brier: round(sum((p-y)**2 for p,y in zip(probs,outcomes))/len(probs),4). On these data the result is 0.175."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "ece",
+          "kind": "number",
+          "prompt": {
+            "ru": "ECE с двумя равновесными группами?",
+            "en": "ECE of the two equally sized bins?"
+          },
+          "expected": "0.0",
+          "feedback": {
+            "ru": "Проверьте вычисление ece: round((abs(lo[0]-lo[1])+abs(hi[0]-hi[1]))/2,4). Для этих данных результат 0.0.",
+            "en": "Review ece: round((abs(lo[0]-lo[1])+abs(hi[0]-hi[1]))/2,4). On these data the result is 0.0."
+          }
+        },
+        {
+          "id": "positive-rate",
+          "kind": "number",
+          "prompt": {
+            "ru": "Фактическая общая доля событий?",
+            "en": "Overall observed event rate?"
+          },
+          "expected": "0.5",
+          "feedback": {
+            "ru": "Проверьте вычисление positive_rate: sum(outcomes)/len(outcomes). Для этих данных результат 0.5.",
+            "en": "Review positive_rate: sum(outcomes)/len(outcomes). On these data the result is 0.5."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Представьте таблицу двух групп с уверенностью и фактической долей, Brier и ECE. Объясните различие между точностью классификации и вероятностной калибровкой.",
+    "en": "Present both bins with confidence and event rate, Brier and ECE. Explain the difference between classification accuracy and probability calibration."
+  },
+  "exercise": {
+    "id": "data-scientist-calibration-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: count, low_conf, low_acc, high_conf, high_acc, brier, ece, positive_rate. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: count, low_conf, low_acc, high_conf, high_acc, brier, ece, positive_rate. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "probs = [0.1, 0.2, 0.3, 0.4, 0.6, 0.7, 0.8, 0.9]\noutcomes = [0, 0, 1, 0, 1, 0, 1, 1]\n\n# TODO: implement the requested computations.\ncount = None  # Total predictions?\nlow_conf = None  # Lower bin mean confidence?\nlow_acc = None  # Lower bin observed rate?\nhigh_conf = None  # Upper bin mean confidence?\nhigh_acc = None  # Upper bin observed rate?\nbrier = None  # Brier score, mean square p−y?\nece = None  # ECE of the two equally sized bins?\npositive_rate = None  # Overall observed event rate?\n",
+    "solution": "probs = [0.1, 0.2, 0.3, 0.4, 0.6, 0.7, 0.8, 0.9]\noutcomes = [0, 0, 1, 0, 1, 0, 1, 1]\nbins=[[(p,y) for p,y in zip(probs,outcomes) if p<.5],[(p,y) for p,y in zip(probs,outcomes) if p>=.5]]\ndef means(xs): return sum(p for p,y in xs)/len(xs),sum(y for p,y in xs)/len(xs)\nlo,hi=map(means,bins)\ncount = len(probs)\nlow_conf = lo[0]\nlow_acc = lo[1]\nhigh_conf = hi[0]\nhigh_acc = hi[1]\nbrier = round(sum((p-y)**2 for p,y in zip(probs,outcomes))/len(probs),4)\nece = round((abs(lo[0]-lo[1])+abs(hi[0]-hi[1]))/2,4)\npositive_rate = sum(outcomes)/len(outcomes)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Суммарно прогнозов?",
+          "en": "Total predictions?"
+        },
+        "expression": "abs(count - 8) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Средняя вероятность нижней группы?",
+          "en": "Lower bin mean confidence?"
+        },
+        "expression": "abs(low_conf - 0.25) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Фактическая доля события нижней группы?",
+          "en": "Lower bin observed rate?"
+        },
+        "expression": "abs(low_acc - 0.25) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Средняя вероятность верхней группы?",
+          "en": "Upper bin mean confidence?"
+        },
+        "expression": "abs(high_conf - 0.75) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Фактическая доля события верхней группы?",
+          "en": "Upper bin observed rate?"
+        },
+        "expression": "abs(high_acc - 0.75) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Brier score, средний квадрат p−y?",
+          "en": "Brier score, mean square p−y?"
+        },
+        "expression": "abs(brier - 0.175) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "ECE с двумя равновесными группами?",
+          "en": "ECE of the two equally sized bins?"
+        },
+        "expression": "abs(ece - 0.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Фактическая общая доля событий?",
+          "en": "Overall observed event rate?"
+        },
+        "expression": "abs(positive_rate - 0.5) < 0.0001"
+      }
+    ]
+  }
+}

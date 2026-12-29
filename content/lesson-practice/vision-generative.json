@@ -1,0 +1,914 @@
+{
+  "vision-generative-autoencoders": [
+    {
+      "id": "vision-generative-autoencoders-applied-1",
+      "title": {
+        "ru": "Число координат латентного кода",
+        "en": "Latent reduction ratio"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: исходные координаты: 1024; латентные координаты: 64. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / b. Допустимое значение: не менее 20, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: input coordinates: 1024; latent coordinates: 64. Keep the stated units and order of inputs (a, b, …). Formula: a / b. The acceptable result is at least 20, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "16",
+          "explanation": {
+            "ru": "Подстановка [1024, 64] даёт 16.",
+            "en": "Substituting [1024, 64] gives 16."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 16; условие: не менее 20. Код REVIEW.",
+            "en": "Result 16; threshold at least 20. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Отношение размерностей помогает оценить степень бутылочного горлышка. Оно не равно степени сжатия файла в байтах: координаты могут иметь другой числовой формат, а декодеру необходимы обученные параметры. Если автоэнкодер использует пространственную карту признаков, число латентных координат равно произведению пространственных размеров и каналов, а не только числу каналов. При слишком малой размерности часть деталей необратимо теряется, но уменьшение кода может повысить устойчивость к шуму. Для проверки выбирайте одинаковый набор тестовых изображений и сравнивайте качество с разными размерами кода, отдельно фиксируя стоимость хранения модели.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Dimension ratio approximates bottleneck severity. It is not file compression ratio in bytes: coordinates may use different dtype, and decoding needs trained parameters. If autoencoder produces spatial feature maps, latent coordinates equal product of spatial sizes and channels, not channel count alone. Very small codes can lose detail irreversibly but may improve noise robustness. Compare several code sizes on the same held-out images while reporting model storage separately."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-generative-autoencoders-applied-2",
+      "title": {
+        "ru": "Ошибка реконструкции MSE",
+        "en": "Reconstruction MSE"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: пиксель x1: 0; реконструкция 1: 0.2; пиксель x2: 0.5; реконструкция 2: 0.8; пиксель x3: 1; реконструкция 3: 0.9. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: ((a − b)² + (c − d)² + (e − f)²) / 3. Допустимое значение: не более 0.05, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: pixel x1: 0; reconstruction 1: 0.2; pixel x2: 0.5; reconstruction 2: 0.8; pixel x3: 1; reconstruction 3: 0.9. Keep the stated units and order of inputs (a, b, …). Formula: ((a − b)² + (c − d)² + (e − f)²) / 3. The acceptable result is at most 0.05, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.05",
+          "explanation": {
+            "ru": "Подстановка [0, 0.2, 0.5, 0.8, 1, 0.9] даёт 0.05.",
+            "en": "Substituting [0, 0.2, 0.5, 0.8, 1, 0.9] gives 0.05."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 0.05; условие: не более 0.05. Код PASS.",
+            "en": "Result 0.05; threshold at most 0.05. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Пиксельные значения в этой задаче нормированы в [0,1]. Для каждого соответствующего пикселя вычисляется разница, затем квадрат, затем среднее по всем элементам. Нельзя сравнить MSE на шкале [0,1] напрямую с MSE на [0,255]: масштаб изменится квадратично. Ошибка усредняется по пространственным координатам и каналам в выбранном контракте. При использовании маски удалённые позиции исключают одновременно из числителя и знаменателя. Одна сильно искажённая деталь может увеличить MSE, однако контрастная небольшая область иногда теряется без значительного изменения общего среднего. Поэтому рядом смотрят примеры реконструкций и ошибки отдельных областей.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Pixels here use [0,1] normalization. Compute difference per matching element, square it, then average across elements. MSE on [0,1] cannot be directly compared with [0,255] MSE because scale changes quadratically. Average spans spatial locations and channels under chosen contract. Masked positions must be excluded consistently from numerator and denominator. A heavily distorted detail can raise MSE, but a small high-contrast region may be lost with little aggregate change. Inspect reconstruction examples and regional errors alongside average."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-generative-autoencoders-applied-3",
+      "title": {
+        "ru": "Ошибка отдельной детали",
+        "en": "Individual detail error"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: нормированный пиксель: 0.9; реконструированный пиксель: 0.4. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: |a − b|. Допустимое значение: не более 0.3, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: normalized pixel: 0.9; reconstructed pixel: 0.4. Keep the stated units and order of inputs (a, b, …). Formula: |a − b|. The acceptable result is at most 0.3, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.5",
+          "explanation": {
+            "ru": "Подстановка [0.9, 0.4] даёт 0.5.",
+            "en": "Substituting [0.9, 0.4] gives 0.5."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.5; условие: не более 0.3. Код REVIEW.",
+            "en": "Result 0.5; threshold at most 0.3. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Абсолютная ошибка одного пикселя не описывает соседнюю геометрию или структуру. Однако она полезна как простой инвариант при отладке нормировки, порядка каналов и совпадения размеров. При одинаковых входе и реконструкции результат должен быть ноль. Если использовать значение с другой позиции, даже совпадающие по размерности тензоры дадут бессмысленный расчёт. Сильная средняя реконструкция может сглаживать резкие границы, поэтому для визуальных задач оценивают несколько метрик и характерные детали. Абсолютные ошибки отдельных пикселей агрегируют только после проверки соответствия координат.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Absolute error of one pixel does not describe neighboring geometry or structure. However it is useful as a simple invariant when debugging normalization, channel order and shape alignment. Identical input and reconstruction should yield zero. Comparing another position produces meaningless errors even with matching tensor dimensions. Strong aggregate reconstruction can smooth edges, so visual tasks assess several metrics and characteristic details. Aggregate individual absolute errors only after verifying spatial correspondence."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-generative-vae": [
+    {
+      "id": "vision-generative-vae-applied-1",
+      "title": {
+        "ru": "Репараметризация координаты",
+        "en": "Reparameterized coordinate"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: среднее μ: 1.2; стандартное отклонение σ: 0.5; реализация ε: -0.4. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a + b × c. Допустимое значение: не более 1, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: mean μ: 1.2; standard deviation σ: 0.5; draw ε: -0.4. Keep the stated units and order of inputs (a, b, …). Formula: a + b × c. The acceptable result is at most 1, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "1",
+          "explanation": {
+            "ru": "Подстановка [1.2, 0.5, -0.4] даёт 1.",
+            "en": "Substituting [1.2, 0.5, -0.4] gives 1."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 1; условие: не более 1. Код PASS.",
+            "en": "Result 1; threshold at most 1. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Вектор случайного шума фиксируют для конкретного прямого прохода, а градиенты передаются через детерминированную комбинацию μ и σ. При σ=0 возможна лишь вырожденная точка, которая не является допустимой положительной дисперсией для гауссовской KL формулы. Если сеть выдаёт log variance, сначала вычисляют exp(logvar/2), чтобы получить σ. Умножение на exp(logvar) вместо этой величины приводит к неверному масштабу. Подстановка одного ε описывает один случайный образец, а не среднее латентного распределения. Для воспроизводимой проверки используют фиксированное синтетическое ε или seed и не меняют его между сравниваемыми реализациями.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. For a forward pass fix a random noise draw while gradients pass through deterministic combination of μ and σ. At σ=0 there is a degenerate point, not a positive Gaussian variance suitable for the analytic KL. If network outputs log variance, calculate exp(logvar/2) for σ, not exp(logvar). One ε substitution describes one sample rather than posterior mean. Reproducible implementation checks use fixed synthetic ε or seed across variants."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-generative-vae-applied-2",
+      "title": {
+        "ru": "KL одной координаты",
+        "en": "Single-coordinate KL"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: среднее μ: 1; дисперсия σ²: 1. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: (a² + b − ln(b) − 1) / 2. Допустимое значение: не более 0.4, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: mean μ: 1; variance σ²: 1. Keep the stated units and order of inputs (a, b, …). Formula: (a² + b − ln(b) − 1) / 2. The acceptable result is at most 0.4, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.5",
+          "explanation": {
+            "ru": "Подстановка [1, 1] даёт 0.5.",
+            "en": "Substituting [1, 1] gives 0.5."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.5; условие: не более 0.4. Код REVIEW.",
+            "en": "Result 0.5; threshold at most 0.4. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Для нормального распределения с параметрами μ и σ² относительно N(0,1) выражение состоит из квадрата среднего, дисперсии, логарифма дисперсии и константы. Оно неотрицательно, равно нулю для μ=0 и σ²=1. Дисперсия строго положительна, иначе ln(σ²) не определён. При нескольких независимых латентных координатах KL складывается; среднее по batch — отдельная агрегация. KL не является симметричным расстоянием, поэтому нельзя менять местами q и prior в формуле. Низкая KL не гарантирует хорошую реконструкцию, поскольку posterior может практически не зависеть от входа. Сравнивайте компоненты ELBO по отдельности.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Gaussian KL to N(0,1) combines squared mean, variance, log variance and a constant. It is nonnegative and zero at μ=0 and σ²=1. Variance must be strictly positive or ln(σ²) is undefined. For multiple independent latent coordinates sum KL; batch mean is a separate aggregation. KL is not symmetric distance, so do not interchange q and prior. Low KL does not establish reconstruction quality because posterior may barely depend on input. Inspect ELBO components separately."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-generative-vae-applied-3",
+      "title": {
+        "ru": "Баланс компонент потерь",
+        "en": "Combined loss components"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: reconstruction loss: 0.9; взвешенная KL: 0.6. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a + b + …. Допустимое значение: не более 1.4, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: reconstruction loss: 0.9; weighted KL: 0.6. Keep the stated units and order of inputs (a, b, …). Formula: a + b + …. The acceptable result is at most 1.4, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "1.5",
+          "explanation": {
+            "ru": "Подстановка [0.9, 0.6] даёт 1.5.",
+            "en": "Substituting [0.9, 0.6] gives 1.5."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 1.5; условие: не более 1.4. Код REVIEW.",
+            "en": "Result 1.5; threshold at most 1.4. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. В практическом коде часто минимизируют reconstruction loss + β·KL, то есть отрицательную версию ELBO с заданным весом β. Здесь KL уже умножена на β, поэтому повторное умножение не требуется. Единицы и масштаб reconstruction loss зависят от likelihood и способа агрегации пикселей; сумма по пикселям не сопоставима со средним без изменения веса. Сравнивайте обучение только при одинаковой постановке. Малый суммарный loss может скрывать collapse латентного представления или ухудшение визуальных деталей. Для контроля дополнительно проверяйте реконструкции отложенных изображений и качество выборок из prior.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Practical code often minimizes reconstruction loss + β·KL, negative ELBO-style objective with chosen β. Here KL is already weighted by β, so do not multiply twice. Reconstruction units and scale depend on likelihood and pixel aggregation; pixel sum differs from mean unless weight changes correspondingly. Compare under same setup. Small total loss may obscure latent collapse or worse visual details. Also inspect held-out reconstructions and prior samples."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-generative-gan": [
+    {
+      "id": "vision-generative-gan-applied-1",
+      "title": {
+        "ru": "Бинарная цель дискриминатора",
+        "en": "Discriminator binary loss"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: вероятность real для настоящего примера: 0.6; вероятность real для генерации: 0.4. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: −ln(a) − ln(1 − b). Допустимое значение: не более 0.9, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: real probability for real sample: 0.6; real probability for generated sample: 0.4. Keep the stated units and order of inputs (a, b, …). Formula: −ln(a) − ln(1 − b). The acceptable result is at most 0.9, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "1.02",
+          "explanation": {
+            "ru": "Подстановка [0.6, 0.4] даёт 1.02.",
+            "en": "Substituting [0.6, 0.4] gives 1.02."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 1.02; условие: не более 0.9. Код REVIEW.",
+            "en": "Result 1.02; threshold at most 0.9. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Функция потерь содержит два слагаемых: правильная положительная метка реального примера и правильная отрицательная метка генерации. При D(x) близко к единице и D(G(z)) близко к нулю оба слагаемых уменьшаются. Ровно нулевая вероятность правильной метки делает логарифм неопределённым; устойчивые реализации используют логиты и подходящую функцию BCEWithLogitsLoss. Здесь вероятности уже даны, а сумма относится к двум одному реальному и одному сгенерированному примеру. При вычислении на batch нужно явно определить, делится ли сумма на число примеров или отдельно усредняются группы. Это одна цель дискриминатора, не измерение общего визуального качества.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Loss has two components: a correct positive label for real example and correct negative label for generated sample. When D(x) near one and D(G(z)) near zero both decline. Exactly zero probability of the correct label makes log undefined; stable implementations work with logits and BCEWithLogitsLoss. Here probabilities are given and sum refers to one real and one generated example. Batch computation must specify whether dividing by total examples or separate group means. This is discriminator objective, not a measure of overall image quality."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-generative-gan-applied-2",
+      "title": {
+        "ru": "Охват условных категорий",
+        "en": "Conditional class coverage"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: категории с различными образцами: 15; ожидаемые категории: 20. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: 100 × a / b. Допустимое значение: не менее 90, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: classes with distinct samples: 15; expected classes: 20. Keep the stated units and order of inputs (a, b, …). Formula: 100 × a / b. The acceptable result is at least 90, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "75",
+          "explanation": {
+            "ru": "Подстановка [15, 20] даёт 75.",
+            "en": "Substituting [15, 20] gives 75."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 75; условие: не менее 90. Код REVIEW.",
+            "en": "Result 75; threshold at least 90. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Для условной генерации можно проверить, охватываются ли ожидаемые категории. Здесь категория считается покрытой по заранее заданному критерию на проверяемой серии изображений; единичная внешне подходящая генерация не гарантирует разнообразие внутри категории. Mode collapse может проявляться как отсутствие категорий или повтор похожих образцов внутри одной категории. Нельзя считать разные файлы автоматически разными по содержанию: при проверке используют независимые признаки или ручное сопоставление на разрешённых материалах. Процент покрытия дополняет оценку деталей, но не означает, что каждая генерация соответствует запросу или не повторяет обучающий пример.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. For conditional generation assess whether expected classes are represented. Here class counts as covered under predefined criteria on an evaluation series; one apparently fitting sample does not establish within-class diversity. Mode collapse can appear as missing classes or repetitive samples within one class. Distinct files do not imply distinct contents: use independent features or manual review on authorized material. Coverage complements detail assessment but does not guarantee every output matches condition or avoids training duplication."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-generative-gan-applied-3",
+      "title": {
+        "ru": "Соотношение шагов обновления",
+        "en": "Update schedule ratio"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: шаги дискриминатора: 90; шаги генератора: 30. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / b. Допустимое значение: не более 2, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: discriminator updates: 90; generator updates: 30. Keep the stated units and order of inputs (a, b, …). Formula: a / b. The acceptable result is at most 2, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "3",
+          "explanation": {
+            "ru": "Подстановка [90, 30] даёт 3.",
+            "en": "Substituting [90, 30] gives 3."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 3; условие: не более 2. Код REVIEW.",
+            "en": "Result 3; threshold at most 2. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Соотношение числа обновлений описывает расписание обучения, а не отношение реального объёма вычислений. Генератор и дискриминатор могут иметь разную стоимость шага, а gradient accumulation меняет связь между батчами и обновлениями. Переход от одного к нескольким обновлениям дискриминатора меняет баланс оптимизации, но не гарантирует устойчивости. Проверяйте, что счётчики относятся именно к optimizer.step, и регистрируйте скорость обучения отдельно. При сравнении расписаний сохраняйте бюджет, данные и параметры генератора. Низкая или высокая доля шагов в одном эксперименте не определяет универсально оптимальный режим.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Update ratio describes scheduling, not real compute ratio. Generator and discriminator may have different update costs and gradient accumulation changes relation between batches and updates. Moving from one to multiple discriminator updates changes optimization balance without guaranteeing stability. Count optimizer.step events and record learning rate separately. Compare schedules under matching budget, data and generator configuration. A low or high ratio in one experiment is not a universally optimal schedule."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-generative-diffusion": [
+    {
+      "id": "vision-generative-diffusion-applied-1",
+      "title": {
+        "ru": "Прямой зашумлённый сигнал",
+        "en": "Forward noisy scalar"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: накопленный alpha bar: 0.36; исходный сигнал x0: 2; реализация шума ε: -0.5. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: sqrt(a) × b + sqrt(1 − a) × c. Допустимое значение: не более 1, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: cumulative alpha bar: 0.36; clean signal x0: 2; noise draw ε: -0.5. Keep the stated units and order of inputs (a, b, …). Formula: sqrt(a) × b + sqrt(1 − a) × c. The acceptable result is at most 1, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.8",
+          "explanation": {
+            "ru": "Подстановка [0.36, 2, -0.5] даёт 0.8.",
+            "en": "Substituting [0.36, 2, -0.5] gives 0.8."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 0.8; условие: не более 1. Код PASS.",
+            "en": "Result 0.8; threshold at most 1. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Накопленный коэффициент между нулём и единицей определяет сочетание чистого сигнала и конкретного образца шума. Квадратные корни необходимы, потому что множители задают доли дисперсии при соответствующих предпосылках; применять αbar напрямую вместо корня неверно. При αbar=1 шумовой компонент исчезает, при αbar=0 чистый сигнал исчезает. Реализация ε может быть отрицательной, поэтому итоговое значение не обязано лежать между x0 и ε. Это скалярный пример одного шага, а не полная генерация картинки. Для теста реализации полезно фиксировать шум, чтобы сравнивать одинаковые входы, а случайные проверки проводить отдельно.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Cumulative coefficient between zero and one mixes clean signal with a specific noise draw. Square roots are required because coefficients control variance shares under appropriate assumptions; substituting αbar directly is incorrect. At αbar=1 the noise term vanishes, at αbar=0 clean term vanishes. ε can be negative, and result need not lie between x0 and ε. This is a scalar one-step example, not image generation. Fix noise when comparing implementations, and perform independent stochastic checks separately."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-generative-diffusion-applied-2",
+      "title": {
+        "ru": "Точность предсказания шума",
+        "en": "Noise-prediction MSE"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: шум 1: 0.3; прогноз 1: 0.1; шум 2: -0.8; прогноз 2: -0.2; шум 3: 0.7; прогноз 3: 0.5. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: ((a − b)² + (c − d)² + (e − f)²) / 3. Допустимое значение: не более 0.1, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: noise 1: 0.3; prediction 1: 0.1; noise 2: -0.8; prediction 2: -0.2; noise 3: 0.7; prediction 3: 0.5. Keep the stated units and order of inputs (a, b, …). Formula: ((a − b)² + (c − d)² + (e − f)²) / 3. The acceptable result is at most 0.1, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.15",
+          "explanation": {
+            "ru": "Подстановка [0.3, 0.1, -0.8, -0.2, 0.7, 0.5] даёт 0.15.",
+            "en": "Substituting [0.3, 0.1, -0.8, -0.2, 0.7, 0.5] gives 0.15."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.15; условие: не более 0.1. Код REVIEW.",
+            "en": "Result 0.15; threshold at most 0.1. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. При ε-параметризации целевые значения содержат фактически применённый шум, а не чистые пиксели. MSE между оценкой шума и эталонной реализацией измеряет ошибку для выбранного шага и изображения. Результаты разных шагов могут иметь разную сложность и вес в целевой функции; единое среднее не раскрывает различия между уровнями шума. Для контрольной выборки сохраняют условие, исходный сигнал, timestep и реализацию ε. Малый MSE шума не гарантирует качественное изображение после цепочки обратных шагов: устойчивость полного процесса оценивают отдельно.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Under ε parameterization target values are actual injected noise rather than clean pixels. MSE of estimated and reference draw measures error at selected step and image. Steps can have different difficulty and weights in training objective; one mean hides differences by noise level. For evaluation retain conditioning, original signal, timestep and ε draw. Low noise MSE does not establish high-quality images after all reverse steps: assess full generation separately."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-generative-diffusion-applied-3",
+      "title": {
+        "ru": "Бюджет вычисления сэмплера",
+        "en": "Sampler compute budget"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: шаги обратного процесса: 30; мс на шаг: 40. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b × …. Допустимое значение: не более 1000, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: reverse steps: 30; ms per step: 40. Keep the stated units and order of inputs (a, b, …). Formula: a × b × …. The acceptable result is at most 1000, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "1200",
+          "explanation": {
+            "ru": "Подстановка [30, 40] даёт 1200.",
+            "en": "Substituting [30, 40] gives 1200."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 1200; условие: не более 1000. Код REVIEW.",
+            "en": "Result 1200; threshold at most 1000. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. При одинаковой стоимости шага произведение даёт вычислительное время обратного процесса. Оно не включает текстовый энкодер, декодер латентного изображения, загрузку модели и передачу данных. Некоторые samplers выполняют несколько вычислений сети на шаг, поэтому число шагов не обязательно равно числу вызовов модели. Для сравнения фиксируйте модель, разрешение, batch, устройство и качество выборок. Меньшее число шагов может ухудшить соответствие условию или детализацию; проверка должна измерять эти свойства, а не только latency. Оценка времени по произведению разумна для заданного синтетического расписания с одинаковыми шагами.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. With equal step costs multiply step count and duration for reverse-process compute time. It excludes text encoder, latent image decoder, model loading and transfers. Some samplers evaluate network more than once each step, so step count need not equal model calls. Compare using same model, resolution, batch, hardware and quality requirements. Fewer steps may degrade conditioning match or details; evaluate those properties rather than latency alone. Product timing is valid for the fictional schedule with equal step costs."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-generative-evaluation": [
+    {
+      "id": "vision-generative-evaluation-applied-1",
+      "title": {
+        "ru": "Согласие с условием",
+        "en": "Condition adherence fraction"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: образцы прошедшие рубрику: 83; оценённые образцы: 100. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: 100 × a / b. Допустимое значение: не менее 85, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: samples meeting rubric: 83; reviewed samples: 100. Keep the stated units and order of inputs (a, b, …). Formula: 100 × a / b. The acceptable result is at least 85, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "83",
+          "explanation": {
+            "ru": "Подстановка [83, 100] даёт 83.",
+            "en": "Substituting [83, 100] gives 83."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 83; условие: не менее 85. Код REVIEW.",
+            "en": "Result 83; threshold at least 85. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Рубрика должна определять, что означает выполнение условия, например присутствие абстрактной фигуры нужной формы и цвета при отсутствии лишних объектов. Оценщики работают по одному контракту; неоднозначные случаи фиксируются и разрешаются явно, а не скрываются. Знаменатель относится ко всем оценённым образцам по заданному правилу, а не только к самым удачным. Процент не описывает качество фона, разнообразие или происхождение результата. При сравнении моделей используйте одинаковые материалы, условия и число попыток, чтобы исключить преимущество от выборочного отбора. Случайный seed помогает повторить конкретную проверку, но не заменяет выборку.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Rubric defines adherence, such as required abstract shape and color with no distracting objects. Reviewers follow one contract; ambiguous cases are documented rather than hidden. Denominator counts all reviewed samples under stated policy, not only best outputs. Percentage does not capture background quality, diversity or provenance. Compare models with matching materials, conditions and attempt counts to avoid cherry picking. Seed helps reproduce a check but cannot replace sampling."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-generative-evaluation-applied-2",
+      "title": {
+        "ru": "Охват разнообразных категорий",
+        "en": "Diversity category coverage"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: категории с независимыми образцами: 18; категории по протоколу: 24. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: 100 × a / b. Допустимое значение: не менее 80, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: categories with distinct examples: 18; categories in protocol: 24. Keep the stated units and order of inputs (a, b, …). Formula: 100 × a / b. The acceptable result is at least 80, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "75",
+          "explanation": {
+            "ru": "Подстановка [18, 24] даёт 75.",
+            "en": "Substituting [18, 24] gives 75."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 75; условие: не менее 80. Код REVIEW.",
+            "en": "Result 75; threshold at least 80. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Разнообразие можно оценивать через число заранее заданных категорий с подходящими образцами, если категории отражают цель проверки. Такое число грубое: внутри каждой категории модель может выдавать почти один и тот же вид. Необходимо дополнить его анализом распределения признаков и повторяющихся образцов, используя совместимые критерии. Условная генерация может иметь разные трудности для различных условий; проверяйте редкие категории отдельно. Одинаковое число файлов не равно числу независимых результатов, особенно при повторении seed или почти идентичных условиях. Данный показатель оценивает охват категорий, а не визуальное качество.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Diversity can be measured by predefined classes with valid examples if categories reflect assessment goal. This is coarse: within each class model may generate nearly identical views. Complement with feature distributions and repeat analysis using compatible criteria. Conditional generation may vary in difficulty across prompts; examine rare categories independently. File count does not equal independent outputs, especially with repeated seeds or near-identical conditions. This metric measures class coverage rather than visual quality."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-generative-evaluation-applied-3",
+      "title": {
+        "ru": "Проверка происхождения материалов",
+        "en": "Source provenance coverage"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: материалы с проверенным источником и статусом: 95; материалы выборки: 100. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: 100 × a / b. Допустимое значение: не менее 100, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: materials with verified source and status: 95; sample materials: 100. Keep the stated units and order of inputs (a, b, …). Formula: 100 × a / b. The acceptable result is at least 100, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "95",
+          "explanation": {
+            "ru": "Подстановка [95, 100] даёт 95.",
+            "en": "Substituting [95, 100] gives 95."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 95; условие: не менее 100. Код REVIEW.",
+            "en": "Result 95; threshold at least 100. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Проверка происхождения включает идентификатор источника, версию, документацию использования и необходимые разрешения согласно внутреннему процессу. Наличие имени источника само по себе не доказывает допустимость использования, а высокий процент качества не замещает отсутствующую документацию. Если часть сведений отсутствует, отметьте её как неизвестную и направьте на проверку, не заполняйте догадкой. Для доказательств важно, что запись относится к конкретному объекту, а не к общей странице набора. В этом упражнении все записи синтетические, статус оценён по предоставленной таблице; расчёт показывает полноту контроля и не является юридическим заключением.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Provenance review includes source ID, revision, usage documentation and necessary authorization under internal process. Source name alone does not establish permitted use, and quality scores cannot substitute for missing documentation. Unknown details remain unknown and require review rather than inference. Evidence must refer to the specific object, not generic dataset page. All records in this exercise are synthetic with status supplied; calculation is assurance coverage rather than a legal conclusion."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-generative-practicum": [
+    {
+      "title": {
+        "ru": "Скрытый код",
+        "en": "Latent code"
+      },
+      "brief": {
+        "ru": "μ=(1,−2), σ=(2,0,5), ε=(0,2).",
+        "en": "μ=(1,−2),σ=(2,0.5),ε=(0,2)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "z1?",
+            "en": "z1?"
+          },
+          "expected": "1",
+          "explanation": {
+            "ru": "1+2·0=1.",
+            "en": "1+2·0=1."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "z2?",
+            "en": "z2?"
+          },
+          "expected": "-1",
+          "explanation": {
+            "ru": "−2+0,5·2=−1.",
+            "en": "−2+0.5·2=−1."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-generative-practicum-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Сумма loss",
+        "en": "Loss sum"
+      },
+      "brief": {
+        "ru": "Reconstruction NLL=7, KL=2, β=0,5.",
+        "en": "Reconstruction NLL=7, KL=2, β=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Стандартный negative ELBO?",
+            "en": "Standard negative ELBO?"
+          },
+          "expected": "9",
+          "explanation": {
+            "ru": "7+2=9.",
+            "en": "7+2=9."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "β loss?",
+            "en": "β loss?"
+          },
+          "expected": "8",
+          "explanation": {
+            "ru": "7+0,5·2=8.",
+            "en": "7+0.5·2=8."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-generative-practicum-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Коэффициенты шума",
+        "en": "Noise coefficients"
+      },
+      "brief": {
+        "ru": "ᾱ=0,36, x0=3, ε=2; корни 0,6 и 0,8.",
+        "en": "ᾱ=0.36,x0=3,ε=2; roots 0.6 and 0.8."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "x_t?",
+            "en": "x_t?"
+          },
+          "expected": "3.4",
+          "explanation": {
+            "ru": "1,8+1,6=3,4.",
+            "en": "1.8+1.6=3.4."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "x0̂ при верном ε?",
+            "en": "x0 estimate with true ε?"
+          },
+          "expected": "3",
+          "explanation": {
+            "ru": "(3,4−1,6)/0,6=3.",
+            "en": "(3.4−1.6)/0.6=3."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-generative-practicum-applied-3"
+    }
+  ]
+}

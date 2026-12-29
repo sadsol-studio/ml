@@ -29,9 +29,19 @@
         "vision-video-3d-projection",
         "vision-video-3d-depth"
       ]
+    },
+    {
+      "id": "vision-video-3d-practicum",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "vision-video-3d-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Video, tracking and 3D geometry",
     "ru": "Видео, трекинг и 3D-геометрия"
@@ -70,7 +80,7 @@
   "lessons": [
     {
       "id": "vision-video-3d-frames",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Frames and temporal sampling",
         "ru": "Кадры и временная дискретизация"
@@ -156,8 +166,20 @@
           "id": "vision-video-3d-frames-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. For n=11,s=4 predict [0,4,8]; at 20fps timestamps 0,.2,.4 s. 2. Implement sampling and test n=0 and step>n. 3. Transfer: explain whether a one-frame event at index 5 is visible. 4. Generate a moving circle in OpenCV, compare sample spacing/known displacement at two frame steps; record missed events.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. n=11,s=4 даёт [0,4,8], 20 fps: 0,.2,.4 с. 2. Реализуйте sampling, n=0 и step>n. 3. Перенос: будет ли виден однокадровый event index 5? 4. Сгенерируйте движущийся круг OpenCV, сравните шаги кадров/эталонное смещение, запишите пропуски."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. For n=11,s=4 predict [0,4,8]; at 20fps timestamps 0,.2,.4 s. 2. Implement sampling and test n=0 and step>n. 3. Transfer: explain whether a one-frame event at index 5 is visible. 4. Generate a moving circle in OpenCV, compare sample spacing/known displacement at two frame steps; record missed events.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. n=11,s=4 даёт [0,4,8], 20 fps: 0,.2,.4 с. 2. Реализуйте sampling, n=0 и step>n. 3. Перенос: будет ли виден однокадровый event index 5? 4. Сгенерируйте движущийся круг OpenCV, сравните шаги кадров/эталонное смещение, запишите пропуски."
+          }
+        },
+        {
+          "id": "vision-video-3d-frames-cv-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Устройство метода и разбор результатов",
+            "en": "Method mechanics and worked results"
+          },
+          "text": {
+            "ru": "Видео представляет последовательность кадров, а не произвольный набор изображений. Частота FPS описывает темп дискретизации времени; реальный контейнер может иметь переменную частоту кадров, поэтому временные метки надёжнее номера кадра. При постоянной частоте интервал между кадрами равен 1/FPS. Число кадров за длительность зависит от соглашения о полуоткрытом интервале: в [0,T) при целочисленном произведении будет FPS×T наблюдений. Кадр отражает интегрирование света в течение выдержки, а не идеальный мгновенный срез. Снижение частоты уменьшает вычисления, но способно потерять короткие события и создать aliasing. Нельзя считать несколько соседних кадров независимыми примерами: при разделении данных по кадрам части одного ролика могут попасть и в обучение, и в проверку. Кодек видео может хранить кадры не в порядке показа: декодирование восстанавливает нужные зависимости, а presentation timestamps определяют порядок просмотра. При работе с кадрами проверяйте временные метки после декодирования, а не предполагаемый порядок сжатых пакетов.\n\n**Число кадров клипа**\n\nВ учебном клипе частота постоянна, а интервал записан как полуоткрытый, поэтому произведение соответствует точному числу кадров. Если файл хранит переменный FPS, усреднённая частота даёт лишь ориентир и необходимо читать временные метки или реальный перечень кадров. Длительность последнего кадра зависит от контейнера; нельзя добавлять ещё один кадр в момент окончания без изменения соглашения. При проверке алгоритма извлечения кадров полезно заранее создать искусственный набор с известными индексами, проверить число элементов и порядок. Такой тест выявляет ошибки на единицу, но не гарантирует корректное декодирование изображения. При оценке памяти также нужны высота, ширина, канал и формат.\n\nВ разобранном синтетическом примере даны кадров в секунду: 25; длительность секунд: 8. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a × b × …. После подстановки результат составляет 200. Условие протокола — не более 300; расчёт проходит данный критерий.\n\n**Интервал между кадрами**\n\nМежду N соседними кадровыми метками имеется N−1 промежутков. В формуле явно задаётся число промежутков, поэтому первый аргумент делят на него. Для постоянного FPS 25 это 0,04 секунды, или 40 миллисекунд. В отличие от номера кадра, время помогает сравнивать движение в роликах различной частоты. Если промежутки неравномерны, среднее не восстанавливает точный момент отдельных кадров. При вычислении скорости объекта нужно брать действительный Δt по паре соответствующих кадров, а не глобальную частоту без проверки. Ошибка единиц между миллисекундами и секундами изменяет оценку скорости в тысячу раз.\n\nВ разобранном синтетическом примере даны секунд в интервале: 2; число равноотстоящих промежутков: 50. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a / b. После подстановки результат составляет 0.04. Условие протокола — не более 0.05; расчёт проходит данный критерий.\n\n**Доля сохранённых кадров**\n\nПрореживание оставляет часть кадров для меньшей вычислительной нагрузки. Равномерное прореживание отличается от выборки, сохраняющей эпизоды движения: второе меняет распределение сцен. Если цель — распознавание кратковременного события, высокая доля сохранённых кадров не обязательно сохраняет все события. Нужно сравнить алгоритм на исходной и прореженной последовательностях по заранее определённой задаче. При обучении сохраняйте идентификатор родительского ролика, чтобы кадры разных представлений одного видео не попали в различные части набора. Процент показывает расход вычислительного потока, но не точность распознавания или временную разрешающую способность конкретного события.\n\nВ разобранном синтетическом примере даны сохранено кадров: 60; исходные кадры: 120. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу 100 × a / b. После подстановки результат составляет 50. Условие протокола — не менее 30; расчёт проходит данный критерий.",
+            "en": "Video is an ordered frame sequence rather than an arbitrary image set. FPS gives temporal sampling rate; containers can have variable frame rate, so timestamps are more reliable than frame index. Constant frame rate gives interval 1/FPS. Frame count depends on time boundary convention: [0,T) with integral product contains FPS×T observations. A frame integrates light during exposure rather than instantaneous sampling. Lower frame rate reduces computation but can miss brief events and create aliasing. Neighboring frames are not independent observations: frame-level splitting may leak parts of one clip into train and validation. A video codec may store frames out of presentation order: decoding resolves dependencies while presentation timestamps determine viewing order. Check timestamps after decoding, not assumed compressed packet order.\n\n**Clip frame count**\n\nThe fictional clip has constant frame rate and a half-open interval, so product yields exact frame count. For variable FPS average rate gives only an estimate; inspect timestamps or actual frame list. Last frame duration depends on container; do not add another sample at endpoint without changing convention. To test extraction, create a synthetic set with known indices and verify element count and order. This catches off-by-one mistakes but not image decoding errors. Memory assessment additionally requires dimensions, channels and dtype.\n\nA worked synthetic example provides frames per second: 25; duration seconds: 8. Label inputs a, b, c and so on in displayed order. Apply a × b × …. Substitution yields 200. The protocol requires at most 300; this calculation passes the stated criterion.\n\n**Frame time interval**\n\nN neighboring timestamps contain N−1 gaps. Formula explicitly counts gaps, so divide first time span by that count. Constant FPS 25 gives 0.04 s or 40 ms. Unlike frame index, time supports comparison across videos of different rates. With irregular spacing a mean does not reconstruct individual timestamps. Object velocity should use actual Δt of the matched frame pair rather than unchecked global FPS. Mixing milliseconds and seconds changes velocity estimates by factor one thousand.\n\nA worked synthetic example provides seconds in interval: 2; equal gaps: 50. Label inputs a, b, c and so on in displayed order. Apply a / b. Substitution yields 0.04. The protocol requires at most 0.05; this calculation passes the stated criterion.\n\n**Retained frame fraction**\n\nSubsampling retains a fraction of frames to reduce work. Uniform sampling differs from selecting motion-heavy segments because the latter alters scene distribution. For short-event recognition a high retained fraction need not preserve all events. Compare algorithms on original and subsampled sequences for the predefined task. Preserve source-video IDs during training so different representations of the same video do not enter separate splits. Fraction characterizes stream volume, not recognition accuracy or effective temporal resolution for a particular event.\n\nA worked synthetic example provides retained frames: 60; source frames: 120. Label inputs a, b, c and so on in displayed order. Apply 100 × a / b. Substitution yields 50. The protocol requires at least 30; this calculation passes the stated criterion."
           }
         }
       ],
@@ -277,7 +299,7 @@
     },
     {
       "id": "vision-video-3d-motion",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Motion vectors and optical flow",
         "ru": "Движение и оптический поток"
@@ -365,8 +387,8 @@
           "id": "vision-video-3d-motion-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Points [(0,4),(9,1)] move to [(3,4),(7,4)]; expect [(3,0),(−2,3)]. 2. Implement displacements. 3. Transfer: swapping before/after negates vectors. 4. Use OpenCV Farneback on textured synthetic squares translated x=3,y=−2; inspect central median and endpoint error vs known shift.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [(0,4),(9,1)]→[(3,4),(7,4)], [(3,0),(−2,3)]. 2. Реализуйте displacements. 3. Перенос: перестановка кадров меняет знак. 4. Farneback OpenCV на текстурных синтетических квадратах x=3,y=−2; медиана и endpoint error относительно эталона."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Points [(0,4),(9,1)] move to [(3,4),(7,4)]; expect [(3,0),(−2,3)]. 2. Implement displacements. 3. Transfer: swapping before/after negates vectors. 4. Use OpenCV Farneback on textured synthetic squares translated x=3,y=−2; inspect central median and endpoint error vs known shift.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [(0,4),(9,1)]→[(3,4),(7,4)], [(3,0),(−2,3)]. 2. Реализуйте displacements. 3. Перенос: перестановка кадров меняет знак. 4. Farneback OpenCV на текстурных синтетических квадратах x=3,y=−2; медиана и endpoint error относительно эталона."
           }
         },
         {
@@ -382,6 +404,18 @@
           "text": {
             "ru": "### Лаборатория: реальный optical flow\nЛокально установите numpy и opencv-python. Синтетические квадраты сдвинуты на (3,2) пикселя. Найдите углы и оцените их перемещение Lucas–Kanade; EPE — среднее евклидово расстояние между оценённым и эталонным вектором (пиксели). Измените сдвиг на (7,0), затем уменьшите контраст. Сохраните число валидных точек и EPE; не рассчитывайте ошибку на исчезнувших точках, но отдельно сообщите долю потерь.",
             "en": "### Lab: actual optical flow\nInstall NumPy and opencv-python locally. Synthetic squares move (3,2) pixels. Detect corners and estimate their displacement with Lucas–Kanade; EPE is the mean Euclidean distance between estimated and true motion in pixels. Change motion to (7,0), then reduce contrast. Record valid-point count and EPE; report missing points separately instead of silently excluding them."
+          }
+        },
+        {
+          "id": "vision-video-3d-motion-cv-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Устройство метода и разбор результатов",
+            "en": "Method mechanics and worked results"
+          },
+          "text": {
+            "ru": "Оптический поток оценивает кажущееся смещение пикселей между кадрами: вектор (u,v) описывает изменение координаты изображения. Он может быть вызван движением объекта, камеры, изменением перспективы или особенностями освещения. Упрощённая предпосылка постоянства яркости связывает интенсивность точки в соседних кадрах, но нарушается бликами, тенями и окклюзиями. Проблема апертуры означает, что локальная граница позволяет надёжно оценить движение поперёк границы, но не всегда вдоль неё. Методы добавляют пространственную регуляризацию или контекст. Оптический поток измеряется в пикселях за интервал, а скорость в мире требует геометрии камеры, масштаба и времени. На учебных данных допустимо проверять контролируемые смещения абстрактных фигур без использования реального наблюдения за людьми. Для проверки оптического потока можно создать последовательность с известным переносом текстурного шаблона и отдельную маску пикселей, ушедших за границу. Ошибку у неизвестных соответствий считают отдельно от валидных, иначе края искусственно ухудшат или улучшат результат.\n\n**Длина вектора перемещения**\n\nРазность координат даёт горизонтальную и вертикальную составляющие; квадрат каждой и корень суммы дают длину двумерного вектора. Перемещение (3,4) имеет длину 5 пикселей независимо от направления осей. Но углу и знаку тоже соответствует информация: одинаковая длина может обозначать движение в противоположных направлениях. В изображении вертикальная координата часто возрастает вниз, что отличается от привычной декартовой системы. Нужно согласовать знак потока и порядок кадров в реализации. Точная длина синтетического смещения не подтверждает устойчивость алгоритма к изменению текстуры, освещения или размытия; это отдельные тестовые режимы.\n\nВ разобранном синтетическом примере даны x до: 10; y до: 20; x после: 13; y после: 24. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу sqrt((a − c)² + (b − d)²). После подстановки результат составляет 5. Условие протокола — не более 9; расчёт проходит данный критерий.\n\n**Скорость в плоскости изображения**\n\nДеление смещения в пикселях на секунды даёт пиксели в секунду. Если частота постоянна, время можно получить по временным меткам, но для пропущенных кадров нужно учитывать фактическую разницу. При движущейся камере такое значение не отделяет собственное движение объекта от движения наблюдателя. Даже при неподвижной камере удалённые объекты могут давать меньший поток при той же физической скорости. Перевод в метры в секунду требует дополнительной модели проекции и масштаба. Поэтому результат этого упражнения относится только к плоскости изображения и не используется для оценки реального транспорта или человека.\n\nВ разобранном синтетическом примере даны длина смещения пикселей: 6; интервал секунд: 0.12. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a / b. После подстановки результат составляет 50. Условие протокола — не более 120; расчёт проходит данный критерий.\n\n**Ошибка оценки потока**\n\nEndpoint error сравнивает два вектора потока для одной и той же исходной позиции. Ошибка равна длине вектора различия, а не разности длин потоков: предсказания одинаковой длины в противоположных направлениях могут иметь большую ошибку. Для разных пикселей получают карту ошибок и затем отдельно агрегируют, учитывая маску достоверных эталонов. В окклюзиях правильное соответствие может быть неизвестным, поэтому нельзя автоматически считать его нулём. Синтетическая геометрия предоставляет эталонное смещение, но оценка на реальных условиях требует другого размеченного набора и осмысленной политики исключений.\n\nВ разобранном синтетическом примере даны истинный u: 3; истинный v: 4; оценённый u: 2; оценённый v: 4. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу sqrt((a − c)² + (b − d)²). После подстановки результат составляет 1. Условие протокола — не более 4; расчёт проходит данный критерий.",
+            "en": "Optical flow estimates apparent pixel displacement between frames: vector (u,v) describes image-coordinate change. It can arise from object motion, camera motion, perspective or illumination. Brightness constancy links point intensity across adjacent frames but fails under glare, shadows and occlusion. The aperture problem means local edges determine normal motion more reliably than tangential motion. Methods add spatial regularization or context. Flow measures pixels per interval, whereas world velocity needs geometry, scale and time. Controlled synthetic shape motion is suitable for educational measurement without real-person surveillance. Validate flow using known translation of a textured pattern and separate mask of pixels moving beyond image boundary. Treat unknown correspondences distinctly from valid ones to avoid artificially changing endpoint errors at borders.\n\n**Displacement magnitude**\n\nCoordinate differences give horizontal and vertical components; squaring and taking root of their sum yields vector magnitude. Displacement (3,4) has length 5 pixels regardless of axis direction. But angle and signs retain information: equal lengths may describe opposite movements. Image y often increases downward, unlike conventional Cartesian coordinates. Align flow sign and frame order in implementation. Exact synthetic displacement length does not establish robustness to texture, illumination or motion blur; those require separate test conditions.\n\nA worked synthetic example provides x before: 10; y before: 20; x after: 13; y after: 24. Label inputs a, b, c and so on in displayed order. Apply sqrt((a − c)² + (b − d)²). Substitution yields 5. The protocol requires at most 9; this calculation passes the stated criterion.\n\n**Image-plane velocity**\n\nDisplacement in pixels divided by seconds gives pixels per second. With constant cadence derive duration from timestamps, but skipped frames require actual difference. With a moving camera this does not separate object motion from viewer motion. Even a fixed camera maps more distant objects to lower flow at equal physical velocity. Converting to metres per second needs projection and scale. Exercise result describes image plane only and is not a measurement of real transport or people.\n\nA worked synthetic example provides displacement pixels: 6; interval seconds: 0.12. Label inputs a, b, c and so on in displayed order. Apply a / b. Substitution yields 50. The protocol requires at most 120; this calculation passes the stated criterion.\n\n**Endpoint error**\n\nEndpoint error compares two flow vectors at the same source position. It is magnitude of vector difference, not difference of magnitudes: opposite same-length predictions can have large error. Compute error maps and aggregate separately with validity mask. Occlusion may make correspondence unknown; do not encode it as zero automatically. Synthetic geometry supplies known displacement but realistic assessment needs another labeled dataset and justified exclusion rules.\n\nA worked synthetic example provides true u: 3; true v: 4; estimated u: 2; estimated v: 4. Label inputs a, b, c and so on in displayed order. Apply sqrt((a − c)² + (b − d)²). Substitution yields 1. The protocol requires at most 4; this calculation passes the stated criterion."
           }
         }
       ],
@@ -501,7 +535,7 @@
     },
     {
       "id": "vision-video-3d-tracking",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Tracking with gated association",
         "ru": "Трекинг с ограниченным сопоставлением"
@@ -589,8 +623,8 @@
           "id": "vision-video-3d-tracking-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (45 min; theory 30 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Predicted=(2,2), candidates=(5,2),(2,4); gate=2 accepts index 1 exactly. 2. Implement nearest; compare empty and out-of-gate. 3. Transfer: decreasing gate to 1.9 returns −1. 4. Create two crossing synthetic tracks; compare greedy association to known colors/IDs, record missed frames and swaps, not just distance average.",
-            "ru": "### Осознанная практика (45 мин; теория 30 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Prediction=(2,2), candidates=(5,2),(2,4), gate=2 принимает индекс 1 на границе. 2. Реализуйте nearest, пустые и вне порога. 3. Перенос: gate=1.9 возвращает −1. 4. Две пересекающиеся синтетические траектории, сравните greedy с эталонными цветами/ID, считайте пропуски и swaps."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Predicted=(2,2), candidates=(5,2),(2,4); gate=2 accepts index 1 exactly. 2. Implement nearest; compare empty and out-of-gate. 3. Transfer: decreasing gate to 1.9 returns −1. 4. Create two crossing synthetic tracks; compare greedy association to known colors/IDs, record missed frames and swaps, not just distance average.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Prediction=(2,2), candidates=(5,2),(2,4), gate=2 принимает индекс 1 на границе. 2. Реализуйте nearest, пустые и вне порога. 3. Перенос: gate=1.9 возвращает −1. 4. Две пересекающиеся синтетические траектории, сравните greedy с эталонными цветами/ID, считайте пропуски и swaps."
           }
         },
         {
@@ -607,6 +641,18 @@
           "language": "python",
           "runtime": "local",
           "code": "import numpy as np\nimport matplotlib.pyplot as plt\nrng=np.random.default_rng(10)\ntimes=np.arange(12)\ntruth=np.stack([np.stack([5+2*times,np.full_like(times,8)],axis=1),\n                np.stack([27-2*times,np.full_like(times,12)],axis=1)],axis=1)\ndetections=[]\nfor centers in truth:\n    image=np.zeros((24,36),dtype=np.uint8)\n    for label,(x,y) in enumerate(centers,1):\n        image[y-1:y+2,x-1:x+2]=label\n    observed=[]\n    for label in [1,2]:\n        yy,xx=np.where(image==label)\n        if len(xx):\n            observed.append((np.array([xx.mean(),yy.mean()]),label))\n    rng.shuffle(observed)\n    detections.append(observed)\n# initialize track identities only in first frame from its left/right order\nfirst=sorted(detections[0],key=lambda item:item[0][0])\nstate=[(p.copy(),p.copy(),label) for p,label in first]\npaths=[[p.copy()] for p,_,_ in state]\nmisses=switches=0\ngate=4.\nfor frame in detections[1:]:\n    candidates=list(frame)\n    for i,(prev,current,original_id) in enumerate(state):\n        prediction=current+(current-prev)\n        if not candidates:\n            misses+=1; paths[i].append([np.nan,np.nan]); continue\n        j=min(range(len(candidates)),key=lambda j:np.linalg.norm(candidates[j][0]-prediction))\n        point,label=candidates[j]\n        if np.linalg.norm(point-prediction)>gate:\n            misses+=1; paths[i].append([np.nan,np.nan]); continue\n        candidates.pop(j)\n        switches+=int(label!=original_id)\n        state[i]=(current,point,original_id)\n        paths[i].append(point)\nfor p in paths:\n    p=np.array(p); plt.plot(p[:,0],p[:,1],'.-')\nplt.gca().invert_yaxis();plt.title('Predicted synthetic tracks');plt.show()\nprint('frames',len(times),'detections',sum(map(len,detections)),'misses',misses,'identity errors',switches)\nassert sum(map(len,detections))==24"
+        },
+        {
+          "id": "vision-video-3d-tracking-cv-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Устройство метода и разбор результатов",
+            "en": "Method mechanics and worked results"
+          },
+          "text": {
+            "ru": "В трекинге детектор выдаёт наблюдения объектов на кадрах, а система сопоставляет их с существующими траекториями. Типичная модель состояния хранит позицию и скорость, прогнозирует следующее положение и обновляет его по наблюдению. Ассоциация использует расстояние, overlap или признаки внешнего вида, а пороги исключают явно несовместимые соответствия. Ограничение один-к-одному означает, что одна детекция не должна одновременно обновлять две траектории. При окклюзии временно отсутствующая детекция не обязательно означает исчезновение объекта; политика срока жизни должна быть задана заранее. Метрики детекции и трекинга различаются: корректные рамки на отдельных кадрах не гарантируют сохранение идентичности во времени. Учебные примеры используют только абстрактные фигуры и предоставленные таблицы. При отложенной оценке траектории удобно маркировать неизменными синтетическими идентификаторами, а предсказанные идентификаторы сопоставлять с эталонами по установленному правилу. Совпадение произвольных числовых имён идентификаторов не является необходимым: важна устойчивость соответствия во времени.\n\n**Расстояние кандидата**\n\nРасстояние между прогнозируемым центром и детекцией используется как один критерий допустимости. Если измерения имеют разную неопределённость по направлениям, евклидова норма может быть неоптимальной; статистический фильтр учитывает ковариацию. В учебном примере одинаковый масштаб по осям и порог задан в пикселях. Проход порога означает лишь допустимого кандидата, а не окончательное соответствие, поскольку ещё есть другие детекции и траектории. Для однозначного назначения рассматривают все пары, после чего выбирают совместимый набор без повторов. На перекрёстных траекториях малая дистанция особенно неоднозначна; сохраняйте факт неопределённости.\n\nВ разобранном синтетическом примере даны x прогноза: 10; y прогноза: 12; x детекции: 13; y детекции: 16. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу sqrt((a − c)² + (b − d)²). После подстановки результат составляет 5. Условие протокола — не более 8; расчёт проходит данный критерий.\n\n**Перекрытие двух рамок**\n\nIntersection over Union равен площади пересечения, делённой на площадь объединения. Объединение — сумма площадей двух рамок минус пересечение, поскольку общая часть посчитана дважды. При положительных площадях IoU лежит от нуля до единицы. Нулевое значение означает отсутствие общей площади, единица — совпадение рамок по области. IoU чувствителен к относительному размеру: одинаковое смещение сильнее изменяет маленькую рамку. Порог пересечения используется для отсева, но не доказывает сохранение идентичности объекта после окклюзии. Координатное соглашение и площадь должны измеряться одинаково.\n\nВ разобранном синтетическом примере даны площадь пересечения: 30; площадь рамки A: 50; площадь рамки B: 60. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a / (b + c − a). После подстановки результат составляет 0.38. Условие протокола — не менее 0.4; расчёт не проходит данный критерий.\n\n**Число успешных ассоциаций**\n\nПроверку идентичности проводят по размеченным переходам между кадрами, а не только по классификации одного кадра. В данных после окклюзии система может восстановить тот же объект или ошибочно создать новую траекторию. Результат зависит от политики подсчёта: единичный переход, целая траектория и время присутствия — разные единицы. Здесь знаменатель представляет уникальные размеченные переходы, повторные проверки не увеличивают его. Средний процент может скрывать проблемы в группах сложных сцен, таких как пересечение путей или частичное перекрытие; анализируйте их отдельно.\n\nВ разобранном синтетическом примере даны правильно сопоставленные переходы: 92; размеченные переходы: 100. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу 100 × a / b. После подстановки результат составляет 92. Условие протокола — не менее 90; расчёт проходит данный критерий.",
+            "en": "Tracking begins with detections on each frame and associates them with existing trajectories. A common state model tracks position and velocity, predicts next location and updates on observation. Association uses distance, overlap or appearance features, with gates rejecting incompatible matches. One-to-one assignment prevents a detection from updating two tracks simultaneously. Occlusion does not imply a disappeared object; declare track lifetime policy. Detection metrics differ from tracking metrics: correct boxes on individual frames do not guarantee identity continuity over time. Exercises use abstract shapes and supplied synthetic tables. For held-out evaluation label tracks with stable synthetic identifiers and associate predicted identities under a stated rule. Identical arbitrary numerical names are unnecessary; temporal correspondence consistency matters.\n\n**Candidate distance**\n\nDistance between predicted center and detection is a candidate gate. If uncertainty differs by direction, Euclidean norm may be suboptimal; a statistical filter accounts for covariance. Here axis scales match and threshold is in pixels. Passing the gate establishes admissibility only, not final association because other detections and tracks exist. Consider all pairs, then choose a compatible set without duplicates. Crossing tracks make proximity especially ambiguous; preserve uncertainty.\n\nA worked synthetic example provides predicted x: 10; predicted y: 12; detected x: 13; detected y: 16. Label inputs a, b, c and so on in displayed order. Apply sqrt((a − c)² + (b − d)²). Substitution yields 5. The protocol requires at most 8; this calculation passes the stated criterion.\n\n**Bounding-box overlap**\n\nIntersection over Union is intersection area divided by union area. Union sums both box areas minus intersection because common area appears twice. With positive areas IoU lies between zero and one. Zero means no shared area, one means identical occupied region. IoU is sensitive to relative size: equal displacement affects a small box more. Overlap threshold gates candidates but does not establish identity after occlusion. Use matching coordinate and area conventions.\n\nA worked synthetic example provides intersection area: 30; box A area: 50; box B area: 60. Label inputs a, b, c and so on in displayed order. Apply a / (b + c − a). Substitution yields 0.38. The protocol requires at least 0.4; this calculation does not pass the stated criterion.\n\n**Verified association fraction**\n\nIdentity assessment uses labeled transitions between frames rather than classifying one frame. After occlusion a tracker may resume an identity or incorrectly create another track. Results depend on counting policy: transition, full trajectory and visible duration are distinct units. Here denominator counts unique labeled transitions, and repeated checks do not increase it. Aggregate percentage may hide defects in difficult cases such as crossing paths or partial overlap; examine them separately.\n\nA worked synthetic example provides correct associations: 92; labeled transitions: 100. Label inputs a, b, c and so on in displayed order. Apply 100 × a / b. Substitution yields 92. The protocol requires at least 90; this calculation passes the stated criterion."
+          }
         }
       ],
       "exercise": {
@@ -732,7 +778,7 @@
     },
     {
       "id": "vision-video-3d-projection",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Pinhole camera projection",
         "ru": "Камера-обскура и проекция"
@@ -820,8 +866,20 @@
           "id": "vision-video-3d-projection-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Point (2,−1,5), fx=100,fy=50,c=(40,30): expect (80,20). 2. Implement project, reject Z≤0. 3. Transfer: (4,−2,10) same pixel despite different depth. 4. Locally plot cube vertices using matplotlib, vary focal length and distance independently; annotate what changes and what a single view cannot tell.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. (2,−1,5),fx=100,fy=50,c=(40,30)→(80,20). 2. Реализуйте project, отклоните Z≤0. 3. Перенос: (4,−2,10) тот же пиксель. 4. Локально проецируйте вершины куба matplotlib, меняйте фокус/дистанцию отдельно, отметьте изменения и неоднозначность одиночного вида."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Point (2,−1,5), fx=100,fy=50,c=(40,30): expect (80,20). 2. Implement project, reject Z≤0. 3. Transfer: (4,−2,10) same pixel despite different depth. 4. Locally plot cube vertices using matplotlib, vary focal length and distance independently; annotate what changes and what a single view cannot tell.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. (2,−1,5),fx=100,fy=50,c=(40,30)→(80,20). 2. Реализуйте project, отклоните Z≤0. 3. Перенос: (4,−2,10) тот же пиксель. 4. Локально проецируйте вершины куба matplotlib, меняйте фокус/дистанцию отдельно, отметьте изменения и неоднозначность одиночного вида."
+          }
+        },
+        {
+          "id": "vision-video-3d-projection-cv-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Устройство метода и разбор результатов",
+            "en": "Method mechanics and worked results"
+          },
+          "text": {
+            "ru": "Камера-обскура моделирует проекцию трёхмерной точки на плоскость изображения через центр камеры. В системе координат камеры X направлена горизонтально, Y вертикально, Z обозначает глубину перед камерой. В модели без дисторсии пиксельная координата u=f_x X/Z+c_x, где f_x фокусное расстояние в пикселях, c_x главная точка. Аналогично v=f_y Y/Z+c_y. Это отношение объясняет уменьшение размера удалённых объектов. Положение в мире сначала преобразуется внешними параметрами камеры, а внутренние параметры задают связь с пиксельной плоскостью. Для точек с неположительным Z модель видимой проекции не применяется. Реальная камера может иметь линзовую дисторсию, а калибровка проверяется по известным точкам. Матричное представление проекции удобно для векторизации: однородная координата [X,Y,Z,1] сначала преобразуется в систему камеры, затем внутренней матрицей и делится на глубинную компоненту. Важно определить формат векторов, поскольку порядок умножения зависит от соглашения о строках и столбцах.\n\n**Горизонтальная проекция**\n\nОтношение X/Z безразмерно, умножение на фокус в пикселях даёт смещение относительно главной точки. Затем добавляют c_x, чтобы перейти к координатам изображения. Отрицательный X может дать координату слева от центра, но значение внутри границ изображения проверяется отдельно. Фокусное расстояние в миллиметрах нельзя напрямую использовать вместо пиксельного без параметров сенсора. Точка за камерой математически может дать число, но не является видимой проекцией в заданной модели. Результат в учебной сцене не требует извлечения данных о реальном местоположении и не доказывает качество калибровки.\n\nВ разобранном синтетическом примере даны фокус пиксели: 400; X метры: 1; Z метры: 4; главная точка cx: 320. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a × b / c + d. После подстановки результат составляет 420. Условие протокола — не более 450; расчёт проходит данный критерий.\n\n**Вертикальная проекция**\n\nВертикальная формула имеет ту же структуру, но использует отдельное f_y и c_y. Положительное направление Y в системе камеры должно быть согласовано с направлением увеличения пиксельной строки; в учебном контракте они совпадают. Если в исходной системе Y направлена вверх, необходима корректная смена оси во внешнем преобразовании. Различия f_x и f_y могут отражать размер пикселей и масштабирование изображения. После изменения размера изображения внутренние параметры масштабируются согласованно с ним. Не следует применять старую калибровку к новому разрешению без проверки.\n\nВ разобранном синтетическом примере даны фокус fy: 500; Y: -0.5; Z: 5; главная точка cy: 240. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a × b / c + d. После подстановки результат составляет 190. Условие протокола — не более 350; расчёт проходит данный критерий.\n\n**Ошибка репроекции**\n\nОшибка репроекции измеряет расстояние между наблюдаемой контрольной точкой в изображении и рассчитанной проекцией известной трёхмерной точки. Она зависит от точности измерения и выбранной калибровочной модели. Для одной точки значение включает шум разметки, поэтому оценку агрегируют по нескольким точкам и позициям в кадре. Малый средний результат может скрыть большие ошибки у краёв при неучтённой дисторсии. Результат должен измеряться в одних и тех же пиксельных координатах до или после согласованной коррекции линзы. Проверку качества калибровки желательно выполнять на независимой контрольной сцене.\n\nВ разобранном синтетическом примере даны эталон u: 120; эталон v: 100; расчёт u: 123; расчёт v: 104. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу sqrt((a − c)² + (b − d)²). После подстановки результат составляет 5. Условие протокола — не более 8; расчёт проходит данный критерий.",
+            "en": "Pinhole camera models projection of a 3D point through camera center to image plane. In camera coordinates X is horizontal, Y vertical, Z depth in front. Without distortion, pixel coordinate u=f_x X/Z+c_x, where f_x is focal length in pixels and c_x principal point. Similarly v=f_y Y/Z+c_y. The ratio explains apparently smaller distant objects. World position first transforms using camera extrinsics, while intrinsics connect camera coordinates to pixels. Visible projection does not apply for nonpositive Z. Real lenses may distort geometry; calibration is validated with known points. Homogeneous projection supports vectorization: transform [X,Y,Z,1] into camera coordinates, apply intrinsic matrix and divide by depth component. Declare vector convention because row versus column conventions change multiplication order.\n\n**Horizontal projection**\n\nX/Z is dimensionless, multiplied by focal length in pixels gives offset from principal point. Add c_x for image coordinates. Negative X can project left of center; confirm image bounds separately. Focal length in millimeters cannot directly replace pixel focal length without sensor conversion. A point behind camera may produce a mathematical number but is not visible under the given model. Synthetic result requires no real-location data and does not establish calibration quality.\n\nA worked synthetic example provides focal pixels: 400; X meters: 1; Z meters: 4; principal point cx: 320. Label inputs a, b, c and so on in displayed order. Apply a × b / c + d. Substitution yields 420. The protocol requires at most 450; this calculation passes the stated criterion.\n\n**Vertical projection**\n\nVertical expression has same structure but uses f_y and c_y separately. Camera Y direction must agree with increasing image row; they agree in the fictional contract. A world convention with Y upward requires correct axis transformation in extrinsics. Differences in f_x and f_y may reflect pixel sizes and resizing. After resizing, intrinsics must scale consistently. Do not apply old calibration to another resolution without review.\n\nA worked synthetic example provides focal fy: 500; Y: -0.5; Z: 5; principal point cy: 240. Label inputs a, b, c and so on in displayed order. Apply a × b / c + d. Substitution yields 190. The protocol requires at most 350; this calculation passes the stated criterion.\n\n**Reprojection error**\n\nReprojection error measures distance between observed image marker and projection of its known 3D location. It depends on measurement accuracy and calibration model. One point includes annotation noise, so aggregate across points and image positions. Low average may hide large errors near edges due to omitted distortion. Measure in matching pixel coordinates before or after consistent lens correction. Prefer independent control scene for calibration validation.\n\nA worked synthetic example provides reference u: 120; reference v: 100; projected u: 123; projected v: 104. Label inputs a, b, c and so on in displayed order. Apply sqrt((a − c)² + (b − d)²). Substitution yields 5. The protocol requires at most 8; this calculation passes the stated criterion."
           }
         }
       ],
@@ -941,7 +999,7 @@
     },
     {
       "id": "vision-video-3d-depth",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Stereo depth and error",
         "ru": "Стереоглубина и ошибка"
@@ -1036,8 +1094,20 @@
           "id": "vision-video-3d-depth-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (45 min; theory 30 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. f=120 px,B=.5 m,d=[3,6,12,0] yields [20,10,5,None]. 2. Implement depths, mark invalid. 3. Transfer: double d halves valid Z, never treat d=0 as zero depth. 4. Complete local stereo plot and synthetic OpenCV StereoBM experiment; document calibration, valid count, depth MAE at multiple disparities and known synthetic geometry.",
-            "ru": "### Осознанная практика (45 мин; теория 30 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. f=120 px,B=.5 м,d=[3,6,12,0]→[20,10,5,None]. 2. Реализуйте depths, invalid. 3. Перенос: двойное d вдвое уменьшает Z, d=0 не ноль глубины. 4. Локальный стереографик и синтетический StereoBM; калибровка, valid count, MAE глубины при разных disparity и эталонная геометрия."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. f=120 px,B=.5 m,d=[3,6,12,0] yields [20,10,5,None]. 2. Implement depths, mark invalid. 3. Transfer: double d halves valid Z, never treat d=0 as zero depth. 4. Complete local stereo plot and synthetic OpenCV StereoBM experiment; document calibration, valid count, depth MAE at multiple disparities and known synthetic geometry.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. f=120 px,B=.5 м,d=[3,6,12,0]→[20,10,5,None]. 2. Реализуйте depths, invalid. 3. Перенос: двойное d вдвое уменьшает Z, d=0 не ноль глубины. 4. Локальный стереографик и синтетический StereoBM; калибровка, valid count, MAE глубины при разных disparity и эталонная геометрия."
+          }
+        },
+        {
+          "id": "vision-video-3d-depth-cv-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Устройство метода и разбор результатов",
+            "en": "Method mechanics and worked results"
+          },
+          "text": {
+            "ru": "Стереозрение использует две камеры с известными внутренними и внешними параметрами. После ректификации соответствующая точка лежит примерно на одной строке обеих картинок. Для параллельной модели диспаратность d=x_left−x_right, глубина Z=fB/d, если f измеряется в пикселях, B — расстояние между камерами в метрах, d в пикселях. Чем меньше положительная диспаратность, тем больше глубина и чувствительность к ошибке. При нулевой диспаратности формула неопределена; отрицательная вне принятого контракта не интерпретируется как видимая положительная глубина. Низкая текстура, повторяющийся рисунок и окклюзии создают неоднозначные соответствия. Маски достоверности и независимая калибровка необходимы для корректной оценки. Для измерения стабильности используют известные искусственные плоскости на нескольких расстояниях. Отчёт содержит не только среднюю ошибку глубины, но и диапазоны расстояний, число валидных соответствий и доверенность оценки, поскольку стандартная стереометрия ухудшается при уменьшении диспаратности.\n\n**Глубина синтетической точки**\n\nФокус умножается на эффективное расстояние между центрами двух камер. При делении на диспаратность пиксели сокращаются, результат имеет единицы базиса, в данном примере метры. Сравнивайте координаты после согласованной ректификации; необработанная разница произвольных координат может нарушать модель. Фокус и диспаратность должны относиться к одному разрешению изображения. Если картинка масштабирована вдвое по горизонтали, и f, и d масштабируются одинаково при сохранении физической геометрии. Число глубины здесь характеризует искусственную точку; точность реальных измерений требует проверенной калибровки, моделей ошибок и независимых эталонов.\n\nВ разобранном синтетическом примере даны фокус пиксели: 600; базис метры: 0.2; диспаратность пиксели: 30. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a × b / c. После подстановки результат составляет 4. Условие протокола — не более 7; расчёт проходит данный критерий.\n\n**Изменение диспаратности**\n\nАбсолютная ошибка диспаратности выражается в пикселях. Она не равна ошибке глубины в метрах, поскольку зависимость обратная. Например, одинаковое отклонение на один пиксель у малой и большой диспаратности даёт различный эффект по глубине. Для анализа чувствительности сравнивают Z при двух допустимых положительных значениях d; при близости к нулю результат может резко вырасти. Нельзя без проверки заменять отсутствующее соответствие нулевой диспаратностью и затем использовать число для вывода о дальности. В оценке нужно отдельно считать долю корректно сопоставленных пикселей.\n\nВ разобранном синтетическом примере даны эталон d: 12; оценка d: 11. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу |a − b|. После подстановки результат составляет 1. Условие протокола — не более 1; расчёт проходит данный критерий.\n\n**Охват достоверной глубины**\n\nМаска должна выделять пиксели, для которых доступны согласованные соответствия и эталон глубины. При окклюзии одна камера не видит часть поверхности; такие значения неопределённы и требуют явного исключения по заранее заданной политике. Высокая средняя точность среди валидных пикселей не гарантирует покрытие всей области: алгоритм может отвергать сложные участки. Для сравнения методов нужно использовать совместимые маски и отдельно сообщать долю исключённых данных. В учебном расчёте знаменатель — все пиксели заранее определённой области, поэтому число валидных показывает полноту проверки, не среднюю ошибку глубины.\n\nВ разобранном синтетическом примере даны валидные пиксели с эталоном: 810; пиксели в области оценки: 900. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу 100 × a / b. После подстановки результат составляет 90. Условие протокола — не менее 97; расчёт не проходит данный критерий.",
+            "en": "Stereo uses two cameras with known intrinsics and extrinsics. After rectification corresponding points lie approximately on the same row of both images. In a parallel model disparity d=x_left−x_right and depth Z=fB/d, with f and d in pixels and baseline B in meters. Smaller positive disparity gives greater depth and greater sensitivity to error. At zero disparity expression is undefined; negative values outside the contract do not represent visible positive depth. Low texture, repeated patterns and occlusions produce ambiguous matches. Validity masks and independent calibration are necessary for meaningful evaluation. Use known synthetic planes at multiple distances to evaluate stability. Report not only average depth error but distance ranges, valid correspondence count and estimate reliability, because standard stereo worsens as disparity shrinks.\n\n**Synthetic depth**\n\nMultiply focal length by distance between camera centers. Dividing by disparity cancels pixel units and yields baseline units, meters here. Compare coordinates after consistent rectification; raw difference of arbitrary image coordinates may violate model. Focal length and disparity must correspond to same resolution. If image width scales by two, f and d scale equivalently while physical geometry stays fixed. Synthetic depth describes one fictional point; actual measurement accuracy requires validated calibration, error modeling and independent references.\n\nA worked synthetic example provides focal pixels: 600; baseline meters: 0.2; disparity pixels: 30. Label inputs a, b, c and so on in displayed order. Apply a × b / c. Substitution yields 4. The protocol requires at most 7; this calculation passes the stated criterion.\n\n**Disparity discrepancy**\n\nAbsolute disparity error is in pixels. It differs from depth error in meters because the relationship is reciprocal. A one-pixel discrepancy at small versus large disparity leads to different depth impact. Sensitivity analysis compares Z at two admissible positive d values; near zero the result may increase sharply. Do not substitute zero disparity for missing match then infer distance. Account for valid matched-pixel coverage independently.\n\nA worked synthetic example provides reference disparity: 12; estimated disparity: 11. Label inputs a, b, c and so on in displayed order. Apply |a − b|. Substitution yields 1. The protocol requires at most 1; this calculation passes the stated criterion.\n\n**Valid depth coverage**\n\nValidity mask should identify pixels with consistent correspondence and reference depth. Under occlusion a camera lacks visibility; those values are unknown and require explicit predefined treatment. High accuracy among valid pixels does not establish full-area coverage: method may reject hard regions. Compare using compatible masks and report excluded fraction separately. Here denominator covers all pixels in predefined evaluation region; valid count measures coverage rather than average depth error.\n\nA worked synthetic example provides valid pixels with reference: 810; evaluation region pixels: 900. Label inputs a, b, c and so on in displayed order. Apply 100 × a / b. Substitution yields 90. The protocol requires at least 97; this calculation does not pass the stated criterion."
           }
         }
       ],
@@ -1154,6 +1224,170 @@
           }
         ]
       }
+    },
+    {
+      "id": "vision-video-3d-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: проследите маркер и восстановите глубину",
+        "en": "Practicum: track a marker and reconstruct depth"
+      },
+      "summary": {
+        "ru": "Напишите поиск искусственного шаблона и стереореконструкцию на калиброванной синтетике.",
+        "en": "Implement synthetic template search and stereo reconstruction on calibrated toy data."
+      },
+      "prerequisites": [
+        "vision-video-3d-depth"
+      ],
+      "blocks": [
+        {
+          "id": "vision-video-3d-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий порядок и проверка",
+            "en": "Workflow and verification"
+          },
+          "text": {
+            "ru": "В этом практикуме вы работаете с искусственными изображениями неживого маркера, а не с людьми, реальными камерами или наблюдением за объектами в окружающей среде. Вернитесь к урокам оптического потока и стереогеометрии. В первом упражнении вам даны маленькое изображение и прямоугольный шаблон. Найдите позицию шаблона по минимальной сумме квадратов разностей интенсивностей. Перебирайте только полностью допустимые окна. При одинаковых оценках возвращайте верхнюю, затем самую левую позицию, чтобы результат был воспроизводим. Вручную сравните хотя бы два окна и убедитесь, что вы используете одинаковый масштаб яркости. Из координат верхнего левого угла можно получить центр шаблона, если известен его размер.\n\nВо втором упражнении используйте калиброванную стереопару. Диспаратность — разность горизонтальных координат левой и правой проекций одного объекта. Для выпрямленной пары глубина равна произведению фокусного расстояния и базы, делённому на диспаратность. Если она нулевая или отрицательная, возвращайте None, а не искусственно большую глубину. Вычислите мировое расстояние только при согласованных единицах, где фокусное расстояние выражено в пикселях, диспаратность тоже в пикселях, а база в метрах.\n\nЛокальный пример ниже строит восемь пар небольших изображений маркера на заданной траектории. Известные координаты используются при рендеринге и оценке, но не передаются функции поиска. Сначала запустите при нулевом шуме, затем добавьте шум и измените вид шаблона. Сравните глубину с эталоном, посчитайте ошибки на допустимых кадрах и долю найденных соответствий. Три самостоятельных упражнения проверяют арифметику перемещения, глубины и допустимых пар.\n\nВ итоговой таблице укажите кадр, найденную пару, disparity, depth и ошибку. Объясните ограничение из-за округления проекции до пикселей и возможного неправильного соответствия. Более сложный проект курса включает последовательности, кадровую частоту и перекрытия.",
+            "en": "Work with artificial images of a nonliving marker, not people, real cameras or surveillance. Revisit optical flow and stereo geometry. In the first exercise you receive a tiny image and rectangular template. Find the location minimizing squared intensity differences. Enumerate complete valid windows only. For equal scores return the topmost then leftmost candidate, ensuring reproducibility. Compare two windows manually and use the same intensity range. Template-center coordinates can be derived from the top-left location when its size is known.\n\nIn the second exercise use a calibrated stereo pair. Disparity is the horizontal coordinate difference of corresponding left and right projections. Under rectified stereo, depth equals focal length times baseline divided by disparity. If disparity is nonpositive, return None instead of inventing a large depth. World distance requires consistent units: focal length in pixels, disparity in pixels, baseline in meters.\n\nThe local example creates eight small image pairs with a marker following a known trajectory. True locations are used for rendering and evaluation but never passed to the search function. Run first without noise, then add noise and modify template appearance. Compare depth against reference, calculate error over valid frames and the fraction of found correspondences. Three independent exercises reinforce displacement, depth and valid-pair calculations.\n\nThe final table records frame, matched pair, disparity, depth and error. Explain limitations caused by rounding to pixels and possible incorrect correspondences. The larger course project additionally covers sequence tracking, sampling rate and occlusion. This practicum establishes the calculation path and verifies a real local image-processing implementation on controlled synthetic observations."
+          }
+        },
+        {
+          "id": "vision-video-3d-practicum-local-example",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "# LOCAL: NumPy, synthetic geometric marker only\nimport numpy as np\nrng=np.random.default_rng(8)\npatch=np.array([[0,2,0],[1,9,3],[0,4,0]],float)\ndef render(cx,cy,sigma=0):\n    image=np.zeros((32,32));x,y=round(cx),round(cy)\n    image[y-1:y+2,x-1:x+2]=patch\n    return image+rng.normal(0,sigma,image.shape)\ndef match(image):\n    h,w=patch.shape\n    return min(((float(np.square(image[y:y+h,x:x+w]-patch).sum()),y+1,x+1)\n                for y in range(33-h) for x in range(33-w)))[1:]\nf,b,cx,cy=30,.2,16,16\nfor frame in range(8):\n    X,Y,Z=-.15+.04*frame,0,1.5\n    l=render(f*X/Z+cx,cy);r=render(f*(X-b)/Z+cx,cy)\n    _,xl=match(l);_,xr=match(r);d=xl-xr\n    estimate=f*b/d if d>0 else None\n    print(frame,xl,xr,d,estimate,None if estimate is None else abs(Z-estimate))\n# Try sigma=.3 and compute valid coverage; do not supply ground truth to match.\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Поиск шаблона SSD",
+          "en": "SSD template search"
+        },
+        "description": {
+          "ru": "best_match(image,template) возвращает (y,x) верхнего левого угла окна минимального SSD; при равенстве первая позиция row-major.",
+          "en": "best_match(image,template) returns (y,x) top-left of minimum-SSD window; ties first row-major."
+        },
+        "starter": "def best_match(image,template):\n    raise NotImplementedError",
+        "solution": "def best_match(image,template):\n    h,w=len(template),len(template[0]);best=None;pos=None\n    for y in range(len(image)-h+1):\n        for x in range(len(image[0])-w+1):\n            score=sum((image[y+i][x+j]-template[i][j])**2 for i in range(h) for j in range(w))\n            if best is None or score<best:best=score;pos=(y,x)\n    return pos",
+        "hint": {
+          "ru": "Перебирайте valid окна по строкам.",
+          "en": "Enumerate valid windows row-major."
+        },
+        "explanation": {
+          "ru": "При равенстве сохраняйте прежний минимум.",
+          "en": "Keep previous minimum on ties."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Одна точка",
+              "en": "One point"
+            },
+            "expression": "best_match([[0,4],[1,9]],[[9]])==(1,1)"
+          },
+          {
+            "label": {
+              "ru": "Горизонтальное окно",
+              "en": "Horizontal"
+            },
+            "expression": "best_match([[1,2,3],[4,5,6]],[[5,6]])==(1,1)"
+          },
+          {
+            "label": {
+              "ru": "Tie",
+              "en": "Tie"
+            },
+            "expression": "best_match([[3,3],[3,3]],[[3]])==(0,0)"
+          },
+          {
+            "label": {
+              "ru": "Вертикальный шаблон",
+              "en": "Vertical"
+            },
+            "expression": "best_match([[1,2],[4,8]],[[2],[8]])==(0,1)"
+          }
+        ],
+        "id": "vision-video-3d-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Глубина стереопар",
+          "en": "Stereo pair depth"
+        },
+        "description": {
+          "ru": "depths(matches,f,b): пары (u_left,u_right); верните список Z=f*b/(left−right), None при d≤0; f,b положительные.",
+          "en": "depths(matches,f,b): pairs (u_left,u_right); return Z=f*b/(left−right), None for d≤0; positive f,b."
+        },
+        "starter": "def depths(matches,f,b):\n    raise NotImplementedError",
+        "solution": "def depths(matches,f,b):\n    return [f*b/(l-r) if l>r else None for l,r in matches]",
+        "hint": {
+          "ru": "Сначала проверьте знак disparity.",
+          "en": "Check disparity sign first."
+        },
+        "explanation": {
+          "ru": "Неопределённая глубина отделяется от нуля.",
+          "en": "Undefined depth differs from zero."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Положительное d",
+              "en": "Positive disparity"
+            },
+            "expression": "depths([(10,6)],40,.2)==[2.0]"
+          },
+          {
+            "label": {
+              "ru": "Ноль",
+              "en": "Zero"
+            },
+            "expression": "depths([(4,4)],20,.5)==[None]"
+          },
+          {
+            "label": {
+              "ru": "Отрицательное",
+              "en": "Negative"
+            },
+            "expression": "depths([(3,4)],10,.2)==[None]"
+          },
+          {
+            "label": {
+              "ru": "Последовательность",
+              "en": "Sequence"
+            },
+            "expression": "depths([(9,7),(8,4),(1,1)],20,.2)==[2.0,1.0,None]"
+          }
+        ],
+        "id": "vision-video-3d-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Как трактовать отрицательную disparity?",
+          "en": "How do we treat negative disparity?"
+        },
+        "choices": [
+          {
+            "ru": "Как невалидную пару по контракту",
+            "en": "Invalid under the contract"
+          },
+          {
+            "ru": "Как большую положительную глубину",
+            "en": "Large positive depth"
+          },
+          {
+            "ru": "Как нулевой XYZ",
+            "en": "As zero XYZ"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Нельзя скрывать ошибку соответствия.",
+          "en": "Do not hide correspondence errors."
+        }
+      }
     }
   ],
   "project": {
@@ -1168,16 +1402,36 @@
     },
     "steps": [
       {
-        "en": "Render geometric shapes on two virtual cameras.",
-        "ru": "Постройте фигуры для двух виртуальных камер."
+        "ru": "Проверьте checkpoint synthetic stereo на X,Y,Z с заданным f,b,cx,cy, в том числе d=0 и отрицательном. Для локальных плоских массивов достаточно NumPy/Pillow, OpenCV не обязателен.",
+        "en": "Verify synthetic stereo checkpoint using specified geometry and zero/negative disparity. Local flat arrays require only NumPy/Pillow; OpenCV optional."
       },
       {
-        "en": "Track non-person objects and estimate their depth.",
-        "ru": "Отслеживайте неживые объекты и оцените глубину."
+        "ru": "Сгенерируйте траектории маркера (например X изменяется на 0,02 m/кадр, Y на 0,01 m, Z фиксирован или плавно меняется), проектируйте uL=fX/Z+cx, uR=f(X−b)/Z+cx, v=fY/Z+cy. Сохраняйте RGB или grayscale frames с одинаковым маркером и независимый GT CSV.",
+        "en": "Generate marker trajectories (e.g. X changes 0.02 m/frame, Y 0.01 m, Z fixed or smoothly varying); project uL=fX/Z+cx,uR=f(X−b)/Z+cx,v=fY/Z+cy. Save RGB/grayscale frames with common marker and independent ground-truth CSV."
       },
       {
-        "en": "Plot errors against occlusion, sampling rate and disparity.",
-        "ru": "Постройте ошибки относительно перекрытий, FPS и disparity."
+        "ru": "Используйте текстурный 5×5 маркер, нанесённый вокруг округлённого спроецированного центра. Сохраните истинный непрерывный у, v и фактические пиксельные центры отдельно. Для разных seed добавьте шум σ=0/5/15 и частичное перекрытие на заранее заданных кадрах.",
+        "en": "Render a textured 5×5 marker around rounded projected center. Save continuous true u,v and rendered pixel centers separately. For different seeds add noise σ=0/5/15 and predefined frame occlusions."
+      },
+      {
+        "ru": "Baseline: постоянная последняя позиция и глубина по первому размеченному кадру. Tracker: шаблон из первой ручной рамки левого кадра, поиск окна ±6 px вокруг прошлого положения минимизацией SSD; при неприемлемом SSD отмечайте invalid. Для правого кадра ищите тот же шаблон на соответствующей строке с диспаратностью 1..10 px.",
+        "en": "Baseline: constant previous position and depth from first annotated frame. Tracker: first manually initialized left template, search ±6 px window around prior position minimizing SSD; reject unacceptable SSD as invalid. Search right frame for same template on matching row at disparity 1..10 px."
+      },
+      {
+        "ru": "Для каждой найденной пары d=uL−uR, Z=fb/d, X=(uL−cx)Z/f, Y=(vL−cy)Z/f. Не обрезайте d≤0 до произвольного положительного значения. Зафиксируйте ошибку округления и пропусков.",
+        "en": "For each match d=uL−uR, Z=fb/d, X=(uL−cx)Z/f, Y=(vL−cy)Z/f. Do not clip d≤0 to arbitrary positive values. Record rounding and missing estimates."
+      },
+      {
+        "ru": "Настройте threshold SSD и размер окна только 12 train и 6 val; ablation: поиск ±3 против ±6, а также пропуск каждого второго кадра. Сопоставьте рассчитанный displacement между найденными центрами с GT и EPE=sqrt((û−u)²+(v̂−v)²) в px для вектора движения; depth MAE в m.",
+        "en": "Calibrate SSD threshold and window size on 12 training and 6 validation scenes only; ablate ±3 vs ±6 search and skip alternate frames. Compare estimated displacement between centers with GT, EPE=sqrt((u_hat−u)²+(v_hat−v)²) in px for motion vectors; depth MAE in meters."
+      },
+      {
+        "ru": "После фиксации на шести test сценах посчитайте coverage = число валидных оценок/число GT-видимых кадров, EPE на валидных последовательных парах, depth MAE на допустимых stereo matches, число отвергнутых и ложных соответствий на окклюзии. Отдельно сравните baseline.",
+        "en": "After freezing evaluate six test scenes: coverage valid estimates/GT-visible frames, EPE on valid adjacent pairs, depth MAE on valid stereo matches, rejected and false matches during occlusion. Compare baseline separately."
+      },
+      {
+        "ru": "Постройте overlay и trajectory plot, таблицу шума, пропуска кадров и дальности. Укажите, что опыт касается калиброванной синтетики и простой локальной оценки движения, а не реальных камер, SLAM или наблюдения людей.",
+        "en": "Produce overlays and trajectory plot, table by noise, frame skipping and range. State scope: calibrated synthetic scenes and simple local motion estimation, not real cameras, SLAM or surveillance of people."
       }
     ],
     "exercise": {
@@ -1226,20 +1480,21 @@
     },
     "brief": {
       "data": {
-        "ru": "Сгенерируйте 20 коротких последовательностей движущейся точки или фигуры с известной траекторией, двумя синтетическими камерами и фиксированными f, baseline, cx,cy.",
-        "en": "Generate 20 short synthetic motion sequences with ground-truth trajectories, two cameras and fixed f, baseline,cx,cy."
+        "ru": "24 синтетических стереосцены по 16 кадров 64×64. Неживой текстурированный квадрат или маркер, известные 3D-траектории XYZ; камеры ректифицированы, f=40 px, baseline=0,2 m, cx=cy=32 px. Z в диапазоне 1..4 m, синхронные кадры. Раздельные seed 42/43/44: 12 train для калибровки правил/6 val/6 test по целым сценам. Локальный Python, NumPy, Pillow, matplotlib; OpenCV template matching опционален.",
+        "en": "24 synthetic stereo scenes of 16 frames at 64×64. Textured nonhuman square/marker, known XYZ trajectories; rectified cameras, f=40 px, baseline=0.2 m, cx=cy=32 px, Z in 1..4 m, synchronized frames. Separate seeds 42/43/44: 12 training scenes for rule calibration, 6 val,6 test. Local Python, NumPy, Pillow, matplotlib; optional OpenCV template matching."
       },
       "deliverables": {
-        "ru": "Код симуляции, optical flow или tracker, disparity/глубина, график траектории, таблица EPE и ошибки восстановления глубины для разных шумов.",
-        "en": "Simulator, optical flow or tracker, disparity/depth, trajectory plot, EPE and depth-error table across noise."
+        "ru": "Simulator с left/right frames и GT CSV, tracker/matching, оценки disparity/XYZ, valid flags, EPE и MAE depth, таблица по шуму/пропуску кадров/перекрытию, пример overlay, код и параметры камеры.",
+        "en": "Simulator with left/right frames and ground-truth CSV, tracker/matching, disparity/XYZ estimates, valid flags, endpoint error and depth MAE, table by noise/frame skip/occlusion, overlay, source and camera parameters."
       },
       "criteria": {
-        "ru": "Нулевой disparity обрабатывается отдельно, единицы согласованы, оцениваются только валидные пары и кадры, эталонные координаты не попадают в tracker.",
-        "en": "Handle zero disparity separately; consistent units; evaluate valid pairs/frames only; no gold coordinates in tracker."
+        "ru": "Checkpoint реконструкции проходит, d≤0 даёт None, единицы px/m согласованы, валидность проверяется отдельно, GT не используется после первой калибровочной подсказки. Не скрывать потерянные точки: coverage, EPE/MAE, min/max d, ошибки по шести test сценам.",
+        "en": "Stereo reconstruction checkpoint passes, d≤0 yields None, px/m units consistent; validity evaluated separately, no ground truth used after initial calibration hint. Report missed points, coverage, EPE/MAE, min/max disparity and all six test scenes."
       },
       "lessons": [
-        "vision-video-3d-tracking",
         "vision-video-3d-motion",
+        "vision-video-3d-tracking",
+        "vision-video-3d-projection",
         "vision-video-3d-depth"
       ]
     }

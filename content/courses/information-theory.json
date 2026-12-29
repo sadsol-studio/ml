@@ -20,9 +20,19 @@
         "information-theory-mutual",
         "information-theory-perplexity"
       ]
+    },
+    {
+      "id": "information-theory-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "information-theory-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Information theory for ML",
     "ru": "Теория информации для ML"
@@ -51,7 +61,7 @@
   "lessons": [
     {
       "id": "information-theory-surprisal",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Self-information and coding",
         "ru": "Собственная информация и кодирование"
@@ -140,6 +150,18 @@
           }
         },
         {
+          "id": "information-theory-surprisal-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Вероятности последовательности и длина кода",
+            "en": "Sequence probabilities and code length"
+          },
+          "text": {
+            "ru": "Для последовательности зависимых событий необходимо использовать условные вероятности. Пусть наблюдается пара исходов A и B. Совместная вероятность P(A,B)=P(A)P(B|A), поэтому отрицательный логарифм совместной вероятности складывается из неожиданности первого исхода и неожиданности второго при известном первом. Рассмотрим модель клиента: вероятность начать занятие P(A)=1/2, вероятность выполнить упражнение после начала P(B|A)=1/4. Вероятность наблюдения обоих событий равна 1/8, неожиданность 3 бита. Отдельные слагаемые равны 1 и 2 битам. Если вместо условной вероятности использовать P(B), вычисление будет корректно только при независимости событий. Языковые модели используют именно условную вероятность токена при известной предыдущей последовательности.\n\nКодирование можно понять на маленьком алфавите из символов A, B, C и D с вероятностями 1/2, 1/4, 1/8, 1/8. Для них подходят двоичные кодовые слова 0, 10, 110, 111. Ни одно слово не является началом другого, поэтому последовательность таких слов можно декодировать слева направо без разделителя. Например, A,C,B записываются как 0|110|10, всего шесть бит. Неожиданность этих символов при указанной независимой модели равна 1+3+2=6 бит. В данном примере вероятности являются отрицательными целыми степенями двойки, поэтому идеальные длины совпали с целыми. При произвольных вероятностях длины идеального кода могут быть дробными, тогда индивидуальный двоичный код требует целой длины и не всегда достигает идеала.\n\nНеожиданность не является мерой личной значимости события. Если модель назначает конкретному исходу малую вероятность, информационная величина будет большой независимо от последствий для пользователя. Также одна и та же последовательность может иметь разные значения неожиданности под двумя моделями: это зависит от их назначенных вероятностей. При сравнении используйте совпадающие события, контекст и основание логарифма. На практике вместо прямого перемножения множества малых чисел складывают логарифмы, иначе обычное представление чисел с плавающей точкой может округлить произведение до нуля. Это позволяет сохранить вычислимое значение даже для длинной последовательности. Для контроля единиц переведите три бита в наты: 3ln2≈2,079. Вероятность остаётся той же, потому что exp(−2,079)≈1/8. Если потребуется сравнить значения из двух библиотек, сначала установите основание логарифма и преобразуйте результаты в общую единицу.",
+            "en": "Dependent event sequences require conditional probabilities. Suppose outcomes A and B are observed. Joint probability P(A,B)=P(A)P(B|A), so its negative logarithm equals surprisal of the first outcome plus surprisal of the second given the first. Consider a learner model: probability of beginning a lesson P(A)=1/2, probability of completing an exercise after starting P(B|A)=1/4. Probability of observing both is 1/8, giving 3 bits of surprisal. Individual terms are 1 and 2 bits. Substituting marginal P(B) for the conditional probability is only correct when events are independent. Language models likewise use token probabilities conditioned on earlier sequence context.\n\nCoding can be understood with an alphabet A, B, C, D having probabilities 1/2, 1/4, 1/8, 1/8. Valid binary codewords are 0, 10, 110, 111. No codeword is a prefix of another, so a sequence of words is decodable left to right without separators. For example A,C,B encode as 0|110|10, six bits total. Their surprisal under the stated independent model is 1+3+2=6 bits. Probabilities here are negative integer powers of two, so ideal lengths match integer lengths. For arbitrary probabilities ideal length can be fractional, whereas an individual binary codeword requires integral length and may not reach that ideal.\n\nSurprisal does not measure personal significance. If a model assigns a low probability to an outcome, information is large regardless of user consequences. The same sequence can also have different surprisals under two models because their assigned probabilities differ. Compare identical events, conditioning context, and logarithm base. In practice sum logarithms rather than directly multiplying many small probabilities; ordinary floating point may round their product to zero. This keeps the calculation usable for long sequences. Convert three bits to nats: 3ln2≈2.079. The probability stays the same since exp(−2.079)≈1/8. Check the logarithm base before comparing different libraries."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -172,14 +194,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nUse the first definitions about the information carried by an observed outcome. Pause before advanced entropy properties to read base-2 logarithms from powers of two. Compute 1,2,3 bits independently, then add information values for independent observations.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВыделите первые определения информации наблюдаемого исхода. Перед продвинутыми свойствами энтропии остановитесь и прочитайте двоичные логарифмы по степеням двойки. Самостоятельно вычислите 1,2,3 бита, затем сложите информацию независимых наблюдений.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -295,7 +309,7 @@
     },
     {
       "id": "information-theory-entropy",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Shannon entropy",
         "ru": "Энтропия Шеннона"
@@ -386,6 +400,18 @@
           }
         },
         {
+          "id": "information-theory-entropy-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Условная энтропия и взвешивание групп",
+            "en": "Conditional entropy and weighting groups"
+          },
+          "text": {
+            "ru": "Энтропия смеси групп не равна простому среднему энтропий отдельных групп. Если известна переменная G, условная энтропия H(Y|G) вычисляется как сумма H(Y|G=g), взвешенная вероятностями самих групп. Значение отражает среднюю неопределённость результата после получения информации о группе. При неизвестной группе используют полное маргинальное распределение Y и энтропию H(Y).\n\nРассмотрим учебную таблицу из 16 объектов. В группе A 12 объектов, все имеют класс 0. В группе B четыре объекта, два класса 0 и два класса 1. Энтропия группы A равна нулю, группы B — одному биту. Условная энтропия при известной группе равна (12/16)·0+(4/16)·1=0,25 бита. Простое среднее двух групп дало бы 0,5 бита, что неверно для произвольного случайно выбранного объекта: крупная группа должна иметь больший вес. Во всей таблице 14 объектов класса 0 и два класса 1, значит H(Y)=−(14/16)log₂(14/16)−(2/16)log₂(2/16), приблизительно 0,544 бита. Разница 0,544−0,25≈0,294 бита означает уменьшение средней неопределённости от знания группы. Для дерева решений это пример информационного выигрыша.\n\nЭнтропия распределения не зависит от названий классов. Если переставить ярлыки 0 и 1, слагаемые только меняются местами. Но при добавлении новых возможных классов меняется верхняя граница энтропии: для K классов она составляет log₂K и достигается при равномерном распределении. При K=4 максимум равен 2 битам, при K=2 — одному. Поэтому сравнение сырых значений энтропии для задач с разным числом классов требует контекста. Нормирование делением на log₂K иногда удобно, когда K>1, но это новая метрика со своими предпосылками.\n\nПри оценке распределения по малой выборке учитывайте неопределённость частот. Отсутствие наблюдений редкого класса в небольшом наборе не доказывает нулевую вероятность в генеральной совокупности. Подстановочная оценка энтропии может быть смещённой, особенно при большом числе возможных исходов и малом числе наблюдений. В отчёте приводите размеры групп и способ оценки вероятностей; не интерпретируйте эмпирическую энтропию как точную характеристику будущих данных. При кодировании нескольких независимых исходов ожидаемая длина идеального кода увеличивается пропорционально их числу. Для независимых символов с энтропией 1,5 бита сообщение из ста символов имеет ожидаемую информацию 150 бит. Это не означает, что каждое сообщение длины сто обязано иметь ровно столько информации: фактический результат зависит от конкретного сочетания символов. Различайте среднюю величину на распределении и измеренную длину конкретного сообщения.",
+            "en": "Entropy of a mixture of groups is not the simple mean of their entropies. If variable G is known, conditional entropy H(Y|G) is the sum of H(Y|G=g) weighted by group probabilities. It represents average remaining outcome uncertainty after observing the group. Without that information one uses the marginal distribution of Y and its entropy H(Y).\n\nConsider a training table of 16 objects. Group A contains 12 objects, all class 0. Group B has four objects, two class 0 and two class 1. Group A entropy is zero and group B entropy is one bit. Conditional entropy given the group is (12/16)·0+(4/16)·1=0.25 bits. A simple average of the two groups gives 0.5 bits, incorrect for a randomly selected object: the larger group must carry greater weight. Across the table there are 14 objects of class 0 and two class 1, so H(Y)=−(14/16)log₂(14/16)−(2/16)log₂(2/16), approximately 0.544 bits. Difference 0.544−0.25≈0.294 bits represents average uncertainty reduction from observing group. For decision trees this illustrates information gain.\n\nEntropy does not depend on class names. Swapping labels 0 and 1 merely exchanges terms. But adding possible classes changes the upper entropy bound: for K classes it is log₂K, attained by the uniform distribution. For K=4 the maximum is 2 bits, for K=2 it is one. Comparing raw entropy across tasks with different class counts therefore requires context. Normalization by log₂K can be useful when K>1, but it creates a separate metric with its own assumptions.\n\nWhen estimating distributions from a small sample account for frequency uncertainty. Failure to observe a rare class in a small dataset cannot demonstrate zero population probability. Plug-in entropy estimates may be biased, particularly with many possible outcomes and few observations. Report group sizes and probability estimation method; do not interpret empirical entropy as exact future-data entropy. For independent symbols with entropy 1.5 bits, a hundred-symbol sequence has expected information 150 bits. Its actual information varies with the observed symbols. Distinguish a distribution average from an observed sequence."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -418,14 +444,6 @@
           "title": {
             "en": "University reference and further study",
             "ru": "Университетский источник для углубления"
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -541,7 +559,7 @@
     },
     {
       "id": "information-theory-cross-entropy",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Cross-entropy and classification",
         "ru": "Кросс-энтропия и классификация"
@@ -632,6 +650,18 @@
           }
         },
         {
+          "id": "information-theory-cross-entropy-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Калибровка вероятностей и численная устойчивость",
+            "en": "Calibration and numerical stability"
+          },
+          "text": {
+            "ru": "Кросс-энтропия измеряет не только выбранный класс, но и степень уверенности модели. Для наблюдения с правильным классом c и предсказанным распределением q потеря равна −log q(c). Два классификатора могут выбирать один и тот же класс, однако разные вероятности правильного класса приводят к разным потерям. Например, для правильного класса A первая модель назначила q(A)=0,9, вторая 0,6. Обе могут предсказать A, но потери в натуральных единицах −ln(0,9)≈0,105 и −ln(0,6)≈0,511. Для неверного прогноза уверенная ошибка особенно сильно увеличивает логарифмическую потерю. Если верный класс имеет вероятность 0,01, потеря около 4,605.\n\nРассмотрим датасет из четырёх объектов, три положительных и один отрицательный. Постоянная модель сообщает вероятность положительного класса q=0,75. Суммарная потеря равна −3ln(0,75)−ln(0,25), средняя — около 0,562. Модель с q=0,5 на всех объектах даёт среднюю потерю ln2≈0,693. Несмотря на отсутствие полезных признаков, первая модель лучше отражает частоты классов. Но она может ошибаться для подгрупп; одна средняя потеря не подтверждает хорошую калибровку всех прогнозов. Полезно сравнивать качество по группам вероятностей и проверять, соответствуют ли эмпирические частоты выданным вероятностям на независимых данных.\n\nКросс-энтропию часто вычисляют непосредственно из логитов, то есть значений до softmax. Для логитов zᵢ вероятность класса qᵢ=exp(zᵢ)/Σexp(zⱼ). Тогда потеря при правильном классе c равна log Σexp(zⱼ)−z_c. Чтобы избежать переполнения экспоненты, вычтите максимум m из всех логитов: log Σexp(zⱼ)=m+log Σexp(zⱼ−m). Сдвиг не меняет итоговое распределение, но улучшает численную устойчивость. Готовые реализации cross-entropy обычно ожидают именно логиты; повторное применение softmax перед такой функцией меняет формулу и ухудшает обучение. Проверьте документацию используемого интерфейса.\n\nКогда сравниваете средние потери, суммируйте потери наблюдений и делите на корректное число включённых объектов. Если мини-пакеты имеют разный размер, среднее их средних не равно средней потере по всем наблюдениям. Для вероятностных целевых меток вместо одного правильного класса используется сумма −Σpᵢlog qᵢ по всем классам: pᵢ являются весами. Например, при p=(0,5;0,5), q=(0,25;0,75) вклад обоих классов учитывается даже при одинаковом максимуме. Не заменяйте целевое распределение произвольной категорией.",
+            "en": "Cross-entropy measures not only the chosen class but also the model's confidence. For an observation with correct class c and predicted distribution q, loss is −log q(c). Two classifiers may select the same label yet assign different correct-class probabilities, yielding different losses. For instance if A is correct, model one assigns q(A)=0.9 and model two 0.6. Both might predict A, but their losses in nats are −ln(0.9)≈0.105 and −ln(0.6)≈0.511. A confidently wrong prediction incurs a particularly large logarithmic penalty. Correct-class probability 0.01 gives loss about 4.605.\n\nConsider four objects, three positive and one negative. A constant model assigns positive probability q=0.75. Total loss equals −3ln(0.75)−ln(0.25), averaging about 0.562. A constant q=0.5 yields average ln2≈0.693. Despite lacking useful features, the former model better matches class frequencies. It may still be wrong for subgroups; one average loss does not establish good calibration everywhere. Check groups of predictions and whether empirical frequencies match assigned probabilities on independent data.\n\nCross-entropy is often calculated directly from logits, values before softmax. For logits zᵢ, qᵢ=exp(zᵢ)/Σexp(zⱼ). Loss for class c is log Σexp(zⱼ)−z_c. To avoid exponential overflow use maximum m: log Σexp(zⱼ)=m+log Σexp(zⱼ−m). This shift preserves the distribution but improves numerical stability. Library cross-entropy routines commonly expect logits, so applying softmax again before them changes the expression and harms learning. Confirm the interface contract.\n\nWhen comparing mean losses, sum observation losses and divide by the number of included observations. With different mini-batch sizes, the unweighted mean of batch means differs from the overall observation average. For soft targets use −Σpᵢlog qᵢ with pᵢ as weights. Both classes contribute in p=(0.5,0.5), even if a prediction has one maximum. Do not replace soft targets with arbitrary labels."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -664,14 +694,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nPay attention to the negative log probability of the observed correct class and how individual errors accumulate. Compute average log loss for three supplied probabilities first, then extend to non-one-hot target distributions. Neural-network architecture details are not a requirement for these calculations.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВыделите отрицательный логарифм вероятности истинного наблюдаемого класса и накопление ошибок объектов. Сначала вычислите среднюю log loss по трём вероятностям, затем расширьте её на целевые распределения не one-hot. Архитектура нейросетей для этих вычислений необязательна.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -787,7 +809,7 @@
     },
     {
       "id": "information-theory-kl",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "KL divergence",
         "ru": "Дивергенция KL"
@@ -878,6 +900,18 @@
           }
         },
         {
+          "id": "information-theory-kl-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Порядок распределений и общая область исходов",
+            "en": "Distribution order and common support"
+          },
+          "text": {
+            "ru": "Дивергенция KL определяется для двух распределений на одном пространстве исходов. Необходимо согласовать порядок классов: вектор (0,8;0,2) для классов [A,B] не эквивалентен тому же вектору для [B,A]. В дискретном случае D(P||Q)=Σ pᵢ log(pᵢ/qᵢ) для исходов с положительным pᵢ. Веса принадлежат первому распределению, поэтому именно оно определяет частоту оцениваемых событий. Отдельные слагаемые могут быть отрицательными, когда pᵢ<qᵢ, хотя вся сумма неотрицательна. Следовательно нельзя обнулять отрицательные слагаемые: получится другая величина.\n\nВозьмём P=(1/2,1/2), Q=(3/4,1/4). При основании 2 первый вклад равен (1/2)log₂(2/3)≈−0,2925, второй равен (1/2)log₂2=0,5. Сумма около 0,2075 бита. В обратном направлении первый вес уже 3/4, второй 1/4: D(Q||P)=(3/4)log₂(3/2)+(1/4)log₂(1/2)≈0,1887 бита. Получились разные числа, хотя распределения те же. Это не противоречие, а следствие асимметричной постановки задачи. Если P — реальные частоты, Q — предсказанная модель, обычно оценивается D(P||Q), а не наоборот.\n\nОсобый случай возникает, когда pᵢ>0, а qᵢ=0. Тогда модель исключила исход, который реально может произойти, и соответствующая дивергенция бесконечна. Когда оба значения равны нулю, исход не даёт вклада согласно принятому предельному соглашению. При работе с оценёнными частотами нулевые значения могут появляться из-за малой выборки. Иногда применяют сглаживание, добавляя к счётчикам псевдонаблюдения. Например, из счётчиков (9,0) после добавления единицы к каждому получаются вероятности (10/11,1/11). Но это уже другое распределение; следует документировать правило сглаживания и применять его последовательно. Нельзя произвольно заменять ноль маленьким числом и игнорировать нормировку.\n\nKL сравнивает распределения, а не качество отдельных решений в прикладной задаче. Небольшая средняя дивергенция может скрывать важные различия в редких классах, поэтому при практической оценке смотрите также отдельные вероятности, ошибки и объём наблюдений. Связь с кросс-энтропией следует из разложения логарифма отношения: log(pᵢ/qᵢ)=log pᵢ−log qᵢ. После суммирования с весами pᵢ первое слагаемое становится отрицательной энтропией, второе — положительной кросс-энтропией. Значит D(P||Q)=H(P,Q)−H(P). Для фиксированного P минимизация кросс-энтропии эквивалентна минимизации KL от P к Q. Если P меняется между экспериментами, его собственная энтропия тоже меняется; сравнивать разность без учёта этого факта неверно. Например, при P=Q обе энтропии совпадают и дивергенция ноль независимо от того, насколько неопределённо само P. При интерпретации этой формулы сохраняйте фиксированное пространство исходов и одинаковые правила оценки вероятностей для обеих величин.",
+            "en": "KL divergence requires two distributions over the same outcome space. Align class ordering: vector (0.8,0.2) for labels [A,B] is not the same distribution as that vector for [B,A]. In the discrete case D(P||Q)=Σ pᵢ log(pᵢ/qᵢ) over outcomes with positive pᵢ. Weights come from the first distribution, which therefore determines event frequencies in the comparison. Individual terms can be negative when pᵢ<qᵢ, although the total is nonnegative. Clipping negative terms to zero would define a different quantity.\n\nTake P=(1/2,1/2), Q=(3/4,1/4). With base two, the first contribution is (1/2)log₂(2/3)≈−0.2925 and the second is (1/2)log₂2=0.5. Total is about 0.2075 bits. Reversing direction changes weights: D(Q||P)=(3/4)log₂(3/2)+(1/4)log₂(1/2)≈0.1887 bits. Different answers from the same distributions are not contradictory: the question is asymmetric. When P represents true frequencies and Q a predictive model, D(P||Q) is commonly evaluated, not its reverse.\n\nA special case arises if pᵢ>0 but qᵢ=0. The model excludes an actually possible outcome, causing infinite divergence. If both are zero, the outcome contributes nothing under the standard limiting convention. Estimated frequencies may contain zeros because of small sample size. Smoothing sometimes adds pseudocounts: counts (9,0) with one added to each become probabilities (10/11,1/11). This defines a different distribution; document the smoothing rule and apply it consistently. Do not arbitrarily replace zeros with a tiny value while ignoring normalization.\n\nKL compares distributions rather than utility of individual decisions. A small average divergence might conceal important rare-class differences, so practical evaluation also examines individual probabilities, errors, and observation counts. The cross-entropy identity follows by expanding log(pᵢ/qᵢ)=log pᵢ−log qᵢ and summing with weights pᵢ. Thus D(P||Q)=H(P,Q)−H(P). For fixed P, minimizing cross-entropy also minimizes KL from P to Q. If P differs between experiments, its own entropy changes. At P=Q entropy and cross-entropy coincide, so divergence is zero regardless of outcome uncertainty. When interpreting the identity hold the outcome space and probability estimation rules fixed."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -910,14 +944,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nFocus on the lecture’s KL divergence discussion, the ordered distribution arguments and log-ratio expectation rather than the full inference theory. Calculate the forward KL for a two-outcome distribution, handle unsupported mass, then compare distributions through a common mixture in Jensen–Shannon divergence.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВыделите обсуждение KL-дивергенции, порядок распределений и ожидание логарифма отношения, а не весь статистический вывод. Посчитайте прямую KL двухисходного распределения, обработайте массу вне носителя, затем сравните распределения через общую смесь в дивергенции Йенсена–Шеннона.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1040,7 +1066,7 @@
     },
     {
       "id": "information-theory-mutual",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Mutual information",
         "ru": "Взаимная информация"
@@ -1131,6 +1157,18 @@
           }
         },
         {
+          "id": "information-theory-mutual-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Нелинейная зависимость и условные распределения",
+            "en": "Nonlinear dependence and conditional distributions"
+          },
+          "text": {
+            "ru": "Взаимная информация количественно описывает, насколько наблюдение X меняет распределение Y. Для дискретных величин I(X;Y)=H(Y)−H(Y|X), а также H(X)−H(X|Y). Эти выражения равны, несмотря на асимметричное описание через условную энтропию. Величина равна нулю при независимости и неотрицательна. Если Y полностью определяется X, условная энтропия H(Y|X) равна нулю и взаимная информация совпадает с H(Y).\n\nРассмотрим равновероятные X∈{−1,0,1}, а Y=X². Таблица содержит три пары (−1,1), (0,0), (1,1), каждая с массой 1/3. При наблюдении X значение Y предсказуемо однозначно, поэтому H(Y|X)=0. Маргинальные вероятности Y равны P(Y=0)=1/3 и P(Y=1)=2/3. H(Y)=−(1/3)log₂(1/3)−(2/3)log₂(2/3)≈0,9183 бита. Столько же составляет взаимная информация. При этом среднее X равно нулю, а среднее XY равно (−1·1+0·0+1·1)/3=0; ковариация нулевая. Линейная корреляция здесь не отражает детерминированную нелинейную связь, что демонстрирует преимущество MI как меры зависимости.\n\nВыбор дискретизации влияет на оценку взаимной информации для непрерывных признаков. Если объединить значения −1 и 1 в одну категорию, сохранив категорию нуля, новый признак всё ещё полностью определяет Y. Если объединить все значения в одну категорию, новой взаимной информации уже нет. При слишком мелком разбиении малых выборок совместная таблица может содержать много пустых ячеек, и эмпирическая оценка становится ненадёжной. Сравнивая признаки, фиксируйте правила дискретизации и используйте достаточный объём данных.\n\nВысокая взаимная информация сама по себе не доказывает причинность: общая причина может влиять на обе переменные. В задачах отбора признаков MI полезна для нахождения кандидатов, но сравнение проводится только по обучающей выборке и подтверждается качеством модели на независимом наборе. Также два признака с высокой MI по отдельности могут содержать одну и ту же информацию, поэтому их совместная полезность не обязана быть суммой отдельных значений. Из представления I(X;Y)=H(Y)−H(Y|X) следует верхняя граница I≤H(Y), а из симметричного представления I≤H(X). Обе важны для проверки вычислений. Если исходный класс имеет энтропию один бит, то какой угодно отдельный признак не может сообщить о классе больше одного бита согласно дискретной модели. Число 1,2 бита в таком расчёте указывает на несовместимое основание логарифмов, ошибку нормировки или неточность оценки.",
+            "en": "Mutual information measures how observing X changes the distribution of Y. For discrete quantities I(X;Y)=H(Y)−H(Y|X), equivalently H(X)−H(X|Y). These expressions equal each other despite their asymmetric conditional-entropy descriptions. The value is zero under independence and is nonnegative. If Y is entirely determined by X, conditional entropy H(Y|X) is zero and mutual information equals H(Y).\n\nConsider equally probable X∈{−1,0,1}, with Y=X². The table contains three pairs (−1,1), (0,0), (1,1), each mass 1/3. Observing X determines Y exactly, so H(Y|X)=0. Marginal probabilities are P(Y=0)=1/3 and P(Y=1)=2/3. H(Y)=−(1/3)log₂(1/3)−(2/3)log₂(2/3)≈0.9183 bits. Mutual information equals this. Meanwhile E[X]=0 and E[XY]=(−1·1+0·0+1·1)/3=0, so covariance is zero. Linear correlation fails to capture this deterministic nonlinear dependence, illustrating MI's advantage as a dependency measure.\n\nDiscretization affects mutual-information estimates for continuous features. If −1 and 1 are combined into one category while zero remains separate, the new feature still determines Y. If all values are collapsed into one category, no mutual information remains. Very fine bins in a small sample may produce many empty joint-table cells and unreliable empirical estimates. Fix discretization rules and use adequate data when comparing features.\n\nHigh mutual information does not prove causation: a common cause may affect both variables. For feature selection MI helps identify candidates, but calculations should use training data alone and downstream usefulness should be checked on independent data. Two individually informative features may carry identical information, so their joint usefulness need not equal the sum of individual values. The identity I(X;Y)=H(Y)−H(Y|X) implies I≤H(Y); symmetry gives I≤H(X). Both bounds help validate calculations. A discrete class with entropy one bit cannot share more than one bit with any feature. A computed 1.2 bits suggests inconsistent log bases, normalization error, or estimation uncertainty."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1163,14 +1201,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nFollow how knowing another variable reduces uncertainty and how joint and marginal probabilities enter the calculation. Draw the two 2×2 joint tables in the lesson, calculate mutual information, then apply the same reduction principle to class counts before and after a split.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nПроследите, как знание другой величины уменьшает неопределённость и как совместные и маргинальные вероятности входят в расчёт. Нарисуйте две таблицы 2×2 из урока, найдите взаимную информацию, затем примените тот же принцип уменьшения к счётчикам классов до и после разбиения.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1286,7 +1316,7 @@
     },
     {
       "id": "information-theory-perplexity",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Perplexity and token modeling",
         "ru": "Перплексия и моделирование токенов"
@@ -1377,6 +1407,18 @@
           }
         },
         {
+          "id": "information-theory-perplexity-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Агрегация по токенам и границы сравнения",
+            "en": "Token-weighted aggregation and comparison boundaries"
+          },
+          "text": {
+            "ru": "Перплексия определяется из средней отрицательной логарифмической вероятности именно тех токенов, которые оцениваются. В языковой модели вход часто разбивается на последовательности разной длины. Для каждого валидного токена вычисляется −ln p(xₜ|x_<t), затем суммируются потери и делятся на число таких токенов. Не требуется сначала вычислять перплексию каждого предложения и усреднять её: экспонента нелинейна.\n\nПусть первая строка содержит два оцениваемых токена с вероятностями 1/2 и 1/2, вторая — четыре с вероятностями 1/4, 1/4, 1/4, 1/4. Суммарная потеря первой строки равна 2ln2, второй 4ln4=8ln2. Общая потеря 10ln2 по шести токенам, средняя (5/3)ln2, перплексия 2^(5/3)≈3,175. Среднее перплексий строк равно (2+4)/2=3, а взвешенное среднее самих перплексий равно (2·2+4·4)/6≈3,333. Ни одно из них не является правильной общей метрикой. Взвешивать нужно логарифмические потери до экспоненты.\n\nПри формировании пакета короткие записи часто дополняют специальными padding-токенами. Их добавление — техническая операция, а не дополнительный прогноз реального текста. Если в предыдущем примере добавить по одному padding к первой и второй последовательностям, число реально оцениваемых токенов останется шесть. Маска потерь должна исключать дополнительные позиции из числителя и знаменателя. Токены начала и конца последовательности также учитываются строго по принятому протоколу; сравниваемые модели должны иметь одинаковый набор оцениваемых позиций.\n\nДля авторегрессионных языковых моделей важно фиксировать длину доступного контекста и порядок подачи текста. Если одной модели дают полную предыдущую историю, а второй — только несколько токенов, различие перплексии может быть следствием условий оценки. Кроме того, даже улучшение перплексии не гарантирует правильность ответов на пользовательские вопросы, решение задач или достоверность фактов. Метрика показывает, насколько модель вероятностно предсказывает наблюдаемые токены в выбранной выборке и условиях. Для прикладного сравнения необходимы дополнительные целевые тесты. При использовании логарифма по основанию два результат получают как 2 в степени средней битовой потери, а не exp от неё. Например, средняя потеря два бита соответствует перплексии четыре. Смена единиц не меняет метрику при согласованном основании.",
+            "en": "Perplexity is defined from the average negative log probability of exactly those tokens eligible for evaluation. Language-model inputs often contain sequences of different lengths. Compute −ln p(xₜ|x_<t) for each valid token, sum losses, and divide by the number of such tokens. Do not first compute sentence perplexities and then average them: exponentiation is nonlinear.\n\nSuppose the first line contains two evaluated tokens with probabilities 1/2 and 1/2, while the second has four tokens each of probability 1/4. Total loss of the first is 2ln2; the second is 4ln4=8ln2. Combined loss is 10ln2 across six tokens, mean (5/3)ln2, perplexity 2^(5/3)≈3.175. The simple mean sentence perplexity is (2+4)/2=3, while token-weighted average of sentence perplexities is (2·2+4·4)/6≈3.333. Neither is the correct aggregate. Weight log losses before exponentiation.\n\nWhen forming batches, short records are often extended using special padding tokens. These are a technical alignment operation, not additional real text predictions. Adding one padding position for each prior example leaves six evaluated tokens. The loss mask must exclude added positions from numerator and denominator. Beginning- and end-of-sequence tokens must also be included or excluded consistently under the evaluation protocol; models being compared need identical eligible positions.\n\nFor autoregressive language models fix available context length and presentation order. Giving one model full preceding history while giving another only a few tokens can cause perplexity differences due to evaluation conditions. Furthermore even improved perplexity does not guarantee correct question answering, problem-solving, or factual reliability. It measures probabilistic prediction of observed tokens within a specified dataset and protocol. Practical comparison needs additional task-specific evaluation. When using base-two log loss, exponentiate with base two rather than e. Mean two bits corresponds to perplexity four. Unit changes preserve the metric when bases agree."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1409,14 +1451,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nFocus on evaluating language models and the interpretation of perplexity in the latter part of the lecture; network details belong to NLP courses. Calculate perplexity from two observed-token probabilities, then combine masked batches by the count of included tokens rather than averaging batch perplexities.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВыделите оценивание языковых моделей и смысл перплексии в более поздней части лекции; устройство сети относится к курсам NLP. Найдите перплексию двух наблюдаемых токенов, затем объедините маскированные пакеты по числу включённых токенов, а не среднему перплексий пакетов.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1529,6 +1563,169 @@
           }
         ]
       }
+    },
+    {
+      "id": "information-theory-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: словарь, сглаживание и log loss",
+        "en": "Practicum: vocabulary, smoothing and log loss"
+      },
+      "summary": {
+        "ru": "Оцените категориальную модель на новых токенах и сравните с равномерным baseline.",
+        "en": "Evaluate a categorical model on new tokens against a uniform baseline."
+      },
+      "prerequisites": [
+        "information-theory-perplexity"
+      ],
+      "blocks": [
+        {
+          "id": "information-theory-practicum-guide-1",
+          "type": "theory",
+          "heading": {
+            "ru": "Набор и проблема",
+            "en": "Data and problem"
+          },
+          "text": {
+            "ru": "Учебный словарь содержит три символа A,B,C. Обучающие счётчики [6,3,0], контрольная последовательность [A,A,B,C]. Вспомните уроки о собственной информации, энтропии, cross-entropy и перплексии. Простая оценка частот даёт вероятности [2/3,1/3,0]. Для события C модель назначает нулевую вероятность, поэтому −ln(0) не является конечной потерей. Проблему нельзя исправить удалением C из контроля: это сменит проверяемый вопрос. Добавим к каждому счётчику одну условную единицу: [7,4,1], сумма 12. Вероятности становятся [7/12,4/12,1/12], положительные и нормированные. При равномерном распределении из трёх категорий перплексия равна трём для любой последовательности. Проверьте единицу измерения: натуральный логарифм даёт nats, а не биты.",
+            "en": "Synthetic vocabulary contains symbols A,B,C. Training counts [6,3,0], holdout sequence [A,A,B,C]. Review surprisal, entropy, cross-entropy and perplexity. Raw frequency estimates give [2/3,1/3,0]. The model assigns zero probability to event C, so −ln(0) is not finite. Removing C from holdout would change the evaluation question. Add one pseudocount to each category to obtain [7,4,1], total 12. Probabilities become [7/12,4/12,1/12], positive and normalized. With a uniform distribution over three categories perplexity equals three on any sequence. Check units: natural logarithm gives nats rather than bits."
+          }
+        },
+        {
+          "id": "information-theory-practicum-guide-2",
+          "type": "theory",
+          "heading": {
+            "ru": "Сравнение моделей",
+            "en": "Model comparison"
+          },
+          "text": {
+            "ru": "Реализуйте distribution(counts,alpha), добавляющую alpha≥0 к каждой категории и нормирующую. Для alpha=0 и ненулевой суммы верните исходные доли, но предупредите, что нулевое значение может сделать контрольную log loss бесконечной. Затем реализуйте nll(probs,ids) как среднее −ln(prob выбранного символа). Сравните сглаженные вероятности с равномерным baseline [1/3,1/3,1/3] на одной и той же последовательности ids=[0,0,1,2]. Запишите для каждого токена вероятность, surprisal и среднее, затем exp(mean NLL). Независимая проверка — обратное геометрическое среднее вероятностей наблюдаемых токенов.",
+            "en": "Implement distribution(counts,alpha) which adds alpha≥0 to each category and normalizes. At alpha=0 with positive total return raw shares but note that zero probability can make holdout log loss infinite. Then implement nll(probs,ids) as mean −ln(probability of observed symbol). Compare smoothed probabilities with uniform baseline [1/3,1/3,1/3] on identical ids=[0,0,1,2]. Record each token probability, surprisal, mean and exp(mean NLL). As an independent check use reciprocal geometric mean of observed-token probabilities."
+          }
+        },
+        {
+          "id": "information-theory-practicum-guide-3",
+          "type": "theory",
+          "heading": {
+            "ru": "Сдвиг и проверка",
+            "en": "Shift and verification"
+          },
+          "text": {
+            "ru": "Сравните разные alpha: 0,1;1;3, но не выбирайте коэффициент по той же контрольной строке; для выбора понадобится отдельный validation. Выпишите распределения и значения NLL как диагностический эксперимент, не утверждая, что лучший результат является окончательной оценкой. Постройте таблицу потерь, укажите, где модель получает высокую потерю из-за редкого токена C. Проверьте все одинаковые счётчики, пустую последовательность, вероятность ноль у наблюдаемого токена и повтор одного символа. При пустой последовательности средняя потеря не определена. Объясните, почему энтропия описывает распределение, тогда как cross-entropy измеряет соответствие предсказаний наблюдениям.",
+            "en": "Compare alpha=0.1,1,3, but do not select the coefficient on the very same holdout string; selection needs separate validation. List distributions and NLL values as a diagnostic experiment rather than claiming the best observed value is final performance. Tabulate losses and identify where rare token C causes high loss. Test equal counts, empty sequence, zero probability for an observed token, and one repeated symbol. Mean loss is undefined for empty sequences. Explain why entropy describes a distribution while cross-entropy measures predicted probabilities against observations."
+          }
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Сглаженные вероятности",
+          "en": "Smoothed probabilities"
+        },
+        "description": {
+          "ru": "Для counts и alpha≥0 верните вероятности при положительной сумме после сглаживания.",
+          "en": "For counts and alpha≥0 return probabilities with positive smoothed total."
+        },
+        "starter": "def distribution(counts,alpha):\n    return None",
+        "solution": "def distribution(counts,alpha):\n    a=[v+alpha for v in counts]; s=sum(a)\n    return [v/s for v in a]",
+        "hint": {
+          "ru": "Добавьте alpha к каждой категории, а не только виденной.",
+          "en": "Add alpha to every category, not only observed ones."
+        },
+        "explanation": {
+          "ru": "После сглаживания сумма равна единице.",
+          "en": "Normalized sum equals one."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "distribution([6,3,0],1)==[7/12,4/12,1/12]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "distribution([0,0,0],1)==[1/3]*3"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "distribution([1,3],0)==[.25,.75]"
+          }
+        ],
+        "id": "information-theory-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Средняя log loss",
+          "en": "Mean log loss"
+        },
+        "description": {
+          "ru": "Верните среднюю NLL для непустого ids и probs; если наблюдаемая вероятность нулевая, верните float(\"inf\").",
+          "en": "Return mean NLL for nonempty ids and probs; return float(\"inf\") if observed probability is zero."
+        },
+        "starter": "def nll(probs,ids):\n    return None",
+        "solution": "def nll(probs,ids):\n    from math import log\n    if any(probs[i]==0 for i in ids): return float(\"inf\")\n    return -sum(log(probs[i]) for i in ids)/len(ids)",
+        "hint": {
+          "ru": "Выбирайте вероятности наблюдаемых id.",
+          "en": "Select probabilities of observed ids."
+        },
+        "explanation": {
+          "ru": "Логарифмы натуральные, усредняются по токенам.",
+          "en": "Use natural logs averaged over tokens."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "abs(nll([.5,.5],[0,1])-0.6931471805599453)<1e-9"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "nll([1,0],[0,0])==0"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "nll([1,0],[1])==float(\"inf\")"
+          }
+        ],
+        "id": "information-theory-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Почему нельзя выбрасывать редкие токены из контрольного набора?",
+          "en": "Why not drop rare tokens from held-out data?"
+        },
+        "choices": [
+          {
+            "ru": "Меняется задача оценки и метрика искажается.",
+            "en": "The evaluation task changes and metric is distorted."
+          },
+          {
+            "ru": "Их вероятность всегда единица.",
+            "en": "Their probability is always one."
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Оценка должна учитывать все заранее определённые токены.",
+          "en": "Evaluation must cover all predefined tokens."
+        }
+      }
     }
   ],
   "project": {
@@ -1543,16 +1740,36 @@
     },
     "steps": [
       {
-        "en": "Use identical held-out tokens and masking for both predictors.",
-        "ru": "Используйте одинаковые отложенные токены и маскирование."
+        "ru": "Создайте семь отложенных токенов с двумя батчами длиной 2 и 5. Используйте NLL по токенам A=[1,1] и [1,1,1,1,1]; B=[0,5;0,5] и [1,4;1,4;1,4;1,4;1,4].",
+        "en": "Create seven held-out tokens in batches of size 2 and 5. Use token NLLs A=[1,1] and [1,1,1,1,1]; B=[0.5,0.5] and [1.4,1.4,1.4,1.4,1.4]."
       },
       {
-        "en": "Aggregate NLL sums and token counts for batches of unequal size.",
-        "ru": "Объедините суммы NLL и число токенов пакетов разного размера."
+        "ru": "Вручную найдите для каждого батча сумму NLL и среднее NLL. Общие суммы A=7,B=8, общий счётчик=7. Покажите, почему батч длиной 5 имеет больший вес.",
+        "en": "By hand find each batch NLL sum and mean. Total sums A=7,B=8, total count=7. Explain why the five-token batch gets greater weight."
       },
       {
-        "en": "Explain which predictor assigns greater geometric mean probability to the observed sequence.",
-        "ru": "Объясните, какой предиктор даёт большее геометрическое среднее вероятностей наблюдаемой последовательности."
+        "ru": "Реализуйте aggregate_ppl из задания. Для независимой проверки преобразуйте каждый NLL в вероятность наблюдаемого токена через exp(−NLL), затем примените формулу урока perplexity(probs).",
+        "en": "Implement exercise aggregate_ppl. As an independent check transform each NLL to observed-token probability using exp(−NLL), then apply lesson perplexity(probs)."
+      },
+      {
+        "ru": "Сравните обе модели по общей loss и PPL. В качестве baseline добавьте равномерный предиктор на словаре из 4 токенов: вероятность наблюдаемого токена 0,25, PPL=4.",
+        "en": "Compare both models by aggregate loss and PPL. Add a uniform predictor over four tokens as baseline: observed-token probability 0.25, PPL=4."
+      },
+      {
+        "ru": "Постройте таблицу двух батчей и общей метрики: число действительных токенов, сумма NLL, средняя NLL, PPL. Сравните правильную агрегацию B с ошибочным средним двух батчевых PPL.",
+        "en": "Tabulate two batches and aggregate metrics: valid count, summed NLL, mean NLL and PPL. Compare B correct aggregation with incorrect arithmetic average of its two batch PPLs."
+      },
+      {
+        "ru": "Переразбейте те же семь токенов на батчи 4 и 3: правильная метрика неизменна. Добавьте по два маскированных токена в каждый батч; их значения не включайте в сумму или счётчик.",
+        "en": "Repartition the same seven tokens into batches of 4 and 3: correct metric is unchanged. Add two masked tokens per batch and exclude their values from sum and count."
+      },
+      {
+        "ru": "Проверьте вероятности 1, равномерные 0,25, пустой список и вероятность 0. Последние два случая отдельно пометьте как неопределённый/бесконечный результат; не вычисляйте log(0) напрямую.",
+        "en": "Test probabilities of 1, uniform 0.25, empty data and probability 0. Explicitly report the last two as undefined/infinite respectively; do not compute log(0) directly."
+      },
+      {
+        "ru": "Объясните, почему более низкая PPL означает более высокое геометрическое среднее вероятностей именно на одних и тех же токенах. Укажите ограничения при различной токенизации и маскировании.",
+        "en": "Explain why lower PPL means greater geometric mean probability on the identical tokens. State limitations of comparing different tokenizations and masking conventions."
       }
     ],
     "exercise": {
@@ -1594,21 +1811,21 @@
     },
     "brief": {
       "data": {
-        "ru": "Два батча содержат 2 и 5 непустых токенов. Для модели A отрицательные log-likelihood [2,5], для B [1,7]. Отдельно добавьте padding, не включаемый в счётчик.",
-        "en": "Two batches have 2 and 5 nonpadding tokens. Model A has NLL sums [2,5], B [1,7]. Add separate excluded padding."
+        "ru": "Семь синтетических токенов, исходные батчи длиной 2 и 5. NLL A=[[1,1],[1,1,1,1,1]], B=[[0,5;0,5],[1,4;1,4;1,4;1,4;1,4]], baseline равномерный словарь из четырёх токенов.",
+        "en": "Seven synthetic tokens, original batches of sizes 2 and 5. NLL A=[[1,1],[1,1,1,1,1]], B=[[0.5,0.5],[1.4,1.4,1.4,1.4,1.4]], baseline uniform four-token vocabulary."
       },
       "deliverables": {
-        "ru": "Функция общей перплексии, таблица суммарного NLL и числа токенов, сравнение моделей и пример ошибочного усреднения батчевых перплексий.",
-        "en": "Overall perplexity function, summed NLL/token count table, model comparison and demonstration of wrong batch-perplexity averaging."
+        "ru": "Ручные суммы, функции NLL/PPL, таблица батчевых и общих метрик, baseline, проверки перестановки границ батчей и padding, пояснение ошибки простого усреднения.",
+        "en": "Manual sums, NLL/PPL functions, batch and aggregate metrics table, baseline, batch-boundary and padding checks, explanation of incorrect averaging."
       },
       "criteria": {
-        "ru": "Для A exp(7/7)=e, для B exp(8/7); padding не меняет метрику; пустой нилир не выдаёт бессмысленный результат.",
-        "en": "A gives exp(7/7)=e, B exp(8/7); padding does not affect the result; empty data is handled explicitly."
+        "ru": "A PPL=e≈2,71828; B exp(8/7)≈3,13571; baseline 4. Ошибочное среднее PPL батчей B≈2,85196. Независимый расчёт, другие границы батчей и padding согласуются с правильной метрикой в пределах 10⁻⁹. Пустой список не даёт числа, нулевая вероятность ведёт к бесконечной NLL.",
+        "en": "A PPL=e≈2.71828; B exp(8/7)≈3.13571; baseline 4. Wrong mean of B batch PPLs≈2.85196. Independent calculation, altered batch boundaries and padding agree with correct metric within 10⁻⁹. Empty list yields no number and zero probability implies infinite NLL."
       },
       "lessons": [
         "information-theory-surprisal",
-        "information-theory-perplexity",
-        "information-theory-mutual"
+        "information-theory-cross-entropy",
+        "information-theory-perplexity"
       ]
     }
   }

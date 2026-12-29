@@ -1,0 +1,102 @@
+{
+  "lessonId": "ml-supervised-practicum",
+  "mode": "local",
+  "title": {
+    "ru": "Проверка полного эксперимента",
+    "en": "Full experiment verification"
+  },
+  "instructions": {
+    "ru": "Сохраните starter локально или в Colab. Заполните TODO, не меняя имена выходных переменных, порядок кандидатов, источник данных и seed. Сначала выполняйте вычисления на train/validation, затем один раз сформируйте итоговые прогнозы test. Присоедините код validator после своей реализации и запустите. Для CSV сохраните id исходной строки, actual и prediction на test в том же порядке. Не подставляйте готовые метрики вручную. Для House Prices используйте собственный train.csv; Linnerud допускается как офлайн-вариант с четырьмя test строками. Отбор выполняется вместе с baseline.",
+    "en": "Save starter locally or in Colab. Complete TODOs without changing output variable names, candidate order, data source or seed. Work on train/validation first, then produce final test predictions once. Append validator after your implementation and run. For CSV save original test row id, actual and prediction in matching order. Do not enter metrics manually. Use your own House Prices train.csv; Linnerud is an offline alternative with four test rows. Baseline participates in selection."
+  },
+  "starter": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.base import clone\nfrom sklearn.metrics import accuracy_score, f1_score, mean_squared_error\nimport pandas as pd\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.linear_model import LogisticRegression\nX,y=load_breast_cancer(return_X_y=True)\ncandidates={\"baseline\":DummyClassifier(strategy=\"most_frequent\")}\nfor k in (3,7,15):candidates[f\"knn-{k}\"]=make_pipeline(StandardScaler(),KNeighborsClassifier(k))\nfor c in (.1,1,10):candidates[f\"lr-{c}\"]=make_pipeline(StandardScaler(),LogisticRegression(C=c,max_iter=2000))\nfor depth in (2,4,6):candidates[f\"tree-{depth}\"]=DecisionTreeClassifier(max_depth=depth,random_state=43)\n\n# Helper for NumPy arrays and pandas tables; use integer row positions, not labels.\ndef take(data,ids):\n    return data.iloc[ids] if hasattr(data,\"iloc\") else np.asarray(data)[ids]\n# TODO: create train_ids, val_ids, test_ids with seed=43, 60/20/20.\n# TODO: fit each candidate in candidates only on train_ids.\n# TODO: fill validation_scores by macro F1; choose maximum (first on ties).\n# TODO: selected must be a candidate name, not model object.\n# TODO: predict on test and compute report_metric with accuracy.\ntrain_ids=val_ids=test_ids=None\nvalidation_scores={}\nselected=None\ny_true=y_pred=None\nreport_metric=None\n# TODO: class-0 recall on fixed test, and 2x2 confusion matrix (labels 0,1)\nrecall_zero=None\nconfusion=None\nraise NotImplementedError(\"Complete the experiment above, then remove this line\")\n# Optional CSV: pd.DataFrame(dict(id=test_ids,actual=y_true,prediction=y_pred)).to_csv(\"predictions.csv\",index=False)\n",
+  "validator": "\nimport numpy as np\nfrom sklearn.base import clone\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score,f1_score,mean_squared_error\ndef __take(a,ids):\n    return a.iloc[ids] if hasattr(a,\"iloc\") else np.asarray(a)[ids]\ndef __scalar(v):\n    return v.item() if hasattr(v,\"item\") else v\n__all=np.arange(len(y))\n__tr,other=train_test_split(__all,test_size=.4,random_state=43,stratify=y)\n__va,__te=train_test_split(other,test_size=.5,random_state=43,stratify=np.asarray(y)[other])\n__train=np.asarray(train_ids,dtype=int)\n__val=np.asarray(val_ids,dtype=int)\n__test=np.asarray(test_ids,dtype=int)\n__score=lambda a,p: f1_score(a,p,average=\"macro\")\n__models={n:clone(est).fit(__take(X,__tr),__take(y,__tr)) for n,est in candidates.items()}\n__vs={n:float(__score(__take(y,__va),m.predict(__take(X,__va)))) for n,m in __models.items()}\n__best=max(__vs,key=__vs.get)\n__pred=__models[__best].predict(__take(X,__test))\n__true=np.asarray(__take(y,__test))\n__same=lambda a,b: np.array_equal(np.asarray(a),np.asarray(b))\n__close=lambda a,b: np.allclose(np.asarray(a,dtype=float),np.asarray(b,dtype=float),rtol=1e-6,atol=1e-7)\nresults={\"split-exact\":bool(__same(__train,__tr) and __same(__val,__va) and __same(__test,__te)),\n\"validation-grid\":bool(set(validation_scores)==set(__vs) and all(__close(validation_scores[n],s) for n,s in __vs.items())),\n\"selected\":bool(selected==__best),\n\"test-evidence\":bool(__same(y_true,__true) and __same(y_pred,__pred)),\n\"metric\":float(report_metric)}\nevidence={\"train_ids\":[int(i) for i in __train],\"val_ids\":[int(i) for i in __val],\"test_ids\":[int(i) for i in __test],\n\"actual\":[__scalar(x) for x in np.asarray(y_true)],\"prediction\":[__scalar(x) for x in np.asarray(y_pred)],\n\"reference_validation\":__vs,\"reference_choice\":__best}\n\nfrom sklearn.metrics import recall_score,confusion_matrix\n__recall=float(recall_score(__true,__pred,pos_label=0))\n__cm=confusion_matrix(__true,__pred,labels=[0,1])\nresults[\"test-evidence\"]=bool(results[\"test-evidence\"] and __close(recall_zero,__recall) and __same(confusion,__cm))\nevidence[\"class_zero_recall\"]=__recall;evidence[\"confusion\"]=__cm.tolist()\n",
+  "rules": [
+    {
+      "id": "train-val",
+      "label": {
+        "ru": "train_ids и val_ids не пересекаются",
+        "en": "train_ids and val_ids are disjoint"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "val_ids"
+    },
+    {
+      "id": "train-test",
+      "label": {
+        "ru": "train_ids и test_ids не пересекаются",
+        "en": "train_ids and test_ids are disjoint"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "val-test",
+      "label": {
+        "ru": "val_ids и test_ids не пересекаются",
+        "en": "val_ids and test_ids are disjoint"
+      },
+      "kind": "disjoint",
+      "left": "val_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "split-exact",
+      "label": {
+        "ru": "Индексы соответствуют согласованному split",
+        "en": "Indices match declared split"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "validation-grid",
+      "label": {
+        "ru": "Все оценки кандидатов пересчитаны на validation",
+        "en": "All candidate scores independently recomputed on validation"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "selected",
+      "label": {
+        "ru": "Победитель определён только по validation",
+        "en": "Winner selected on validation only"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "test-evidence",
+      "label": {
+        "ru": "Прогнозы, recall класса 0 и confusion matrix сверены",
+        "en": "Predictions, class-0 recall and confusion matrix verified"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "metric",
+      "label": {
+        "ru": "Итоговая метрика по прогнозам",
+        "en": "Final metric computed from predictions"
+      },
+      "kind": "accuracy",
+      "actual": "actual",
+      "predicted": "prediction",
+      "metric": "metric",
+      "tolerance": 1e-06
+    }
+  ],
+  "csv": {
+    "idColumn": "id",
+    "actualColumn": "actual",
+    "predictedColumn": "prediction",
+    "metric": "accuracy",
+    "ruleId": "metric",
+    "minRows": 10
+  }
+}

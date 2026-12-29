@@ -1,0 +1,94 @@
+{
+  "lessonId": "llm-training-practicum",
+  "mode": "local",
+  "title": {
+    "ru": "Проверка итогового эксперимента",
+    "en": "Final experiment verification"
+  },
+  "instructions": {
+    "ru": "Выполните локальный LoRA эксперимент после ручного отбора разрешённых записей. Проверка измеряет обе модели повторно, сверяет заморозку и разделение данных. Улучшение метрики не обязательно.",
+    "en": "Run local LoRA experiment after reviewing permitted examples. Verification measures both models again, checks frozen weights and split separation. Improvement is not mandatory."
+  },
+  "starter": "import copy, json, random, pathlib, torch\nfrom transformers import AutoTokenizer,AutoModelForCausalLM\nfrom peft import LoraConfig,get_peft_model\nrandom.seed(45);torch.manual_seed(45)\ntok=AutoTokenizer.from_pretrained(\"model\",local_files_only=True)\ndevice=\"cuda\" if torch.cuda.is_available() else \"cpu\"\nbase=AutoModelForCausalLM.from_pretrained(\"model\",local_files_only=True).to(device)\nrows=[]\nfor i,line in enumerate(open(\"dolly.jsonl\",encoding=\"utf-8\")):\n    r=json.loads(line)\n    if r[\"category\"]!=\"classification\" or not (1<=len(r[\"response\"].split())<=5):continue\n    prompt=r[\"context\"]+chr(10)+r[\"instruction\"]+chr(10)+\"Answer:\"\n    prefix=tok.encode(prompt,add_special_tokens=False)\n    suffix=tok.encode(\" \"+r[\"response\"],add_special_tokens=False)+[tok.eos_token_id]\n    if len(prefix)+len(suffix)<=100:rows.append((i,r,prefix,suffix))\nrandom.shuffle(rows)\n# First review candidate IDs/text locally. Write approved IDs to reviewed_ids.json.\nif not pathlib.Path(\"reviewed_ids.json\").is_file():\n    print(\"Local candidate IDs to inspect\", [i for i,_,_,_ in rows[:200]])\n    raise SystemExit(\"Inspect candidates and save approved integer IDs in reviewed_ids.json, then rerun.\")\napproved=set(json.loads(pathlib.Path(\"reviewed_ids.json\").read_text()))\nseen=set();data=[]\nfor i,r,p,s in rows:\n    if i not in approved:continue\n    # keep one per normalized prompt and nonempty context\n    normalized=lambda x:\" \".join(x.casefold().split())\n    keys={(\"prompt\",normalized(r[\"context\"]+\" \"+r[\"instruction\"]))}\n    if r[\"context\"].strip():keys.add((\"ctx\",normalized(r[\"context\"])))\n    if keys&seen:continue\n    seen.update(keys);data.append((i,p,s))\n    if len(data)==60:break\nassert len(data)>=15\na,b=len(data)*2//3,len(data)*5//6\ntr,dev,te=data[:a],data[a:b],data[b:]\nmodel=get_peft_model(base,LoraConfig(r=4,lora_alpha=8,target_modules=[\"q_proj\",\"v_proj\"],task_type=\"CAUSAL_LM\"))\nmodel.print_trainable_parameters()\nopt=torch.optim.AdamW((p for p in model.parameters() if p.requires_grad),lr=1e-3)\ndef run(rows,train=False):\n    model.train(train);weighted=n=0\n    with torch.set_grad_enabled(train):\n        for _,prefix,response in rows:\n            ids=torch.tensor([prefix+response],device=device)\n            labels=torch.tensor([[-100]*len(prefix)+response],device=device)\n            loss=model(input_ids=ids,labels=labels,use_cache=False).loss\n            if train:opt.zero_grad();loss.backward();opt.step()\n            weighted+=loss.item()*len(response);n+=len(response)\n    return weighted/n\nbest=None\nfor ep in range(2):\n    train=run(tr,True);val=run(dev)\n    if best is None or val<best[0]:best=(val,{k:p.detach().cpu().clone() for k,p in model.named_parameters() if p.requires_grad})\n    print(ep,train,val)\nwith torch.no_grad():\n    for k,p in model.named_parameters():\n        if k in best[1]:p.copy_(best[1][k].to(device))\ndef match(rows):\n    model.eval();matches=[]\n    with torch.no_grad():\n        for i,p,s in rows:\n            x=torch.tensor([p],device=device)\n            y=model.generate(x,max_new_tokens=12,do_sample=False,pad_token_id=tok.eos_token_id)\n            got=tok.decode(y[0,len(p):],skip_special_tokens=True).strip().casefold()\n            gold=tok.decode(s,skip_special_tokens=True).strip().casefold()\n            matches.append((i,got==gold))\n    return sum(v for _,v in matches)/len(matches),[i for i,v in matches if not v]\nwith model.disable_adapter():print(\"BASE\",run(te),match(te))\nprint(\"LORA\",run(te),match(te))\nmodel.save_pretrained(\"local-adapter\")\n",
+  "validator": "\nimport hashlib,math\ndef dig(rows):\n return [hashlib.sha256(str(p).encode()).hexdigest() for _,p,s in rows]\nevidence={'train_ids':dig(tr),'dev_ids':dig(dev),'test_ids':dig(te)}\nwith model.disable_adapter():\n base_nll=float(run(te));base_em=float(match(te)[0])\nadapted_nll=float(run(te));adapted_em=float(match(te)[0])\ntrainables=[p for p in model.parameters() if p.requires_grad]\nresults={'n_test':len(te),'trainable_only_adapter':all('lora_' in name for name,p in model.named_parameters() if p.requires_grad) and bool(trainables),'positive_targets':all(len(s)>0 for _,p,s in data),'base_nll':base_nll,'adapter_nll':adapted_nll,'base_em':base_em,'adapter_em':adapted_em}\n",
+  "rules": [
+    {
+      "id": "train_dev",
+      "label": {
+        "ru": "Train и development разделены",
+        "en": "Training and development separate"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "dev_ids"
+    },
+    {
+      "id": "train_test",
+      "label": {
+        "ru": "Train и test разделены",
+        "en": "Training and test separate"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "dev_test",
+      "label": {
+        "ru": "Development и test разделены",
+        "en": "Development and test separate"
+      },
+      "kind": "disjoint",
+      "left": "dev_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "n_test",
+      "label": {
+        "ru": "Число примеров test",
+        "en": "Test example count"
+      },
+      "kind": "range",
+      "min": 2,
+      "max": 10
+    },
+    {
+      "id": "trainable_only_adapter",
+      "label": {
+        "ru": "Обучаются только адаптеры LoRA",
+        "en": "Only LoRA adapters are trainable"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "positive_targets",
+      "label": {
+        "ru": "У всех примеров есть цели",
+        "en": "All examples have targets"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "base_nll",
+      "label": {
+        "ru": "Измеренный NLL исходной модели",
+        "en": "Measured base model NLL"
+      },
+      "kind": "range",
+      "min": 0,
+      "max": 10000.0
+    },
+    {
+      "id": "adapter_nll",
+      "label": {
+        "ru": "Измеренный NLL адаптера",
+        "en": "Measured adapter NLL"
+      },
+      "kind": "range",
+      "min": 0,
+      "max": 10000.0
+    }
+  ]
+}

@@ -33,9 +33,19 @@
         "deep-training-contrastive-loss",
         "deep-training-distillation-kl"
       ]
+    },
+    {
+      "id": "deep-training-practicum",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "deep-training-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Reliable deep learning",
     "ru": "Надёжное обучение нейросетей"
@@ -144,7 +154,7 @@
   "lessons": [
     {
       "id": "deep-training-normalization",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Normalization",
         "ru": "Нормализация"
@@ -222,6 +232,18 @@
           "text": {
             "en": "Constant rows have zero variance; epsilon avoids division by zero. In BatchNorm evaluate with running statistics, not training minibatches; compare the same example in different batches under train and eval modes.",
             "ru": "Константная строка имеет нулевую дисперсию; epsilon предотвращает деление на ноль. BatchNorm при eval использует накопленные статистики; сравните один пример в разных батчах при train/eval."
+          }
+        },
+        {
+          "id": "deep-training-normalization-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Редукция по осям и изменение статистик между режимами",
+            "en": "Reduction axes and statistic changes between modes"
+          },
+          "text": {
+            "ru": "**Геометрия статистик.** Пусть матрица X содержит B объектов и D признаков. В BatchNorm для линейного слоя статистика каждого признака рассчитывается по B значениям. Средние и дисперсии имеют форму (D,), после чего эти векторы расширяются на все строки. Для свёрточной карты формы (B,C,H,W) обычно агрегируют B,H,W отдельно для каждого канала C. В LayerNorm выбирается набор последних осей одного объекта, например D для матрицы (B,D), поэтому существует отдельное среднее для каждой строки. Обучаемые параметры преобразования γ и β имеют форму соответствующей нормализуемой области и определяют выход после стандартизации.\n\n**Разобранный пример.** Рассмотрим X=[[1,3],[5,7]]. Для BatchNorm по объектам средние (3,5), population variance (4,4). При пренебрежимо малом ε нормализованный результат [[−1,−1],[1,1]]. Для LayerNorm по признакам средние каждой строки равны 2 и 6, дисперсии равны 1, нормализованный результат [[−1,1],[−1,1]]. Одинаковая форма входов и выходов, но совершенно различная интерпретация результатов. Если γ=(2,3), β=(1,−2), то выход BatchNorm первой строки (−1,−5), второй (3,1). Эти параметры позволяют слою выбрать полезный масштаб и смещение, а не вынуждают каждый выход всегда иметь среднее ноль и стандартное отклонение один.\n\n**Обновление накопленных оценок.** При обучении BatchNorm использует текущие статистики для прямого вычисления и обновляет накопленные значения для режима eval. Упрощённая формула среднего m_new=(1−α)m_old+αm_batch. Если m_old=10, m_batch=6, α=0,1, новое среднее равно 9,6. При следующем батче со средним 4 получится 9,04. Параметр α здесь определяет вес новой оценки; в разных библиотеках соглашение о momentum может иметь отличную запись. Для дисперсии конкретная реализация может различать оценку, используемую в train, и оценку, записанную в running state. Не следует переносить формулы между API без проверки.\n\n**Малый батч и режим.** Если все значения признака одинаковы, после вычитания среднего числитель равен нулю; при положительном ε результат стандартизации нулевой, после аффинного преобразования равен β. При маленьких батчах оценки статистик менее стабильны. Сравнение прогноза при train и eval закономерно может дать расхождение, если используются разные статистики. Для градиентного накопления нескольких микробатчей итоговая BatchNorm не обязательно совпадёт с одним большим батчем, потому что каждая порция нормализуется отдельно.\n\n**Практический выбор.** Для последовательностей переменной длины важно задать оси и решить, включаются ли позиции дополнения в статистику. В LayerNorm по скрытым признакам отдельного токена другие токены не влияют на его среднее; иная конфигурация нормализуемых осей изменит это свойство. Для переноса обучения выясните, нужно ли обновлять running mean и variance на целевых данных, или они должны быть фиксированы. В эксперименте сохраняйте одинаковую архитектуру, данные и режим evaluation. Сравнивайте качество и наблюдения о распределениях; единичный батч не устанавливает оптимальность нормализации для задачи.\n\nОтдельно рассмотрите распределение со смещённым средним в новой среде. Если новая камера выдаёт более светлые изображения, сохранённые статистики старого BatchNorm могут отдалить его нормализованные активации от привычного диапазона. Для решения сначала измеряют этот эффект на разрешённой целевой обучающей выборке, затем сравнивают варианты сохранения или адаптации статистик. Состояние тестового набора не участвует в принятии решения.",
+            "en": "**Geometry of statistics.** Let matrix X contain B objects and D features. BatchNorm for a linear layer calculates each feature's statistics over B values. Means and variances have shape (D,), then broadcast across all rows. For a convolutional feature map (B,C,H,W) it normally aggregates B,H,W separately for each channel C. LayerNorm selects trailing axes of an individual object, such as D for a (B,D) matrix, producing a separate mean for every row. Learnable γ and β have the shape of the relevant normalized area and determine the output following standardization.\n\n**Worked example.** Consider X=[[1,3],[5,7]]. BatchNorm over objects gives means (3,5) and population variances (4,4). With negligible ε normalized output is [[−1,−1],[1,1]]. LayerNorm over features gives row means two and six, variances one, and normalized result [[−1,1],[−1,1]]. Input and output shapes are identical, but the interpretation differs completely. With γ=(2,3), β=(1,−2), the BatchNorm output of the first row is (−1,−5), the second (3,1). Parameters let the layer choose useful scales and shifts rather than forcing every output to have mean zero and standard deviation one.\n\n**Running estimates.** During training BatchNorm normalizes using current statistics and updates running values for eval mode. A simplified mean update is m_new=(1−α)m_old+αm_batch. With m_old=10, m_batch=6, α=0.1, the new mean is 9.6. For a subsequent batch with mean four it becomes 9.04. Here α denotes weight assigned to the new estimate; different libraries may express momentum with different conventions. For variance, an implementation can distinguish the estimate used in training from the estimate stored in running state. Do not transfer formulas between APIs without checking.\n\n**Small batches and modes.** If every feature value is equal, centering gives zero numerator; positive ε yields zero normalized output followed by β after affine transformation. Small batches give less stable statistical estimates. Comparisons between train and eval may legitimately differ because distinct statistics are used. Gradient accumulation over multiple microbatches does not necessarily match one large BatchNorm batch, because each chunk is normalized separately.\n\n**Choosing in practice.** For variable-length sequences identify reduction axes and decide whether padding positions enter the statistics. With LayerNorm over hidden features of a single token, other tokens do not influence its mean; choosing different normalized axes changes this property. During transfer learning determine whether running means and variances should update on target data or stay fixed. Keep architecture, data, and evaluation mode constant when comparing experiments. Compare actual quality and measured distributions; one batch does not establish the best normalization method for a task.\n\nConsider inputs whose mean changes in a new domain. A new camera may produce brighter images; old running BatchNorm statistics can shift normalized activations away from familiar ranges. Measure the effect on authorized target training data, then compare retaining or adapting running statistics without using test data to choose."
           }
         },
         {
@@ -345,7 +367,7 @@
     },
     {
       "id": "deep-training-dropout",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Dropout and regularization",
         "ru": "Dropout и регуляризация"
@@ -425,6 +447,18 @@
           "text": {
             "en": "Never choose p=1 in inverted dropout. A fixed mask is useful for a unit test, but actual training samples masks. If repeated eval predictions vary unexpectedly, verify model.eval().",
             "ru": "Не выбирайте p=1 в inverted dropout. Фиксированная маска полезна для теста, при обучении маски случайны. При неожиданных различиях eval проверьте model.eval()."
+          }
+        },
+        {
+          "id": "deep-training-dropout-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Математическое ожидание, шум обучения и проверка режима",
+            "en": "Expectation, training noise, and mode verification"
+          },
+          "text": {
+            "ru": "**Маска и единицы.** Dropout действует на активации, а не навсегда удаляет параметры. Для элемента h берётся случайная величина m, равная единице с вероятностью q=1−p и нулю с вероятностью p. При inverted dropout выход h'=mh/q, пока q положительно. Формула показывает две возможные величины: ноль или h/q. При вычислении loss градиент сохранённого элемента умножается на 1/q, отброшенного становится нулём для этого прохода. Это не значит, что нейрон навсегда перестал получать обновления. В следующем прямом проходе используется новая маска по правилам генератора.\n\n**Ожидание и дисперсия.** При фиксированном h математическое ожидание выхода равно q·h/q+p·0=h. Второй момент равен q·(h/q)²=h²/q. Дисперсия равна h²/q−h²=h²p/q. Возьмём h=4, p=0,25: q=0,75, сохранённый выход 16/3≈5,333, ожидание 4, дисперсия 16·0,25/0,75=16/3. При p=0,5 сохранённый выход 8, дисперсия уже 16. Таким образом одинаковое среднее не означает одинаковую величину случайного разброса. Рост p усиливает шум, а сильный шум может затруднить достижение хорошей ошибки на обучении.\n\n**Разобранный батч.** Вектор h=(2,−1,3,4). Пусть p=0,5 и конкретная маска m=(1,0,1,0). Выход равен (4,0,6,0). Если далее используется линейный функционал y=h'₁+2h'₂−h'₃+0,5h'₄, получаем 4−6=−2. Без dropout тот же функционал даёт 2−2−3+2=−1. Один случайный прогноз не обязан совпадать с детерминированным, хотя математическое ожидание линейной комбинации совпадает. Если за dropout стоит нелинейная операция, даже её математическое ожидание может отличаться от выхода при среднем входе. Поэтому сохранение E[h'] не доказывает полное равенство ожидаемого итогового прогноза.\n\n**Режим оценки.** В eval обычный dropout отключается. Благодаря inverted scaling не нужно дополнительно умножать активации на q при инференсе. Повторное масштабирование занизило бы величины. Если при оценке модель остаётся в train, повтор одинакового объекта может давать разные ответы; статистики BatchNorm также могут меняться. Режим eval не отключает автоматическое дифференцирование, поэтому для обычной оценки часто применяют отдельный контекст no_grad. При намеренном использовании многократных случайных прогнозов для оценки неопределённости нужно отдельно описать методику и поведение остальных слоёв; это не обычный детерминированный inference.\n\n**Выбор p и измерение.** Сравните исходную модель без dropout с несколькими разумными вероятностями при одинаковом наборе данных и бюджете обучения. Запишите train и validation loss и целевую метрику. Если train ухудшается, а validation улучшается, это может свидетельствовать о полезной регуляризации. Если обе метрики ухудшаются, вероятность может быть слишком высокой, либо требуется иное решение. Модель с более медленным снижением train loss не обязательно хуже, если цель — качество на новых объектах. Однако нельзя считать улучшение одной эпохи гарантией устойчивого обобщения. Сравнивайте несколько seed и храните параметры эксперимента. В практике фиксированная маска нужна для проверки формулы, а не для имитации случайного обучения. Проверьте p=0 как контрольный случай, затем маску с отрицательным и положительным значениями, чтобы убедиться, что знак сохранённого значения не меняется. Сравните число сохранённых элементов при многократных масках с ожидаемым, не требуя точного совпадения на каждой короткой строке. Для RNN или свёрточных представлений существуют специальные варианты dropout, общие маски по выбранным осям. Их свойства отличаются от независимого маскирования каждого элемента. В эксперименте указывайте тип слоя и форму маски, а не одну вероятность.\n\nПомимо доли удалённых координат некоторые варианты регуляризации управляют целыми связными группами признаков. Если карта изображения имеет пространственно коррелированные значения одного канала, удаление случайного пикселя не всегда сильно изменяет информацию: соседние значения могут оставаться похожими. Маскирование целого канала создаёт другой характер шума. При сравнении этих вариантов сохраняйте одинаковым правило выбора вероятности, но обязательно записывайте форму групповой маски. Не считайте совпадение процента нулевых позиций доказательством эквивалентности двух методов регуляризации.",
+            "en": "**Mask and scaling.** Dropout acts on activations rather than permanently removing parameters. For element h draw random variable m equal to one with probability q=1−p and zero with probability p. Inverted dropout computes h'=mh/q for positive q. There are two possible values: zero or h/q. During backward, the gradient of a retained element is multiplied by 1/q while a dropped element receives zero in that pass. This does not mean a neuron permanently loses updates. A subsequent forward pass uses another mask according to the random generator.\n\n**Expectation and variance.** For fixed h, expected output equals q·h/q+p·0=h. Its second moment is q·(h/q)²=h²/q. Variance is h²/q−h²=h²p/q. Take h=4 with p=0.25: q=0.75, retained output 16/3≈5.333, expectation four and variance 16·0.25/0.75=16/3. At p=0.5 retained output is eight and variance sixteen. Equal means do not imply equal random dispersion. Raising p increases noise, which can hinder reducing training error.\n\n**Worked batch.** Let h=(2,−1,3,4), p=0.5 and a particular mask m=(1,0,1,0). Output is (4,0,6,0). If the next operation is linear functional y=h'₁+2h'₂−h'₃+0.5h'₄, it yields 4−6=−2. Without dropout the same functional gives 2−2−3+2=−1. One randomized prediction need not match the deterministic one, even though expectation of the linear functional agrees. With a nonlinear operation after dropout, its expected output may differ from applying it to its mean input. Preserving E[h'] does not establish equality of every expected prediction.\n\n**Evaluation mode.** Ordinary dropout is disabled in eval. With inverted scaling no extra multiplication by q is needed at inference; doing so would underestimate outputs. Leaving the model in train during evaluation can produce different answers on repeated objects and alter BatchNorm statistics. Eval does not disable automatic differentiation, so ordinary evaluation often uses a separate no_grad context. If repeatedly sampling randomized predictions is deliberately used to estimate uncertainty, describe the method and behavior of other layers independently; this is not ordinary deterministic inference.\n\n**Choosing p and measuring.** Compare a baseline without dropout to several reasonable probabilities under the same dataset and training budget. Record training loss, validation loss and the target metric. If training performance degrades while validation improves, this may indicate useful regularization. If both worsen the probability may be too high or another method needed. Slower training loss reduction does not necessarily mean worse generalization. An improved single epoch does not establish durable improvement. Compare several random seeds and record experiment settings. A fixed mask is useful for testing the formula, not simulating stochastic training. Check p=0 as a control, and then a mask containing both negative and positive inputs to establish preservation of selected signs. Compare retained-element counts over many masks with the expectation, not demanding exact agreement on each short vector.\n\nBeyond the fraction of dropped coordinates, some regularizers operate on entire groups of features. When values in an image feature channel are spatially correlated, removing one pixel may barely alter available information because neighboring values can remain similar. Dropping a whole channel produces a different kind of noise. When comparing these variants use explicit probability conventions and record the group-mask shape. Equal percentages of zero positions do not demonstrate equivalence of the two regularization approaches."
           }
         },
         {
@@ -548,7 +582,7 @@
     },
     {
       "id": "deep-training-decay",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Weight decay and AdamW",
         "ru": "Weight decay и AdamW"
@@ -628,6 +662,18 @@
           "text": {
             "en": "Do not interpret smaller weights automatically as better. Excessive decay leads to underfitting. Check LR units and which parameter groups receive decay; bias/norm parameters are often excluded by design.",
             "ru": "Не считайте маленькие веса автоматически лучшими. Избыточный decay вызывает недообучение. Проверяйте LR и группы параметров; bias/norm часто исключают по замыслу."
+          }
+        },
+        {
+          "id": "deep-training-decay-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Различие штрафа и независимого затухания",
+            "en": "Distinguishing penalties from decoupled decay"
+          },
+          "text": {
+            "ru": "**Регуляризация как часть цели.** Пусть L_task измеряет ошибку на данных, а L_total=L_task+λ||w||²/2. Квадрат евклидовой нормы равен сумме квадратов параметров. Коэффициент λ неотрицателен и определяет силу штрафа. Производная штрафа по wⱼ равна λwⱼ; при λ=0 исходная цель сохраняется. Если конкретная реализация определяет штраф без деления на два, производная будет 2λwⱼ. Именно поэтому соглашение о коэффициенте следует фиксировать до сравнения экспериментов. Нельзя просто переносить число λ между двумя формулами, считая их одинаковыми.\n\n**Пример SGD.** Возьмём вес w=4, градиент задачи g=−1, η=0,1, λ=0,2. Градиент расширенной цели равен −1+0,2·4=−0,2. Шаг w_new=4−0,1·(−0,2)=4,02. Если записать обычный SGD как w_new=(1−ηλ)w−ηg, получится 0,98·4+0,1=4,02. В этой простой схеме штраф и коэффициент затухания совпадают при выбранной конвенции. Затухание не означает, что каждый вес уменьшается по модулю на каждом шаге: вклад задачи может увеличить его сильнее, как произошло здесь. Если по одной координате g=0, тогда w уменьшается в 0,98 раза.\n\n**Адаптивное масштабирование.** В Adam градиент влияет на статистики первого и второго моментов и эффективное обновление зависит от их отношения. При добавлении λw к градиенту задачи этот добавочный сигнал меняет обе статистики. В decoupled weight decay операция затухания выполняется отдельно от адаптивного шага. Для упрощённого учебного сравнения зададим готовые адаптивные приращения задачи d₁=0,4 и d₂=−0,2, η=0,1 и λ=0,1, исходные веса (2,−3). Независимое обновление имеет вид w_new=(1−ηλ)w−ηd. Первая координата 0,99·2−0,04=1,94, вторая 0,99·(−3)+0,02=−2,95. Не пытайтесь получить этот результат, добавляя λw к сырому градиенту перед расчётом моментов: изменилось бы само d. Здесь d задано как готовая величина только для изучения порядка операций.\n\n**Группы параметров.** Сеть содержит матрицы весов, смещения, параметры нормализации и возможно векторы представлений. Штраф может назначаться не всем одинаково. Например, в эксперименте weight decay применяется к матрице Linear, а bias и параметры нормализации исключаются. Это инженерный выбор, не универсальный закон: его следует фиксировать в конфигурации и проверять качество. Оптимизатор может принимать несколько групп с собственными learning rate и decay. Если один и тот же параметр ошибочно добавлен дважды, результат или ошибка будут отличаться от требуемого; если пропущен, ожидаемое обновление не произойдёт.\n\n**Оценка влияния.** Сравнивайте отсутствие затухания и выбранные λ на одинаковом train/validation. Полезно измерять loss задачи отдельно от полной регуляризованной цели, поскольку увеличение штрафа автоматически меняет численное значение последней. Низкая норма весов не всегда означает больший запас обобщения: слишком сильный штраф может ограничить полезную выразительность. При расписании скорости обучения величина ηλ меняется по шагам даже при постоянном λ. При сравнении необходимо знать число шагов и значения η, а не только имя optimizer. В практических заданиях сначала рассчитайте обновление для одного веса и нескольких групп, затем отличите задачу измерения качества от контроля реализации формулы. Например, десять шагов без градиента задачи с коэффициентом 0,99 уменьшают вес в 0,99¹⁰ раза, не ровно на десять процентов: множители перемножаются. Для проверки сравните вес при нулевом градиенте задачи с ожидаемым коэффициентом; это отделяет decay от других обновлений.\n\nВ регуляризации параметров важно различать вес и выход сети. Две соседние линейные операции без смещения могут иметь различные нормы матриц, но одинаковое составное действие, если одну матрицу умножить на положительное число, а другую разделить на него. При ReLU положительное масштабирование также может сохранять функцию в некоторых конфигурациях. Поэтому норма отдельных параметров не образует универсальной меры сложности решения. Сравнивая разные архитектуры, не переносите порог «малого веса» без проверки. Для оценки нужны независимые метрики качества и описание фактического обучающего рецепта.",
+            "en": "**Regularization as part of the objective.** Let L_task measure data error and L_total=L_task+λ||w||²/2. Squared Euclidean norm is the sum of squared parameters. Nonnegative λ determines penalty strength. The penalty derivative for wⱼ equals λwⱼ; with λ=0 the original objective remains. If an implementation defines the penalty without dividing by two, its derivative becomes 2λwⱼ. Specify the coefficient convention before comparing experiments. Do not simply transfer λ between distinct formulas as if they were identical.\n\n**SGD example.** Take weight w=4, task gradient g=−1, η=0.1, λ=0.2. The augmented objective gradient is −1+0.2·4=−0.2. Updating gives w_new=4−0.1·(−0.2)=4.02. Writing plain SGD as w_new=(1−ηλ)w−ηg gives 0.98·4+0.1=4.02. The penalty and decay coefficient coincide in this simple scheme under the specified convention. Decay does not mean each weight shrinks in magnitude at every step: the task contribution can overcome it as it does here. When g=0 for one coordinate, the weight instead shrinks by factor 0.98.\n\n**Adaptive scaling.** In Adam the gradient contributes to first and second moments and effective updates depend on their ratio. Adding λw to task gradient changes both statistics. In decoupled weight decay, shrinking is separate from the adaptive update. For a simplified educational comparison, take prepared adaptive task directions d₁=0.4 and d₂=−0.2, η=0.1 and λ=0.1, initial weights (2,−3). Independent update is w_new=(1−ηλ)w−ηd. The first coordinate becomes 0.99·2−0.04=1.94, the second 0.99·(−3)+0.02=−2.95. Do not expect the same result by adding λw to raw gradients before moment calculation: d itself would change. Here d is provided as a completed quantity solely to illustrate operation order.\n\n**Parameter groups.** Networks include weight matrices, biases, normalization parameters and possibly embedding vectors. A penalty does not need identical treatment for every category. For instance, weight decay may be applied to Linear matrices while excluding bias and normalization parameters. This is an engineering choice rather than universal law; record it and assess actual quality. Optimizers support groups with separate learning rates and decay values. Duplicating one parameter across groups can produce unintended behavior or an error; omitting one prevents the intended update.\n\n**Measuring effects.** Compare zero decay and selected λ values with a fixed training/validation split. Record task loss independently of the regularized objective because increasing the penalty automatically alters the latter's numerical value. Small weights do not always imply better generalization: an excessive penalty can suppress useful capacity. With a schedule, ηλ changes even if λ stays constant. Compare step counts and η values, not merely optimizer names. In practice first compute updates for one weight and several groups; distinguish evaluating predictive quality from checking the implementation formula. For example, ten steps without task gradient using shrink factor 0.99 reduce a weight by multiplication with 0.99¹⁰, not exactly ten percent, because factors compound.\n\nDistinguish parameter norms from the implemented network function. Two consecutive linear layers without biases can have different matrix norms but identical composition when one matrix is multiplied by a positive number and the other divided by it. Positive scaling through ReLU can preserve the function in some configurations as well. Individual parameter magnitudes therefore do not provide a universal measure of functional complexity. When comparing architectures use independent quality metrics and documented training recipes."
           }
         },
         {
@@ -751,7 +797,7 @@
     },
     {
       "id": "deep-training-clipping",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Clipping and stability",
         "ru": "Клиппинг и стабильность"
@@ -839,6 +885,18 @@
           "text": {
             "en": "Test zero vector and exactly-at-threshold. In mixed precision unscale first, then clip; otherwise the scaled artificial gradient norm triggers incorrect clipping.",
             "ru": "Проверьте нулевой вектор и точный порог. При mixed precision сначала unscale, затем clip, иначе искусственно увеличенная норма ломает clipping."
+          }
+        },
+        {
+          "id": "deep-training-clipping-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Глобальная норма, микробатчи и различие обновлений",
+            "en": "Global norm, microbatches, and update distinctions"
+          },
+          "text": {
+            "ru": "**Определение операции.** Глобальная L2-норма объединяет градиенты всех выбранных обучаемых тензоров так, как если бы они образовали один длинный вектор. Для групп g₁,g₂ норма равна √(||g₁||²+||g₂||²). Если порог c>0 и норма больше c, каждый компонент умножается на c/||g||. Если норма не превосходит c, множитель единица. При нулевой норме не возникает необходимости делить на ноль: ветвь масштабирования не выполняется. Операция рассчитана на конечные значения градиентов; NaN и бесконечности требуют отдельного обнаружения и диагностики. Простое ограничение значения не является исправлением неконечного вычисления.\n\n**Численный пример нескольких тензоров.** Пусть матрица первого слоя имеет ненулевые градиенты 1 и 2, а вектор второго слоя — 2. Глобальная норма √(1+4+4)=3. При c=1,5 множитель 0,5, получаем 0,5;1;1. Глобальная норма результата 1,5. Если же независимо ограничить каждый слой порогом 1,5, первый масштабируется в 1,5/√5 раза, второй в 0,75 раза, после чего глобальная норма √(1,5²+1,5²)≈2,12, а соотношение вкладов слоёв изменилось. Это две разные стратегии и они должны описываться отдельно.\n\n**Накопление.** При эффективном батче из нескольких микробатчей часто суммируют или усредняют градиенты до optimizer.step. Clipping нелинеен: ограничение каждого микроградиента до сложения не обязано совпадать с ограничением итогового. Возьмём g_A=(6,0), g_B=(0,2), c=3. Если сначала ограничить g_A до (3,0), g_B остаётся (0,2). Их среднее (1,5,1). Если сначала усреднить исходные, получим (3,1), норма √10>3; после clipping вектор 3/√10·(3,1), приблизительно (2,846;0,949). Два направления различны. Для воспроизводимого рецепта указывайте, на каком этапе применяется ограничение.\n\n**Связь с оптимизатором.** При простом SGD длина градиентного обновления равна η||g||; после глобального ограничения она не больше ηc. Для momentum или Adam итоговый параметрический шаг дополнительно зависит от сохранённого состояния и адаптивного масштабирования; ограничение сырого градиента не обязательно ограничивает полный шаг тем же выражением. Независимый weight decay тоже изменяет параметры отдельно. Не переносите гарантию простого SGD на произвольную конфигурацию optimizer.\n\n**Контроль.** Фиксируйте долю шагов, на которых clipping сработал, исходные и итоговые нормы, loss и качество на validation. При высоком проценте срабатываний модель может фактически обучаться в ином масштабе. Исследуйте распределение градиентов между слоями, временные всплески и размер входа. Проверьте корректность усреднения loss и отсутствие случайного накопления. После устранения причины сравните результаты с исходным рецептом на одном split. В практических вычислениях не округляйте промежуточные нормы слишком рано; округление влияет на их итоговую длину. При диагностике нестабильности отдельно смотрите нормы градиентов каждого слоя до ограничения. Один большой компонент может определить общий множитель и одновременно уменьшить полезные градиенты остальных слоёв. Из глобального числа нельзя заключить, что каждый слой имел большой градиент. Поэтому сохраните и локальные нормы. Если ограничения задаются на нескольких группах, однозначно запишите, какие параметры входили в каждую группу и почему они выбраны.\n\nПри регистрации метрик различайте процент сработавших ограничений и величину коррекции. Два обучения могут иметь одинаковую долю ограниченных шагов, но в одном норма каждый раз превышает порог на несколько процентов, а в другом превышение достигает десятков раз. Полезно смотреть распределение отношения исходной нормы к порогу. Записывайте это отношение заранее определённым способом, отдельно отмечая неконечные значения.",
+            "en": "**Operation definition.** A global L2 norm combines gradients of selected trainable tensors as if they formed one long vector. For groups g₁,g₂ the norm is √(||g₁||²+||g₂||²). Given threshold c>0, if norm exceeds c every component is scaled by c/||g||. Otherwise the multiplier is one. For zero norm no division by zero is required because the scaling branch is skipped. This operation assumes finite gradients; NaN and infinities require separate detection and investigation. Limiting a value does not repair a nonfinite computation.\n\n**Worked multiple-tensor example.** Suppose the first layer's matrix has nonzero gradients one and two, and another layer's vector has gradient two. Their global norm is √(1+4+4)=3. With c=1.5 the scale is 0.5, giving 0.5,1,1. The result norm is 1.5. If instead each layer is clipped independently to 1.5, the first scales by 1.5/√5 and the second by 0.75. Their joint norm becomes √(1.5²+1.5²)≈2.12 and the relative layer contributions change. These are distinct strategies and must be documented separately.\n\n**Accumulation.** For an effective batch containing multiple microbatches, gradients are commonly summed or averaged before optimizer.step. Clipping is nonlinear: clipping each microbatch gradient before adding may differ from clipping their total. Set g_A=(6,0), g_B=(0,2), c=3. Clipping g_A first gives (3,0), leaving g_B=(0,2). Their mean is (1.5,1). Averaging unmodified gradients gives (3,1), norm √10>3; global clipping produces 3/√10·(3,1), approximately (2.846,0.949). The two directions differ. A reproducible recipe specifies exactly when clipping is applied.\n\n**Optimizer connection.** With plain SGD the gradient update length equals η||g||, bounded by ηc after global clipping. Momentum or Adam additionally depends on stored state and adaptive scaling; clipping a raw gradient does not necessarily bound the full step by the same expression. Decoupled weight decay also updates parameters separately. Do not transfer the simple SGD bound to arbitrary optimizer configurations.\n\n**Monitoring.** Record fraction of steps triggering clipping, pre- and post-clip norms, loss and validation quality. A high triggering fraction indicates the effective training scale may have changed. Examine differences between gradient norms across layers, transient spikes, and input size. Check loss averaging and absence of unintended accumulation. After addressing the cause compare outcomes against the original recipe on a fixed split. In practical calculations avoid rounding intermediate norms too early; rounding affects the resulting vector length. Specify whether reported values are raw or clipped before interpreting their meaning.\n\nDistinguish triggering frequency from correction magnitude. Two training runs can have equal fractions of clipped steps while one barely exceeds the threshold and another exceeds it manyfold. Review the distribution of original norm divided by threshold and record nonfinite cases separately."
           }
         },
         {
@@ -962,7 +1020,7 @@
     },
     {
       "id": "deep-training-schedule",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Learning-rate schedules",
         "ru": "Расписания скорости обучения"
@@ -1057,6 +1115,18 @@
           "text": {
             "en": "Plot LR versus actual optimizer.step count. An incorrect scheduler call order can skip initial LR or finish decay early. Keep the total budget and seed fixed when comparing schedules.",
             "ru": "Постройте LR относительно реального числа optimizer.step. Неправильный порядок scheduler может пропустить стартовый LR или закончить раньше. Фиксируйте бюджет и seed при сравнении."
+          }
+        },
+        {
+          "id": "deep-training-schedule-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Расписание в единицах обновлений и границы фаз",
+            "en": "Scheduling in optimizer updates and phase boundaries"
+          },
+          "text": {
+            "ru": "**Единица расписания.** Epoch означает проход по набору данных, но число записей, отбрасывание неполного батча и накопление градиентов определяют число фактических обновлений параметров. Если набор содержит 100 примеров, batch_size=20 и каждый батч обновляет веса, получаем пять обновлений за эпоху. При накоплении двух батчей и выполнении последнего неполного накопления получится три обновления. Расписание, зависящее от количества optimizer.step, должно использовать число реальных обновлений, а не число forward. Если последний неполный блок сознательно не обновляет параметры, итоговый бюджет отличается, и правило требуется документировать.\n\n**Линейный warmup.** Чтобы однозначно считать, нумеруем обновления k начиная с единицы. Допустим, warmup занимает четыре шага и достигает скорости 0,02 на четвёртом. Определим η(k)=0,02·k/4 для 1≤k≤4. Значения равны 0,005;0,01;0,015;0,02. Этот выбор не использует нулевую скорость на первом шаге. Другая политика может начинать с нуля, поэтому соглашение нельзя оставлять неявным. В практике записывайте фактическое значение, используемое оптимизатором непосредственно перед step, а не только значение scheduler после обновления.\n\n**Косинусная фаза.** После warmup зададим относительный прогресс t∈[0,1] и формулу η=η_min+0,5(η_max−η_min)(1+cos(πt)). При η_max=0,02, η_min=0,002 на t=0 получаем 0,02, при t=0,5 0,011, при t=1 0,002. Если фазу разбили на восемь интервалов, значение t=0,5 соответствует завершению четырёх из них. Для дискретных update заранее определяйте, включены ли обе крайние точки. Иначе scheduler может выполнить последнее значение только после последнего обновления, и оно не будет использовано для обучения.\n\n**Связь с остальными параметрами.** Для SGD с weight decay изменение η также изменяет множитель 1−ηλ. Для Adam эффективный шаг каждого параметра зависит от моментов градиентов, несмотря на общее расписание η. При возобновлении обучения важно восстановить номер шага и состояние scheduler. Если модель загружена после половины обучения, но scheduler начат заново, параметры будут обновляться по другому рецепту. Даже если прогноз до следующего шага совпадает, дальнейшая траектория изменится.\n\n**Проверка сравнения.** Сравнивайте постоянный LR и выбранное расписание при одинаковом числе обновлений, train/validation и способе сбора батчей. При early stopping расписание может не дойти до конца; это записывают в журнал. Соберите первые несколько значений η, значение на границе warmup и последнее фактически использованное значение. Проследите, не перескакивает ли скорость при восстановлении checkpoint. Тотальная величина суммы learning rate полезна для описания рецепта, но сама по себе не предсказывает конечное качество, потому что градиенты меняются в ходе обучения. В практических примерах сначала выводите формулу и индексацию, затем рассчитывайте выбранные точки и проверяйте размер соответствующего тренировочного бюджета. Для сравнения расписаний полезно построить список скоростей и рассчитать их минимум и максимум. Это позволит обнаружить ошибку индексации, даже если обучение не прерывается. Проверяйте значения до обновления параметров, чтобы не перепутать будущий и использованный шаг.\n\nДля диагностики изменения расписания при resume полезно сохранить небольшую таблицу соседних обновлений прямо перед остановкой и после восстановления. Если был пропущен один шаг scheduler или optimizer, разница проявится в последовательности скоростей. Сравните таблицу с заранее рассчитанным рядом, а не только с конечным минимумом. Такой контроль выявляет ошибку индексации раньше изменения качества модели.",
+            "en": "**Scheduling unit.** An epoch is a dataset traversal, but record count, dropping short batches and gradient accumulation determine actual parameter updates. For 100 examples and batch_size=20 with one update for every batch, there are five updates per epoch. Accumulating two batches and updating the final incomplete accumulation yields three updates. A schedule based on optimizer.step count must use actual updates rather than forwards. If an incomplete group is deliberately discarded, the budget changes and requires documentation.\n\n**Linear warmup.** Count update index k starting from one. Suppose warmup lasts four steps and reaches learning rate 0.02 at the fourth. Define η(k)=0.02·k/4 for 1≤k≤4. Values are 0.005,0.01,0.015,0.02. This convention does not use zero learning rate at the first step. Another policy may start at zero; never leave indexing implicit. In practice record the actual value used by the optimizer immediately before step, not merely scheduler output after updating.\n\n**Cosine phase.** After warmup define relative progress t∈[0,1] and η=η_min+0.5(η_max−η_min)(1+cos(πt)). For η_max=0.02, η_min=0.002, at t=0 the value is 0.02, at t=0.5 it is 0.011, and at t=1 it is 0.002. If the phase contains eight intervals, t=0.5 occurs after four intervals. For discrete updates decide whether both endpoints are included. Otherwise scheduler might produce the final value only after the last update, so it is never used for training.\n\n**Relationship to other parameters.** With SGD and weight decay, changing η also changes factor 1−ηλ. For Adam effective coordinate updates depend on gradient moments despite the shared η schedule. Resuming training requires restoring the step index and scheduler state. If a model is loaded halfway through training but the scheduler restarts, parameters follow a different optimization recipe. Even identical predictions before the next step do not ensure the same later trajectory.\n\n**Comparing schedules.** Compare a constant LR to a schedule under equal optimizer update count, train/validation split and batch construction. When early stopping occurs a schedule might not reach its end; record that fact. Collect the first few η values, the warmup boundary, and the last actual value used. Check for unintended jumps upon checkpoint restoration. Summed learning rate can describe a recipe but alone cannot predict final quality because gradients change throughout training. In practice derive formula and indexing first, calculate selected points, and verify corresponding training budget. Verify that scheduler calls are tied to successful optimizer updates when a step is intentionally skipped, according to the intended recipe.\n\nFor diagnosing resumed schedules, store several consecutive learning rates before interruption and after restoration. A skipped optimizer or scheduler step can appear in the recorded sequence. Compare it against the intended schedule instead of inspecting only its final minimum."
           }
         },
         {
@@ -1195,7 +1265,7 @@
     },
     {
       "id": "deep-training-transfer",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Transfer and fine-tuning",
         "ru": "Перенос обучения и fine-tuning"
@@ -1275,6 +1345,18 @@
           "text": {
             "en": "Verify trainable parameter count and ensure optimizer receives the intended groups. Frozen parameters can still have stateful buffers; set appropriate modes for BatchNorm/dropout.",
             "ru": "Проверьте число trainable и группы оптимизатора. Замороженные параметры могут иметь изменяемые буферы; настройте режимы BatchNorm/dropout."
+          }
+        },
+        {
+          "id": "deep-training-transfer-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Замораживание, контроль домена и поэтапный fine-tuning",
+            "en": "Freezing, domain evaluation, and staged fine-tuning"
+          },
+          "text": {
+            "ru": "**Перенос представления.** Обученная сеть формирует промежуточные признаки, полезные для исходной задачи. При переносе эти признаки могут оказаться полезны в новой задаче, если информационные структуры двух доменов частично совпадают. Например, энкодер изображения может содержать фильтры границ, текстур и форм. Новая голова классификации должна использовать эти признаки для своих целевых классов. Исходные классы и размер новой головы не обязаны быть одинаковыми. Если целевое изображение отличается способом формирования или масштабом, многие признаки могут стать менее полезными. Перенос обучения является гипотезой о пригодности представлений, а не гарантией выигрыша.\n\n**Форма и число обучаемых скаляров.** Пусть энкодер выдаёт вектор из 128 координат на объект, а задача имеет четыре взаимоисключающих класса. Голова Linear(128,4) содержит 512 весов и четыре смещения, всего 516 параметров. Энкодер содержит 200000 скаляров. При полном замораживании энкодера обновляются только 516. Если затем разморозить последний блок из 12000 параметров, обучаемых станет 12516. Число вычислений forward всего энкодера по-прежнему велико, но backward и состояния оптимизатора относятся прежде всего к обучаемым компонентам. Фиксированную детерминированную функцию извлечения признаков можно один раз применить к train и сохранённые представления использовать для обучения головы, если входная обработка и аугментации не меняются. Иначе такой кэш ограничит разнообразие входов.\n\n**Два аспекта замораживания.** Отключение requires_grad для параметров предотвращает вычисление их градиентов, но не обязательно останавливает изменение постоянного состояния модуля. BatchNorm в train может обновлять running statistics независимо от замораживания весов. Dropout в train делает представления случайными. Если цель — фиксированный извлекатель признаков, обычно выбирают согласованный eval для энкодера и train для головы. Когда требуется адаптировать статистики целевому домену, это отдельное решение, и его надо оценивать только на train, а не валидационных данных. Также вызов train() для всей модели может переключить режимы дочерних модулей обратно, поэтому важно проверять фактическое состояние при запуске эпохи.\n\n**Последовательность эксперимента.** Начните с базового варианта: голова обучается при замороженном энкодере. Зафиксируйте validation результат. Затем выберите один блок для размораживания и настройте оптимизатор так, чтобы он содержал все нужные параметры. Для предобученного блока может использоваться меньшая скорость, чем для случайно инициализированной головы. Например, 0,0001 для энкодера и 0,001 для головы отличаются в десять раз. Не следует считать это обязательной пропорцией: она зависит от задачи и качества исходных признаков. При добавлении параметров в optimizer нужно осознанно определить состояние для новой группы и не потерять сохранённое состояние уже обучаемой головы.\n\n**Оценка и утечки.** Если предобученный энкодер уже использовался на объектах вашего тестового набора с их метками или близкими копиями, результаты требуют осторожного толкования. По возможности выбирайте независимые объекты и документацию о происхождении исходной модели. Сравнивайте варианты на одинаковом split и с одинаковой обработкой. Простой линейный probing, частичный fine-tuning и обучение небольшой сети с нуля отвечают на разные вопросы. Если большой энкодер не улучшает результат, это может происходить из-за различий доменов, малого объёма данных, плохой настройки или недостаточного бюджета. Практика должна завершаться не общей оценкой «перенос работает», а измеримой матрицей: число trainable, версия энкодера, режим нормализации, LR групп, выбранная метрика, результат каждой конфигурации и основания для выбора. Если две модели дают одинаковую метрику, сравните вычислительные затраты, объём передаваемых данных и задержку предсказания. Заранее определённый бюджет поможет предпочесть более простой вариант. Иногда фиксированный энкодер проще поддерживать, потому что не требуется повторно проверять изменённые представления после каждого запуска и каждого обновления весов.\n\nОтдельная проверка состояния состоит в сравнении значений буферов замороженного энкодера до и после обучающей эпохи при фиксированном наборе входов.",
+            "en": "**Representation transfer.** A trained network creates intermediate features useful for the original task. During transfer these features may help a new task if information structures overlap between domains. An image encoder may contain boundary, texture and shape features. A new classifier head uses those features for target classes. Original classes and new head size need not match. If target images differ in acquisition process or scale, many features may be less helpful. Transfer learning is a hypothesis about representation usefulness, not a guaranteed improvement.\n\n**Shape and trainable count.** Suppose the encoder outputs 128 coordinates per object and a task has four mutually exclusive classes. Linear(128,4) contains 512 weights and four biases, totaling 516 parameters. The encoder contains 200000 scalars. Freezing it leaves only 516 trainable. Unfreezing a final block with 12000 parameters brings the count to 12516. Forward computation of the entire encoder is still required, but backward and optimizer states principally concern trainable components. A fixed deterministic feature extractor may be applied once to training data and its saved representations reused to learn the head, provided preprocessing and augmentation do not change. Otherwise caching restricts input diversity.\n\n**Two aspects of freezing.** Disabling parameter requires_grad prevents its gradients but need not prevent persistent module state changing. BatchNorm in train can update running statistics independently of frozen weights. Dropout in train makes representations stochastic. For a fixed feature extractor, explicitly agreed eval for encoder and train for head are common. Adapting statistics to target data is a separate decision; estimates should use training data rather than validation. Calling train() on the entire model may switch child modes back, so verify actual runtime state at the beginning of an epoch.\n\n**Experiment sequence.** Start with the baseline head trained over a frozen encoder. Record validation results. Select a block to unfreeze and configure the optimizer to include necessary parameters. A pretrained block may use a smaller learning rate than a freshly initialized head. For example, 0.0001 for the encoder and 0.001 for the head differ by factor ten. This ratio is not mandatory; it depends on task and original feature quality. When adding parameters to the optimizer, deliberately initialize state for the new group without accidentally discarding the already-trained head's optimizer history.\n\n**Evaluation and leakage.** If the pretrained encoder already used test objects with their labels or near duplicates, results require cautious interpretation. Prefer independent objects and documentation of source model provenance. Compare on the same split and preprocessing. Linear probing, partial fine-tuning and training a small network from scratch answer different questions. If a larger encoder fails to improve outcomes, domain differences, limited data, unsuitable configuration or budget may explain the result. Practice should end not with a blanket claim that transfer works but with a measurable matrix: trainable count, encoder version, normalization mode, group learning rates, selected metric, each configuration's result and reasons for selection. If two models achieve similar metrics, compare computation, storage and inference latency under a predefined budget. A simpler frozen encoder may be easier to maintain because its representation remains unchanged.\n\nA state check compares buffers of the frozen encoder before and after an epoch using a fixed input collection."
           }
         },
         {
@@ -1398,7 +1480,7 @@
     },
     {
       "id": "deep-training-representations",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Self-supervised learning and distillation",
         "ru": "Self-supervised learning и дистилляция"
@@ -1478,6 +1560,18 @@
           "text": {
             "en": "Cosine of a zero vector is undefined; collapsed representations may all look identical despite low positive-pair loss. Check negative-pair similarities and downstream validation.",
             "ru": "Косинус нулевого вектора не определён; коллапс представлений может сделать все одинаковыми несмотря на низкие positive losses. Проверяйте negative similarities и downstream validation."
+          }
+        },
+        {
+          "id": "deep-training-representations-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Обучающий сигнал, пространство признаков и контроль коллапса",
+            "en": "Training signal, feature space, and collapse checks"
+          },
+          "text": {
+            "ru": "**Что означает представление.** Представление — вектор, с помощью которого дальнейший алгоритм получает информацию об объекте. В классификации вектор энкодера подаётся на голову, в поиске похожих объектов сравнивается с представлениями каталога. Обучение представления описывает не только размерность вектора, но и свойства информации, которую он сохраняет. Если нужна классификация формы предмета, устойчивость к небольшим изменениям освещения может быть полезной. Для задачи определения цвета та же аугментация способна уничтожить важный сигнал. Поэтому самообучение не означает отсутствие требований к выбору данных и преобразований.\n\n**Положительные и отрицательные пары.** Допустим, обозначим объекты A и B; из каждого создаются две преобразованные версии A₁,A₂ и B₁,B₂. Положительная пара для A₁ — A₂, а B₁ и B₂ могут выступать как отрицательные примеры в простейшей контрастивной постановке. Идентичность объекта должна сохраняться после преобразования. Если случайное кадрирование оставляет только фон, цель «приблизить представления» может быть неподходящей. Кроме того, два различных объекта одного класса могут оказаться семантически близкими; использование их как отрицательных примеров иногда конфликтует с целевой задачей. Выбор пар требует документировать и связь между объектами, и ожидаемые инварианты.\n\n**Косинусное сходство.** Для ненулевых векторов u и v cos(u,v)=u·v/(||u||||v||). Возьмём u=(3,4), v=(6,8): скалярное произведение 50, длины 5 и 10, сходство 1. Для w=(−4,3) получаем произведение −12+12=0 и косинус 0. Для r=(−3,−4) произведение −25 и косинус −1. Косинус отражает угол, а не саму длину: u и v похожи по направлению при двукратной разнице масштаба. Евклидово расстояние между u и v равно 5, хотя косинус 1. Если задача зависит от величины признаков, такая инвариантность масштабу может стать ограничением. Нулевой вектор не имеет направления; добавление ε в вычислителе позволяет избежать деления на ноль, но не создаёт содержательного направления.\n\n**Коллапс.** Пусть энкодер для любого входа выдаёт (1,0). Тогда сходство любой положительной пары равно 1, но и сходство каждой отрицательной пары тоже 1. Цель, измеряющая только положительное сходство, могла бы посчитать такой энкодер идеальным, хотя он не различает объекты. Поэтому рассматривают распределение сходств положительных и отрицательных пар, дисперсию координат, число различных представлений и качество независимой прикладной задачи. Некоторые методы предотвращают коллапс контрастивными отрицательными парами, другие используют иную структуру цели и архитектуры. Сам факт использования метода не заменяет измерение.\n\n**Проверка представлений.** Для учебного энкодера можно сначала сравнить качество простого линейного классификатора на замороженных векторах с базовым методом на исходных признаках. Отдельно измерьте поиск ближайших объектов на отложенном каталоге. Разделение делайте до создания нескольких преобразованных видов, чтобы связанные варианты не оказались в разных частях данных. Если метки доступны только для небольшой части объектов, сохраните и этот протокол, чтобы результат отражал конкретный сценарий. В отчёте опишите входные преобразования, критерий положительной пары, размер представления, метрику сходства и отложенный результат. Только вместе эти сведения позволяют понять, что именно научился сохранять энкодер. Простая визуализация нескольких точек полезна для гипотез, но проекция меньшей размерности может исказить расстояния и не заменяет измеримые тесты. При сравнении разных энкодеров используйте один и тот же набор потребительских задач и одинаковые условия подготовки данных. Даже при хороших средних сходствах могут существовать отдельные группы с плохим разделением. Сравните распределения и ошибки таких групп, если их идентичность предусмотрена самой постановкой задачи.\n\nКогда downstream-задача требует различать редкие типы объектов, считайте качество отдельно для редких групп и фиксируйте число их примеров. Хорошее качество большинства не показывает сохранность редких признаков.",
+            "en": "**Meaning of a representation.** A representation is a vector through which downstream computation accesses information about an object. In classification an encoder vector goes to a head; in similarity search it is compared with catalog representations. Learning representations describes not only vector dimension but properties of the information preserved. When classifying object shape, robustness to small lighting changes may help. For color identification, that same augmentation could destroy a useful signal. Self-supervision does not eliminate requirements on data and augmentation choice.\n\n**Positive and negative pairs.** Let objects be A and B; two transformed views of each are A₁,A₂ and B₁,B₂. A₂ is positive for A₁; B₁ and B₂ can be negatives in a simple contrastive formulation. Object identity should survive transformations. If random cropping retains only background, matching representations may be inappropriate. Moreover, distinct objects of one class can be semantically close: treating them as negatives sometimes conflicts with the target task. Document both object relationships and intended invariances when constructing pairs.\n\n**Cosine similarity.** For nonzero vectors u and v, cos(u,v)=u·v/(||u||||v||). Let u=(3,4), v=(6,8): their dot product is 50, lengths five and ten, similarity one. For w=(−4,3), the dot product is −12+12=0, giving cosine zero. For r=(−3,−4), dot product −25 and cosine −1. Cosine describes angle rather than magnitude. Vectors u and v have identical direction despite twofold scale difference. Their Euclidean distance is five, even though cosine equals one. If magnitude matters to the task, scale invariance can become a restriction. A zero vector has no direction; adding ε avoids numerical division by zero but does not create meaningful direction.\n\n**Collapse.** Suppose an encoder always emits (1,0). Every positive pair has similarity one, but every negative pair also has similarity one. An objective measuring only positive similarity might deem this encoder perfect even though it distinguishes nothing. Examine the distribution of positive and negative similarities, coordinate variation, distinct representations and independent downstream performance. Some methods prevent collapse with contrastive negatives; others use different objectives and architecture. Method names do not replace measurements.\n\n**Representation checks.** For an educational encoder compare a linear classifier on frozen vectors with a baseline using raw features. Also assess nearest-neighbor retrieval on a held-out catalog. Split the data before producing transformed views so related variants never land in different partitions. If labels exist for only a small subset, document this protocol so outcomes correspond to that setting. Report input transforms, positive-pair criterion, representation size, similarity measure, and held-out performance. Together these explain what the encoder learned to retain. Visualization of a few examples helps generate hypotheses, but lower-dimensional projections can distort distances and do not replace measurable checks. Compare encoders through the same downstream tasks under equivalent preprocessing conditions. If two variants obtain similar validation scores, compare training costs, inference latency and feature storage. Record uncertainty rather than choosing a more expensive model based on a numerically tiny difference.\n\nFor a downstream task with rare object types, assess these groups separately and record their sample counts. Majority-class performance does not establish preservation of rare features."
           }
         },
         {
@@ -1601,7 +1695,7 @@
     },
     {
       "id": "deep-training-optimizer-moments",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Momentum and Adam moments",
         "ru": "Momentum и моменты Adam"
@@ -1681,6 +1775,18 @@
           "text": {
             "en": "t starts at one, not zero; zero would divide by zero. Keep epsilon positive and preserve raw moments between steps rather than corrected versions.",
             "ru": "t начинается с единицы, не нуля: иначе деление на ноль. ε положителен; между шагами храните нескорректированные моменты, не скорректированные."
+          }
+        },
+        {
+          "id": "deep-training-optimizer-moments-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Численные состояния momentum и Adam",
+            "en": "Numerical state of momentum and Adam"
+          },
+          "text": {
+            "ru": "**Momentum.** В простом варианте введём скорость v_t=βv_{t−1}+g_t, w_t=w_{t−1}−ηv_t. Здесь коэффициент β задаёт влияние прошлого состояния, а g_t — свежий градиент. Например, v₀=0, β=0,5, градиенты g₁=4, g₂=−2. Первый v₁=4, второй v₂=0,5·4−2=0. При η=0,1 первый шаг уменьшит вес на 0,4, второй не изменит. Это показывает, что текущий градиент и направление обновления не обязаны совпадать. Существуют варианты с множителем (1−β) перед g, поэтому описывайте конкретные формулы. Сохранять требуется именно используемое состояние скорости.\n\n**Моменты Adam.** Для каждой координаты зададим m₀=0,v₀=0, β₁=0,9, β₂=0,999. m_t=β₁m_{t−1}+(1−β₁)g_t; v_t=β₂v_{t−1}+(1−β₂)g_t². При первом градиенте g₁=2 получаем m₁=0,2, v₁=0,004. Деление на 1−β₁¹=0,1 и 1−β₂¹=0,001 даёт исправленные m̂₁=2, v̂₁=4. Шаг при η=0,01 и пренебрежимо малом ε равен 0,01·2/√4=0,01. На втором шаге возьмём g₂=0. Нескорректированные m₂=0,18, v₂=0,003996, знаменатели коррекции 0,19 и 0,001999. m̂₂≈0,947368, v̂₂≈1,999. Обновление остаётся ненулевым, хотя свежий градиент равен нулю, благодаря истории. Состояния нельзя сбрасывать на каждом шаге, иначе это уже другой алгоритм.\n\n**Размерность состояния.** Моменты обычно имеют ту же форму, что соответствующие параметры. Для матрицы весов из 1000 скаляров требуются тысячи значений m и v, а не два общих числа. Поэтому Adam адаптирует координаты отдельно. Большие квадраты градиентов ведут к большим оценкам второго момента и относительно меньшему масштабу при прочих равных. Две координаты с одинаковым первым моментом и различными вторыми могут обновляться на разные расстояния. Например, m̂=(2,2), v̂=(4,16), η=0,01, ε≈0 дают обновления (0,01;0,005). Если второй момент нулевой, положительное ε стабилизирует деление; при нулевых m и v обновление равно нулю. Не используйте отрицательное ε.\n\n**Сохранение и возобновление.** Для точного продолжения требуется состояние момента, счётчик шагов и конфигурация. Отсутствие сохранённого счётчика изменяет bias correction, даже если массивы m и v восстановлены. Состояние оптимизатора может занимать заметную память, особенно при больших параметрах. Замороженные слои не обязательно требуют создания новых состояний, но старое состояние может оставаться в optimizer; это нужно учитывать при изменении состава групп.\n\n**Сравнение на практике.** Рассчитайте первые два шага на малом параметре вручную, проверьте первую коррекцию, затем протестируйте нулевой и меняющий знак градиенты. Не сравнивайте одну лишь скорость уменьшения train loss: оцените validation, шаги, время и память. Сохраняйте одинаковое число обновлений и заданные learning rate. При изменении β оценивайте не только установившийся режим, но и первые итерации, где влияние начального состояния заметно. Если результаты не сходятся с формулой, ищите различие в ε, порядке коррекции, decay или сбросе моментов. Состояние, скорректированное для вычисления текущего шага, не обязательно совпадает с тем состоянием, которое нужно переносить дальше. Для нескольких параметров проверяйте массивы моментов по именам и формам. Правильные числа, загруженные в состояние другого параметра, не восстанавливают траекторию. В журнале укажите исходную версию optimizer и число уже выполненных шагов.\n\nДолгоживущие моменты делают полезным сравнение двух серий градиентов с разными порядками. Например, при сильном положительном сигнале после нескольких отрицательных сигналов экспоненциальное среднее может оставаться отрицательным. Это не доказывает ошибку вычисления: состояние содержит историю. Для диагностики сохраните последовательность исходных градиентов и независимо пересчитайте накопленные величины, используя начальные значения и коэффициенты. Сравнение только последнего обновления не позволяет восстановить все предшествующие состояния, потому что разные последовательности способны дать похожий результат. Уточняйте также порядок включения регуляризации: если градиент содержит штраф, именно объединённая величина попадёт в статистики. При независимом decay моменты отражают градиент задачи, а не дополнительное сокращение веса. Эти два рецепта нельзя объединять в один без явного изменения алгоритма.",
+            "en": "**Momentum.** One simple convention uses velocity v_t=βv_{t−1}+g_t and w_t=w_{t−1}−ηv_t. Here β controls former state and g_t is the fresh gradient. For v₀=0, β=0.5, gradients g₁=4 and g₂=−2, v₁=4 and v₂=0.5·4−2=0. With η=0.1 the first step decreases weight by 0.4 and the second leaves it unchanged. Current gradient and update direction need not agree. Variants multiply g by (1−β), so document the exact formulas. Persist the state actually used.\n\n**Adam moments.** For each coordinate choose m₀=0,v₀=0, β₁=0.9, β₂=0.999. m_t=β₁m_{t−1}+(1−β₁)g_t; v_t=β₂v_{t−1}+(1−β₂)g_t². For first gradient g₁=2, m₁=0.2 and v₁=0.004. Dividing by 1−β₁¹=0.1 and 1−β₂¹=0.001 gives corrected m̂₁=2 and v̂₁=4. The step with η=0.01 and negligible ε is 0.01·2/√4=0.01. At step two let g₂=0. Uncorrected m₂=0.18, v₂=0.003996, correction denominators 0.19 and 0.001999. Thus m̂₂≈0.947368 and v̂₂≈1.999. The update remains nonzero despite zero current gradient, because of historical state. Resetting moments on every step would implement a different algorithm.\n\n**State dimensions.** Moments normally have the same shape as corresponding parameters. For a matrix containing 1000 scalars, both m and v contain a thousand values rather than just two global numbers. Adam therefore adjusts coordinates separately. Large squared gradients increase second moment estimates and reduce relative scaling with other quantities equal. Two coordinates with identical first moment and different second moments can update over distinct distances. For example, m̂=(2,2), v̂=(4,16), η=0.01, ε≈0 gives updates (0.01,0.005). If the second moment is zero, positive ε stabilizes division; with zero m and v the update is zero. Do not use negative ε.\n\n**Saving and resuming.** Exact continuation requires moment state, step index and configuration. Missing saved step index changes bias correction even if moment arrays restore correctly. Optimizer state can occupy substantial memory for large parameter sets. Frozen layers need not create new state but previous state may persist inside the optimizer; account for this when changing groups.\n\n**Practical comparison.** Calculate the first two steps by hand on a tiny parameter, verify initial correction, then test zero and sign-changing gradients. Do not compare only training loss reduction speed: evaluate validation, number of updates, time and memory. Keep update count and selected learning rates fixed. Changing β affects both established behavior and early iterations where initialization matters. If results disagree with formulas, check ε, correction order, decay and state reset. The corrected moment used for the current update need not be the state passed forward. This distinction is essential for both implementation and faithful checkpoint restoration.\n\nLong-lived moments make comparison of gradient sequences in different orders useful. After several negative gradients, a strong positive signal may leave the exponential average negative. This need not indicate an incorrect calculation: state includes history. For diagnosis retain raw gradient sequence and independently recompute accumulated quantities using initial values and coefficients. Comparing only the latest update cannot recover every prior state because distinct sequences may produce similar outcomes. Also specify regularization order: if the gradient includes a penalty, moments receive that combined quantity. Under decoupled decay, moments reflect the task gradient rather than additional weight shrinkage. These recipes cannot be merged without changing the algorithm."
           }
         },
         {
@@ -1811,7 +1917,7 @@
     },
     {
       "id": "deep-training-contrastive-loss",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Contrastive objective",
         "ru": "Контрастивная функция потерь"
@@ -1891,6 +1997,18 @@
           "text": {
             "en": "Check positive index, positive temperature and extreme scores. False negatives (different examples of same class) can be harmful; inspect pair construction and downstream evaluation.",
             "ru": "Проверьте positive index, положительную температуру и крайние оценки. Ложные негативы (разные объекты одного класса) вредят; проверьте построение пар и downstream."
+          }
+        },
+        {
+          "id": "deep-training-contrastive-loss-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Построение кандидатов, температура и устойчивый log-sum-exp",
+            "en": "Candidate construction, temperature, and stable log-sum-exp"
+          },
+          "text": {
+            "ru": "**Структура задачи.** Контрастивная цель в распространённом варианте InfoNCE фиксирует anchor, положительный пример и множество кандидатов, среди которых требуется определить positive. Сходство anchor с каждым кандидатом преобразуется в логит после деления на положительную температуру T. Если используется косинус, векторы предварительно нормализуют по L2-норме; тогда скалярное произведение единичных векторов совпадает с косинусом. Для нулевого вектора такая нормализация требует специальной обработки. Размерность представлений d и число кандидатов K — разные параметры: вектор anchor длины d сравнивается с K векторами длины d, получая K логитов. Нельзя случайно применять softmax по координатам представления вместо оси кандидатов.\n\n**Численный пример.** Пусть логиты после температурного масштабирования равны (ln 4, ln 2, ln 2), положительный кандидат имеет индекс 0. Ненормированные экспоненты равны (4,2,2), сумма 8; вероятность positive равна 0,5 и loss=−ln 0,5=ln 2≈0,6931. Если ошибочно указать positive index 1, вероятность станет 0,25 и loss≈1,3863. Таким образом тот же вектор логитов даёт другую функцию потерь при неправильной метке пары. Если оставить только первый и второй кандидат, вероятность станет 4/(4+2)=2/3 и loss≈0,4055. При сравнении потерь важно сохранять сопоставимое множество кандидатов: добавление отрицательных примеров меняет знаменатель даже при неизменном качестве самой положительной пары.\n\n**Числовая устойчивость.** Для сырых логитов (1002,1001,1000) вычисление exp(1002) в конечной точности переполняется. Вычитание общего максимума даёт (0,−1,−2), а отношение exp(0)/(exp(0)+exp(−1)+exp(−2)) сохраняет вероятность первого кандидата. Устойчивый log-sum-exp равен M+ln Σexp(zᵢ−M), где M=max zᵢ. Для loss positive j удобно вычислять logsumexp(z)−zⱼ. Эта форма избегает вычисления логарифма уже округлённой вероятности ноль. Если все логиты равны, вероятность positive 1/K и loss=ln K; это полезный диагностический ориентир, но не доказательство коллапса по одному примеру.\n\n**Температура.** При фиксированных исходных сходствах разность логитов между positive и negative делится на T. Например, сходства 0,8 и 0,6 различаются на 0,2. При T=0,2 разность логитов 1, при T=0,1 — 2. Softmax становится более концентрированным на максимуме, но если максимальным оказался отрицательный кандидат, ошибка positive может увеличиться. Температура влияет и на производные по исходным сходствам, потому что z=s/T. Слишком малая температура способна усилить нестабильность и чувствительность к ложным негативам. Сравнивайте её на одной схеме составления пар и одной downstream оценке.\n\n**Симметрия и маски.** В пакетах с двумя видами на объект каждый вид может выступать anchor. Если матрица сходства имеет форму (2B,2B), диагональ содержит сравнение объекта с самим собой. В распространённой постановке self-comparison исключается из кандидатов, а positive определяется по индексу второго вида этого же исходного объекта. Ошибка индекса может породить случайную положительную пару; включение диагонали может предоставить слишком простой кандидат. Проверьте правила на маленьком батче с известными ID. Для каждой строки перечислите разрешённых кандидатов, индекс positive и количество исключённых сравнений. Убедитесь, что в знаменателе остаётся positive. Если предусмотрено несколько положительных примеров, контракт функции потерь отличается от варианта с единственным target index. Практический отчёт должен точно описывать, какая схема реализована, и фиксировать число кандидатов. Если candidate set имеет разную длину по строкам, нужно определить редукцию: среднее по anchor или иное взвешивание. Не учитывайте исключённые элементы как настоящих отрицательных кандидатов.\n\nПри подготовке батча контролируйте не только форму матрицы сходств, но и идентификаторы объектов. Два визуально одинаковых изображения могут происходить из одной записи; если это известно, их нельзя автоматически считать независимыми негативами. В учебном примере сначала выпишите исходные группы, затем построенные пары и только после этого рассчитывайте loss. Так легче увидеть ошибки назначения индексов.",
+            "en": "**Task structure.** In a common InfoNCE formulation a contrastive objective fixes an anchor, a positive example, and a candidate set among which the positive must be identified. Anchor similarity to each candidate becomes a logit after division by positive temperature T. With cosine similarity, representations are first normalized by L2 norm; dot product of unit vectors then equals cosine. A zero vector requires special handling. Representation dimension d and candidate count K are distinct: compare an anchor of length d to K vectors of length d, yielding K logits. Softmax must not accidentally operate over representation coordinates instead of the candidate axis.\n\n**Worked example.** Let temperature-scaled logits be (ln 4, ln 2, ln 2), with positive candidate index zero. Their unnormalized exponentials are (4,2,2), total eight; positive probability is 0.5 and loss=−ln 0.5=ln 2≈0.6931. If positive index is mistakenly set to one, probability falls to 0.25 and loss≈1.3863. Thus identical logits give a different objective with an incorrect pair label. Keeping only the first and second candidate yields probability 4/(4+2)=2/3 and loss≈0.4055. When comparing losses preserve comparable candidate sets: additional negatives change the denominator even if positive-pair quality is unchanged.\n\n**Numerical stability.** For raw logits (1002,1001,1000), exp(1002) overflows in finite precision. Subtracting the common maximum gives (0,−1,−2), preserving probability of the first candidate as exp(0)/(exp(0)+exp(−1)+exp(−2)). Stable log-sum-exp equals M+ln Σexp(zᵢ−M), with M=max zᵢ. For positive index j use loss=logsumexp(z)−zⱼ. This avoids taking a logarithm of an already rounded zero probability. Equal logits yield positive probability 1/K and loss ln K; this is a useful diagnostic reference but not proof of collapse from a single example.\n\n**Temperature.** For fixed original similarities, the logit difference between positive and negative is divided by T. For example, similarities 0.8 and 0.6 differ by 0.2. At T=0.2 logit difference is one; at T=0.1 it is two. Softmax concentrates more on the maximum, but when a negative candidate is highest, positive loss can grow. Temperature also affects derivatives with respect to similarities because z=s/T. Excessively low temperature can increase instability and sensitivity to false negatives. Compare it under the same pairing procedure and downstream evaluation.\n\n**Symmetry and masks.** In batches with two views per object, either view can serve as anchor. For a similarity matrix of shape (2B,2B), the diagonal compares a view with itself. A common formulation excludes self-comparison from candidates, with the second view of the same source object as positive. Incorrect indexing creates accidental positive pairs; including the diagonal may introduce an overly easy candidate. Test rules on a tiny batch with known identifiers. For each row list permitted candidates, positive index and excluded comparisons. Ensure the denominator retains the positive. Multiple positives require a different loss contract from a single target index. A practice report must precisely specify implemented pairing scheme and candidate counts.\n\nWhen assembling a batch inspect source IDs as well as similarity matrix shape. Visually identical images may originate from the same record and need not be valid independent negatives. List groups and constructed pairs before calculating the loss to expose indexing mistakes."
           }
         },
         {
@@ -2021,7 +2139,7 @@
     },
     {
       "id": "deep-training-distillation-kl",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Teacher-student distillation",
         "ru": "Дистилляция учитель-ученик"
@@ -2101,6 +2219,18 @@
           "text": {
             "en": "Zero teacher probability contributes zero; zero student probability with positive teacher mass would yield infinite KL. In neural networks use stable log-softmax rather than taking log of rounded probabilities.",
             "ru": "Нулевая teacher probability вносит ноль; нулевая student при положительной teacher даёт бесконечный KL. В сетях используйте устойчивый log-softmax, а не логарифм округлённых вероятностей."
+          }
+        },
+        {
+          "id": "deep-training-distillation-kl-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Распределения учителя и ученика, направление KL",
+            "en": "Teacher and student distributions, KL direction"
+          },
+          "text": {
+            "ru": "**Задача передачи знаний.** Учитель — уже обученная модель, ученик — новая модель, которую требуется обучить. Даже если учитель предсказывает правильный класс, относительные вероятности остальных классов содержат информацию о структуре задачи. Например, для изображения животного учитель может распределить вероятность 0,7 на кошку, 0,25 на рысь и 0,05 на автомобиль. Обычная истинная метка «кошка» не указывает близость рыси. Дистилляция использует дополнительный сигнал, но не устанавливает, что учитель всегда прав: ошибки учителя также могут передаваться. Поэтому ученик сравнивается с обычным обучением по истинным меткам на независимой оценке.\n\n**Температурное преобразование.** Пусть логиты учителя (ln 9,0). При T=1 вероятность первого класса 9/(9+1)=0,9. При T=2 логиты делятся пополам, экспонента первого равна 3, вероятность 3/4=0,75. Вероятность второго возрастает с 0,1 до 0,25. Повышение температуры сглаживает распределение, но сохраняет порядок логитов при положительном T. Само значение температуры нужно согласовать между учителем и учеником при мягкой цели. Для оценки обычной classification accuracy можно использовать argmax логитов; это не требует смягчать выход temperature. Если нужны вероятности для реального пользователя, их калибровка — отдельная задача, и температура дистилляции не является автоматической калибровкой.\n\n**KL divergence.** Для распределений p учителя и q ученика по одним K классам определим KL(p||q)=Σ pᵢ ln(pᵢ/qᵢ). Пусть p=(0,75;0,25), q=(0,5;0,5). KL=0,75 ln 1,5+0,25 ln 0,5≈0,30410−0,17329=0,13081. Это не то же самое, что KL(q||p)=0,5 ln(2/3)+0,5 ln2≈0,14384. KL неотрицательна в точной математике, но отдельные слагаемые могут иметь отрицательный знак. Нулевая KL достигается при равных распределениях. Если qᵢ=0 при pᵢ>0, соответствующий вклад бесконечен; вычисление log_softmax логитов помогает избежать преждевременного округления вероятности к нулю. Если pᵢ=0, вклад по определению ноль, при корректно определённом распределении.\n\n**Комбинирование целей.** Один рецепт имеет L=(1−α)L_hard+αT²·KL(p_T||q_T) с α от нуля до единицы. Если L_hard=0,6, KL=0,1, T=2, α=0,25, получаем 0,75·0,6+0,25·4·0,1=0,55. Здесь множитель T² влияет на эффективный вес мягкой цели; изменение T без учёта коэффициента меняет тренировочный рецепт. При α=0 дистилляция отсутствует, при α=1 цель основана только на мягких выходах. Выбор α оценивают экспериментально. Другие реализации используют иные соглашения о множителе, поэтому нельзя сравнивать численные λ или α без описания формулы.\n\n**Контракт и измерение.** Учитель и ученик должны иметь согласованное соответствие индексов классов. Даже при одинаковой форме логитов перестановка классов делает KL некорректной как семантическое сравнение. Учитель обычно используется как фиксированный источник целей с отключённой обучаемой ветвью; его случайные режимы на оценке следует контролировать. В практике сравните число параметров, время inference, точность ученика с дистилляцией и ученика без неё на одном наборе. Если учитель ошибается на конкретной группе, отдельно проанализируйте эту группу. При расчёте KL по батчу укажите, суммируете ли вы по классам и усредняете по объектам; разные редукции изменяют масштаб. В отчёте определите направление KL, температуру, вес потерь, отображение классов и независимую метрику. Без этих сведений невозможно воспроизвести рецепт или объяснить результаты.\n\nЕсли учитель и ученик обучаются на изображениях с разным разрешением, их входные преобразования могут различаться, но мягкая цель должна относиться к тому же исходному объекту. При случайной аугментации необходимо заранее решить, получает ли учитель тот же преобразованный вид или фиксированный чистый вариант. Эти стратегии задают разные задачи передачи знаний. Если мягкие вероятности рассчитаны заранее, сохраните соответствие исходным идентификаторам, версии учителя и температуре. Иначе возможно незаметное смешение старых целей с новой конфигурацией при одинаковой форме массива.",
+            "en": "**Knowledge transfer.** The teacher is a trained model, while the student is a new model to be trained. Even when a teacher predicts the correct class, relative probabilities of other classes can encode task structure. For an animal image a teacher could assign 0.7 to cat, 0.25 to lynx, and 0.05 to car. The true cat label does not express similarity to lynx. Distillation adds this information but does not establish that the teacher is always right; teacher errors may also transfer. Compare the student against ordinary training on hard labels under independent evaluation.\n\n**Temperature transform.** Let teacher logits be (ln 9,0). At T=1 the first probability is 9/(9+1)=0.9. At T=2 logits are divided by two, exponentiation of the first yields three, and probability is 3/4=0.75. The second probability grows from 0.1 to 0.25. Increasing temperature smooths distributions but preserves logit ordering for positive T. Align soft-target temperature between teacher and student. Ordinary classification accuracy can use logit argmax without smoothing. If probabilities are needed for users, calibration is a separate task; distillation temperature is not automatic calibration.\n\n**KL divergence.** For teacher distribution p and student distribution q over identical K classes, define KL(p||q)=Σ pᵢ ln(pᵢ/qᵢ). Let p=(0.75,0.25), q=(0.5,0.5). KL=0.75 ln 1.5+0.25 ln 0.5≈0.30410−0.17329=0.13081. This differs from KL(q||p)=0.5 ln(2/3)+0.5 ln2≈0.14384. KL is mathematically nonnegative, though individual terms can be negative. Equal distributions have zero KL. If qᵢ=0 while pᵢ>0, that term is infinite; log_softmax helps avoid premature rounding to zero probability. If pᵢ=0, the corresponding term is defined as zero under valid distributions.\n\n**Combining objectives.** One recipe has L=(1−α)L_hard+αT²·KL(p_T||q_T) with α between zero and one. If L_hard=0.6, KL=0.1, T=2 and α=0.25, we obtain 0.75·0.6+0.25·4·0.1=0.55. Here T² affects effective weighting of the soft objective; changing T without considering the multiplier changes the recipe. At α=0 there is no distillation; at α=1 only soft targets contribute. Choose α through experiments. Other implementations use different multiplier conventions, making comparisons of numerical λ or α invalid without describing formulas.\n\n**Contract and measurement.** Teachers and students need aligned class-index mappings. Even equal logit shapes can lead to a semantically wrong KL when classes are permuted. Teachers are normally fixed target sources with the trainable branch disconnected; control stochastic evaluation behavior. Compare parameter count, inference time, accuracy with distillation and accuracy without it on the same evaluation set. If the teacher has errors in a particular group, analyze that group independently. When computing KL across a batch specify whether reduction sums classes and averages objects; other reductions change loss scales. A report should identify KL direction, temperature, loss weight, class mapping and independent target metric. Without these details neither reproduction nor explanatory comparisons are possible.\n\nFor teacher and student using different image resolutions, preprocessing may differ but soft targets must refer to the same original object. Decide whether both receive the same augmentation or the teacher uses a fixed clean view. These choices define different objectives. Cached teacher outputs require matching object IDs, teacher version and temperature; matching tensor shape alone does not establish correspondence."
           }
         },
         {
@@ -2228,6 +2358,170 @@
           }
         ]
       }
+    },
+    {
+      "id": "deep-training-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: настройте один обучающий рецепт",
+        "en": "Practicum: configure one training recipe"
+      },
+      "summary": {
+        "ru": "Реализуйте ограничение градиента и расписание, затем проведите контролируемую абляцию.",
+        "en": "Implement clipping and scheduling, then perform a controlled ablation."
+      },
+      "prerequisites": [
+        "deep-training-distillation-kl"
+      ],
+      "blocks": [
+        {
+          "id": "deep-training-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий порядок и проверка",
+            "en": "Workflow and verification"
+          },
+          "text": {
+            "ru": "В этом практикуме вы воспроизведёте небольшую диагностику процесса обучения. Сначала определите отличие исходного градиента от величины после ограничения, используя раздел курса про clipping. Примите вектор произвольной положительной длины; вычислите его L2-норму, затем при необходимости уменьшите все координаты одним коэффициентом. В отдельном запуске примените функцию к нескольким новым градиентам, включая нулевой вектор и границу порога. Исходный список не должен изменяться. После этого доведите независимую функцию learning-rate schedule до корректной границы фаз. Индекс шага начинается с единицы: первые warm шагов линейно достигают заданного максимума, оставшиеся шаги линейно снижаются до минимума. Проверяйте фактически использованную скорость, а не будущую.\n\nДля прикладного упражнения запустите локальный эксперимент ниже. Небольшая сеть подгоняет 96 обучающих наблюдений синусоиды, 24 отдельные записи используются для validation. Один вариант не использует регуляризацию dropout, другой включает её с вероятностью 0,2. Не меняйте архитектуру, данные и число обновлений между вариантами. Ручное вычисление градиента на полном практикуме заменяется autograd только после проверки формул. Выведите норму сырого градиента в нескольких шагах; используйте clipping только как самостоятельную следующую абляцию, а не вместе с изменением dropout. Сравнивайте validation MSE и время при одинаковом режиме eval.\n\nОбратите внимание, что единичный удачный тест не устанавливает превосходства метода. Дополните пример вторым seed, если результаты близки, и зафиксируйте, изменялись ли train и validation в разных направлениях. Выполните три самостоятельных числовых задачи до интерпретации локальных результатов. В итоговой записи отделите реализации функций от выбора конфигурации и предложите дальнейшую проверку, не используя validation как финальный test. Это короткая диагностическая работа; полный проект включает больше вариантов и независимую оценку.",
+            "en": "Reproduce a small training-process diagnostic. Start by distinguishing raw gradients from clipped gradients using the clipping lesson. Given any nonempty vector compute L2 norm, then if necessary scale every coordinate by the same factor. Test several new gradients, including a zero vector and the threshold itself. Preserve the original list. Next complete the independent learning-rate schedule with correct phase boundaries. Update indices begin at one: the first warm updates increase linearly to the maximum and remaining updates decrease to the minimum. Inspect the rate actually used rather than the next rate.\n\nFor applied work run the local experiment below. A small network fits 96 sinusoidal training records and uses 24 separate validation records. One variant has no dropout; the other uses probability 0.2. Keep architecture, data and number of updates unchanged across variants. Autograd replaces manual differentiation in the local experiment only after verifying the relevant formulas. Print raw gradient norms during a few updates; use clipping as its own separate ablation rather than changing it together with dropout. Compare validation MSE and time in the same eval regime.\n\nA single favorable run does not establish superiority. Add a second seed when outcomes are close and record whether training and validation change in different directions. Complete the three independent numerical tasks before interpreting training results. Your report should distinguish implementing the functions from selecting a configuration, and propose a next check without treating validation as final test. This is a short diagnostic exercise; the full project includes more variants and independent evaluation."
+          }
+        },
+        {
+          "id": "deep-training-practicum-local-example",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "# LOCAL Python + PyTorch\nimport torch\nfrom torch import nn\ntorch.manual_seed(42)\nx=torch.linspace(-2,2,120).reshape(-1,1)\ny=torch.sin(2*x)+.1*torch.randn_like(x)\norder=torch.randperm(120,generator=torch.Generator().manual_seed(7))\ntr,va=order[:96],order[96:]\nfor p in (0.,.2):\n    torch.manual_seed(11)\n    model=nn.Sequential(nn.Linear(1,16),nn.ReLU(),nn.Dropout(p),nn.Linear(16,1))\n    opt=torch.optim.Adam(model.parameters(),lr=.01)\n    for step in range(200):\n        model.train()\n        opt.zero_grad()\n        loss=nn.functional.mse_loss(model(x[tr]),y[tr]);loss.backward()\n        if step in (0,50,199):\n            norm=sum(v.grad.square().sum() for v in model.parameters() if v.grad is not None).sqrt()\n            print('p,step,norm',p,step,float(norm))\n        # Independent next variant: torch.nn.utils.clip_grad_norm_(model.parameters(),1.)\n        opt.step()\n    model.eval()\n    with torch.no_grad():\n        print('p,validation MSE',p,float(nn.functional.mse_loss(model(x[va]),y[va])))\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Ограничение глобальной нормы",
+          "en": "Global norm clipping"
+        },
+        "description": {
+          "ru": "clip_vector(g,limit) возвращает новый список с L2 нормой ≤limit, limit>0. Ноль остаётся нулём.",
+          "en": "clip_vector(g,limit) returns a new list with L2 norm ≤limit, limit>0. Zero remains zero."
+        },
+        "starter": "def clip_vector(g,limit):\n    raise NotImplementedError",
+        "solution": "import math\ndef clip_vector(g,limit):\n    n=math.sqrt(sum(x*x for x in g))\n    f=min(1,limit/n) if n else 1\n    return [f*x for x in g]",
+        "hint": {
+          "ru": "Один масштаб для всех координат.",
+          "en": "One scale for all coordinates."
+        },
+        "explanation": {
+          "ru": "Отношение компонент сохраняется.",
+          "en": "Coordinate ratios are preserved."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "3-4-5",
+              "en": "3-4-5"
+            },
+            "expression": "clip_vector([3,4],2.5)==[1.5,2.0]"
+          },
+          {
+            "label": {
+              "ru": "Норма мала",
+              "en": "Small norm"
+            },
+            "expression": "clip_vector([1,0],2)==[1,0]"
+          },
+          {
+            "label": {
+              "ru": "Нулевой",
+              "en": "Zero"
+            },
+            "expression": "clip_vector([0,0],1)==[0,0]"
+          },
+          {
+            "label": {
+              "ru": "Знак",
+              "en": "Signed"
+            },
+            "expression": "clip_vector([-6,8],5)==[-3.0,4.0]"
+          }
+        ],
+        "id": "deep-training-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Две фазы LR",
+          "en": "Two LR phases"
+        },
+        "description": {
+          "ru": "lr_at(k,total,warm,max_lr,min_lr), 1≤k≤total, 1≤warm<total. k≤warm: max_lr*k/warm. Иначе линейная интерполяция до min_lr на total.",
+          "en": "lr_at(k,total,warm,max_lr,min_lr), 1≤k≤total, 1≤warm<total. k≤warm: max_lr*k/warm. Otherwise linearly interpolate to min_lr at total."
+        },
+        "starter": "def lr_at(k,total,warm,max_lr,min_lr):\n    raise NotImplementedError",
+        "solution": "def lr_at(k,total,warm,max_lr,min_lr):\n    if k<=warm:return max_lr*k/warm\n    progress=(k-warm)/(total-warm)\n    return max_lr+(min_lr-max_lr)*progress",
+        "hint": {
+          "ru": "Прогресс второй фазы считается от warm.",
+          "en": "Second-phase progress starts at warm."
+        },
+        "explanation": {
+          "ru": "Граничные значения совпадают с контрактом.",
+          "en": "Endpoints match the contract."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Первый",
+              "en": "First"
+            },
+            "expression": "abs(lr_at(1,6,2,.2,0)-.1)<1e-9"
+          },
+          {
+            "label": {
+              "ru": "Конец warmup",
+              "en": "Warmup end"
+            },
+            "expression": "abs(lr_at(2,6,2,.2,0)-.2)<1e-9"
+          },
+          {
+            "label": {
+              "ru": "Середина",
+              "en": "Midpoint"
+            },
+            "expression": "abs(lr_at(4,6,2,.2,0)-.1)<1e-9"
+          },
+          {
+            "label": {
+              "ru": "Финал",
+              "en": "Final"
+            },
+            "expression": "abs(lr_at(6,6,2,.2,.02)-.02)<1e-9"
+          }
+        ],
+        "id": "deep-training-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Что меняют в контролируемой абляции?",
+          "en": "What changes in a controlled ablation?"
+        },
+        "choices": [
+          {
+            "ru": "Один фактор при прочих равных",
+            "en": "One factor at a time"
+          },
+          {
+            "ru": "Датасет и все настройки сразу",
+            "en": "Dataset and all settings at once"
+          },
+          {
+            "ru": "Тестовые метки",
+            "en": "Test labels"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Тогда различие легче связать с конкретным фактором.",
+          "en": "This better isolates the effect of the factor."
+        }
+      }
     }
   ],
   "project": {
@@ -2242,24 +2536,36 @@
     },
     "steps": [
       {
-        "en": "Fix dataset split, seed, architecture and metric.",
-        "ru": "Зафиксируйте разбиение данных, seed, архитектуру и метрику."
+        "ru": "Воспользуйтесь циклом из PyTorch-проекта; проверьте checkpoint clipping/decay на скалярах. Сохраните данные, ID и normalization, зафиксируйте torch версии.",
+        "en": "Reuse PyTorch project loop; verify scalar clipping/decay checkpoint. Save data, IDs and normalization, record torch version."
       },
       {
-        "en": "Compare baseline, dropout, AdamW and scheduling one change at a time.",
-        "ru": "Сравните baseline, dropout, AdamW и расписание, изменяя по одному фактору."
+        "ru": "Создайте MLP 1→32→32→1 с ReLU, batch 32, MSE. Baseline Adam LR 0,01, weight_decay=0, без dropout, clipping и scheduler; 60 эпох. Контрольный constant baseline — mean(y_train).",
+        "en": "Create MLP 1→32→32→1 with ReLU, batch 32, MSE. Baseline Adam LR 0.01, no decay, dropout, clipping or schedule; 60 epochs. Constant baseline = mean(y_train)."
       },
       {
-        "en": "Report mean and spread over three seeds, train/validation curves and compute cost.",
-        "ru": "Представьте среднее и разброс по трём seed, кривые обучения/валидации и стоимость вычислений."
+        "ru": "Для seed 1,2,3 сохраните исходные веса каждой сети; повторяйте тот же seed и одинаковое число шагов на каждый вариант. Проверяйте validation в eval/no_grad и его метрику на полном наборе.",
+        "en": "Save initial weights for seeds 1,2,3 and match seeds and actual steps across variants. Validation in eval/no_grad with the full dataset metric."
       },
       {
-        "en": "Start from the synthetic regression of the PyTorch course. Fix architecture and train/validation/test split, compare baseline Adam to AdamW and dropout with comparable compute budget; set evaluation mode for validation.",
-        "ru": "Начните с синтетической регрессии курса PyTorch. Зафиксируйте архитектуру и train/validation/test, сравните baseline Adam с AdamW и dropout при сходном бюджете вычислений; validation в eval."
+        "ru": "Ablation: отдельно сравните A dropout p=0,2 после скрытых слоёв; B AdamW weight_decay=0,01; C глобальный clip norm=1; D cosine schedule 0,01→0,001 по фактическим шагам. Остальное равно baseline.",
+        "en": "Ablate one factor per variant: A dropout p=0.2 after hidden layers; B AdamW weight_decay=0.01; C global clip norm=1; D cosine LR 0.01→0.001 by actual updates. Otherwise use baseline settings."
       },
       {
-        "en": "Use a table of three seeds per variant: mean/std validation MSE, final train MSE, elapsed time and chosen checkpoint. Explain whether the change reduced overfitting or worsened underfitting; no requirement that every proposed intervention improves the score.",
-        "ru": "Составьте таблицу трёх seed на вариант: mean/std validation MSE, конечная train MSE, время и checkpoint. Объясните, уменьшилось ли переобучение или усилилось недообучение; не требуется, чтобы каждое изменение улучшило показатель."
+        "ru": "До optimizer.step в C вычисляйте сырой norm, долю ограниченных шагов; для D запишите использованный LR в начале, середине и конце. Проверьте малый пример норм и cosine отдельно.",
+        "en": "In C measure raw norm and clipping frequency before optimizer.step; in D record actual initial, middle and final learning rates. Verify tiny numerical norm and cosine cases separately."
+      },
+      {
+        "ru": "Для каждого seed фиксируйте train MSE без штрафа, validation MSE, лучшую эпоху и время; сравнивайте mean/std между вариантами. При больших train/val gap и ухудшении обоих показателей различайте признаки пере- и недообучения.",
+        "en": "Record task-only train MSE, validation MSE, best epoch and runtime by seed; compare mean/std of variants. Distinguish signs of overfitting and underfitting when interpreting train/val gaps and worsening metrics."
+      },
+      {
+        "ru": "Выберите конфигурацию по среднему лучшему validation MSE и зафиксируйте seed для checkpoint заранее (например 1), не выбирая лучший test seed. Однократно оцените выбранную модель и baseline на test.",
+        "en": "Choose configuration by mean best validation MSE and use predefined seed for checkpoint (e.g. 1), not best test seed. Evaluate selected model and baseline on test once."
+      },
+      {
+        "ru": "Представьте конфигурации, графики, отчёт по каждой технике: улучшение/ухудшение/неубедительное различие, затраты времени, ограничения одного синтетического датасета и предложение следующего измеримого эксперимента.",
+        "en": "Deliver configs, plots and report each technique as improved/worse/inconclusive, timing, limitations of synthetic data and a next measurable experiment."
       }
     ],
     "exercise": {
@@ -2308,20 +2614,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Сгенерируйте 600 синтетических точек регрессии x из [-2,2], y=sin(x)+0.1·ε, фиксированный seed, разбиение 360/120/120. Используйте одинаковую MLP, сравнивая baseline Adam, dropout, AdamW и расписание по одному изменению.",
-        "en": "Generate 600 synthetic regression points x in [-2,2], y=sin(x)+0.1·ε, fixed seed and 360/120/120 split. Compare baseline Adam, dropout, AdamW and scheduling one change at a time."
+        "ru": "600 x~Uniform[-2,2], y=sin(2x)+0,2ε, ε~N(0,1), data seed 42, split seed 43: 360/120/120. Локальный Python, PyTorch и matplotlib; не нужен внешний набор. Одинаковые входы, train normalization, мини-батчи и seed 1,2,3 для всех вариантов.",
+        "en": "600 x~Uniform[-2,2], y=sin(2x)+0.2ε, ε~N(0,1), data seed 42, split seed 43: 360/120/120. Local Python, PyTorch and matplotlib; no downloads needed. Identical inputs, train normalization, mini-batches and seeds 1,2,3 per variant."
       },
       "deliverables": {
-        "ru": "Локальный PyTorch notebook с train/eval циклами, одинаковыми seed, конфигурациями, логами train/validation MSE по эпохам, выбранным checkpoint и финальным test.",
-        "en": "Local PyTorch notebook with train/eval loops, matched seeds, configs, epoch train/validation MSE, selected checkpoint and final test."
+        "ru": "Единый train.py с конфигурациями, CSV по обновлениям/эпохам, таблица mean/std validation MSE, train MSE, EMA/gradient нормы, время, checkpoint победителя и график.",
+        "en": "One configurable train.py, per-update/epoch CSV, table of mean/std validation MSE, train MSE, gradient norms, runtime, winning checkpoint and plot."
       },
       "criteria": {
-        "ru": "Эпоха и гиперпараметры выбираются на validation; test используется один раз, dropout выключен в eval. Приведите три независимых запуска и различия общего времени.",
-        "en": "Select epochs/hyperparameters on validation; test once; dropout disabled in eval. Report three independent runs and runtime differences."
+        "ru": "Checkpoint отдельно; у всех вариантов одинаковый split и фактический бюджет шагов; один фактор меняется за раз. Три seed полны; scheduler и clipping проверены вручную; сравнение на test только после выбора. Не требуется улучшение каждой техники.",
+        "en": "Separate checkpoint; identical splits and actual update budgets; one factor at a time. All three seeds included; scheduler and clipping manually verified; test only after selection. No requirement for every technique to improve."
       },
       "lessons": [
-        "deep-training-schedule",
-        "deep-training-clipping"
+        "deep-training-dropout",
+        "deep-training-decay",
+        "deep-training-clipping",
+        "deep-training-schedule"
       ]
     }
   }

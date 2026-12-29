@@ -1,0 +1,84 @@
+{
+  "lessonId": "math-foundations-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Расчётный отчёт по партиям",
+    "en": "Batch calculation report"
+  },
+  "instructions": {
+    "ru": "Реализуйте batch_report(batches,rate,start,limit,prep,per). batches — пары (размер МБ, % брака), остальные параметры неотрицательны, rate и per положительны, limit≥prep; limit/prep/per целые. Верните словарь rows: список троек (полезный объём, полное время, полезный объём/секунду); при нулевом времени эффективность 0. total_size, total_usable, total_time; waste_percent: доля брака от всего объёма в процентах или None для нулевой суммы; best_index: индекс максимальной эффективности (первый при равенстве, None при пустом списке); capacity: максимальное целое число пакетов в лимите. Не меняйте вход. Проверьте исходные три партии, пустой список и предельные случаи.",
+    "en": "Implement batch_report(batches,rate,start,limit,prep,per). Batches are pairs (MB size, defect %); other parameters nonnegative, rate and per positive, limit≥prep; limit/prep/per integers. Return dict with rows: list of triples (usable size,total time,usable MB/s), using zero efficiency when duration is zero; total_size,total_usable,total_time; waste_percent as total defect share in percent or None if total size zero; best_index: maximum-efficiency index (first on ties, None if empty); capacity: maximum whole batches in time limit. Preserve input. Test original three batches, empty data and edge cases."
+  },
+  "exercise": {
+    "id": "math-foundations-practicum-final",
+    "title": {
+      "ru": "Расчётный отчёт по партиям",
+      "en": "Batch calculation report"
+    },
+    "description": {
+      "ru": "Реализуйте batch_report(batches,rate,start,limit,prep,per). batches — пары (размер МБ, % брака), остальные параметры неотрицательны, rate и per положительны, limit≥prep; limit/prep/per целые. Верните словарь rows: список троек (полезный объём, полное время, полезный объём/секунду); при нулевом времени эффективность 0. total_size, total_usable, total_time; waste_percent: доля брака от всего объёма в процентах или None для нулевой суммы; best_index: индекс максимальной эффективности (первый при равенстве, None при пустом списке); capacity: максимальное целое число пакетов в лимите. Не меняйте вход. Проверьте исходные три партии, пустой список и предельные случаи.",
+      "en": "Implement batch_report(batches,rate,start,limit,prep,per). Batches are pairs (MB size, defect %); other parameters nonnegative, rate and per positive, limit≥prep; limit/prep/per integers. Return dict with rows: list of triples (usable size,total time,usable MB/s), using zero efficiency when duration is zero; total_size,total_usable,total_time; waste_percent as total defect share in percent or None if total size zero; best_index: maximum-efficiency index (first on ties, None if empty); capacity: maximum whole batches in time limit. Preserve input. Test original three batches, empty data and edge cases."
+    },
+    "starter": "def batch_report(batches,rate,start,limit,prep,per):\n    return None",
+    "solution": "def batch_report(batches,rate,start,limit,prep,per):\n    rows=[]\n    for size,bad in batches:\n        usable=size*(100-bad)/100\n        time=start+size/rate\n        rows.append((usable,time,usable/time if time else 0))\n    total_size=sum(size for size,bad in batches)\n    total_usable=sum(r[0] for r in rows)\n    total_time=sum(r[1] for r in rows)\n    return {\"rows\":rows,\"total_size\":total_size,\"total_usable\":total_usable,\"total_time\":total_time,\n            \"waste_percent\":100*(total_size-total_usable)/total_size if total_size else None,\n            \"best_index\":max(range(len(rows)),key=lambda i:rows[i][2]) if rows else None,\n            \"capacity\":(limit-prep)//per}",
+    "hint": {
+      "ru": "Сначала заполните строки отчёта одной формулой, затем вычислите итоги по всей совокупности.",
+      "en": "First calculate report rows consistently, then aggregate across the whole collection."
+    },
+    "explanation": {
+      "ru": "Доля брака взвешена объёмом; эффективность использует полное время; capacity следует из неравенства.",
+      "en": "Defect share is size-weighted; efficiency uses total duration; capacity follows from the inequality."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Строки трёх партий",
+          "en": "Three batch rows"
+        },
+        "expression": "batch_report([(120,10),(80,25),(200,5)],20,2,47,7,5)[\"rows\"]==[(108,8,13.5),(60,6,10),(190,12,190/12)]"
+      },
+      {
+        "label": {
+          "ru": "Агрегаты",
+          "en": "Aggregates"
+        },
+        "expression": "all(batch_report([(120,10),(80,25),(200,5)],20,2,47,7,5)[k]==v for k,v in {\"total_size\":400,\"total_usable\":358,\"total_time\":26,\"waste_percent\":10.5,\"best_index\":2,\"capacity\":8}.items())"
+      },
+      {
+        "label": {
+          "ru": "Нулевой объём",
+          "en": "Zero size"
+        },
+        "expression": "batch_report([(0,100)],10,0,8,8,2)=={\"rows\":[(0,0,0)],\"total_size\":0,\"total_usable\":0,\"total_time\":0,\"waste_percent\":None,\"best_index\":0,\"capacity\":0}"
+      },
+      {
+        "label": {
+          "ru": "Пустой список",
+          "en": "Empty list"
+        },
+        "expression": "batch_report([],10,2,8,1,3)=={\"rows\":[],\"total_size\":0,\"total_usable\":0,\"total_time\":0,\"waste_percent\":None,\"best_index\":None,\"capacity\":2}"
+      },
+      {
+        "label": {
+          "ru": "Проверка веса долей",
+          "en": "Weighted shares"
+        },
+        "expression": "batch_report([(100,0),(1,100)],1,1,10,2,3)[\"waste_percent\"]==100/101"
+      },
+      {
+        "label": {
+          "ru": "Равенство эффективности",
+          "en": "Efficiency tie"
+        },
+        "expression": "batch_report([(10,0),(20,0)],5,0,20,0,4)[\"best_index\"]==0"
+      },
+      {
+        "label": {
+          "ru": "Исходные данные сохранены",
+          "en": "Input preserved"
+        },
+        "expression": "(lambda xs:(batch_report(xs,5,1,9,2,2),xs)[1]==[(2,4),(3,5)])([(2,4),(3,5)])"
+      }
+    ]
+  }
+}

@@ -1,0 +1,307 @@
+{
+  "id": "recsys-engineer-top-k-ranking",
+  "role": "recsys-engineer",
+  "level": "foundation",
+  "title": {
+    "ru": "Метрики топ-K",
+    "en": "Top-K metrics"
+  },
+  "brief": {
+    "ru": "Оцените маленький список рекомендаций по множеству релевантных товаров. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Evaluate a small ranking against the set of relevant products. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Оцените маленький список рекомендаций по множеству релевантных товаров.\nEvaluate a small ranking against the set of relevant products.",
+      "localized": {
+        "ru": "Оцените маленький список рекомендаций по множеству релевантных товаров. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Evaluate a small ranking against the set of relevant products. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: ranking",
+        "en": "Input: ranking"
+      },
+      "content": "ranking = ['B', 'D', 'A', 'F', 'C']"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: relevant",
+        "en": "Input: relevant"
+      },
+      "content": "relevant = ['A', 'C', 'D']"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: k",
+        "en": "Input: k"
+      },
+      "content": "k = 3"
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "ID уникальны; precision — доля среди top-K, recall — доля всех релевантных.\nIDs are unique. Precision uses top-K denominator; recall uses all relevant.",
+      "localized": {
+        "ru": "ID уникальны; precision — доля среди top-K, recall — доля всех релевантных.",
+        "en": "IDs are unique. Precision uses top-K denominator; recall uses all relevant."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nitems: Ranking length?\ngold_count: Relevant items?\nhit_count: Relevant in top-3?\nprecision: Precision@3?\nrecall: Recall@3?\nfirst_rank: First relevant rank, 1-based?\nrr: Reciprocal rank?\nmissed: Relevant missed in top-3?",
+      "localized": {
+        "ru": "Переменные результата:\nitems: Длина рейтинга?\ngold_count: Релевантных товаров?\nhit_count: Релевантных в top-3?\nprecision: Precision@3?\nrecall: Recall@3?\nfirst_rank: Ранг первого релевантного с 1?\nrr: Reciprocal rank?\nmissed: Сколько релевантных не в top-3?",
+        "en": "Result variables:\nitems: Ranking length?\ngold_count: Relevant items?\nhit_count: Relevant in top-3?\nprecision: Precision@3?\nrecall: Recall@3?\nfirst_rank: First relevant rank, 1-based?\nrr: Reciprocal rank?\nmissed: Relevant missed in top-3?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "items",
+          "kind": "number",
+          "prompt": {
+            "ru": "Длина рейтинга?",
+            "en": "Ranking length?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление items: len(ranking). Для этих данных результат 5.",
+            "en": "Review items: len(ranking). On these data the result is 5."
+          }
+        },
+        {
+          "id": "gold-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Релевантных товаров?",
+            "en": "Relevant items?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление gold_count: len(gold). Для этих данных результат 3.",
+            "en": "Review gold_count: len(gold). On these data the result is 3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "hit-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Релевантных в top-3?",
+            "en": "Relevant in top-3?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление hit_count: hit. Для этих данных результат 2.",
+            "en": "Review hit_count: hit. On these data the result is 2."
+          }
+        },
+        {
+          "id": "precision",
+          "kind": "number",
+          "prompt": {
+            "ru": "Precision@3?",
+            "en": "Precision@3?"
+          },
+          "expected": "0.6667",
+          "feedback": {
+            "ru": "Проверьте вычисление precision: round(hit/k,4). Для этих данных результат 0.6667.",
+            "en": "Review precision: round(hit/k,4). On these data the result is 0.6667."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "recall",
+          "kind": "number",
+          "prompt": {
+            "ru": "Recall@3?",
+            "en": "Recall@3?"
+          },
+          "expected": "0.6667",
+          "feedback": {
+            "ru": "Проверьте вычисление recall: round(hit/len(gold),4). Для этих данных результат 0.6667.",
+            "en": "Review recall: round(hit/len(gold),4). On these data the result is 0.6667."
+          }
+        },
+        {
+          "id": "first-rank",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ранг первого релевантного с 1?",
+            "en": "First relevant rank, 1-based?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление first_rank: next(i for i,x in enumerate(ranking,1) if x in gold). Для этих данных результат 2.",
+            "en": "Review first_rank: next(i for i,x in enumerate(ranking,1) if x in gold). On these data the result is 2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "rr",
+          "kind": "number",
+          "prompt": {
+            "ru": "Reciprocal rank?",
+            "en": "Reciprocal rank?"
+          },
+          "expected": "0.5",
+          "feedback": {
+            "ru": "Проверьте вычисление rr: round(1/first_rank,4). Для этих данных результат 0.5.",
+            "en": "Review rr: round(1/first_rank,4). On these data the result is 0.5."
+          }
+        },
+        {
+          "id": "missed",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько релевантных не в top-3?",
+            "en": "Relevant missed in top-3?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление missed: len(gold)-hit. Для этих данных результат 1.",
+            "en": "Review missed: len(gold)-hit. On these data the result is 1."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Запишите ранги релевантных товаров и метрики выдачи. Объясните отличие precision@K от recall@K и предложите проверку на пользователях с разным числом известных интересов.",
+    "en": "Record ranks of relevant items and retrieval metrics. Distinguish precision@K from recall@K and propose evaluating users with varied numbers of interests."
+  },
+  "exercise": {
+    "id": "recsys-engineer-top-k-ranking-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: items, gold_count, hit_count, precision, recall, first_rank, rr, missed. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: items, gold_count, hit_count, precision, recall, first_rank, rr, missed. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "ranking = ['B', 'D', 'A', 'F', 'C']\nrelevant = ['A', 'C', 'D']\nk = 3\n\n# TODO: implement the requested computations.\nitems = None  # Ranking length?\ngold_count = None  # Relevant items?\nhit_count = None  # Relevant in top-3?\nprecision = None  # Precision@3?\nrecall = None  # Recall@3?\nfirst_rank = None  # First relevant rank, 1-based?\nrr = None  # Reciprocal rank?\nmissed = None  # Relevant missed in top-3?\n",
+    "solution": "ranking = ['B', 'D', 'A', 'F', 'C']\nrelevant = ['A', 'C', 'D']\nk = 3\ngold=set(relevant);hit=sum(x in gold for x in ranking[:k])\nitems = len(ranking)\ngold_count = len(gold)\nhit_count = hit\nprecision = round(hit/k,4)\nrecall = round(hit/len(gold),4)\nfirst_rank = next(i for i,x in enumerate(ranking,1) if x in gold)\nrr = round(1/first_rank,4)\nmissed = len(gold)-hit\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Длина рейтинга?",
+          "en": "Ranking length?"
+        },
+        "expression": "abs(items - 5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Релевантных товаров?",
+          "en": "Relevant items?"
+        },
+        "expression": "abs(gold_count - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Релевантных в top-3?",
+          "en": "Relevant in top-3?"
+        },
+        "expression": "abs(hit_count - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Precision@3?",
+          "en": "Precision@3?"
+        },
+        "expression": "abs(precision - 0.6667) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Recall@3?",
+          "en": "Recall@3?"
+        },
+        "expression": "abs(recall - 0.6667) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Ранг первого релевантного с 1?",
+          "en": "First relevant rank, 1-based?"
+        },
+        "expression": "abs(first_rank - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Reciprocal rank?",
+          "en": "Reciprocal rank?"
+        },
+        "expression": "abs(rr - 0.5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сколько релевантных не в top-3?",
+          "en": "Relevant missed in top-3?"
+        },
+        "expression": "abs(missed - 1) < 0.0001"
+      }
+    ]
+  }
+}

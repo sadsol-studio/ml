@@ -1,0 +1,856 @@
+{
+  "rl-foundations-interaction": [
+    {
+      "id": "rl-foundations-interaction-applied-1",
+      "title": {
+        "ru": "Игрушечная тележка",
+        "en": "Toy cart"
+      },
+      "brief": {
+        "ru": "Клетки 0–4, старт 2. L=-1, R=+1, движение за край остаётся на краю. Обычная награда −2, вход в 4 даёт +7 и завершает эпизод. Ходы L,R,R,R.",
+        "en": "Cells 0–4, start 2. L=-1, R=+1, boundaries clip. Ordinary reward −2; entering 4 gives +7 and terminates. Moves L,R,R,R."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько переходов?",
+            "en": "Transition count?"
+          },
+          "explanation": {
+            "ru": "2→1→2→3→4.",
+            "en": "2→1→2→3→4."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма наград?",
+            "en": "Reward sum?"
+          },
+          "explanation": {
+            "ru": "−2−2−2+7=1.",
+            "en": "−2−2−2+7=1."
+          },
+          "expected": "1"
+        }
+      ]
+    },
+    {
+      "id": "rl-foundations-interaction-applied-2",
+      "title": {
+        "ru": "Два эпизода",
+        "en": "Two episodes"
+      },
+      "brief": {
+        "ru": "Состояния эпизода A: 0→1→2, награды −1,+5; B: 0→0→1, награды −1,−1. A завершён целью, B усечён внешним лимитом.",
+        "en": "Episode A states 0→1→2, rewards −1,+5; B: 0→0→1, rewards −1,−1. A reached goal, B truncated externally."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько переходов в буфере без переходов reset?",
+            "en": "Transitions excluding resets?"
+          },
+          "explanation": {
+            "ru": "Два на эпизод.",
+            "en": "Two per episode."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя сумма наград эпизода?",
+            "en": "Mean episode reward sum?"
+          },
+          "explanation": {
+            "ru": "(4−2)/2=1.",
+            "en": "(4−2)/2=1."
+          },
+          "expected": "1"
+        }
+      ]
+    },
+    {
+      "id": "rl-foundations-interaction-applied-3",
+      "title": {
+        "ru": "Завершение или лимит",
+        "en": "Termination or limit"
+      },
+      "brief": {
+        "ru": "Эпизод допускает максимум 3 шага по внешнему лимиту. Старт 0, действие +1, цель 5, награда −1 каждый нецелевой переход. Коды причины TERMINAL или TRUNCATED.",
+        "en": "External maximum of 3 steps. Start 0, action +1, goal 5, reward −1 on each nongoal transition. Reason codes TERMINAL or TRUNCATED."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Последняя координата?",
+            "en": "Final position?"
+          },
+          "explanation": {
+            "ru": "Три приращения.",
+            "en": "Three increments."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Код завершения?",
+            "en": "End reason code?"
+          },
+          "explanation": {
+            "ru": "Цель не достигнута.",
+            "en": "Goal not reached."
+          },
+          "expected": "TRUNCATED"
+        }
+      ]
+    }
+  ],
+  "rl-foundations-mdp": [
+    {
+      "id": "rl-foundations-mdp-applied-1",
+      "title": {
+        "ru": "Стохастический переход",
+        "en": "Stochastic transition"
+      },
+      "brief": {
+        "ru": "Из A: 0,5 в B с наградой 6; 0,3 в C с −2; 0,2 в T с −3.",
+        "en": "From A: 0.5 to B reward 6; 0.3 to C reward −2; 0.2 to T reward −3."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма вероятностей?",
+            "en": "Probability sum?"
+          },
+          "explanation": {
+            "ru": "0,5+0,3+0,2.",
+            "en": "0.5+0.3+0.2."
+          },
+          "expected": "1"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ожидаемая награда?",
+            "en": "Expected reward?"
+          },
+          "explanation": {
+            "ru": "3−0,6−0,6=1,8.",
+            "en": "3−0.6−0.6=1.8."
+          },
+          "expected": "1.8"
+        }
+      ]
+    },
+    {
+      "id": "rl-foundations-mdp-applied-2",
+      "title": {
+        "ru": "Расширение состояния",
+        "en": "Augmented state"
+      },
+      "brief": {
+        "ru": "Три позиции, два уровня заряда, четыре значения оставшегося времени. Каждая комбинация допустима. Для каждой комбинации два действия.",
+        "en": "Three positions, two charge levels, four remaining-time values; all combinations allowed. Two actions per combination."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число состояний?",
+            "en": "Number of states?"
+          },
+          "explanation": {
+            "ru": "3·2·4=24.",
+            "en": "3·2·4=24."
+          },
+          "expected": "24"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число пар состояние–действие?",
+            "en": "State-action pairs?"
+          },
+          "explanation": {
+            "ru": "24·2=48.",
+            "en": "24·2=48."
+          },
+          "expected": "48"
+        }
+      ]
+    },
+    {
+      "id": "rl-foundations-mdp-applied-3",
+      "title": {
+        "ru": "Сверка распределений",
+        "en": "Distribution review"
+      },
+      "brief": {
+        "ru": "Строка X имеет вероятности 0,4;0,2; неизвестное p. Строка Y: 0,6;0,6. Каждая строка описывает отдельное действие.",
+        "en": "Row X: 0.4, 0.2, unknown p. Row Y: 0.6,0.6. Each row represents a separate action."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Каково p при корректной нормировке?",
+            "en": "What is p under valid normalization?"
+          },
+          "explanation": {
+            "ru": "1−0,4−0,2.",
+            "en": "1−0.4−0.2."
+          },
+          "expected": "0.4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "ID некорректной строки?",
+            "en": "ID of invalid row?"
+          },
+          "explanation": {
+            "ru": "Сумма 1,2.",
+            "en": "Sum is 1.2."
+          },
+          "expected": "Y"
+        }
+      ]
+    }
+  ],
+  "rl-foundations-returns": [
+    {
+      "id": "rl-foundations-returns-applied-1",
+      "title": {
+        "ru": "Обратный расчёт",
+        "en": "Backward computation"
+      },
+      "brief": {
+        "ru": "Награды [3,−2,8], γ=0,5.",
+        "en": "Rewards [3,−2,8], γ=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "G1 перед второй наградой?",
+            "en": "G1 before second reward?"
+          },
+          "explanation": {
+            "ru": "−2+0,5·8=2.",
+            "en": "−2+0.5·8=2."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "G0?",
+            "en": "G0?"
+          },
+          "explanation": {
+            "ru": "3+0,5·2=4.",
+            "en": "3+0.5·2=4."
+          },
+          "expected": "4"
+        }
+      ]
+    },
+    {
+      "id": "rl-foundations-returns-applied-2",
+      "title": {
+        "ru": "Выбор дисконта",
+        "en": "Choosing discount"
+      },
+      "brief": {
+        "ru": "A=[5,0], B=[1,8], два перехода.",
+        "en": "A=[5,0], B=[1,8], two transitions."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "При каком γ возвраты равны?",
+            "en": "At which γ are returns equal?"
+          },
+          "explanation": {
+            "ru": "5=1+8γ.",
+            "en": "5=1+8γ."
+          },
+          "expected": "0.5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какой путь лучше при γ=0,75?",
+            "en": "Which path is better at γ=0.75?"
+          },
+          "explanation": {
+            "ru": "7>5.",
+            "en": "7>5."
+          },
+          "expected": "B"
+        }
+      ]
+    },
+    {
+      "id": "rl-foundations-returns-applied-3",
+      "title": {
+        "ru": "Бесконечный ряд",
+        "en": "Infinite series"
+      },
+      "brief": {
+        "ru": "Постоянная награда 3, γ=0,5. Рассмотрите также первые три члена ряда.",
+        "en": "Constant reward 3, γ=0.5. Consider first three terms as well."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Полный дисконтированный возврат?",
+            "en": "Full discounted return?"
+          },
+          "explanation": {
+            "ru": "3/(1−0,5)=6.",
+            "en": "3/(1−0.5)=6."
+          },
+          "expected": "6"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Остаток после трёх членов?",
+            "en": "Tail after three terms?"
+          },
+          "explanation": {
+            "ru": "6−(3+1,5+0,75)=0,75.",
+            "en": "6−(3+1.5+0.75)=0.75."
+          },
+          "expected": "0.75"
+        }
+      ]
+    }
+  ],
+  "rl-foundations-policy": [
+    {
+      "id": "rl-foundations-policy-applied-1",
+      "title": {
+        "ru": "Средняя ценность",
+        "en": "Mean value"
+      },
+      "brief": {
+        "ru": "Q действий A,B,C: 1,6,−2; π: 0,2;0,6;0,2.",
+        "en": "Q for A,B,C: 1,6,−2; π: 0.2,0.6,0.2."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "V?",
+            "en": "V?"
+          },
+          "explanation": {
+            "ru": "0,2+3,6−0,4=3,4.",
+            "en": "0.2+3.6−0.4=3.4."
+          },
+          "expected": "3.4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Жадное первое действие?",
+            "en": "Greedy first action?"
+          },
+          "explanation": {
+            "ru": "Q(B)=6 — максимум.",
+            "en": "Q(B)=6 is maximum."
+          },
+          "expected": "B"
+        }
+      ]
+    },
+    {
+      "id": "rl-foundations-policy-applied-2",
+      "title": {
+        "ru": "Epsilon-greedy",
+        "en": "Epsilon-greedy"
+      },
+      "brief": {
+        "ru": "4 действия, один лидер, ε=0,2, случайная ветвь равномерна среди всех 4.",
+        "en": "4 actions, one leader, ε=0.2, uniform random branch over all 4."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вероятность лидера?",
+            "en": "Leader probability?"
+          },
+          "explanation": {
+            "ru": "0,8+0,2/4.",
+            "en": "0.8+0.2/4."
+          },
+          "expected": "0.85"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вероятность каждого другого?",
+            "en": "Probability of each other action?"
+          },
+          "explanation": {
+            "ru": "0,2/4.",
+            "en": "0.2/4."
+          },
+          "expected": "0.05"
+        }
+      ]
+    },
+    {
+      "id": "rl-foundations-policy-applied-3",
+      "title": {
+        "ru": "Одинаковое ожидание",
+        "en": "Equal expectation"
+      },
+      "brief": {
+        "ru": "A гарантирует 5. B выдаёт 0 или 10 с равной вероятностью.",
+        "en": "A guarantees 5. B yields 0 or 10 equally likely."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средний возврат B?",
+            "en": "Mean return B?"
+          },
+          "explanation": {
+            "ru": "0,5·0+0,5·10.",
+            "en": "0.5·0+0.5·10."
+          },
+          "expected": "5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Дисперсия B?",
+            "en": "Variance of B?"
+          },
+          "explanation": {
+            "ru": "0,5(0−5)²+0,5(10−5)²=25.",
+            "en": "0.5(0−5)²+0.5(10−5)²=25."
+          },
+          "expected": "25"
+        }
+      ]
+    }
+  ],
+  "rl-foundations-bellman": [
+    {
+      "id": "rl-foundations-bellman-applied-1",
+      "title": {
+        "ru": "Ожидаемый backup",
+        "en": "Expected backup"
+      },
+      "brief": {
+        "ru": "В A ведёт L с вероятностью политики 0,25: r=2,V′=4. R с 0,75: r=0,V′=8. γ=0,5.",
+        "en": "At A policy L probability 0.25: r=2,V′=4. R probability 0.75: r=0,V′=8. γ=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Backup L?",
+            "en": "L backup?"
+          },
+          "explanation": {
+            "ru": "2+0,5·4.",
+            "en": "2+0.5·4."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Backup V(A)?",
+            "en": "V(A) backup?"
+          },
+          "explanation": {
+            "ru": "0,25·4+0,75·4.",
+            "en": "0.25·4+0.75·4."
+          },
+          "expected": "4"
+        }
+      ]
+    },
+    {
+      "id": "rl-foundations-bellman-applied-2",
+      "title": {
+        "ru": "Петля ожидания",
+        "en": "Expectation loop"
+      },
+      "brief": {
+        "ru": "Одно состояние возвращается в себя с вероятностью 0,5, иначе терминал. Награда 3, γ=0,5.",
+        "en": "One state returns to itself with probability 0.5, otherwise terminal. Reward 3, γ=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Коэффициент при V в правой части?",
+            "en": "Coefficient on V in right-hand side?"
+          },
+          "explanation": {
+            "ru": "γ·p=0,25.",
+            "en": "γ·p=0.25."
+          },
+          "expected": "0.25"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Неподвижная точка V?",
+            "en": "V fixed point?"
+          },
+          "explanation": {
+            "ru": "V=3+0,25V.",
+            "en": "V=3+0.25V."
+          },
+          "expected": "4"
+        }
+      ]
+    },
+    {
+      "id": "rl-foundations-bellman-applied-3",
+      "title": {
+        "ru": "Невязка",
+        "en": "Residual"
+      },
+      "brief": {
+        "ru": "V(A)=6. По заданной политике r=1 и переход всегда в B с V(B)=8; γ=0,5.",
+        "en": "V(A)=6. Fixed policy gives r=1 and always transitions to B with V(B)=8; γ=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Целевое ожидаемое значение?",
+            "en": "Expected target value?"
+          },
+          "explanation": {
+            "ru": "1+0,5·8.",
+            "en": "1+0.5·8."
+          },
+          "expected": "5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Абсолютная невязка?",
+            "en": "Absolute residual?"
+          },
+          "explanation": {
+            "ru": "|6−5|=1.",
+            "en": "|6−5|=1."
+          },
+          "expected": "1"
+        }
+      ]
+    }
+  ],
+  "rl-foundations-optimality": [
+    {
+      "id": "rl-foundations-optimality-applied-1",
+      "title": {
+        "ru": "Ожидание перед максимумом",
+        "en": "Expectation before maximum"
+      },
+      "brief": {
+        "ru": "U даёт 4 гарантированно. W даёт 20 с вероятностью 0,1, иначе 0. Оба исхода терминальны.",
+        "en": "U guarantees 4. W yields 20 with probability 0.1, otherwise 0. Both terminate."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Q(W)?",
+            "en": "Q(W)?"
+          },
+          "explanation": {
+            "ru": "0,1·20=2.",
+            "en": "0.1·20=2."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Лучшее действие?",
+            "en": "Best action?"
+          },
+          "explanation": {
+            "ru": "4>2.",
+            "en": "4>2."
+          },
+          "expected": "U"
+        }
+      ]
+    },
+    {
+      "id": "rl-foundations-optimality-applied-2",
+      "title": {
+        "ru": "Два backup",
+        "en": "Two backups"
+      },
+      "brief": {
+        "ru": "Одно состояние: stop=3 и терминал, wait=2 и возврат в себя, γ=0,5; V0=0.",
+        "en": "One state: stop=3 and terminate, wait=2 and self-loop, γ=0.5; V0=0."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "V1?",
+            "en": "V1?"
+          },
+          "explanation": {
+            "ru": "max(3,2)=3.",
+            "en": "max(3,2)=3."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "V2?",
+            "en": "V2?"
+          },
+          "explanation": {
+            "ru": "max(3,2+0,5·3)=3,5.",
+            "en": "max(3,2+0.5·3)=3.5."
+          },
+          "expected": "3.5"
+        }
+      ]
+    },
+    {
+      "id": "rl-foundations-optimality-applied-3",
+      "title": {
+        "ru": "Оптимальная будущая ценность",
+        "en": "Optimal future value"
+      },
+      "brief": {
+        "ru": "Действие A: r=5,V′=0; действие B: r=1,V′=8.",
+        "en": "Action A: r=5,V′=0; action B: r=1,V′=8."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "При каком γ действия равны по backup?",
+            "en": "Which γ makes backups equal?"
+          },
+          "explanation": {
+            "ru": "5=1+8γ.",
+            "en": "5=1+8γ."
+          },
+          "expected": "0.5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Лучшее при γ=0,25?",
+            "en": "Best at γ=0.25?"
+          },
+          "explanation": {
+            "ru": "B=3, A=5.",
+            "en": "B=3, A=5."
+          },
+          "expected": "A"
+        }
+      ]
+    }
+  ],
+  "rl-foundations-practicum": [
+    {
+      "id": "rl-foundations-practicum-applied-1",
+      "title": {
+        "ru": "Граница маршрута",
+        "en": "Route boundary"
+      },
+      "brief": {
+        "ru": "Старт 0, цель 3, действия −1,+1,+1,+1, γ=0,5, cap=4.",
+        "en": "Start 0, goal 3, actions −1,+1,+1,+1, γ=0.5, cap=4."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число переходов?",
+            "en": "Transitions?"
+          },
+          "expected": "4",
+          "explanation": {
+            "ru": "0→0→1→2→3.",
+            "en": "0→0→1→2→3."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Возврат?",
+            "en": "Return?"
+          },
+          "expected": "-1.25",
+          "explanation": {
+            "ru": "−1−0,5−0,25+0,5=−1,25.",
+            "en": "−1−0.5−0.25+0.5=−1.25."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rl-foundations-practicum-applied-2",
+      "title": {
+        "ru": "Две альтернативы",
+        "en": "Two alternatives"
+      },
+      "brief": {
+        "ru": "A: r=2,V′=1; B: равновероятно (r=0,V′=6), (r=2,V′=0). γ=0,5.",
+        "en": "A: r=2,V′=1; B: equally likely (r=0,V′=6), (r=2,V′=0). γ=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Backup A?",
+            "en": "A backup?"
+          },
+          "expected": "2.5",
+          "explanation": {
+            "ru": "2+0,5=2,5.",
+            "en": "2+0.5=2.5."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Backup B?",
+            "en": "B backup?"
+          },
+          "expected": "2.5",
+          "explanation": {
+            "ru": "0,5·3+0,5·2.",
+            "en": "0.5·3+0.5·2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rl-foundations-practicum-applied-3",
+      "title": {
+        "ru": "Сводка эпизодов",
+        "en": "Episode summary"
+      },
+      "brief": {
+        "ru": "Суммы [4,1,−3], статусы GOAL,GOAL,CAP.",
+        "en": "Totals [4,1,−3], statuses GOAL,GOAL,CAP."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя сумма, 4 знака?",
+            "en": "Mean total to 4 decimals?"
+          },
+          "expected": "0.6667",
+          "explanation": {
+            "ru": "2/3≈0,6667.",
+            "en": "2/3≈0.6667."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Goal rate, 4 знака?",
+            "en": "Goal rate to 4 decimals?"
+          },
+          "expected": "0.6667",
+          "explanation": {
+            "ru": "2/3≈0,6667.",
+            "en": "2/3≈0.6667."
+          }
+        }
+      ]
+    }
+  ]
+}

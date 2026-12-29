@@ -1,0 +1,77 @@
+{
+  "lessonId": "information-theory-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Сглаживание и метрики на независимых данных",
+    "en": "Smoothing and metrics on held-out data"
+  },
+  "instructions": {
+    "ru": "Реализуйте token_report(counts,validation,holdout,alphas). counts — неотрицательные счётчики словаря, validation/holdout — непустые списки индексов, alphas — непустые положительные числа. Для каждого alpha вычислите distribution, validation NLL. Выберите индекс минимальной NLL на validation, первый при равенстве, затем оцените holdout только выбранной моделью. Верните candidates (список (alpha,distribution,validation_nll)), best_index, holdout_token_nll (отдельные потери), holdout_nll, holdout_ppl, reciprocal_geom (1/геометрическое среднее вероятностей), uniform_ppl. Не изменяйте counts.",
+    "en": "Implement token_report(counts,validation,holdout,alphas). counts are nonnegative vocabulary counts, validation/holdout nonempty token-index lists, alphas nonempty positive values. For each alpha compute distribution and validation NLL. Choose lowest validation NLL index, first on ties, then evaluate holdout only with selected model. Return candidates list of (alpha,distribution,validation_nll), best_index, holdout_token_nll, holdout_nll, holdout_ppl, reciprocal_geom (inverse geometric mean of observed probabilities), uniform_ppl. Preserve counts."
+  },
+  "exercise": {
+    "id": "information-theory-practicum-final",
+    "title": {
+      "ru": "Сглаживание и метрики на независимых данных",
+      "en": "Smoothing and metrics on held-out data"
+    },
+    "description": {
+      "ru": "Реализуйте token_report(counts,validation,holdout,alphas). counts — неотрицательные счётчики словаря, validation/holdout — непустые списки индексов, alphas — непустые положительные числа. Для каждого alpha вычислите distribution, validation NLL. Выберите индекс минимальной NLL на validation, первый при равенстве, затем оцените holdout только выбранной моделью. Верните candidates (список (alpha,distribution,validation_nll)), best_index, holdout_token_nll (отдельные потери), holdout_nll, holdout_ppl, reciprocal_geom (1/геометрическое среднее вероятностей), uniform_ppl. Не изменяйте counts.",
+      "en": "Implement token_report(counts,validation,holdout,alphas). counts are nonnegative vocabulary counts, validation/holdout nonempty token-index lists, alphas nonempty positive values. For each alpha compute distribution and validation NLL. Choose lowest validation NLL index, first on ties, then evaluate holdout only with selected model. Return candidates list of (alpha,distribution,validation_nll), best_index, holdout_token_nll, holdout_nll, holdout_ppl, reciprocal_geom (inverse geometric mean of observed probabilities), uniform_ppl. Preserve counts."
+    },
+    "starter": "def token_report(counts,validation,holdout,alphas):\n    return None",
+    "solution": "def token_report(counts,validation,holdout,alphas):\n    from math import log,exp,prod\n    candidates=[]\n    for alpha in alphas:\n        total=sum(counts)+alpha*len(counts)\n        dist=[(v+alpha)/total for v in counts]\n        score=-sum(log(dist[i]) for i in validation)/len(validation)\n        candidates.append((alpha,dist,score))\n    best=min(range(len(candidates)),key=lambda i:candidates[i][2])\n    p=candidates[best][1]\n    token_losses=[-log(p[i]) for i in holdout]\n    mean=sum(token_losses)/len(token_losses)\n    geometric=prod(p[i] for i in holdout)**(1/len(holdout))\n    return {\"candidates\":candidates,\"best_index\":best,\"holdout_token_nll\":token_losses,\n            \"holdout_nll\":mean,\"holdout_ppl\":exp(mean),\n            \"reciprocal_geom\":1/geometric,\"uniform_ppl\":len(counts)}",
+    "hint": {
+      "ru": "Оцените кандидатов только по validation; после выбора используйте holdout отдельно.",
+      "en": "Score candidates only on validation, then use holdout separately."
+    },
+    "explanation": {
+      "ru": "Сглаживание задаёт положительные вероятности; PPL равна exp(NLL) и обратному геометрическому среднему.",
+      "en": "Smoothing produces positive probabilities; PPL equals exp(NLL) and inverse geometric mean."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Нормализация",
+          "en": "Normalization"
+        },
+        "expression": "(lambda r:all(abs(sum(c[1])-1)<1e-12 and min(c[1])>0 for c in r[\"candidates\"]) and r[\"candidates\"][1][1]==[7/12,4/12,1/12])(token_report([6,3,0],[0,1,2],[0,0,1,2],[.1,1,3]))"
+      },
+      {
+        "label": {
+          "ru": "Метрики",
+          "en": "Metrics"
+        },
+        "expression": "(lambda r:abs(r[\"holdout_ppl\"]-r[\"reciprocal_geom\"])<1e-9 and len(r[\"holdout_token_nll\"])==4 and r[\"uniform_ppl\"]==3)(token_report([6,3,0],[0,1,2],[0,0,1,2],[.1,1,3]))"
+      },
+      {
+        "label": {
+          "ru": "Выбор по validation",
+          "en": "Validation selection"
+        },
+        "expression": "token_report([6,3,0],[0,1,2],[0,0],[.1,1,3])[\"best_index\"]==2 and token_report([6,3,0],[0,1,2],[2,2],[.1,1,3])[\"best_index\"]==2"
+      },
+      {
+        "label": {
+          "ru": "Равномерный baseline",
+          "en": "Uniform baseline"
+        },
+        "expression": "(lambda r:r[\"best_index\"]==0 and abs(r[\"holdout_ppl\"]-3)<1e-12)(token_report([5,5,5],[0,2],[1,1,2],[.1,1,3]))"
+      },
+      {
+        "label": {
+          "ru": "Невстреченный токен",
+          "en": "Unseen token"
+        },
+        "expression": "token_report([1,0],[0],[1],[1])[\"holdout_token_nll\"][0]>0"
+      },
+      {
+        "label": {
+          "ru": "Счётчики не меняются",
+          "en": "Input not mutated"
+        },
+        "expression": "(lambda xs:(token_report(xs,[0],[1],[1]),xs)[1]==[3,2])([3,2])"
+      }
+    ]
+  }
+}

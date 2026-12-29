@@ -1,0 +1,325 @@
+{
+  "id": "mlops-engineer-capacity-planning",
+  "role": "mlops-engineer",
+  "level": "advanced",
+  "title": {
+    "ru": "Планирование пропускной способности",
+    "en": "Capacity planning"
+  },
+  "brief": {
+    "ru": "Рассчитайте объём инференса и число реплик для сервиса на основании предоставленных измерений. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Calculate inference throughput and replica count from supplied measurements. Round fractional answers to four decimal places."
+  },
+  "minutes": 100,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Рассчитайте объём инференса и число реплик для сервиса на основании предоставленных измерений.\nCalculate inference throughput and replica count from supplied measurements.",
+      "localized": {
+        "ru": "Рассчитайте объём инференса и число реплик для сервиса на основании предоставленных измерений. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Calculate inference throughput and replica count from supplied measurements. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: peak_rps",
+        "en": "Input: peak_rps"
+      },
+      "content": "peak_rps = 230"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: single_capacity",
+        "en": "Input: single_capacity"
+      },
+      "content": "single_capacity = 70"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: max_utilization",
+        "en": "Input: max_utilization"
+      },
+      "content": "max_utilization = 0.8"
+    },
+    {
+      "id": "A05",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: instance_cost",
+        "en": "Input: instance_cost"
+      },
+      "content": "instance_cost = 12"
+    },
+    {
+      "id": "A06",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: hours_per_day",
+        "en": "Input: hours_per_day"
+      },
+      "content": "hours_per_day = 24"
+    },
+    {
+      "id": "A07",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Это упрощённый расчёт по измеренной мощности, не нагрузочное тестирование. Все единицы RPS.\nSimplified sizing from measured capacity, not a load test. All rates RPS.",
+      "localized": {
+        "ru": "Это упрощённый расчёт по измеренной мощности, не нагрузочное тестирование. Все единицы RPS.",
+        "en": "Simplified sizing from measured capacity, not a load test. All rates RPS."
+      }
+    },
+    {
+      "id": "A08",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nsafe_rps: Safe RPS per replica?\nneeded: Replicas for peak?\ntotal_capacity: Total safe capacity?\nheadroom: Safe headroom?\ndaily_cost: Daily cost at replica-hour rate?\nutilization: Peak utilization fraction of nominal capacity?\nafter_loss: Safe capacity after losing one replica?\nredundant: Replica count with one redundant?",
+      "localized": {
+        "ru": "Переменные результата:\nsafe_rps: Допустимая нагрузка на одну реплику?\nneeded: Число реплик для расчётного пика?\ntotal_capacity: Суммарная безопасная ёмкость?\nheadroom: Запас безопасной ёмкости?\ndaily_cost: Стоимость в сутки при цене за реплику-час?\nutilization: Фактическая доля пиковой нагрузки от номинальной суммарной ёмкости?\nafter_loss: Безопасная ёмкость после потери одной реплики?\nredundant: Число реплик с резервом одной?",
+        "en": "Result variables:\nsafe_rps: Safe RPS per replica?\nneeded: Replicas for peak?\ntotal_capacity: Total safe capacity?\nheadroom: Safe headroom?\ndaily_cost: Daily cost at replica-hour rate?\nutilization: Peak utilization fraction of nominal capacity?\nafter_loss: Safe capacity after losing one replica?\nredundant: Replica count with one redundant?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "safe-rps",
+          "kind": "number",
+          "prompt": {
+            "ru": "Допустимая нагрузка на одну реплику?",
+            "en": "Safe RPS per replica?"
+          },
+          "expected": "56.0",
+          "feedback": {
+            "ru": "Проверьте вычисление safe_rps: safe_capacity. Для этих данных результат 56.0.",
+            "en": "Review safe_rps: safe_capacity. On these data the result is 56.0."
+          }
+        },
+        {
+          "id": "needed",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число реплик для расчётного пика?",
+            "en": "Replicas for peak?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление needed: replicas. Для этих данных результат 5.",
+            "en": "Review needed: replicas. On these data the result is 5."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "total-capacity",
+          "kind": "number",
+          "prompt": {
+            "ru": "Суммарная безопасная ёмкость?",
+            "en": "Total safe capacity?"
+          },
+          "expected": "280.0",
+          "feedback": {
+            "ru": "Проверьте вычисление total_capacity: replicas*safe_capacity. Для этих данных результат 280.0.",
+            "en": "Review total_capacity: replicas*safe_capacity. On these data the result is 280.0."
+          }
+        },
+        {
+          "id": "headroom",
+          "kind": "number",
+          "prompt": {
+            "ru": "Запас безопасной ёмкости?",
+            "en": "Safe headroom?"
+          },
+          "expected": "50.0",
+          "feedback": {
+            "ru": "Проверьте вычисление headroom: total_capacity-peak_rps. Для этих данных результат 50.0.",
+            "en": "Review headroom: total_capacity-peak_rps. On these data the result is 50.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "daily-cost",
+          "kind": "number",
+          "prompt": {
+            "ru": "Стоимость в сутки при цене за реплику-час?",
+            "en": "Daily cost at replica-hour rate?"
+          },
+          "expected": "1440",
+          "feedback": {
+            "ru": "Проверьте вычисление daily_cost: replicas*hours_per_day*instance_cost. Для этих данных результат 1440.",
+            "en": "Review daily_cost: replicas*hours_per_day*instance_cost. On these data the result is 1440."
+          }
+        },
+        {
+          "id": "utilization",
+          "kind": "number",
+          "prompt": {
+            "ru": "Фактическая доля пиковой нагрузки от номинальной суммарной ёмкости?",
+            "en": "Peak utilization fraction of nominal capacity?"
+          },
+          "expected": "0.6571",
+          "feedback": {
+            "ru": "Проверьте вычисление utilization: round(peak_rps/(replicas*single_capacity),4). Для этих данных результат 0.6571.",
+            "en": "Review utilization: round(peak_rps/(replicas*single_capacity),4). On these data the result is 0.6571."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "after-loss",
+          "kind": "number",
+          "prompt": {
+            "ru": "Безопасная ёмкость после потери одной реплики?",
+            "en": "Safe capacity after losing one replica?"
+          },
+          "expected": "224.0",
+          "feedback": {
+            "ru": "Проверьте вычисление after_loss: (replicas-1)*safe_capacity. Для этих данных результат 224.0.",
+            "en": "Review after_loss: (replicas-1)*safe_capacity. On these data the result is 224.0."
+          }
+        },
+        {
+          "id": "redundant",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число реплик с резервом одной?",
+            "en": "Replica count with one redundant?"
+          },
+          "expected": "6",
+          "feedback": {
+            "ru": "Проверьте вычисление redundant: replicas+1. Для этих данных результат 6.",
+            "en": "Review redundant: replicas+1. On these data the result is 6."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Представьте расчёт пропускной способности, резерва и стоимости, отдельно оцените потерю одной реплики. Укажите допущения линейного масштабирования и критерии нагрузочной приёмки.",
+    "en": "Calculate capacity, headroom and cost, evaluate loss of one replica. State linear scaling assumptions and acceptance criteria for a capacity check."
+  },
+  "exercise": {
+    "id": "mlops-engineer-capacity-planning-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: safe_rps, needed, total_capacity, headroom, daily_cost, utilization, after_loss, redundant. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: safe_rps, needed, total_capacity, headroom, daily_cost, utilization, after_loss, redundant. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "peak_rps = 230\nsingle_capacity = 70\nmax_utilization = 0.8\ninstance_cost = 12\nhours_per_day = 24\n\n# TODO: implement the requested computations.\nsafe_rps = None  # Safe RPS per replica?\nneeded = None  # Replicas for peak?\ntotal_capacity = None  # Total safe capacity?\nheadroom = None  # Safe headroom?\ndaily_cost = None  # Daily cost at replica-hour rate?\nutilization = None  # Peak utilization fraction of nominal capacity?\nafter_loss = None  # Safe capacity after losing one replica?\nredundant = None  # Replica count with one redundant?\n",
+    "solution": "peak_rps = 230\nsingle_capacity = 70\nmax_utilization = 0.8\ninstance_cost = 12\nhours_per_day = 24\nimport math\nsafe_capacity=single_capacity*max_utilization\nreplicas=math.ceil(peak_rps/safe_capacity)\nsafe_rps = safe_capacity\nneeded = replicas\ntotal_capacity = replicas*safe_capacity\nheadroom = total_capacity-peak_rps\ndaily_cost = replicas*hours_per_day*instance_cost\nutilization = round(peak_rps/(replicas*single_capacity),4)\nafter_loss = (replicas-1)*safe_capacity\nredundant = replicas+1\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Допустимая нагрузка на одну реплику?",
+          "en": "Safe RPS per replica?"
+        },
+        "expression": "abs(safe_rps - 56.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Число реплик для расчётного пика?",
+          "en": "Replicas for peak?"
+        },
+        "expression": "abs(needed - 5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Суммарная безопасная ёмкость?",
+          "en": "Total safe capacity?"
+        },
+        "expression": "abs(total_capacity - 280.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Запас безопасной ёмкости?",
+          "en": "Safe headroom?"
+        },
+        "expression": "abs(headroom - 50.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Стоимость в сутки при цене за реплику-час?",
+          "en": "Daily cost at replica-hour rate?"
+        },
+        "expression": "abs(daily_cost - 1440) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Фактическая доля пиковой нагрузки от номинальной суммарной ёмкости?",
+          "en": "Peak utilization fraction of nominal capacity?"
+        },
+        "expression": "abs(utilization - 0.6571) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Безопасная ёмкость после потери одной реплики?",
+          "en": "Safe capacity after losing one replica?"
+        },
+        "expression": "abs(after_loss - 224.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Число реплик с резервом одной?",
+          "en": "Replica count with one redundant?"
+        },
+        "expression": "abs(redundant - 6) < 0.0001"
+      }
+    ]
+  }
+}

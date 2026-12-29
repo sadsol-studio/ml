@@ -1,0 +1,77 @@
+{
+  "lessonId": "recommendation-neural-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Отчёт retrieval и BPR",
+    "en": "Retrieval and BPR report"
+  },
+  "instructions": {
+    "ru": "Реализуйте evaluate(items,queries,k), items ID→(vector,release day), queries=(id,day,user vector,seen IDs,relevant IDs,negative IDs). Ранжируйте по dot product среди доступных unseen, ties по ID. BPR loss по каждой допустимой паре positive=relevant и negative=negative IDs, исключая пересечение с relevant и недоступные/seen. Верните (dict списков ID, macro recall по непустым relevant, mean BPR по всем допустимым парам, число пар, coverage); метрики 4 знака, None если знаменатель 0.",
+    "en": "Implement evaluate(items,queries,k), items ID→(vector,release day), queries=(id,day,user vector,seen IDs,relevant IDs,negative IDs). Rank eligible unseen items by dot product, ties by ID. BPR loss over eligible positive=relevant and negative=negative IDs pairs, excluding negatives overlapping relevant and ineligible items. Return (dict ranked IDs, macro recall over nonempty relevant, mean BPR over eligible pairs, pair count, coverage); metrics 4 places, None if denominator zero."
+  },
+  "exercise": {
+    "id": "recommendation-neural-practicum-final",
+    "title": {
+      "ru": "Отчёт retrieval и BPR",
+      "en": "Retrieval and BPR report"
+    },
+    "description": {
+      "ru": "Реализуйте evaluate(items,queries,k), items ID→(vector,release day), queries=(id,day,user vector,seen IDs,relevant IDs,negative IDs). Ранжируйте по dot product среди доступных unseen, ties по ID. BPR loss по каждой допустимой паре positive=relevant и negative=negative IDs, исключая пересечение с relevant и недоступные/seen. Верните (dict списков ID, macro recall по непустым relevant, mean BPR по всем допустимым парам, число пар, coverage); метрики 4 знака, None если знаменатель 0.",
+      "en": "Implement evaluate(items,queries,k), items ID→(vector,release day), queries=(id,day,user vector,seen IDs,relevant IDs,negative IDs). Rank eligible unseen items by dot product, ties by ID. BPR loss over eligible positive=relevant and negative=negative IDs pairs, excluding negatives overlapping relevant and ineligible items. Return (dict ranked IDs, macro recall over nonempty relevant, mean BPR over eligible pairs, pair count, coverage); metrics 4 places, None if denominator zero."
+    },
+    "starter": "def evaluate(items,queries,k):\n    return None\n",
+    "solution": "import math\ndef evaluate(items,queries,k):\n    ranked={}; rec=[]; losses=[]; shown=set()\n    for q,day,u,seen,rel,neg in queries:\n        scores={i:sum(a*b for a,b in zip(u,v)) for i,(v,t) in items.items() if t<=day and i not in seen}\n        ids=sorted(scores,key=lambda i:(-scores[i],i))[:k]\n        ranked[q]=ids; shown.update(ids)\n        if rel:rec.append(len(set(ids)&set(rel))/len(set(rel)))\n        for p in set(rel)&scores.keys():\n            for n in (set(neg)-set(rel))&scores.keys():\n                x=scores[n]-scores[p]\n                losses.append(max(x,0)+math.log1p(math.exp(-abs(x))))\n    avg=lambda x:round(sum(x)/len(x),4) if x else None\n    return ranked,avg(rec),avg(losses),len(losses),round(len(shown)/len(items),4) if items else None\n",
+    "checks": [
+      {
+        "label": {
+          "ru": "Полный отчёт",
+          "en": "Full report"
+        },
+        "expression": "evaluate({'A':([2],0),'B':([1],0)},[('q',0,[1],set(),{'A'},{'B'})],1)==({'q':['A']},1.0,.3133,1,.5)"
+      },
+      {
+        "label": {
+          "ru": "Точное разрешение ties",
+          "en": "Exact tie break"
+        },
+        "expression": "evaluate({'B':([1],0),'A':([1],0)},[('q',0,[1],set(),{'B'},{'A'})],1)==({'q':['A']},0.0,.6931,1,.5)"
+      },
+      {
+        "label": {
+          "ru": "Нет утечки будущих объектов",
+          "en": "No future leakage"
+        },
+        "expression": "evaluate({'A':([1],0),'B':([3],5)},[('q',0,[1],set(),{'A'},{'B'})],1)[0:4]==({'q':['A']},1.0,None,0)"
+      },
+      {
+        "label": {
+          "ru": "История и ложные negatives",
+          "en": "History and overlapping negatives"
+        },
+        "expression": "evaluate({'A':([3],0),'B':([2],0),'C':([1],0)},[('q',0,[1],{'A'},{'B'},{'A','B','C'})],1)[3]==1"
+      },
+      {
+        "label": {
+          "ru": "Устойчивость большой разницы",
+          "en": "Large margin stability"
+        },
+        "expression": "evaluate({'A':([-1000],0),'B':([1000],0)},[('q',0,[1],set(),{'A'},{'B'})],1)[2]==2000.0"
+      },
+      {
+        "label": {
+          "ru": "Пустой набор",
+          "en": "Empty set"
+        },
+        "expression": "evaluate({},[],1)==({},None,None,0,None)"
+      }
+    ],
+    "hint": {
+      "ru": "Сформируйте eligible scores один раз на запрос; loss вычисляйте через стабильную softplus.",
+      "en": "Compute eligible scores once per query; use stable softplus for loss."
+    },
+    "explanation": {
+      "ru": "Проверяется не только один score: полный retrieval, отсутствие недопустимых пар, агрегирование BPR и recall.",
+      "en": "Checks full retrieval, ineligible pair exclusion, BPR and recall aggregation."
+    }
+  }
+}

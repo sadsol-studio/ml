@@ -1,0 +1,307 @@
+{
+  "id": "audio-engineer-speech-error-review",
+  "role": "audio-engineer",
+  "level": "advanced",
+  "title": {
+    "ru": "Оценка распознавания речи",
+    "en": "Speech recognition review"
+  },
+  "brief": {
+    "ru": "По готовым выравниваниям слов сравните два результата ASR по WER и структуре ошибок. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare two ASR outputs using provided word alignments and WER. Round fractional answers to four decimal places."
+  },
+  "minutes": 90,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "По готовым выравниваниям слов сравните два результата ASR по WER и структуре ошибок.\nCompare two ASR outputs using provided word alignments and WER.",
+      "localized": {
+        "ru": "По готовым выравниваниям слов сравните два результата ASR по WER и структуре ошибок. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare two ASR outputs using provided word alignments and WER. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: reference_words",
+        "en": "Input: reference_words"
+      },
+      "content": "reference_words = 20"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: a",
+        "en": "Input: a"
+      },
+      "content": "a = {'S': 3, 'D': 2, 'I': 1}"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: b",
+        "en": "Input: b"
+      },
+      "content": "b = {'S': 2, 'D': 1, 'I': 4}"
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "WER=(S+D+I)/N; число слов гипотезы N−D+I. Готовые выравнивания, не нужно восстанавливать запись речи.\nWER=(S+D+I)/N; hypothesis length N−D+I. Supplied alignments, no audio reconstruction.",
+      "localized": {
+        "ru": "WER=(S+D+I)/N; число слов гипотезы N−D+I. Готовые выравнивания, не нужно восстанавливать запись речи.",
+        "en": "WER=(S+D+I)/N; hypothesis length N−D+I. Supplied alignments, no audio reconstruction."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\na_errors: A total errors?\nb_errors: B total errors?\na_wer: A WER fraction?\nb_wer: B WER fraction?\na_hyp_words: A hypothesis words?\nb_hyp_words: B hypothesis words?\nmin_model: Lower WER, A/B?\nsubstitution_diff: Substitution difference A−B?",
+      "localized": {
+        "ru": "Переменные результата:\na_errors: Сумма ошибок A?\nb_errors: Сумма ошибок B?\na_wer: WER A в долях?\nb_wer: WER B в долях?\na_hyp_words: Число слов гипотезы A?\nb_hyp_words: Число слов гипотезы B?\nmin_model: Какая имеет меньший WER, A/B?\nsubstitution_diff: Разница замен A−B?",
+        "en": "Result variables:\na_errors: A total errors?\nb_errors: B total errors?\na_wer: A WER fraction?\nb_wer: B WER fraction?\na_hyp_words: A hypothesis words?\nb_hyp_words: B hypothesis words?\nmin_model: Lower WER, A/B?\nsubstitution_diff: Substitution difference A−B?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "a-errors",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма ошибок A?",
+            "en": "A total errors?"
+          },
+          "expected": "6",
+          "feedback": {
+            "ru": "Проверьте вычисление a_errors: err(a). Для этих данных результат 6.",
+            "en": "Review a_errors: err(a). On these data the result is 6."
+          }
+        },
+        {
+          "id": "b-errors",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма ошибок B?",
+            "en": "B total errors?"
+          },
+          "expected": "7",
+          "feedback": {
+            "ru": "Проверьте вычисление b_errors: err(b). Для этих данных результат 7.",
+            "en": "Review b_errors: err(b). On these data the result is 7."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "a-wer",
+          "kind": "number",
+          "prompt": {
+            "ru": "WER A в долях?",
+            "en": "A WER fraction?"
+          },
+          "expected": "0.3",
+          "feedback": {
+            "ru": "Проверьте вычисление a_wer: wer(a). Для этих данных результат 0.3.",
+            "en": "Review a_wer: wer(a). On these data the result is 0.3."
+          }
+        },
+        {
+          "id": "b-wer",
+          "kind": "number",
+          "prompt": {
+            "ru": "WER B в долях?",
+            "en": "B WER fraction?"
+          },
+          "expected": "0.35",
+          "feedback": {
+            "ru": "Проверьте вычисление b_wer: wer(b). Для этих данных результат 0.35.",
+            "en": "Review b_wer: wer(b). On these data the result is 0.35."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "a-hyp-words",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число слов гипотезы A?",
+            "en": "A hypothesis words?"
+          },
+          "expected": "19",
+          "feedback": {
+            "ru": "Проверьте вычисление a_hyp_words: reference_words-a[\"D\"]+a[\"I\"]. Для этих данных результат 19.",
+            "en": "Review a_hyp_words: reference_words-a[\"D\"]+a[\"I\"]. On these data the result is 19."
+          }
+        },
+        {
+          "id": "b-hyp-words",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число слов гипотезы B?",
+            "en": "B hypothesis words?"
+          },
+          "expected": "23",
+          "feedback": {
+            "ru": "Проверьте вычисление b_hyp_words: reference_words-b[\"D\"]+b[\"I\"]. Для этих данных результат 23.",
+            "en": "Review b_hyp_words: reference_words-b[\"D\"]+b[\"I\"]. On these data the result is 23."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "min-model",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какая имеет меньший WER, A/B?",
+            "en": "Lower WER, A/B?"
+          },
+          "expected": "A",
+          "feedback": {
+            "ru": "Проверьте вычисление min_model: \"A\" if wer(a)<wer(b) else \"B\". Для этих данных результат A.",
+            "en": "Review min_model: \"A\" if wer(a)<wer(b) else \"B\". On these data the result is A."
+          }
+        },
+        {
+          "id": "substitution-diff",
+          "kind": "number",
+          "prompt": {
+            "ru": "Разница замен A−B?",
+            "en": "Substitution difference A−B?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление substitution_diff: a[\"S\"]-b[\"S\"]. Для этих данных результат 1.",
+            "en": "Review substitution_diff: a[\"S\"]-b[\"S\"]. On these data the result is 1."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Разложите WER по заменам, удалениям и вставкам, сравните системы и число слов гипотезы. Предложите тест на отдельном наборе условий записи.",
+    "en": "Break WER into substitutions, deletions and insertions, compare systems and hypothesis lengths. Propose evaluation under separate recording conditions."
+  },
+  "exercise": {
+    "id": "audio-engineer-speech-error-review-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: a_errors, b_errors, a_wer, b_wer, a_hyp_words, b_hyp_words, min_model, substitution_diff. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: a_errors, b_errors, a_wer, b_wer, a_hyp_words, b_hyp_words, min_model, substitution_diff. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "reference_words = 20\na = {'S': 3, 'D': 2, 'I': 1}\nb = {'S': 2, 'D': 1, 'I': 4}\n\n# TODO: implement the requested computations.\na_errors = None  # A total errors?\nb_errors = None  # B total errors?\na_wer = None  # A WER fraction?\nb_wer = None  # B WER fraction?\na_hyp_words = None  # A hypothesis words?\nb_hyp_words = None  # B hypothesis words?\nmin_model = None  # Lower WER, A/B?\nsubstitution_diff = None  # Substitution difference A−B?\n",
+    "solution": "reference_words = 20\na = {'S': 3, 'D': 2, 'I': 1}\nb = {'S': 2, 'D': 1, 'I': 4}\ndef err(c):return sum(c.values())\ndef wer(c):return err(c)/reference_words\na_errors = err(a)\nb_errors = err(b)\na_wer = wer(a)\nb_wer = wer(b)\na_hyp_words = reference_words-a[\"D\"]+a[\"I\"]\nb_hyp_words = reference_words-b[\"D\"]+b[\"I\"]\nmin_model = \"A\" if wer(a)<wer(b) else \"B\"\nsubstitution_diff = a[\"S\"]-b[\"S\"]\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Сумма ошибок A?",
+          "en": "A total errors?"
+        },
+        "expression": "abs(a_errors - 6) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сумма ошибок B?",
+          "en": "B total errors?"
+        },
+        "expression": "abs(b_errors - 7) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "WER A в долях?",
+          "en": "A WER fraction?"
+        },
+        "expression": "abs(a_wer - 0.3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "WER B в долях?",
+          "en": "B WER fraction?"
+        },
+        "expression": "abs(b_wer - 0.35) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Число слов гипотезы A?",
+          "en": "A hypothesis words?"
+        },
+        "expression": "abs(a_hyp_words - 19) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Число слов гипотезы B?",
+          "en": "B hypothesis words?"
+        },
+        "expression": "abs(b_hyp_words - 23) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Какая имеет меньший WER, A/B?",
+          "en": "Lower WER, A/B?"
+        },
+        "expression": "min_model == 'A'"
+      },
+      {
+        "label": {
+          "ru": "Разница замен A−B?",
+          "en": "Substitution difference A−B?"
+        },
+        "expression": "abs(substitution_diff - 1) < 0.0001"
+      }
+    ]
+  }
+}

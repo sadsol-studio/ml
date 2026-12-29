@@ -20,9 +20,19 @@
         "time-series-deep-anomaly-multistep",
         "time-series-deep-anomaly-anomaly"
       ]
+    },
+    {
+      "id": "time-series-deep-anomaly-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "time-series-deep-anomaly-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Deep time series and anomaly detection",
     "ru": "Глубокие модели рядов и поиск аномалий"
@@ -71,7 +81,7 @@
   "lessons": [
     {
       "id": "time-series-deep-anomaly-tensors",
-      "minutes": 65,
+      "minutes": 115,
       "title": {
         "en": "Windows and sequence tensors",
         "ru": "Окна и тензоры последовательностей"
@@ -179,6 +189,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "time-series-deep-anomaly-tensors-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Для нейросети временную серию часто превращают в тензор [batch, time, features]. Batch объединяет независимые обучающие примеры, time задаёт порядок внутри окна, features содержит измерения и известные ковариаты на каждый шаг. Перестановка time и features меняет смысл вычисления даже при одинаковом числе элементов. Прогнозный горизонт формирует отдельную ось целей, которая не должна попадать в признаки. Окна могут пересекаться по исходным наблюдениям; случайное разделение таких окон создаёт опасность утечки между train и validation. Разбиение выполняют по временным меткам целей, учитывая доступность истории на каждом cutoff.\n\n**Объём входного тензора.** Произведение описывает плотный вход, не активации всех слоёв или память оптимизатора. В учебном примере исходные наблюдения таковы: batch: 16; длина истории: 24; признаки: 5. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b × …. Подстановка этих данных даёт 1920. Порог для данного примера установлен заранее: не более 10000. Следовательно, измерение удовлетворяет этому количественному условию. Произведение применимо, если каждый множитель действительно повторяется одинаковое число раз или используется постоянный размер. Например, количество элементов умножается на объём каждого элемента; результат получает составную размерность. При неодинаковых элементах сумма индивидуальных размеров точнее, чем умножение на случайный типичный размер. Если множители являются независимыми измерениями, их разброс может усиливать неопределённость оценки. Нулевое наблюдение и отсутствующий множитель различаются: второй не позволяет выполнить расчёт. Для ограничения ресурса проверяйте также накладные расходы, которые не входят в идеализированное произведение. Временные метки являются частью определения показателя: измерение на другом горизонте может иметь иной смысл даже при совпадающем числе. Для интерпретации следует указать, когда прогноз был выдан и когда выбранное фактическое наблюдение стало доступно.\n\n**Число полных окон ряда.** Шаг окна равен единице; подсчёт не доказывает статистическую независимость пересекающихся примеров. В учебном примере исходные наблюдения таковы: число временных точек: 100; длина истории: 24; горизонт: 6. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: max(0, a − b − c + 1). Подстановка этих данных даёт 71. Порог для данного примера установлен заранее: не менее 60. Следовательно, измерение удовлетворяет этому количественному условию. При длине ряда a, истории b и горизонте c первая допустимая позиция начала равна нулю, последняя равна a−b−c. Поэтому всего a−b−c+1 окна, если результат положителен. Если ряд короче суммы истории и горизонта, ни одного полного примера нет. Для шага s>1 число окон будет floor((a−b−c)/s)+1 при достаточной длине. Прогнозные цели из соседних окон могут перекрываться, поэтому общий размер набора не равнозначен количеству независимых наблюдений. Оценку следует повторять на разных временных окнах с сохранением порядка, а не считать отдельную удачную дату подтверждением пригодности. Разбиение по времени обеспечивает проверку метода в условиях, когда будущие значения ещё недоступны.\n\n**Входная память.** Это плотный буфер в MiB, не пиковая память выполнения RNN или attention. В учебном примере исходные наблюдения таковы: число элементов: 1048576; байт на элемент: 4. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b / 1048576. Подстановка этих данных даёт 4. Порог для данного примера установлен заранее: не более 10. Следовательно, измерение удовлетворяет этому количественному условию. Для плотного тензора число элементов умножают на объём одного элемента в байтах. Деление на 1 048 576 переводит байты в MiB (двоичные мебибайты), не в десятичные MB. Формула не включает разреженные индексы, выравнивание, allocator, метаданные и промежуточные буферы. Нельзя переносить значение напрямую на размер файла со сжатием или пик памяти при обучении. Указывайте, какие объекты живут одновременно, и проверяйте фактический максимум подходящим измерением. Если меняется dtype или представление, размер элемента пересчитывают по новому формату. Результат полезно хранить с меткой горизонта или интервала, потому что одно среднее по всем датам может скрыть ухудшение после смены режима. Условие рассматриваемого примера включительное, а решение относится лишь к указанной величине.",
+            "en": "For neural networks, a time series often becomes a [batch, time, features] tensor. Batch groups independent examples, time orders observations within a window, features contains measurements and known covariates per step. Swapping time and feature axes changes computation semantics even with the same element count. Forecast horizon forms a separate target axis that cannot enter features. Windows may overlap in raw observations; randomly dividing them risks train-validation leakage. Split by target timestamps while accounting for history availability at each cutoff.\n\n**Input tensor element count.** Product describes dense input only, not layer activations or optimizer memory. In a worked synthetic example, the observations are: batch: 16; history length: 24; features: 5. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b × …. Substitution gives 1920. The predefined threshold for this illustration is at most 10000. Therefore the measurement satisfies this quantitative criterion. A product assumes each repeated factor occurs the stated number of times or has a constant size. For example, item count times item size produces a composite unit. With heterogeneous items, adding individual sizes is more accurate than multiplying by an arbitrary typical size. When factors are measured quantities, variability may compound uncertainty. A zero observation differs from a missing factor, which prevents computation. For resource limits check overheads omitted by the idealized product. Timestamps are part of metric definition: a value at another horizon may have different meaning even if numerically equal. Interpretation requires recording when forecast was issued and when chosen actual became available.\n\n**Full-window count.** Window stride is one; the count does not establish statistical independence of overlapping examples. In a worked synthetic example, the observations are: series points: 100; history length: 24; horizon: 6. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is max(0, a − b − c + 1). Substitution gives 71. The predefined threshold for this illustration is at least 60. Therefore the measurement satisfies this quantitative criterion. With series length a, history b and horizon c, first valid start is zero, last start a−b−c. Thus count is a−b−c+1 if positive. If shorter than combined history/horizon, no complete case exists. For stride s>1 count becomes floor((a−b−c)/s)+1 when length suffices. Targets in neighboring windows may overlap, so dataset size does not equal independent observation count. Repeat on different temporal windows while preserving order rather than treating a favorable date as evidence of suitability. Temporal splits assess a method under conditions where future values are unavailable.\n\n**Input tensor memory.** This is a dense buffer in MiB, not recurrent or attention peak memory. In a worked synthetic example, the observations are: element count: 1048576; bytes per element: 4. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b / 1048576. Substitution gives 4. The predefined threshold for this illustration is at most 10. Therefore the measurement satisfies this quantitative criterion. For a dense tensor multiply element count by bytes per element. Divide by 1,048,576 to convert bytes to MiB (binary mebibytes), not decimal MB. This excludes sparse indices, alignment, allocator overhead, metadata and intermediate buffers. Do not transfer the estimate directly to compressed file size or training peak memory. Identify which objects coexist and measure actual peak with appropriate instrumentation. When dtype or representation changes, recompute element size for the new format. Retain horizon or interval labels with the result because one average across dates may hide deterioration after regime changes. The criterion is inclusive and applies only to the stated measurement."
+          }
         }
       ],
       "exercise": {
@@ -290,7 +312,7 @@
     },
     {
       "id": "time-series-deep-anomaly-recurrent",
-      "minutes": 65,
+      "minutes": 115,
       "title": {
         "en": "RNN, LSTM and GRU",
         "ru": "RNN, LSTM и GRU"
@@ -376,6 +398,18 @@
           "author": "Isaac Godfried / PyData",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=oKGryixEiHc"
+        },
+        {
+          "id": "time-series-deep-anomaly-recurrent-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "RNN обрабатывает временные шаги последовательно, обновляя скрытое состояние из текущего входа и предыдущего состояния. Одни и те же параметры применяются на всех шагах. LSTM использует отдельное состояние памяти и ворота чтения, записи и забывания, GRU объединяет часть механизмов в более компактное представление. Ворота регулируют перенос информации, но не гарантируют запоминание произвольно длинной истории. Обучение через время распространяет градиенты вдоль последовательности; большие последовательности требуют памяти и могут испытывать исчезновение или рост градиента. На независимых рядах следует явно сбрасывать скрытое состояние, если переход между рядами не является частью задачи.\n\n**Линейная часть рекуррентного шага.** Это предактивация скалярной учебной RNN без bias; нелинейная функция применяется отдельно. В учебном примере исходные наблюдения таковы: вес входа: 0.5; вход: 2; вес состояния: 0.8; старое состояние: 1. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b + c × d. Подстановка этих данных даёт 1.8. Порог для данного примера установлен заранее: не более 3. Следовательно, измерение удовлетворяет этому количественному условию. Взвешенная сумма умножает каждую величину на собственный коэффициент и складывает вклады. В авторегрессии веса могут быть отрицательными и не обязаны суммироваться в единицу. В механизме нормализованного внимания неотрицательные веса обычно дают единицу в сумме, поэтому результат расположен между значениями. В рекуррентной ячейке коэффициенты ворот регулируют разные источники состояния и не обязаны иметь единичную сумму. Смыслы весов отличаются; используйте именно заявленный контракт и не переносите ограничение одного механизма на другой. Временные метки являются частью определения показателя: измерение на другом горизонте может иметь иной смысл даже при совпадающем числе. Для интерпретации следует указать, когда прогноз был выдан и когда выбранное фактическое наблюдение стало доступно.\n\n**Вычисление состояния памяти.** Это упрощённая скалярная формула c[t]=f*c_old+i*g, а не полная архитектура LSTM. В учебном примере исходные наблюдения таковы: ворота забывания: 0.8; старая память: 1; ворота записи: 0.5; кандидат: 0.4. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b + c × d. Подстановка этих данных даёт 1. Порог для данного примера установлен заранее: не более 2. Следовательно, измерение удовлетворяет этому количественному условию. Взвешенная сумма умножает каждую величину на собственный коэффициент и складывает вклады. В авторегрессии веса могут быть отрицательными и не обязаны суммироваться в единицу. В механизме нормализованного внимания неотрицательные веса обычно дают единицу в сумме, поэтому результат расположен между значениями. В рекуррентной ячейке коэффициенты ворот регулируют разные источники состояния и не обязаны иметь единичную сумму. Смыслы весов отличаются; используйте именно заявленный контракт и не переносите ограничение одного механизма на другой. Оценку следует повторять на разных временных окнах с сохранением порядка, а не считать отдельную удачную дату подтверждением пригодности. Разбиение по времени обеспечивает проверку метода в условиях, когда будущие значения ещё недоступны.\n\n**Число последовательных обновлений.** Число обновлений состояний не равно времени на GPU, где batch обрабатывается параллельно. В учебном примере исходные наблюдения таковы: число последовательностей: 16; шаги на последовательность: 32. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b × …. Подстановка этих данных даёт 512. Порог для данного примера установлен заранее: не более 1200. Следовательно, измерение удовлетворяет этому количественному условию. Произведение применимо, если каждый множитель действительно повторяется одинаковое число раз или используется постоянный размер. Например, количество элементов умножается на объём каждого элемента; результат получает составную размерность. При неодинаковых элементах сумма индивидуальных размеров точнее, чем умножение на случайный типичный размер. Если множители являются независимыми измерениями, их разброс может усиливать неопределённость оценки. Нулевое наблюдение и отсутствующий множитель различаются: второй не позволяет выполнить расчёт. Для ограничения ресурса проверяйте также накладные расходы, которые не входят в идеализированное произведение. Результат полезно хранить с меткой горизонта или интервала, потому что одно среднее по всем датам может скрыть ухудшение после смены режима. Условие рассматриваемого примера включительное, а решение относится лишь к указанной величине.",
+            "en": "RNNs process time steps sequentially, updating hidden state from current input and previous state. The same parameters apply across steps. LSTM uses a separate memory state and read/write/forget gates; GRU combines some mechanisms into a more compact representation. Gates regulate information transmission but do not guarantee arbitrary long-term memory. Backpropagation through time carries gradients along sequences; long sequences require memory and can experience vanishing or growing gradients. Reset hidden states between independent series unless transitions are part of the task.\n\n**Linear part of recurrent step.** This is scalar RNN preactivation without bias; nonlinear activation is applied separately. In a worked synthetic example, the observations are: input weight: 0.5; input: 2; state weight: 0.8; old state: 1. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b + c × d. Substitution gives 1.8. The predefined threshold for this illustration is at most 3. Therefore the measurement satisfies this quantitative criterion. A weighted sum multiplies each input by its own coefficient and adds contributions. In autoregression weights may be negative and need not sum to one. In normalized attention nonnegative weights typically sum to one, keeping output between values. In recurrent cells gate coefficients control different state sources and need not sum to one. Weight semantics differ; apply the stated contract rather than transferring constraints from another mechanism. Timestamps are part of metric definition: a value at another horizon may have different meaning even if numerically equal. Interpretation requires recording when forecast was issued and when chosen actual became available.\n\n**Scalar memory state update.** Simplified scalar c[t]=f*c_old+i*g, not a full LSTM architecture. In a worked synthetic example, the observations are: forget gate: 0.8; old memory: 1; input gate: 0.5; candidate: 0.4. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b + c × d. Substitution gives 1. The predefined threshold for this illustration is at most 2. Therefore the measurement satisfies this quantitative criterion. A weighted sum multiplies each input by its own coefficient and adds contributions. In autoregression weights may be negative and need not sum to one. In normalized attention nonnegative weights typically sum to one, keeping output between values. In recurrent cells gate coefficients control different state sources and need not sum to one. Weight semantics differ; apply the stated contract rather than transferring constraints from another mechanism. Repeat on different temporal windows while preserving order rather than treating a favorable date as evidence of suitability. Temporal splits assess a method under conditions where future values are unavailable.\n\n**Recurrent state update count.** State update count is not GPU elapsed time because batches can be processed in parallel. In a worked synthetic example, the observations are: sequence count: 16; steps per sequence: 32. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b × …. Substitution gives 512. The predefined threshold for this illustration is at most 1200. Therefore the measurement satisfies this quantitative criterion. A product assumes each repeated factor occurs the stated number of times or has a constant size. For example, item count times item size produces a composite unit. With heterogeneous items, adding individual sizes is more accurate than multiplying by an arbitrary typical size. When factors are measured quantities, variability may compound uncertainty. A zero observation differs from a missing factor, which prevents computation. For resource limits check overheads omitted by the idealized product. Retain horizon or interval labels with the result because one average across dates may hide deterioration after regime changes. The criterion is inclusive and applies only to the stated measurement."
+          }
         }
       ],
       "exercise": {
@@ -483,7 +517,7 @@
     },
     {
       "id": "time-series-deep-anomaly-attention",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Temporal attention and future masks",
         "ru": "Временное внимание и маски будущего"
@@ -581,6 +615,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "time-series-deep-anomaly-attention-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Attention вычисляет веса взаимодействия между позициями. В self-attention запросы, ключи и значения получаются из представлений одной последовательности. Для прогноза авторегрессивная causal mask разрешает позиции видеть только разрешённое прошлое, включая саму позицию по конкретному контракту. Без корректной маски обучение может использовать целевые будущие токены, недоступные в реальной работе. Маска padding исключает заполнители, причинная маска ограничивает порядок. Классическое плотное внимание вычисляет квадратичное число пар по длине, но конкретная память зависит от реализации и типа вычислений.\n\n**Размер плотной матрицы внимания.** Это число элементов матрицы одного attention head до учёта batch, типов и реализации. В учебном примере исходные наблюдения таковы: число позиций query: 64; число позиций key: 64. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b × …. Подстановка этих данных даёт 4096. Порог для данного примера установлен заранее: не более 16000. Следовательно, измерение удовлетворяет этому количественному условию. Произведение применимо, если каждый множитель действительно повторяется одинаковое число раз или используется постоянный размер. Например, количество элементов умножается на объём каждого элемента; результат получает составную размерность. При неодинаковых элементах сумма индивидуальных размеров точнее, чем умножение на случайный типичный размер. Если множители являются независимыми измерениями, их разброс может усиливать неопределённость оценки. Нулевое наблюдение и отсутствующий множитель различаются: второй не позволяет выполнить расчёт. Для ограничения ресурса проверяйте также накладные расходы, которые не входят в идеализированное произведение. Временные метки являются частью определения показателя: измерение на другом горизонте может иметь иной смысл даже при совпадающем числе. Для интерпретации следует указать, когда прогноз был выдан и когда выбранное фактическое наблюдение стало доступно.\n\n**Весовая сумма разрешённых значений.** Веса уже нормализованы по разрешённым позициям; будущие позиции не участвуют. В учебном примере исходные наблюдения таковы: вес 1: 0.25; значение 1: 4; вес 2: 0.75; значение 2: 8. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b + c × d. Подстановка этих данных даёт 7. Порог для данного примера установлен заранее: не более 14. Следовательно, измерение удовлетворяет этому количественному условию. Взвешенная сумма умножает каждую величину на собственный коэффициент и складывает вклады. В авторегрессии веса могут быть отрицательными и не обязаны суммироваться в единицу. В механизме нормализованного внимания неотрицательные веса обычно дают единицу в сумме, поэтому результат расположен между значениями. В рекуррентной ячейке коэффициенты ворот регулируют разные источники состояния и не обязаны иметь единичную сумму. Смыслы весов отличаются; используйте именно заявленный контракт и не переносите ограничение одного механизма на другой. Оценку следует повторять на разных временных окнах с сохранением порядка, а не считать отдельную удачную дату подтверждением пригодности. Разбиение по времени обеспечивает проверку метода в условиях, когда будущие значения ещё недоступны.\n\n**Размер разрешённой истории.** В учебном контракте разрешены текущая и все доступные предыдущие позиции, поэтому границы включены. В учебном примере исходные наблюдения таковы: первый доступный индекс: 0; текущая позиция: 31. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: b − a + 1. Подстановка этих данных даёт 32. Порог для данного примера установлен заранее: не менее 16. Следовательно, измерение удовлетворяет этому количественному условию. Если оба индекса включены, число целых позиций равно правой границе минус левая плюс один: ряд из одной позиции имеет размер один. Это отличается от числа интервалов между точками, которое равно разности индексов. Правило допустимо только для полной регулярной сетки; пропуски относятся к проверке наблюдений, а не к числу ожидаемых точек. На календарной оси длина дня иногда зависит от перевода часов, поэтому для расчёта задают шкалу, например UTC. Результат полезно хранить с меткой горизонта или интервала, потому что одно среднее по всем датам может скрыть ухудшение после смены режима. Условие рассматриваемого примера включительное, а решение относится лишь к указанной величине.",
+            "en": "Attention computes weights relating positions. In self-attention, queries, keys and values derive from representations of one sequence. For autoregressive forecasts a causal mask allows a position to see only permitted past positions and itself under the given contract. Without a correct mask training can see future target tokens unavailable during deployment. Padding masks omit placeholders; causal masks constrain order. Classical dense attention calculates quadratically many pairs by length, although actual memory depends on implementation and numerical format.\n\n**Dense attention matrix element count.** Count describes elements for one head before batch, dtype and implementation. In a worked synthetic example, the observations are: query positions: 64; key positions: 64. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b × …. Substitution gives 4096. The predefined threshold for this illustration is at most 16000. Therefore the measurement satisfies this quantitative criterion. A product assumes each repeated factor occurs the stated number of times or has a constant size. For example, item count times item size produces a composite unit. With heterogeneous items, adding individual sizes is more accurate than multiplying by an arbitrary typical size. When factors are measured quantities, variability may compound uncertainty. A zero observation differs from a missing factor, which prevents computation. For resource limits check overheads omitted by the idealized product. Timestamps are part of metric definition: a value at another horizon may have different meaning even if numerically equal. Interpretation requires recording when forecast was issued and when chosen actual became available.\n\n**Weighted allowed values.** Weights are already normalized over allowed positions; future positions do not participate. In a worked synthetic example, the observations are: weight 1: 0.25; value 1: 4; weight 2: 0.75; value 2: 8. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b + c × d. Substitution gives 7. The predefined threshold for this illustration is at most 14. Therefore the measurement satisfies this quantitative criterion. A weighted sum multiplies each input by its own coefficient and adds contributions. In autoregression weights may be negative and need not sum to one. In normalized attention nonnegative weights typically sum to one, keeping output between values. In recurrent cells gate coefficients control different state sources and need not sum to one. Weight semantics differ; apply the stated contract rather than transferring constraints from another mechanism. Repeat on different temporal windows while preserving order rather than treating a favorable date as evidence of suitability. Temporal splits assess a method under conditions where future values are unavailable.\n\n**Permitted history length.** Fictional contract permits current and available previous positions, so endpoints are inclusive. In a worked synthetic example, the observations are: first available index: 0; current position: 31. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is b − a + 1. Substitution gives 32. The predefined threshold for this illustration is at least 16. Therefore the measurement satisfies this quantitative criterion. With both endpoints included, count of integer positions is end minus start plus one: a one-position series has size one. This differs from the number of gaps, equal to index difference. Rule applies to a complete regular grid; missing rows affect observed coverage rather than expected grid size. On calendar axes day length may vary with clock changes, so declare the time reference, such as UTC. Retain horizon or interval labels with the result because one average across dates may hide deterioration after regime changes. The criterion is inclusive and applies only to the stated measurement."
+          }
         }
       ],
       "exercise": {
@@ -688,7 +734,7 @@
     },
     {
       "id": "time-series-deep-anomaly-multistep",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Direct and recursive horizons",
         "ru": "Прямой и рекурсивный горизонт"
@@ -786,6 +832,18 @@
           "author": "Christoph Bergmeir",
           "language": "en",
           "source": "https://cbergmeir.com/talks/ffds-course/"
+        },
+        {
+          "id": "time-series-deep-anomaly-multistep-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Многошаговый прогноз оценивает y[t+1]…y[t+H] из доступной на t информации. Рекурсивный подход обучает одношаговую модель и затем подаёт её собственные прогнозы в качестве новых лагов; ошибка может накапливаться. Прямой подход обучает модели отдельных горизонтов или общую многоцелевую модель, не требующую рекурсивных прогнозов. Прямые выходы могут быть несогласованными между горизонтами; многозадачная модель учится совместно. Будущие календарные признаки известны заранее, но фактические значения температуры или продаж будущих дат — нет. Оценку проводят отдельно для каждого горизонта.\n\n**Рекурсивный прогноз следующего шага.** Предыдущий прогноз используется вместо неизвестного факта; это источник распространения ошибки. В учебном примере исходные наблюдения таковы: константа: 3; коэффициент: 0.8; предыдущий прогноз: 20. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b × c. Подстановка этих данных даёт 19. Порог для данного примера установлен заранее: не более 32. Следовательно, измерение удовлетворяет этому количественному условию. Формула сочетает исходное состояние и произведение коэффициента с величиной воздействия. В прогнозе тренда это уровень плюс прирост, умноженный на число шагов; при авторегрессии это константа плюс коэффициент, умноженный на прошлое значение. Слагаемые должны иметь одинаковые единицы. Коэффициент не оценивают по целевому факту периода, который прогнозируется. Простая линейная зависимость не допускает вывода о точности вне интервала обучения; для больших горизонтов и новых режимов необходимо проверить качество отдельно. Временные метки являются частью определения показателя: измерение на другом горизонте может иметь иной смысл даже при совпадающем числе. Для интерпретации следует указать, когда прогноз был выдан и когда выбранное фактическое наблюдение стало доступно.\n\n**Число прямых прогнозов.** Считаются отдельные значения целей, а не независимые точки; горизонты разных окон могут совпадать по дате. В учебном примере исходные наблюдения таковы: исходные окна: 30; горизонт: 4. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b × …. Подстановка этих данных даёт 120. Порог для данного примера установлен заранее: не более 250. Следовательно, измерение удовлетворяет этому количественному условию. Произведение применимо, если каждый множитель действительно повторяется одинаковое число раз или используется постоянный размер. Например, количество элементов умножается на объём каждого элемента; результат получает составную размерность. При неодинаковых элементах сумма индивидуальных размеров точнее, чем умножение на случайный типичный размер. Если множители являются независимыми измерениями, их разброс может усиливать неопределённость оценки. Нулевое наблюдение и отсутствующий множитель различаются: второй не позволяет выполнить расчёт. Для ограничения ресурса проверяйте также накладные расходы, которые не входят в идеализированное произведение. Оценку следует повторять на разных временных окнах с сохранением порядка, а не считать отдельную удачную дату подтверждением пригодности. Разбиение по времени обеспечивает проверку метода в условиях, когда будущие значения ещё недоступны.\n\n**Ошибка позднего горизонта.** Все примеры относятся к одному позднему горизонту. Смешение разных горизонтов скроет динамику роста ошибки. В учебном примере исходные наблюдения таковы: факт 1: 20; прогноз 1: 23; факт 2: 22; прогноз 2: 25; факт 3: 21; прогноз 3: 24. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: (|a − b| + |c − d| + |e − f|) / 3. Подстановка этих данных даёт 3. Порог для данного примера установлен заранее: не более 5. Следовательно, измерение удовлетворяет этому количественному условию. Каждая пара должна относиться к одной и той же временной метке и горизонту. Абсолютные ошибки вычисляют до усреднения, иначе положительные и отрицательные остатки могут компенсироваться. Здесь ровно три пары, поэтому знаменатель три; для n полных пар используется n. При пропущенном факте нельзя подставлять нуль без основания: такую пару учитывают по заранее определённому правилу и сообщают фактический размер выборки. MAE имеет единицу исходного ряда; пороги для разных масштабов несопоставимы без нормировки. Результат полезно хранить с меткой горизонта или интервала, потому что одно среднее по всем датам может скрыть ухудшение после смены режима. Условие рассматриваемого примера включительное, а решение относится лишь к указанной величине.",
+            "en": "Multistep forecasting estimates y[t+1]…y[t+H] from information known at t. A recursive approach trains a one-step model then feeds its predictions back as new lags, so errors may accumulate. Direct approaches train separate horizon models or a joint multioutput model without recursive predictions. Direct predictions can be inconsistent across horizons; a multioutput model learns jointly. Future calendar features may be known in advance, but actual future temperatures or sales are not. Evaluate every horizon separately.\n\n**Recursive next-step forecast.** Previous prediction replaces unavailable actual, introducing error propagation. In a worked synthetic example, the observations are: intercept: 3; coefficient: 0.8; previous prediction: 20. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b × c. Substitution gives 19. The predefined threshold for this illustration is at most 32. Therefore the measurement satisfies this quantitative criterion. The expression combines an initial term and product of coefficient with another quantity. In trend forecasting it is level plus increment times steps; in autoregression it is intercept plus coefficient times past value. Terms must have matching units. Do not estimate coefficients using target values of the period being forecast. A simple linear relation does not establish accuracy outside the development interval; validate longer horizons and new regimes separately. Timestamps are part of metric definition: a value at another horizon may have different meaning even if numerically equal. Interpretation requires recording when forecast was issued and when chosen actual became available.\n\n**Direct prediction count.** Counts individual target values, not independent points; horizons from separate windows may share timestamps. In a worked synthetic example, the observations are: origin windows: 30; horizon: 4. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b × …. Substitution gives 120. The predefined threshold for this illustration is at most 250. Therefore the measurement satisfies this quantitative criterion. A product assumes each repeated factor occurs the stated number of times or has a constant size. For example, item count times item size produces a composite unit. With heterogeneous items, adding individual sizes is more accurate than multiplying by an arbitrary typical size. When factors are measured quantities, variability may compound uncertainty. A zero observation differs from a missing factor, which prevents computation. For resource limits check overheads omitted by the idealized product. Repeat on different temporal windows while preserving order rather than treating a favorable date as evidence of suitability. Temporal splits assess a method under conditions where future values are unavailable.\n\n**Late-horizon error.** Examples use the same late horizon; pooling horizons masks error growth. In a worked synthetic example, the observations are: actual 1: 20; forecast 1: 23; actual 2: 22; forecast 2: 25; actual 3: 21; forecast 3: 24. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is (|a − b| + |c − d| + |e − f|) / 3. Substitution gives 3. The predefined threshold for this illustration is at most 5. Therefore the measurement satisfies this quantitative criterion. Each pair must refer to identical timestamp and horizon. Compute absolute errors before averaging; otherwise positive and negative residuals may cancel. With exactly three pairs denominator is three; with n complete pairs use n. Do not substitute zero for missing actual: apply predefined missing-pair policy and report sample count. MAE shares the target unit; thresholds at different scales are not comparable without normalization. Retain horizon or interval labels with the result because one average across dates may hide deterioration after regime changes. The criterion is inclusive and applies only to the stated measurement."
+          }
         }
       ],
       "exercise": {
@@ -893,7 +951,7 @@
     },
     {
       "id": "time-series-deep-anomaly-anomaly",
-      "minutes": 65,
+      "minutes": 115,
       "title": {
         "en": "Anomaly scoring and alert quality",
         "ru": "Оценка аномалий и качества сигналов"
@@ -1002,6 +1060,18 @@
           "runtime": "local",
           "language": "python",
           "code": "import numpy as np\nfrom sklearn.neural_network import MLPRegressor\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.metrics import precision_score,recall_score\nrng=np.random.default_rng(15);t=np.arange(420);y=np.sin(t/8)+.3*np.cos(t/3)+rng.normal(0,.04,len(t))\nevents=[(310,316),(367,373)];labels=np.zeros(len(t),dtype=int)\nfor a,b in events:y[a:b]+=2.2;labels[a:b]=1\nk=12;X=np.array([y[i-k:i] for i in range(k,len(y))]);target=y[k:];idx=t[k:]\ntrain=idx<220;val=(idx>=220)&(idx<300);test=idx>=300\nmodel=make_pipeline(StandardScaler(),MLPRegressor(hidden_layer_sizes=(16,),solver=\"lbfgs\",max_iter=500,random_state=2))\nmodel.fit(X[train],target[train])\nfor name,p in {\"last\":X[:,-1],\"MLP\":model.predict(X)}.items():\n    e=abs(target-p);threshold=np.quantile(e[val],.95);flags=(e[test]>threshold).astype(int)\n    truth=labels[idx[test]];hit=np.mean([bool(np.any(flags[(idx[test]>=a)&(idx[test]<b)])) for a,b in events])\n    print(name,\"threshold\",threshold,\"precision\",precision_score(truth,flags,zero_division=0),\"recall\",recall_score(truth,flags,zero_division=0),\"event recall\",hit)\n"
+        },
+        {
+          "id": "time-series-deep-anomaly-anomaly-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Обнаружение аномалий выделяет необычные наблюдения или последовательности относительно определённого нормального режима. Балл аномальности не является доказательством аварии или её причины. Порог выбирают на независимой выборке и рассматривают компромисс precision и recall: избыток тревог нагружает проверку, пропуски снижают охват. В серии один инцидент может занимать несколько соседних временных меток, поэтому точечные и событийные метрики различаются. Наборы для обучения, калибровки и оценки разделяют по времени. Для защитного мониторинга анализируют синтетические размеченные события и передают неопределённые случаи на рассмотрение, не предполагая вредоносность.\n\n**Precision тревог.** Знаменатель содержит все отмеченные случаи; precision не описывает пропущенные аномалии. В учебном примере исходные наблюдения таковы: верные тревоги TP: 12; ложные тревоги FP: 8. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a / (a + b). Подстановка этих данных даёт 0.6. Порог для данного примера установлен заранее: не менее 0.7. Следовательно, измерение не удовлетворяет этому количественному условию. Доля зависит от состава знаменателя. Для precision a — TP, b — FP, то есть доля правильных тревог среди всех тревог. Для recall a — TP, b — FN, то есть доля найденных случаев среди всех действительно положительных. Одинаковая формула с разными группами отвечает на разные вопросы. При отсутствии положительных прогнозов precision неопределена; при отсутствии положительных фактов recall неопределена. Считайте случаи по исходной политике разметки, не смешивая временные точки и объединённые события. Временные метки являются частью определения показателя: измерение на другом горизонте может иметь иной смысл даже при совпадающем числе. Для интерпретации следует указать, когда прогноз был выдан и когда выбранное фактическое наблюдение стало доступно.\n\n**Recall размеченных событий.** Здесь знаменатель — все подтверждённые аномалии; ложные тревоги оценивают отдельно. В учебном примере исходные наблюдения таковы: обнаруженные TP: 15; пропущенные FN: 5. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a / (a + b). Подстановка этих данных даёт 0.75. Порог для данного примера установлен заранее: не менее 0.8. Следовательно, измерение не удовлетворяет этому количественному условию. Доля зависит от состава знаменателя. Для precision a — TP, b — FP, то есть доля правильных тревог среди всех тревог. Для recall a — TP, b — FN, то есть доля найденных случаев среди всех действительно положительных. Одинаковая формула с разными группами отвечает на разные вопросы. При отсутствии положительных прогнозов precision неопределена; при отсутствии положительных фактов recall неопределена. Считайте случаи по исходной политике разметки, не смешивая временные точки и объединённые события. Оценку следует повторять на разных временных окнах с сохранением порядка, а не считать отдельную удачную дату подтверждением пригодности. Разбиение по времени обеспечивает проверку метода в условиях, когда будущие значения ещё недоступны.\n\n**Время ручного разбора.** Группировка по событию снижает повторный разбор, но не должна скрывать независимые случаи. В учебном примере исходные наблюдения таковы: уникальные тревоги: 12; минуты на тревогу: 5. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b × …. Подстановка этих данных даёт 60. Порог для данного примера установлен заранее: не более 120. Следовательно, измерение удовлетворяет этому количественному условию. Произведение применимо, если каждый множитель действительно повторяется одинаковое число раз или используется постоянный размер. Например, количество элементов умножается на объём каждого элемента; результат получает составную размерность. При неодинаковых элементах сумма индивидуальных размеров точнее, чем умножение на случайный типичный размер. Если множители являются независимыми измерениями, их разброс может усиливать неопределённость оценки. Нулевое наблюдение и отсутствующий множитель различаются: второй не позволяет выполнить расчёт. Для ограничения ресурса проверяйте также накладные расходы, которые не входят в идеализированное произведение. Результат полезно хранить с меткой горизонта или интервала, потому что одно среднее по всем датам может скрыть ухудшение после смены режима. Условие рассматриваемого примера включительное, а решение относится лишь к указанной величине.",
+            "en": "Anomaly detection identifies unusual observations or sequences relative to a defined normal regime. Anomaly score is not evidence of malfunction or its cause. Choose threshold using independent validation and consider precision-recall tradeoff: excessive alerts increase review load, misses reduce coverage. One event can span adjacent timestamps, so point and event-level metrics differ. Separate training, calibration and evaluation by time. For defensive monitoring analyze synthetic labeled observations and refer uncertain cases for review rather than assuming malicious activity.\n\n**Alert precision.** Denominator includes every flagged case; precision does not describe missed anomalies. In a worked synthetic example, the observations are: true positives TP: 12; false positives FP: 8. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a / (a + b). Substitution gives 0.6. The predefined threshold for this illustration is at least 0.7. Therefore the measurement does not satisfy this quantitative criterion. The fraction depends on denominator composition. For precision a=TP, b=FP, fraction of correct alerts among all alerts. For recall a=TP, b=FN, fraction of found cases among actually positive examples. The same formula answers different questions with different groups. Precision is undefined without predicted positives; recall is undefined without actual positives. Count cases under the stated annotation policy without mixing timestamps and grouped events. Timestamps are part of metric definition: a value at another horizon may have different meaning even if numerically equal. Interpretation requires recording when forecast was issued and when chosen actual became available.\n\n**Labeled-event recall.** Here denominator is all labeled anomalies; false alerts are measured separately. In a worked synthetic example, the observations are: detected TP: 15; missed FN: 5. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a / (a + b). Substitution gives 0.75. The predefined threshold for this illustration is at least 0.8. Therefore the measurement does not satisfy this quantitative criterion. The fraction depends on denominator composition. For precision a=TP, b=FP, fraction of correct alerts among all alerts. For recall a=TP, b=FN, fraction of found cases among actually positive examples. The same formula answers different questions with different groups. Precision is undefined without predicted positives; recall is undefined without actual positives. Count cases under the stated annotation policy without mixing timestamps and grouped events. Repeat on different temporal windows while preserving order rather than treating a favorable date as evidence of suitability. Temporal splits assess a method under conditions where future values are unavailable.\n\n**Manual alert workload.** Grouping by event reduces duplicate review without concealing independent cases. In a worked synthetic example, the observations are: distinct alerts: 12; minutes per alert: 5. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b × …. Substitution gives 60. The predefined threshold for this illustration is at most 120. Therefore the measurement satisfies this quantitative criterion. A product assumes each repeated factor occurs the stated number of times or has a constant size. For example, item count times item size produces a composite unit. With heterogeneous items, adding individual sizes is more accurate than multiplying by an arbitrary typical size. When factors are measured quantities, variability may compound uncertainty. A zero observation differs from a missing factor, which prevents computation. For resource limits check overheads omitted by the idealized product. Retain horizon or interval labels with the result because one average across dates may hide deterioration after regime changes. The criterion is inclusive and applies only to the stated measurement."
+          }
         }
       ],
       "exercise": {
@@ -1110,6 +1180,156 @@
           }
         ]
       }
+    },
+    {
+      "id": "time-series-deep-anomaly-practicum",
+      "kind": "practicum",
+      "title": {
+        "ru": "Практикум: обнаружение аномалий датчика",
+        "en": "Practicum: sensor anomaly detection"
+      },
+      "summary": {
+        "ru": "Обучите систему прогнозирования и сопоставьте обнаружение событий с простым baseline.",
+        "en": "Train a forecast process and compare event detection with a simple baseline."
+      },
+      "minutes": 150,
+      "prerequisites": [
+        "time-series-deep-anomaly-anomaly"
+      ],
+      "blocks": [
+        {
+          "id": "time-series-deep-anomaly-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Задание и рабочий план",
+            "en": "Assignment and workflow"
+          },
+          "text": {
+            "ru": "Смоделируйте последовательность измерений датчика на производстве, где нормальное поведение отличается по времени суток. Создайте 480 почасовых измерений с помощью random.Random(42): y(t)=30+4*sin(2πt/24)+0,01t+ε, где шум ε равномерно от −0,5 до 0,5. На тестовом участке добавьте искусственный всплеск +10 в момент t=420, и сдвиг −8 на t=444…450. Сохраните исходные значения и метки событий отдельно. Таким образом вы знаете, где действительно введена аномалия. Данные искусственные, а процесс выбора модели и оценки соответствует задаче мониторинга.\n\nРазделите время на train:0…319, validation:320…399, test:400…479. На train создайте окна из предыдущих 24 наблюдений и ответ следующего шага; ни одно окно обучения не должно пересекать будущую границу. Для baseline используйте значение 24 часа назад. Для модели сравните простой линейный предиктор окон с небольшой RNN или GRU, если доступны локальные библиотеки из курса. Достаточно короткого запуска с фиксированными seed и метрикой, без требования победить любой ценой. При выборе порога или числа эпох используйте validation. На validation нет учтённых аномалий, поэтому порог можно задать по квантилю абсолютной ошибки, указав ожидаемую долю ложных сигналов. Не подгоняйте его по меткам test.\n\nПосле выбора порога предскажите тестовые значения, вычислите абсолютные остатки, отмечайте превышение порога. Постройте график измерений, прогнозов, score и вертикальных областей событий. Оцените точность, полноту и задержку первого сигнала длительного сдвига, отдельно подсчитайте ложные тревоги. Сравните методы на одинаковых датах. Итоговый отчёт включает генератор, split, параметры и прогноз, таблицу ошибок и объяснение одного ложного срабатывания. Высокий остаток указывает на необычность, но сам не определяет её причину.",
+            "en": "Simulate a production sensor with daily normal dynamics. Generate 480 hourly measurements using random.Random(42): y(t)=30+4*sin(2πt/24)+0.01t+ε, ε uniform from −0.5 to 0.5. On test add an artificial spike +10 at t=420 and a persistent shift −8 at t=444 through 450. Preserve original measurements and event labels separately. Thus you know the injected abnormal labels. The data are synthetic while model selection and evaluation follow a monitoring workflow.\n\nSplit chronologically: train 0…319, validation 320…399, test 400…479. Construct training windows of the preceding 24 observations and target the next value; never train across a future boundary. Use the 24-hour-lag value as a baseline. Compare a linear window predictor and a small RNN or GRU if the local course libraries are available. A brief run with fixed seeds and a metric is sufficient; do not require a victory regardless of evidence. Select threshold and epoch count on validation. Validation has no injected positives, so threshold may be set from an absolute-error quantile with a prespecified expected alert fraction. Do not tune on test labels.\n\nAfter freezing the threshold, predict test measurements and flag residuals above threshold. Plot observed values, forecasts, scores and event regions. Measure precision, recall, time-to-first-alert for persistent shift, and false alerts. Compare models on identical dates. The final report includes generator, split, configurations and forecasts, error table and one explained false alert. A large residual signals unusual behavior; it does not identify its cause. Report whether a sustained event was detected and whether isolated false alarms would burden an operator."
+          }
+        },
+        {
+          "id": "time-series-deep-anomaly-practicum-local",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import math, random\nimport pandas as pd\nrng = random.Random(42)\nvalues = [30+4*math.sin(2*math.pi*t/24)+.01*t+rng.uniform(-.5,.5) for t in range(480)]\nlabels = [int(t==420 or 444<=t<=450) for t in range(480)]\ntest_values=values.copy()\ntest_values[420]+=10\nfor t in range(444,451): test_values[t]-=8\ndf=pd.DataFrame({\"actual\":test_values,\"label\":labels})\ndf[\"baseline\"]=df[\"actual\"].shift(24)\ndf[\"error\"]=(df[\"actual\"]-df[\"baseline\"]).abs()\n# TODO: choose threshold from rows 320:400, freeze and evaluate 400:480\nprint(df.head())"
+        }
+      ],
+      "quiz": {
+        "question": {
+          "ru": "На какой части назначается порог?",
+          "en": "Where should the anomaly threshold be selected?"
+        },
+        "choices": [
+          {
+            "ru": "Validation",
+            "en": "Validation"
+          },
+          {
+            "ru": "Test с известными метками",
+            "en": "Labelled test"
+          },
+          {
+            "ru": "По максимуму всех данных сразу",
+            "en": "Maximum of all data"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Тестовые события должны оставаться неизвестны до оценки.",
+          "en": "Test events remain unseen until evaluation."
+        }
+      },
+      "exercise": {
+        "id": "time-series-deep-anomaly-practicum-checkpoint",
+        "title": {
+          "ru": "Окна последовательности",
+          "en": "Sequence windows"
+        },
+        "description": {
+          "ru": "create_windows(values,w) возвращает последовательные (список прошлого, следующий target).",
+          "en": "Return sequential (window list, next target) pairs."
+        },
+        "starter": "def create_windows(values,w):\n    pass",
+        "solution": "def create_windows(values,w):\n    return [(list(values[i-w:i]),values[i]) for i in range(w,len(values))]",
+        "hint": {
+          "ru": "Разбейте вычисление на шаги и проверьте каждый на малом примере.",
+          "en": "Break the computation into steps and verify each on a small example."
+        },
+        "explanation": {
+          "ru": "Эталонное решение выполняет вычисление из входных данных и отдельно обрабатывает граничные случаи. Сопоставьте его с собственной реализацией.",
+          "en": "The reference computes from the given inputs and handles boundaries separately. Compare it with your implementation."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "create_windows([1,2,3,4],2)==[([1,2],3),([2,3],4)]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "create_windows([1,2],2)==[]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "create_windows([1,2,3],1)==[([1],2),([2],3)]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "time-series-deep-anomaly-practicum-transfer",
+        "title": {
+          "ru": "Порог и ошибки",
+          "en": "Threshold and errors"
+        },
+        "description": {
+          "ru": "Верните (TP,FP,FN) для score>threshold, истинная метка 1 означает аномалию.",
+          "en": "Return (TP,FP,FN) with score>threshold and true anomaly label 1."
+        },
+        "starter": "def evaluate(scores,labels,threshold):\n    pass",
+        "solution": "def evaluate(scores,labels,threshold):\n    tp=fp=fn=0\n    for score,y in zip(scores,labels):\n        predicted=score>threshold\n        tp+=int(predicted and y==1);fp+=int(predicted and y==0);fn+=int(not predicted and y==1)\n    return tp,fp,fn",
+        "hint": {
+          "ru": "Разбейте вычисление на шаги и проверьте каждый на малом примере.",
+          "en": "Break the computation into steps and verify each on a small example."
+        },
+        "explanation": {
+          "ru": "Эталонное решение выполняет вычисление из входных данных и отдельно обрабатывает граничные случаи. Сопоставьте его с собственной реализацией.",
+          "en": "The reference computes from the given inputs and handles boundaries separately. Compare it with your implementation."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "evaluate([0,4,6,1],[0,0,1,1],3)==(1,1,1)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "evaluate([3],[1],3)==(0,0,1)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "evaluate([],[],1)==(0,0,0)"
+          }
+        ]
+      }
     }
   ],
   "project": {
@@ -1138,6 +1358,26 @@
       {
         "en": "Run MLP benchmark before attempting the optional GRU; report point and event metrics, not a claim of production detection.",
         "ru": "Выполните MLP-бенчмарк до необязательной GRU; отчитайте метрики по точкам и событиям без утверждений о боевой точности."
+      },
+      {
+        "ru": "Визуализируйте нормальный ряд и скрытые от обучения тестовые аномалии. Проверьте, что генерация признаков на границе не переносит будущую информацию в train.",
+        "en": "Visualize the normal series and held-out anomalies. Verify feature construction across boundaries cannot leak future values into training."
+      },
+      {
+        "ru": "Реализуйте простой прогноз скользящим средним и вычислите остаток на каждом доступном шаге. На validation выберите порог с заранее заданным критерием.",
+        "en": "Implement a moving-average baseline and compute residuals at available time steps. Select the threshold on validation by a prespecified rule."
+      },
+      {
+        "ru": "Для изученной последовательной модели сформируйте окна и прогноз следующего значения; выполните небольшой локальный эксперимент, сравните на тех же тестовых датах.",
+        "en": "For the studied sequential model construct windows and predict the next value; run a small local experiment and compare on the same test dates."
+      },
+      {
+        "ru": "Для обеих моделей вычислите precision, recall, число сработавших событий и задержку обнаружения длительного сдвига. Отдельно отметьте ложные сигналы.",
+        "en": "For both methods calculate precision, recall, event counts and detection delay for the persistent shift. Identify false alerts."
+      },
+      {
+        "ru": "Составьте график фактического ряда, прогнозов, score и порогов; объясните, почему всплеск ошибки не доказывает причину аномалии.",
+        "en": "Plot actuals, predictions, scores and thresholds; explain why a large residual does not establish the anomaly cause."
       }
     ],
     "exercise": {
@@ -1186,16 +1426,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Сгенерируйте 400 временных точек периодического датчика с шумом, известными аномальными интервалами только в validation/test; разбиение 240/80/80.",
-        "en": "Create 400 periodic noisy sensor points with known anomaly intervals in validation/test only; 240/80/80 chronological split."
+        "ru": "Сгенерируйте 400 временных точек периодического датчика с шумом, известными аномальными интервалами только в validation/test; разбиение 240/80/80.\n\nСоздайте 240 измерений с трендом и недельным рисунком, отметьте искусственные одиночные всплески и затяжной сдвиг только на заранее выбранных тестовых позициях. Разделите время на train, validation, test.",
+        "en": "Create 400 periodic noisy sensor points with known anomaly intervals in validation/test only; 240/80/80 chronological split.\n\nGenerate 240 measurements with trend and a weekly pattern, injecting isolated spikes and a persistent shift only at prespecified test positions. Split chronologically into train, validation and test."
       },
       "deliverables": {
-        "ru": "Residual baseline и MLP/GRU predictor, порог на validation, график score и помеченных интервалов, precision/recall по точкам и событиям.",
-        "en": "Residual baseline and MLP/GRU predictor, validation-calibrated threshold, score/event plot, point/event precision/recall."
+        "ru": "Residual baseline и MLP/GRU predictor, порог на validation, график score и помеченных интервалов, precision/recall по точкам и событиям.\n\nCSV с размеченными искусственными событиями, split, код baseline и последовательной модели, графики, таблица метрик/задержки и отчёт о ложных сигналах.",
+        "en": "Residual baseline and MLP/GRU predictor, validation-calibrated threshold, score/event plot, point/event precision/recall.\n\nCSV with labeled synthetic events, split, baseline and sequence model code, charts, metrics/delay table, and false-alert analysis."
       },
       "criteria": {
-        "ru": "Не обучайте на future; порог фиксирован до test, события и точки считаются отдельно; пропущенные и ложные тревоги показаны.",
-        "en": "No future training; freeze threshold before test; point and event metrics separate, show missed/false alerts."
+        "ru": "Не обучайте на future; порог фиксирован до test, события и точки считаются отдельно; пропущенные и ложные тревоги показаны.\n\nTest-события исключены из обучения и настройки порога; одинаковые окна оценки; результат сравнен с простым baseline, а ограничения отмечены.",
+        "en": "No future training; freeze threshold before test; point and event metrics separate, show missed/false alerts.\n\nTest events are held out of training and threshold selection; evaluation windows match; results are compared with a baseline and limitations are documented."
       },
       "lessons": [
         "time-series-deep-anomaly-anomaly",

@@ -1,0 +1,77 @@
+{
+  "lessonId": "rl-foundations-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Сравнение стратегий на линии",
+    "en": "Line policy benchmark"
+  },
+  "instructions": {
+    "ru": "Реализуйте evaluate(goal,cap,gamma,routes), routes=(policy,id,start,actions). Действия ±1, границы [0,goal], обычный ход −1, вход в goal +4, GOAL приоритет над LIMIT, если список закончился до цели/лимита — UNFINISHED. Старт строго ниже goal, cap>0. Верните dict policy→(mean return,goal rate,limit rate,dict id→(final state,steps,reason,discounted return)), округление до 4 знаков.",
+    "en": "Implement evaluate(goal,cap,gamma,routes), routes=(policy,id,start,actions). Actions ±1, boundaries [0,goal], normal step −1, entering goal +4, GOAL takes priority over LIMIT, exhausted action list before either is UNFINISHED. Start below goal, cap>0. Return dict policy→(mean return,goal rate,limit rate,dict id→(final state,steps,reason,discounted return)), round to 4 places."
+  },
+  "exercise": {
+    "id": "rl-foundations-practicum-final",
+    "title": {
+      "ru": "Сравнение стратегий на линии",
+      "en": "Line policy benchmark"
+    },
+    "description": {
+      "ru": "Реализуйте evaluate(goal,cap,gamma,routes), routes=(policy,id,start,actions). Действия ±1, границы [0,goal], обычный ход −1, вход в goal +4, GOAL приоритет над LIMIT, если список закончился до цели/лимита — UNFINISHED. Старт строго ниже goal, cap>0. Верните dict policy→(mean return,goal rate,limit rate,dict id→(final state,steps,reason,discounted return)), округление до 4 знаков.",
+      "en": "Implement evaluate(goal,cap,gamma,routes), routes=(policy,id,start,actions). Actions ±1, boundaries [0,goal], normal step −1, entering goal +4, GOAL takes priority over LIMIT, exhausted action list before either is UNFINISHED. Start below goal, cap>0. Return dict policy→(mean return,goal rate,limit rate,dict id→(final state,steps,reason,discounted return)), round to 4 places."
+    },
+    "starter": "def evaluate(goal,cap,gamma,routes):\n    return None\n",
+    "solution": "def evaluate(goal,cap,gamma,routes):\n    groups={}\n    for p,k,x,acts in routes:\n        g=0;n=0;reason='UNFINISHED'\n        for a in acts[:cap]:\n            x=max(0,min(goal,x+a))\n            g+=gamma**n*(4 if x==goal else -1); n+=1\n            if x==goal:reason='GOAL';break\n            if n==cap:reason='LIMIT';break\n        groups.setdefault(p,{})[k]=(x,n,reason,g)\n    out={}\n    for p,d in groups.items():\n        rows=list(d.values());n=len(rows)\n        rounded={k:(r[0],r[1],r[2],round(r[3],4)) for k,r in d.items()}\n        out[p]=(round(sum(r[3] for r in rows)/n,4),round(sum(r[2]=='GOAL' for r in rows)/n,4),round(sum(r[2]=='LIMIT' for r in rows)/n,4),rounded)\n    return out\n",
+    "checks": [
+      {
+        "label": {
+          "ru": "Две стратегии, несколько маршрутов",
+          "en": "Two policies, multiple routes"
+        },
+        "expression": "evaluate(3,3,.5,[('A','r1',1,[1,1]),('A','r2',0,[1,1,1]),('B','r3',0,[-1,1,1])])=={'A':(.25,1.0,0.0,{'r1':(3,2,'GOAL',1.0),'r2':(3,3,'GOAL',-.5)}),'B':(-1.75,0.0,1.0,{'r3':(2,3,'LIMIT',-1.75)})}"
+      },
+      {
+        "label": {
+          "ru": "Граница и награда",
+          "en": "Boundary step reward"
+        },
+        "expression": "evaluate(2,1,.9,[('A','x',0,[-1])])['A'][3]['x']==(0,1,'LIMIT',-1.0)"
+      },
+      {
+        "label": {
+          "ru": "Точная цель в лимит",
+          "en": "Goal exactly at cap"
+        },
+        "expression": "evaluate(1,1,1,[('A','x',0,[1])])['A'][3]['x']==(1,1,'GOAL',4)"
+      },
+      {
+        "label": {
+          "ru": "Незавершённая траектория",
+          "en": "Unfinished route"
+        },
+        "expression": "evaluate(3,4,.5,[('A','x',0,[1])])['A'][3]['x']==(1,1,'UNFINISHED',-1)"
+      },
+      {
+        "label": {
+          "ru": "Дисконт ноль",
+          "en": "Zero discount"
+        },
+        "expression": "evaluate(2,4,0,[('A','x',0,[1,1])])['A'][0]==-1"
+      },
+      {
+        "label": {
+          "ru": "Нет траекторий",
+          "en": "No routes"
+        },
+        "expression": "evaluate(2,1,.5,[])=={}"
+      }
+    ],
+    "hint": {
+      "ru": "Накапливайте discounted return по фактическим переходам, затем сгруппируйте записи.",
+      "en": "Track discounted return over actual transitions, then group records."
+    },
+    "explanation": {
+      "ru": "Полный benchmark включает завершения, усечения, незаконченные эпизоды и фиксированное правило сравнения.",
+      "en": "Full benchmark includes terminations, truncations, unfinished episodes, and consistent comparison."
+    }
+  }
+}

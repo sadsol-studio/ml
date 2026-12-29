@@ -1,0 +1,835 @@
+{
+  "llm-inference-cache": [
+    {
+      "title": {
+        "ru": "Размер KV-cache",
+        "en": "KV-cache size"
+      },
+      "brief": {
+        "ru": "Layers=2,batch=1,length=16,KV heads=2,head dim=4,bytes/value=2.",
+        "en": "Layers=2,batch=1,length=16,KV heads=2,head dim=4,bytes/value=2."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размер кэша в байтах?",
+            "en": "Cache bytes?"
+          },
+          "explanation": {
+            "ru": "2×2×1×16×2×4×2.",
+            "en": "2×2×1×16×2×4×2."
+          },
+          "expected": "1024"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что изменится при удвоении length?",
+            "en": "What changes if length doubles?"
+          },
+          "explanation": {
+            "ru": "Кэш удвоится, веса останутся.",
+            "en": "Cache doubles, model weights unchanged."
+          }
+        }
+      ],
+      "id": "llm-inference-cache-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Новые позиции",
+        "en": "New positions"
+      },
+      "brief": {
+        "ru": "Сохранены позиции 0–9. Новый токен продолжает префикс.",
+        "en": "Positions 0–9 cached. New token extends prefix."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Индекс новой позиции?",
+            "en": "New position index?"
+          },
+          "explanation": {
+            "ru": "Следующий абсолютный индекс.",
+            "en": "Next absolute index."
+          },
+          "expected": "10"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему нельзя заново начать с нуля?",
+            "en": "Why not restart at zero?"
+          },
+          "explanation": {
+            "ru": "Позиционные представления перестанут соответствовать префиксу.",
+            "en": "Position representations would mismatch the prefix."
+          }
+        }
+      ],
+      "id": "llm-inference-cache-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Показатели задержки",
+        "en": "Latency metrics"
+      },
+      "brief": {
+        "ru": "Запрос начинается 0 мс, первый токен 80 мс, второй 100 мс, третий 125 мс.",
+        "en": "Request starts 0 ms, first token 80 ms, second 100 ms, third 125 ms."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "TTFT, мс?",
+            "en": "TTFT, ms?"
+          },
+          "explanation": {
+            "ru": "80−0.",
+            "en": "80−0."
+          },
+          "expected": "80"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Средняя межтокенная задержка?",
+            "en": "Mean inter-token latency?"
+          },
+          "explanation": {
+            "ru": "(20+25)/2=22,5 мс.",
+            "en": "(20+25)/2=22.5 ms."
+          }
+        }
+      ],
+      "id": "llm-inference-cache-applied-3"
+    }
+  ],
+  "llm-inference-quantization": [
+    {
+      "title": {
+        "ru": "Код и восстановление",
+        "en": "Code and reconstruction"
+      },
+      "brief": {
+        "ru": "s=0,5,z=0,qmin=-4,qmax=3,x=1,1. Округление до ближайшего целого.",
+        "en": "s=0.5,z=0,qmin=-4,qmax=3,x=1.1. Round nearest integer."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Код q?",
+            "en": "Code q?"
+          },
+          "explanation": {
+            "ru": "1,1/0,5=2,2→2.",
+            "en": "1.1/0.5=2.2→2."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Вычислите x_hat и абсолютную ошибку.",
+            "en": "Compute x_hat and absolute error."
+          },
+          "explanation": {
+            "ru": "1,0 и 0,1.",
+            "en": "1.0 and 0.1."
+          }
+        }
+      ],
+      "id": "llm-inference-quantization-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Размер группы",
+        "en": "Group storage"
+      },
+      "brief": {
+        "ru": "512 весов INT4, группы по 64, один scale 2 байта на группу, прочее игнорируем.",
+        "en": "512 INT4 weights, groups of 64, 2-byte scale per group, ignore other overhead."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Общий размер в байтах?",
+            "en": "Total bytes?"
+          },
+          "explanation": {
+            "ru": "512/2+8×2.",
+            "en": "512/2+8×2."
+          },
+          "expected": "272"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему размер больше 256 байтов?",
+            "en": "Why exceeds 256 bytes?"
+          },
+          "explanation": {
+            "ru": "Масштабы групп занимают память.",
+            "en": "Group scales require storage."
+          }
+        }
+      ],
+      "id": "llm-inference-quantization-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Насыщение",
+        "en": "Saturation"
+      },
+      "brief": {
+        "ru": "s=0,25,z=0,qmax=3,x=2.",
+        "en": "s=0.25,z=0,qmax=3,x=2."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Восстановленное значение?",
+            "en": "Restored value?"
+          },
+          "explanation": {
+            "ru": "q=clip(8)=3; 3×0,25.",
+            "en": "q=clip(8)=3; 3×0.25."
+          },
+          "expected": "0.75"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему ошибка больше половины шага?",
+            "en": "Why error exceeds half a step?"
+          },
+          "explanation": {
+            "ru": "Значение вышло за доступный диапазон.",
+            "en": "Input exceeded representable range."
+          }
+        }
+      ],
+      "id": "llm-inference-quantization-applied-3"
+    }
+  ],
+  "llm-inference-attention-io": [
+    {
+      "title": {
+        "ru": "Общий числитель",
+        "en": "Global numerator"
+      },
+      "brief": {
+        "ru": "Блок 1: масса 2, взвешенный числитель 6; блок 2: масса 3, числитель 12.",
+        "en": "Block 1 mass 2, weighted numerator 6; block 2 mass 3, numerator 12."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Итоговый output?",
+            "en": "Final output?"
+          },
+          "explanation": {
+            "ru": "(6+12)/(2+3).",
+            "en": "(6+12)/(2+3)."
+          },
+          "expected": "3.6"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему нельзя усреднить локальные выходы 3 и 4?",
+            "en": "Why not average local outputs 3 and 4?"
+          },
+          "explanation": {
+            "ru": "Их массы различны; среднее 3,5 неверно.",
+            "en": "Masses differ; simple mean 3.5 is wrong."
+          }
+        }
+      ],
+      "id": "llm-inference-attention-io-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Матрица внимания",
+        "en": "Attention matrix"
+      },
+      "brief": {
+        "ru": "L=128, одна голова, плотная матрица баллов.",
+        "en": "L=128, one head, dense score matrix."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Количество ячеек?",
+            "en": "Score cells?"
+          },
+          "explanation": {
+            "ru": "128².",
+            "en": "128²."
+          },
+          "expected": "16384"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что меняется при блочном алгоритме?",
+            "en": "What changes with tiled algorithm?"
+          },
+          "explanation": {
+            "ru": "Не требуется материализовать все ячейки одновременно.",
+            "en": "All cells need not be materialized simultaneously."
+          }
+        }
+      ],
+      "id": "llm-inference-attention-io-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Сдвиг максимума",
+        "en": "Shift maximum"
+      },
+      "brief": {
+        "ru": "Старый максимум 10, новый максимум 13.",
+        "en": "Old maximum 10, new maximum 13."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Аргумент exp для старой суммы?",
+            "en": "Exponent argument for old sum?"
+          },
+          "explanation": {
+            "ru": "10−13.",
+            "en": "10−13."
+          },
+          "expected": "-3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Зачем требуется этот коэффициент?",
+            "en": "Why is this factor required?"
+          },
+          "explanation": {
+            "ru": "Привести ранее накопленные суммы к общей шкале.",
+            "en": "Rescale earlier sums to the common reference."
+          }
+        }
+      ],
+      "id": "llm-inference-attention-io-applied-3"
+    }
+  ],
+  "llm-inference-triton-kernels": [
+    {
+      "title": {
+        "ru": "Последний блок",
+        "en": "Final block"
+      },
+      "brief": {
+        "ru": "N=19, размер блока 8.",
+        "en": "N=19, block size 8."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько блоков?",
+            "en": "Number of blocks?"
+          },
+          "explanation": {
+            "ru": "ceil(19/8)=3.",
+            "en": "ceil(19/8)=3."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сколько индексов последнего блока допустимы?",
+            "en": "How many valid indices in final block?"
+          },
+          "explanation": {
+            "ru": "16,17,18 — три.",
+            "en": "16,17,18 — three."
+          }
+        }
+      ],
+      "id": "llm-inference-triton-kernels-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Stride адреса",
+        "en": "Stride offset"
+      },
+      "brief": {
+        "ru": "Стандартная построчная матрица 4×6. Индексы i=2,j=3.",
+        "en": "Standard row-major matrix 4×6. Index i=2,j=3."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Смещение в элементах?",
+            "en": "Offset in elements?"
+          },
+          "explanation": {
+            "ru": "2×6+3.",
+            "en": "2×6+3."
+          },
+          "expected": "15"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему формула может измениться для транспонированного view?",
+            "en": "Why may formula change for a transposed view?"
+          },
+          "explanation": {
+            "ru": "Меняются strides, даже без копии данных.",
+            "en": "Strides change even without copying data."
+          }
+        }
+      ],
+      "id": "llm-inference-triton-kernels-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Плитки матрицы",
+        "en": "Matrix tiles"
+      },
+      "brief": {
+        "ru": "Выход 9×7; плитки 4×3.",
+        "en": "Output 9×7; tile shape 4×3."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Количество выходных плиток?",
+            "en": "Number of output tiles?"
+          },
+          "explanation": {
+            "ru": "ceil(9/4)×ceil(7/3)=3×3.",
+            "en": "ceil(9/4)×ceil(7/3)=3×3."
+          },
+          "expected": "9"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Как обработать крайние плитки?",
+            "en": "How handle final edge tiles?"
+          },
+          "explanation": {
+            "ru": "Маскировать индексы за пределами M и N.",
+            "en": "Mask indices outside M and N."
+          }
+        }
+      ],
+      "id": "llm-inference-triton-kernels-applied-3"
+    }
+  ],
+  "llm-inference-serving": [
+    {
+      "title": {
+        "ru": "Использование батча",
+        "en": "Batch utilization"
+      },
+      "brief": {
+        "ru": "Три результата длины 3,4,8. Фиксированный batch резервирует 3×8 слотов.",
+        "en": "Three outputs length 3,4,8. Fixed batch reserves 3×8 slots."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько слотов простаивает?",
+            "en": "Idle slots?"
+          },
+          "explanation": {
+            "ru": "24−(3+4+8).",
+            "en": "24−(3+4+8)."
+          },
+          "expected": "9"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Укажите долю использования.",
+            "en": "State utilization ratio."
+          },
+          "explanation": {
+            "ru": "15/24=62,5%.",
+            "en": "15/24=62.5%."
+          }
+        }
+      ],
+      "id": "llm-inference-serving-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Принятие draft",
+        "en": "Draft acceptance"
+      },
+      "brief": {
+        "ru": "Draft предложил 5 токенов, подтверждены первые 2, третий отвергнут.",
+        "en": "Draft proposes 5 tokens, first 2 accepted, third rejected."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько предложенных токенов подтверждено?",
+            "en": "How many proposed tokens verified?"
+          },
+          "explanation": {
+            "ru": "Только первые два.",
+            "en": "Only first two."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему нельзя считать оставшиеся три подтверждёнными?",
+            "en": "Why not count remaining three as verified?"
+          },
+          "explanation": {
+            "ru": "Они после отклонённой позиции; требуется коррекция алгоритма.",
+            "en": "They follow rejected position; correction rule needed."
+          }
+        }
+      ],
+      "id": "llm-inference-serving-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Запросы и скорость",
+        "en": "Requests and throughput"
+      },
+      "brief": {
+        "ru": "За 5 секунд завершены 3 запроса, суммарно 250 выходных токенов.",
+        "en": "Over 5 seconds 3 requests complete, total 250 output tokens."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Выходных токенов в секунду?",
+            "en": "Output tokens per second?"
+          },
+          "explanation": {
+            "ru": "250/5.",
+            "en": "250/5."
+          },
+          "expected": "50"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему показатель не определяет TTFT отдельного запроса?",
+            "en": "Why does this not establish individual TTFT?"
+          },
+          "explanation": {
+            "ru": "Агрегат пропускной способности не показывает очереди запросов.",
+            "en": "Aggregate throughput does not expose individual queueing."
+          }
+        }
+      ],
+      "id": "llm-inference-serving-applied-3"
+    }
+  ],
+  "llm-inference-deployment": [
+    {
+      "title": {
+        "ru": "Задержка на токен",
+        "en": "Inter-token latency"
+      },
+      "brief": {
+        "ru": "TTFT=90 мс, следующие 12 токенов за 240 мс.",
+        "en": "TTFT=90 ms, next 12 tokens in 240 ms."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя межтокенная задержка, мс?",
+            "en": "Mean inter-token latency, ms?"
+          },
+          "explanation": {
+            "ru": "240/12.",
+            "en": "240/12."
+          },
+          "expected": "20"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Полное время ответа?",
+            "en": "Total response time?"
+          },
+          "explanation": {
+            "ru": "90+240=330 мс.",
+            "en": "90+240=330 ms."
+          }
+        }
+      ],
+      "id": "llm-inference-deployment-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Сравнение памяти",
+        "en": "Memory comparison"
+      },
+      "brief": {
+        "ru": "Лимит 4096 MiB; веса 2500, кэш 1000, буферы 800 MiB.",
+        "en": "Limit 4096 MiB; weights 2500, cache 1000, buffers 800 MiB."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Превышение лимита в MiB?",
+            "en": "Memory overflow in MiB?"
+          },
+          "explanation": {
+            "ru": "4300−4096.",
+            "en": "4300−4096."
+          },
+          "expected": "204"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему нельзя ориентироваться на размер весов отдельно?",
+            "en": "Why not rely on weight size alone?"
+          },
+          "explanation": {
+            "ru": "Кэш и буферы также занимают память.",
+            "en": "Cache and buffers consume memory too."
+          }
+        }
+      ],
+      "id": "llm-inference-deployment-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Прогрев",
+        "en": "Warm-up"
+      },
+      "brief": {
+        "ru": "Холодный запуск 800 мс; три прогретых 100,120,110 мс.",
+        "en": "Cold run 800 ms; three warm runs 100,120,110 ms."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее прогретых в мс?",
+            "en": "Mean warm latency in ms?"
+          },
+          "explanation": {
+            "ru": "330/3.",
+            "en": "330/3."
+          },
+          "expected": "110"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему холодный результат нужно указать отдельно?",
+            "en": "Why report cold separately?"
+          },
+          "explanation": {
+            "ru": "Он может включать компиляцию/загрузку и влияет на первый запуск.",
+            "en": "It may include compilation/loading and affects first run."
+          }
+        }
+      ],
+      "id": "llm-inference-deployment-applied-3"
+    }
+  ],
+  "llm-inference-practicum": [
+    {
+      "title": {
+        "ru": "KV-cache",
+        "en": "KV-cache"
+      },
+      "brief": {
+        "ru": "2 слоя, 1 batch, 10 позиций, 2 KV heads, dim=4, float16.",
+        "en": "2 layers, batch 1, 10 positions, 2 KV heads, dim=4, float16."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размер в байтах?",
+            "en": "Bytes?"
+          },
+          "expected": "640",
+          "explanation": {
+            "ru": "2×2×1×10×2×4×2.",
+            "en": "2×2×1×10×2×4×2."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему не учитываются query heads отдельно?",
+            "en": "Why not separately count query heads?"
+          },
+          "explanation": {
+            "ru": "Кэш содержит только K/V; используем число KV-голов.",
+            "en": "Cache stores K/V; use KV head count."
+          }
+        }
+      ],
+      "id": "llm-inference-practicum-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Время",
+        "en": "Timing"
+      },
+      "brief": {
+        "ru": "4 токена за 200 мс.",
+        "en": "4 tokens in 200 ms."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "tokens/s?",
+            "en": "tokens/s?"
+          },
+          "expected": "20",
+          "explanation": {
+            "ru": "4/0,2.",
+            "en": "4/0.2."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему один prefill не измеряет TTFT пользователя?",
+            "en": "Why is prefill alone not user TTFT?"
+          },
+          "explanation": {
+            "ru": "Не учитывает очередь, выбор и передачу токена.",
+            "en": "Omits queueing, selection and delivery."
+          }
+        }
+      ],
+      "id": "llm-inference-practicum-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Корректность",
+        "en": "Correctness"
+      },
+      "brief": {
+        "ru": "В 10 парных запусков cached/uncached совпало 9 результатов.",
+        "en": "Across 10 matched cached/uncached runs, 9 outputs match."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Процент совпадений?",
+            "en": "Agreement percentage?"
+          },
+          "expected": "90",
+          "explanation": {
+            "ru": "9/10.",
+            "en": "9/10."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что проверить перед выводом об ускорении?",
+            "en": "What check before claiming speedup?"
+          },
+          "explanation": {
+            "ru": "Одинаковы ли конфигурации, позиции, dtype, вывод и причины несовпадений.",
+            "en": "Matched configs, positions, dtype, outputs and discrepancy causes."
+          }
+        }
+      ],
+      "id": "llm-inference-practicum-applied-3"
+    }
+  ]
+}

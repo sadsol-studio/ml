@@ -29,9 +29,19 @@
         "audio-synthesis-understanding-events",
         "audio-synthesis-understanding-assessment"
       ]
+    },
+    {
+      "id": "audio-synthesis-understanding-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "audio-synthesis-understanding-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Speech synthesis and audio understanding",
     "ru": "Синтез речи и понимание аудио"
@@ -90,7 +100,7 @@
   "lessons": [
     {
       "id": "audio-synthesis-understanding-production",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Speech production and pronunciation",
         "ru": "Речеобразование и произношение"
@@ -176,8 +186,20 @@
           "id": "audio-synthesis-understanding-production-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. x=[1,2,0,0], h=[1,.5] gives [1,2.5,1,0] with zero past and output length four. 2. Implement filter_signal and check boundaries. 3. Transfer shorter/longer filter and compare response. 4. Locally filter a synthetic nonmusical pulse train and noise at safe amplitude; plot spectra before/after, explain filter effect without imitating a person.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. x=[1,2,0,0],h=[1,.5]→[1,2.5,1,0] с нулевым прошлым/длиной 4. 2. Реализуйте filter_signal и края. 3. Перенос другой длины фильтра, сравните. 4. Локально фильтруйте немузыкальный импульсный сигнал и шум малой амплитуды, спектры до/после, эффект без имитации человека."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. x=[1,2,0,0], h=[1,.5] gives [1,2.5,1,0] with zero past and output length four. 2. Implement filter_signal and check boundaries. 3. Transfer shorter/longer filter and compare response. 4. Locally filter a synthetic nonmusical pulse train and noise at safe amplitude; plot spectra before/after, explain filter effect without imitating a person.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. x=[1,2,0,0],h=[1,.5]→[1,2.5,1,0] с нулевым прошлым/длиной 4. 2. Реализуйте filter_signal и края. 3. Перенос другой длины фильтра, сравните. 4. Локально фильтруйте немузыкальный импульсный сигнал и шум малой амплитуды, спектры до/после, эффект без имитации человека."
+          }
+        },
+        {
+          "id": "audio-synthesis-understanding-production-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Модель источник–фильтр и подготовка лингвистических единиц",
+            "en": "Source-filter model and linguistic preprocessing"
+          },
+          "text": {
+            "ru": "**Физическое объяснение.** В упрощённом описании речеобразования источник задаёт возбуждение, а фильтр — изменение сигнала под действием акустических свойств голосового тракта. Для звонких речевых звуков возбуждение связано с колебаниями голосовых складок, для многих глухих — с шумовым возбуждением. Форма и положение артикуляторов влияют на резонансные области частот, называемые формантами. Высота голоса, характеризуемая основной частотой, и форманты — разные свойства: первое связано прежде всего с периодичностью источника, вторые с фильтрацией. Такие модели поясняют общие речевые механизмы, не описывают индивидуальную личность и не требуют имитации чьего-либо голоса.\n\n**Свёртка как числовое преобразование.** Пусть имеется абстрактная последовательность e=[1,2,0], а коэффициенты фильтра h=[1;0,5]. Рассмотрим линейную свёртку этих чисел, дополняя отсутствующие элементы нулями. Выход y[0]=1·1=1; y[1]=2·1+1·0,5=2,5; y[2]=0·1+2·0,5=1; y[3]=0·0,5=0. Такая короткая арифметическая иллюстрация показывает, что текущий выход зависит от текущего и прошлого входа при причинном FIR. Длина полной свёртки массивов длины N и M равна N+M−1, поэтому здесь четыре значения. Это не модель конкретного голоса и не готовый аудиосигнал. Если сохранять только первые N значений, часть хвоста будет обрезана по выбранному соглашению о результате.\n\n**Распределение коэффициентов фильтра.** Для простого скользящего усреднения с весами [0,5;0,5] выход каждого шага равен среднему двух соседних чисел. Постоянная последовательность внутри достаточно длинного участка остаётся неизменной, а резкое изменение становится более плавным. Другие коэффициенты могут усиливать различия соседних отсчётов. Частотная характеристика линейного фильтра показывает, как он изменяет величину и фазу различных компонентов. Она вычисляется из импульсной характеристики. Для обучения пониманию достаточно коротких числовых примеров и сравнения их характеристик; создание звукового материала не требуется.\n\n**Лингвистический front end.** Система синтеза речи начинает не с акустического представления, а с обработки текста. Нормализация определяет, как записанные цифры, сокращения и знаки будут интерпретированы при произношении. Например, «5 кг» обычно читается как количество и единица веса, а «5-й» обозначает порядковое слово. Одинаковый символ 5 требует разных преобразований в зависимости от контекста. Далее могут использоваться фонемы — лингвистические единицы, различающие смысл. Отображение написания в произношение зависит от языка, контекста и ударения; в русском языке буквы не всегда однозначно задают звучание. Поэтому словари произношений и правила нормализации оценивают отдельно от акустической модели.\n\n**Проверка процесса.** Составьте тесты для нейтральных текстов с числами, сокращениями, вопросительными знаками и предложениями разной длины. Сверяйте нормализованный текст, выбранные лингвистические единицы и соответствие требуемому содержанию. Если ошибка возникла ещё при нормализации, улучшение акустической части не исправит неверно интерпретированное исходное слово. Используйте обычные разрешённые речевые данные для практических проектов и не смешивайте проверку произношения с попыткой идентифицировать или воспроизвести определённого человека.\n\n**Ограничения создания словаря.** Один текстовый символ может принадлежать нескольким правилам нормализации. Например, точка в конце предложения обозначает границу, а точка в дробном числе не должна приводить к разделению на отдельные предложения. Для обработки тестовой строки «Версия 2.5 готова.» нужны разные действия для двух точек. Ошибка сегментации может изменить последовательность единиц и привести к ложной паузе. Храните исходный текст, результат нормализации и доступную разметку отдельно. Если сравниваете два нормализатора, подсчитайте количество корректно обработанных примеров по категориям, а не только общее число совпадений. Небольшой набор тестов с редкими, но важными форматами чисел способен обнаружить систематический дефект, скрытый за большим числом простых предложений. Для таких проверок не требуется создавать аудио.",
+            "en": "**Physical explanation.** A simplified model of speech production separates excitation from the acoustic filter representing the vocal tract. Voiced speech excitation involves vocal-fold vibration; many unvoiced sounds involve noise-like excitation. Articulator configuration changes resonance regions called formants. Fundamental frequency and formants differ: the former relates primarily to source periodicity, the latter to filtering. These models explain generic speech mechanisms, not individual identity, and require no reproduction of a person's voice.\n\n**Convolution as numerical transformation.** Consider an abstract sequence e=[1,2,0] and filter h=[1,0.5]. Linear convolution uses zeros beyond boundaries. Outputs are y[0]=1; y[1]=2+0.5=2.5; y[2]=0+1=1; y[3]=0. This small arithmetic example shows a causal FIR depending on present and past values. Full convolution length for arrays of N and M is N+M−1, here four. It is not a model of a particular voice or a rendered waveform. Retaining only N outputs would discard a tail under the chosen output convention.\n\n**Filter coefficients.** A moving average with weights [0.5,0.5] averages adjacent numbers. Constant interior input values remain unchanged, while abrupt changes become smoother. Other coefficients can emphasize differences between neighbors. Frequency response describes how a linear filter changes component magnitudes and phases, computed from its impulse response. Short numerical sequences and their mathematical properties suffice for learning these concepts without producing sound.\n\n**Linguistic front end.** TTS begins with text processing rather than acoustic generation. Normalization determines how written digits, abbreviations and symbols should be interpreted. “5 kg” denotes a quantity and unit, while “5th” denotes an ordinal. The same digit needs different treatment depending on context. A system may next represent phonemes, units that distinguish linguistic meaning. Mapping spelling to pronunciation depends on language, context and stress; written letters do not always uniquely determine speech units. Pronunciation dictionaries and normalization rules should therefore be evaluated separately from acoustic modeling.\n\n**Pipeline tests.** Create neutral text tests with quantities, abbreviations, punctuation and sentences of different lengths. Review normalized output, selected linguistic units and fidelity to requested content. An error already introduced in normalization cannot be corrected merely by improving the acoustic model. Use generic permitted speech data for relevant practical projects and do not confuse pronunciation checking with identifying or reproducing an individual. Separate linguistic diagnostics, acoustic-representation checks and final quality assessment so the cause of a mismatch can be located precisely.\n\n**Dictionary and normalization boundaries.** A written symbol can participate in different rules. A period at sentence end marks a boundary; a decimal point should not split a number into sentences. The fictional text “Version 2.5 is ready.” requires different handling of its two periods. Segmenting incorrectly may produce unintended pauses. Preserve original text, normalized result and available labels separately. Evaluate normalization by categories rather than total matches only. Rare but important numeric formats can expose a systematic defect hidden by many uncomplicated sentences. These checks need no audio."
           }
         }
       ],
@@ -297,7 +319,7 @@
     },
     {
       "id": "audio-synthesis-understanding-acoustic",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Acoustic model, prosody and duration",
         "ru": "Акустическая модель, просодия и длительность"
@@ -385,8 +407,20 @@
           "id": "audio-synthesis-understanding-acoustic-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Tokens ['p','a','u','s'], durations [1,0,2,1] → ['p','u','u','s'], length 4. 2. Implement regulator and check zero-length token. 3. Transfer all-zero duration must give empty sequence. 4. In local torch create toy phoneme IDs with integer frame counts and fit embedding/regression. Compare absolute duration errors; never present this toy as a trained TTS model.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. ['p','a','u','s'],dur [1,0,2,1]→['p','u','u','s'], длина 4. 2. Реализуйте regulator, нулевой токен. 3. Перенос: все нули дают пустой список. 4. Локально torch toy phoneme ID и frames, embedding/regression; сравните абсолютную ошибку длительностей. Это не готовая TTS."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Tokens ['p','a','u','s'], durations [1,0,2,1] → ['p','u','u','s'], length 4. 2. Implement regulator and check zero-length token. 3. Transfer all-zero duration must give empty sequence. 4. In local torch create toy phoneme IDs with integer frame counts and fit embedding/regression. Compare absolute duration errors; never present this toy as a trained TTS model.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. ['p','a','u','s'],dur [1,0,2,1]→['p','u','u','s'], длина 4. 2. Реализуйте regulator, нулевой токен. 3. Перенос: все нули дают пустой список. 4. Локально torch toy phoneme ID и frames, embedding/regression; сравните абсолютную ошибку длительностей. Это не готовая TTS."
+          }
+        },
+        {
+          "id": "audio-synthesis-understanding-acoustic-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Выравнивание лингвистических единиц на временной сетке",
+            "en": "Aligning linguistic units on a temporal grid"
+          },
+          "text": {
+            "ru": "**Роль акустической модели.** Лингвистические единицы, разбитые на токены или фонемы, представляют содержание в дискретной последовательности. Акустическое представление, например матрица Mel-признаков, описывает свойства речи на равномерной временной сетке. Одна фонема может соответствовать многим акустическим кадрам, а продолжительность зависит от соседних единиц и темпа. Акустическая модель превращает короткую последовательность лингвистических признаков в более длинную последовательность параметров. Она должна обеспечивать соответствие текста и времени, но её выход не является в этом виде исходной звуковой волной.\n\n**Length regulation.** Во многих моделях сначала для каждого токена получают скрытый вектор, затем повторяют его согласно предсказанной длительности в кадрах. Например, есть три безопасных учебных токена A,B,C с длительностями [2,3,1]. Length regulator расширяет последовательность до [A,A,B,B,B,C], шести позиций акустического энкодера. При hop=160 и sample rate=16000 один шаг равен 10 мс; сумма длительностей соответствует примерно 60 мс шагов сетки. Точное число сырых отсчётов, соответствующих оконным кадрам, зависит от способа центрирования, размера окна и последующего восстановления. Не смешивайте продолжительность по временной сетке с длиной одной исходной рамки.\n\n**Округление и суммарная длительность.** Если модель предсказывает непрерывные оценки длительностей [2,2;3,7;1,1], в реализации определяют правило преобразования к целым кадрам. Округление к ближайшему даёт [2,4,1], сумма семь; округление вниз [2,3,1], сумма шесть. Разница в кадрах влияет на общую продолжительность и локальные паузы. Если уменьшить темп вдвое, длительности обычно увеличиваются, но выбор правил округления и минимальной длительности может менять пропорции коротких элементов. Паузы иногда представлены в тексте специальными единицами, поэтому простое удаление знаков пунктуации перед моделью может изменить ожидаемое выравнивание. В тестах укажите допустимость нулевой длительности, особенно для служебных токенов; обычная единица содержания может исчезнуть при неверной нулевой оценке.\n\n**Просодия.** Pitch связан с основной частотой там, где она определима; energy описывает локальный уровень; duration задаёт время. Это разные измерения, и изменение одного не эквивалентно изменению остальных. Например, таблица двух условных фрагментов может иметь одинаковую длительность и разную энергию, либо одинаковую энергию и различную длительность. Чтобы описывать условия модели, используют отдельные параметры и единицы. При сравнении синтезаторов важно отличать контроль над предполагаемым акустическим признаком от подтверждённого субъективного эффекта: численная настройка не гарантирует одинаковое восприятие всеми слушателями. Не интерпретируйте такие параметры как сведения о личности.\n\n**Проверка выравнивания.** Для маленького набора лингвистических векторов с заданными длительностями проверьте число повторений каждой единицы и общую длину. Затем оцените обработку пустого ввода, допустимых нулевых служебных токенов и пауз. Для готового акустического checkpoint сохраните ожидаемую частоту отсчётов, hop и число полос. Анализируйте признаки и покрытие текста, соблюдая согласие на исходные материалы; для базовых тестов достаточно условных токенов и числовых массивов без генерации или воспроизведения звука.\n\n**Покрытие токенов.** Если длины фонем известны только приблизительно, нельзя считать повторение вектора доказательством идеального выравнивания. В учебном примере для пяти обычных токенов предсказаны длительности [3,0,4,1,2]. Сумма равна десяти кадрам, но второй токен отсутствует в последовательности, хотя общий размер корректен по заданной цели. Отдельно проверьте долю единиц, для которых предсказано ноль, и соответствие нулевых значений правилам служебных токенов. При сравнении предсказанных длительностей с эталонными можно считать среднюю абсолютную ошибку в кадрах или миллисекундах. Для длинной паузы абсолютная ошибка имеет один смысл, а для очень короткой фонемы такая же ошибка может полностью удалить её. Поэтому полезно анализировать распределение ошибок по типу и длительности единицы, а не только средний показатель.",
+            "en": "**Acoustic-model role.** Linguistic tokens or phonemes describe content as a discrete sequence. Acoustic representations such as Mel feature matrices describe speech on a regular temporal grid. One phoneme can correspond to many frames, with duration influenced by neighbors and rate. An acoustic model transforms shorter linguistic features into a longer sequence of acoustic parameters. Its output should align content and timing but is not itself a raw waveform.\n\n**Length regulation.** Many models compute a hidden vector per token and repeat it according to predicted frame durations. Three fictional tokens A,B,C with durations [2,3,1] expand to [A,A,B,B,B,C], six acoustic positions. With hop=160 and f_s=16000, grid interval is ten milliseconds; the total corresponds approximately to sixty milliseconds of frame steps. Exact raw sample length depends on centering, window size and reconstruction conventions. Frame-grid duration and length of a single analysis window are distinct.\n\n**Rounding and total duration.** If continuous duration estimates are [2.2,3.7,1.1], define how they map to integer frames. Nearest rounding yields [2,4,1], totaling seven. Floor yields [2,3,1], totaling six. These differences affect overall duration and local pauses. Slowing the rate often increases durations, but rounding and minimal-duration choices may change short-unit proportions. Pauses can be explicit linguistic units, so removing punctuation indiscriminately may change expected alignment. Specify whether zero duration is legal, especially for control tokens: content units may disappear under faulty zero estimates.\n\n**Prosody.** Pitch concerns fundamental frequency where defined; energy describes local level; duration specifies timing. They are independent quantities, and changing one is not equivalent to changing others. Two fictional fragments might have equal duration but different energy, or equal energy with different duration. Preserve separate parameters and units. Distinguish an intended numerical control from demonstrated perception: adjusting a feature does not guarantee identical subjective effects for everyone. Do not interpret such features as identity evidence.\n\n**Alignment testing.** On tiny linguistic-vector arrays with supplied durations, verify repetitions per unit and total length. Then check empty input, allowed zero-duration control tokens and pauses. A pretrained acoustic checkpoint should have documented sample rate, hop and feature-band count. Review feature dimensions and content coverage using authorized input data. Initial numerical tests require only abstract tokens, duration arrays and feature shapes; they do not require generation or playback. Record any length-regulation policy so output dimensions can be compared between implementations.\n\n**Token coverage.** Repetition of a vector does not prove correct alignment. Five ordinary tokens may have predicted durations [3,0,4,1,2], summing to ten frames, yet the second token disappears despite correct total length. Check zero durations against the control-token policy separately. Compare predicted and reference durations with mean absolute error in frames or milliseconds. The same absolute error can be minor for a long pause but erase a short linguistic unit, so review errors by duration and unit type."
           }
         }
       ],
@@ -506,7 +540,7 @@
     },
     {
       "id": "audio-synthesis-understanding-vocoder",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Vocoder concepts and waveform quality",
         "ru": "Вокодеры и качество волны"
@@ -618,8 +652,20 @@
           "id": "audio-synthesis-understanding-vocoder-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (45 min; theory 30 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Waveform [−.9,−.8,0,.8,.9], threshold .8 means 4/5. 2. Implement clipping_rate with ≥ inclusion and empty policy. 3. Transfer lower threshold, predict increased fraction. 4. Run local generic eSpeak demo at two speeds, label WAV as synthetic; record sample rate, duration, compute seconds and clipping. Optional compare mel reconstruction on a generated chirp, not identity imitation.",
-            "ru": "### Осознанная практика (45 мин; теория 30 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [−.9,−.8,0,.8,.9], threshold .8 → 4/5. 2. Реализуйте clipping_rate с ≥ и правилом empty. 3. Перенос меньшего порога: доля растёт. 4. Локальный generic eSpeak при двух темпах, WAV синтетические; sample rate, duration, compute, clipping. Опционально обратный mel на chirp, не имитация личности."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Waveform [−.9,−.8,0,.8,.9], threshold .8 means 4/5. 2. Implement clipping_rate with ≥ inclusion and empty policy. 3. Transfer lower threshold, predict increased fraction. 4. Run local generic eSpeak demo at two speeds, label WAV as synthetic; record sample rate, duration, compute seconds and clipping. Optional compare mel reconstruction on a generated chirp, not identity imitation.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [−.9,−.8,0,.8,.9], threshold .8 → 4/5. 2. Реализуйте clipping_rate с ≥ и правилом empty. 3. Перенос меньшего порога: доля растёт. 4. Локальный generic eSpeak при двух темпах, WAV синтетические; sample rate, duration, compute, clipping. Опционально обратный mel на chirp, не имитация личности."
+          }
+        },
+        {
+          "id": "audio-synthesis-understanding-vocoder-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Восстановление временного представления и совместимость признаков",
+            "en": "Temporal representations and feature compatibility"
+          },
+          "text": {
+            "ru": "**Почему обратное преобразование неоднозначно.** Акустическая модель часто выдаёт Mel-спектрограмму. Она получена суммированием спектральных мощностей по полосам и логарифмическим сжатием, поэтому не хранит полную фазу и детали каждого частотного коэффициента. Нельзя считать, что существует однозначная обратная функция, которая по такой матрице точно восстанавливает исходные отсчёты. Вокодер решает задачу построения правдоподобного временного представления, согласованного с признаками, а не математического возвращения потерянной информации. Это важно при оценке качества: близость исходных и восстановленных Mel-признаков не доказывает совпадения исходных сигналов.\n\n**Согласование конфигурации.** Представим входную матрицу из T=100 кадров и 80 Mel-полос, а заявленный размер временного шага H=160 при sample rate 16000. Сетка признаков соответствует примерно 100·0,01=1 секунде. Вокодер, рассчитанный на коэффициент увеличения временного разрешения 160, может иметь номинальный результат 16000 отсчётов; точная длина зависит от архитектуры и обработки краёв. Если вместо него ошибочно использовать конфигурацию с hop=256, номинальное соответствие станет 25600 отсчётов при том же числе кадров. Изменится временная интерпретация. Даже одинаковое число Mel-полос не гарантирует совместимости: границы частот, фильтрация, логарифмы, нормировка и порядок осей тоже важны.\n\n**Условное распределение.** Нейросеточные вокодеры моделируют временные данные при заданных признаках. В зависимости от семейства модели они могут делать предсказания последовательно, параллельно или с использованием итеративных методов. Общее требование — соответствие условного представления заданному содержанию, длительности и акустическим параметрам. При обучении могут использоваться критерии во временной и частотной областях: ошибка отдельных отсчётов, спектральная ошибка или другие специально построенные функции потерь. Эти критерии измеряют разные аспекты. Ошибка waveform может быть высокой при небольшом фазовом сдвиге даже тогда, когда спектральный модуль похож. В простом числовом примере массивы [1,0,−1,0] и [0,1,0,−1] отличаются циклическим сдвигом, но имеют одинаковые модули DFT. Значит, одна метрика не показывает все различия.\n\n**Задержка и объём.** Если система обрабатывает признаки, соответствующие двум секундам, за 0,5 секунды, вычислительный RTF=0,25. Это не включает автоматически очередь, подготовку признаков или передачу результата. При больших матрицах важна память. Матрица 80×1000 float32 занимает 320000 байт; выходная временная последовательность при номинальном H=160 содержит 160000 значений и занимает ещё 640000 байт в float32, без внутренней памяти модели. Такие расчёты помогают проектировать локальную обработку, не требуя запуска генерации.\n\n**Диагностика признаков.** Для оценки сначала проверяют совпадение конфигурации, конечность и диапазон чисел, ожидаемую длительность и результат обработки пустых данных. Числовой контроль clipping показывает граничное искажение, но не устанавливает понятность произношения. Тесты качества generic speech требуют разрешённых исходных материалов и ясной маркировки синтетических результатов. Не делайте вывод о подлинности личности или согласии на основе сходства характеристик. В этом уроке практические задания анализируют только числовые массивы, формы, длительности и метрики без создания звуковых файлов.\n\n**Различие масштабов.** Допустим, модель признаков обучалась на log-Mel с натуральным логарифмом, а входные данные подготовлены как децибелы. Даже если спектральная мощность исходно совпадает, числовые значения будут отличаться. При мощности 10 натуральный логарифм равен приблизительно 2,303, 10log10 мощности — 10 при относительной опоре 1. Подстановка несовместимого значения меняет условное представление для всех кадров. Аналогично транспонированный массив опасен, если число полос и кадров случайно одинаково: форма совпадает, но значения оказываются на неправильных осях. Сравните промежуточные признаки с независимым вычислением на маленькой матрице, включая порядок осей и числовой масштаб. Только после установления совместимости можно интерпретировать диагностические результаты модели. Такой тест остаётся чисто числовым.",
+            "en": "**Why inversion is ambiguous.** An acoustic model often produces a Mel spectrogram. It groups spectral powers into bands and compresses them logarithmically, losing full phase and individual-coefficient detail. No unique inverse can exactly reconstruct original samples from such features. A vocoder estimates a plausible temporal representation consistent with conditioning features rather than mathematically recovering lost information. Similar Mel features therefore do not establish equality of the source signals.\n\n**Configuration matching.** Suppose an input has T=100 frames and 80 Mel bands with specified hop H=160 at 16 kHz. Its nominal grid duration is about one second. A vocoder with upsampling factor 160 may yield 16,000 nominal samples; exact length depends on architecture and edges. Using a mismatched hop 256 would imply 25,600 samples for the same frame count, changing timing interpretation. Matching Mel-band count alone is insufficient: frequency boundaries, filtering, logarithms, normalization and axis order matter as well.\n\n**Conditional modeling.** Neural vocoders model temporal data conditional on acoustic features. Model families may predict sequentially, in parallel, or through iterative procedures. The shared requirement is consistency with content, duration and conditioning representation. Training may combine time-domain and frequency-domain criteria such as sample error, spectral loss or other designed objectives. They measure different properties. Waveform error can be large after a phase shift even when magnitudes agree. Numerical arrays [1,0,−1,0] and [0,1,0,−1] are cyclic shifts with equal DFT magnitudes. A single metric does not capture all differences.\n\n**Latency and memory.** Processing features corresponding to two seconds in 0.5 seconds gives compute RTF=0.25, not necessarily including queue, feature preparation or delivery. Larger matrices consume memory. An 80×1000 float32 matrix requires 320,000 bytes. A nominal temporal output with H=160 contains 160,000 values and requires an additional 640,000 bytes in float32, excluding model intermediates. Such calculations help design local processing without performing generation.\n\n**Diagnostics.** First verify configuration compatibility, finite values, numerical ranges, expected duration and empty-input handling. A clipping diagnostic measures boundary distortion but does not establish intelligibility. Generic speech evaluation requires authorized material and clear labeling of synthetic results. Acoustical similarity cannot establish identity or consent. Practical exercises here analyze numerical arrays, shapes, durations and diagnostic metrics without creating sound files. Evaluate configuration mismatches before attributing a discrepancy to architecture: the wrong feature normalization can affect every frame even when model parameters are correct.\n\n**Scale mismatch.** Suppose a conditioning model expects natural-log Mel power while preprocessing supplies decibels. For power ten, ln(power)≈2.303 whereas 10log10(power)=10 relative to unit reference. Even identical original power yields incompatible input features. A transposed square matrix may also have matching shape but incorrect axis semantics. Compare intermediate features with an independent small-array calculation, including scale and layout. Establish compatibility before attributing diagnostic differences to model quality. This remains a purely numerical test."
           }
         }
       ],
@@ -746,7 +792,7 @@
     },
     {
       "id": "audio-synthesis-understanding-events",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Audio event classification",
         "ru": "Классификация аудиособытий"
@@ -841,8 +887,20 @@
           "id": "audio-synthesis-understanding-events-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (45 min; theory 30 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compare [1,−1] and [1,1]: both energy 1. 2. Implement energy and check zero/empty. 3. Transfer scale waveform by 2: energy grows fourfold. 4. Run synthetic event lab energy-only vs spectral classifier, fixed seeds and matched amplitude; report confusion matrices, category failures and resource limits, no biometric training.",
-            "ru": "### Осознанная практика (45 мин; теория 30 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [1,−1] и [1,1] обе energy 1. 2. Реализуйте energy, ноль/empty. 3. Перенос масштаб ×2 даёт energy×4. 4. Синтетическая лаборатория energy-only и спектрального classifier, seed, matched amplitude; confusion, ошибки и ресурсы, без биометрии."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compare [1,−1] and [1,1]: both energy 1. 2. Implement energy and check zero/empty. 3. Transfer scale waveform by 2: energy grows fourfold. 4. Run synthetic event lab energy-only vs spectral classifier, fixed seeds and matched amplitude; report confusion matrices, category failures and resource limits, no biometric training.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [1,−1] и [1,1] обе energy 1. 2. Реализуйте energy, ноль/empty. 3. Перенос масштаб ×2 даёт energy×4. 4. Синтетическая лаборатория energy-only и спектрального classifier, seed, matched amplitude; confusion, ошибки и ресурсы, без биометрии."
+          }
+        },
+        {
+          "id": "audio-synthesis-understanding-events-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Метки клипов, временные границы и качество классификации",
+            "en": "Clip labels, temporal boundaries, and classification quality"
+          },
+          "text": {
+            "ru": "**Различие задач.** Аудиоклассификация оценивает категорию целого фрагмента. Например, вымышленный набор содержит признаки трёх бытовых событий A,B,C; каждый независимый клип имеет одну эталонную категорию. При многометочной классификации один клип может содержать несколько одновременно присутствующих событий, тогда вероятности категорий не обязательно суммируются к единице. В детекции событий помимо названия требуются временные границы начала и окончания. Модель клиповой классификации может правильно определить категорию, но не иметь информации о точном времени возникновения события.\n\n**Признаки и pooling.** Представим абстрактные оценки одной категории по четырём временным фрагментам [0,1;0,9;0,2;0,1]. При max pooling итоговая оценка 0,9: событие присутствует хотя бы в одной позиции. При mean pooling=(0,1+0,9+0,2+0,1)/4=0,325: сигнал короткого события растворяется среди других фрагментов. Оба агрегатора могут использоваться в разных задачах. Если событие предполагается длительным, среднее может оказаться уместным; если коротким, максимум сильнее чувствителен к всплескам, но также к одиночным ложным срабатываниям. Pooling уничтожает часть временной детализации, поэтому вывод точной локализации из одной клиповой оценки невозможно сделать без дополнительных средств.\n\n**Матрица ошибок.** Пусть вручную подтверждённые эталоны для двух категорий X,Y описываются строками, а предсказанные категории столбцами. Матрица [[80,20],[5,5]] означает сто примеров X, из которых 80 правильно классифицированы, и десять примеров Y, из которых пять правильно классифицированы. Общая accuracy=(80+5)/110≈77,3%. Recall X=0,8, recall Y=0,5. Их среднее 0,65. Для предсказаний Y precision=5/(20+5)=0,2: большая часть предсказаний Y относится к X. Высокая общая accuracy не означает приемлемое качество редкой категории. При сравнении классификаторов показывайте количество эталонов каждого класса, precision, recall, confusion matrix и правило усреднения. При классе без эталонных примеров recall не определена; нельзя автоматически интерпретировать нулевой знаменатель как нулевое качество.\n\n**Временная метрика.** Если известен эталон события [1,3] секунд, а предсказано [2,4], длительность пересечения равна 1 секунде, объединение содержит интервал [1,4] длительностью 3 секунды. Intersection over Union равно 1/3. Клип может быть классифицирован верно по наличию события, но границы неточны. При нескольких временных интервалах необходимо сопоставлять предсказанные и эталонные события по заранее заданному правилу, не разрешая одной отметке засчитываться как несколько независимых правильно найденных объектов. Порог и правило учёта касания границ должны быть указаны.\n\n**Контроль ложных признаков.** Если все клипы X были собраны одним микрофоном, а Y другим, алгоритм может изучить свойства записи вместо события. Даже хороший результат теста с тем же распределением приборов не доказывает переносимость. Разделяйте независимые разрешённые источники до аугментаций. Сопоставляйте показатели по условиям фонового шума, длины и уровня; при необходимости используйте согласованные группы. Для базовой оценки достаточно синтетических таблиц признаков, меток и временных интервалов. Они проверяют логику классификации без генерации или воспроизведения сигналов, а также не требуют идентифицировать людей или их голос.\n\n**Временные классы и размер окна.** Если признаковая сетка имеет шаг 10 мс, событие продолжительностью 50 мс номинально охватывает около пяти временных позиций, но точное число зависит от начала и способа сопоставления границ. Если энкодер уменьшает временную размерность в четыре раза, сетка выхода имеет шаг около 40 мс. Попытка затем указать точность границы в одну миллисекунду необоснованна без дополнительного метода уточнения. Сопоставляйте требуемую локализацию и разрешение модели. Для многометочной клиповой классификации один и тот же пример может иметь две истинные метки; вычисление accuracy по одному argmax тогда теряет часть информации. Используйте независимые пороги по категориям при соответствующей постановке и объявляйте способ усреднения. Пороги выбирают на отдельной валидации, не подгоняя по тестовым результатам.",
+            "en": "**Task distinction.** Audio classification assigns a category to an entire segment. A fictional dataset may contain features from three ordinary event categories A,B,C, with one reference category per clip. Multilabel classification instead permits several co-occurring events; predicted category probabilities need not sum to one. Temporal event detection also requires start and end intervals. A clip classifier can correctly identify the presence of an event without locating it in time.\n\n**Features and pooling.** Consider abstract scores for one category over four positions [0.1,0.9,0.2,0.1]. Max pooling gives 0.9, reflecting a strong response anywhere. Mean pooling gives 0.325 and dilutes the short event among other positions. Mean may be useful for sustained events; maximum responds strongly to brief peaks but also isolated false positives. Pooling discards temporal detail. A single clip score cannot establish precise event boundaries without additional localization information.\n\n**Confusion matrix.** For two categories X,Y, let reference classes index rows and predictions columns. Matrix [[80,20],[5,5]] describes one hundred X examples, eighty correct, and ten Y examples, five correct. Overall accuracy=(80+5)/110≈77.3%. Recalls are 0.8 and 0.5; their mean is 0.65. Precision for predicted Y equals 5/(20+5)=0.2 because most Y predictions actually correspond to X. High overall accuracy does not establish satisfactory minority-class behavior. Report class support, precision, recall, confusion matrix and averaging convention. With no reference examples for a class, recall is undefined rather than automatically zero quality.\n\n**Temporal measure.** A reference interval [1,3] seconds and predicted interval [2,4] overlap for one second; their union covers [1,4], three seconds. Intersection over Union equals one third. A clip may be correctly classified for event presence while its boundaries remain inaccurate. With multiple intervals, match predictions and references under a predefined rule so one prediction cannot count as several independent true detections. Specify any IoU threshold and boundary-touch convention.\n\n**Controlling shortcut features.** If X clips were collected with one microphone and Y clips with another, a classifier may learn recording equipment properties rather than events. Good test performance under that same device distribution does not demonstrate generalization. Split independent authorized sources before augmentation. Compare performance across background, duration and amplitude conditions and use matched groups where appropriate. Synthetic feature tables, class labels and timestamps suffice to check classification logic without generating or playing signals and without identifying people from their voices. Keep event-label definitions consistent across all evaluation groups.\n\n**Temporal resolution and label type.** A 10 ms feature hop gives about five positions for a 50 ms event, depending on alignment. After fourfold temporal reduction, output spacing is about 40 ms. Claiming one-millisecond localization without refinement is unsupported. Match required accuracy to model resolution. In multilabel clip classification, one clip may have two reference labels, so single-argmax accuracy loses part of the target. Use appropriate per-category thresholds and declared averaging. Choose thresholds on validation rather than test results."
           }
         }
       ],
@@ -969,7 +1027,7 @@
     },
     {
       "id": "audio-synthesis-understanding-assessment",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Intelligibility, quality and consent",
         "ru": "Понятность, качество и согласие"
@@ -1057,8 +1115,20 @@
           "id": "audio-synthesis-understanding-assessment-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Ratings [1,3,5], mean 3, sample variance 4 and SD 2. 2. Implement rating_summary with declared single-score policy. 3. Transfer: ratings [3,3,3] same mean, SD0; compare uncertainty. 4. Project: generic licensed TTS at two rates, anonymous voluntary intelligibility/naturalness protocol, report mean/SD and n separately, clips synthetic labeled; also synthetic event classifier matrices and clipping. Do not invent listener ratings if none collected.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [1,3,5],mean 3, sample variance4, SD2. 2. Реализуйте rating_summary, правило для одной. 3. Перенос [3,3,3] mean тот же, SD0. 4. Проект: generic licensed TTS два темпа, добровольные анонимные intelligibility/naturalness, mean/SD и n отдельно, клипы с маркировкой; также confusion синтетики и clipping. Не выдумывайте оценки без слушателей."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Ratings [1,3,5], mean 3, sample variance 4 and SD 2. 2. Implement rating_summary with declared single-score policy. 3. Transfer: ratings [3,3,3] same mean, SD0; compare uncertainty. 4. Project: generic licensed TTS at two rates, anonymous voluntary intelligibility/naturalness protocol, report mean/SD and n separately, clips synthetic labeled; also synthetic event classifier matrices and clipping. Do not invent listener ratings if none collected.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [1,3,5],mean 3, sample variance4, SD2. 2. Реализуйте rating_summary, правило для одной. 3. Перенос [3,3,3] mean тот же, SD0. 4. Проект: generic licensed TTS два темпа, добровольные анонимные intelligibility/naturalness, mean/SD и n отдельно, клипы с маркировкой; также confusion синтетики и clipping. Не выдумывайте оценки без слушателей."
+          }
+        },
+        {
+          "id": "audio-synthesis-understanding-assessment-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Разные аспекты речевого качества и статистика оценивания",
+            "en": "Separate speech-quality properties and evaluation statistics"
+          },
+          "text": {
+            "ru": "**Что именно оценивается.** Понятность речи отвечает на вопрос, способен ли слушатель распознать слова. Естественность относится к субъективной плавности и воспринимаемому качеству. Корректность содержания означает соответствие произнесённого текста исходному запросу; произношение и ударение влияют на смысл даже при совпадении букв. Диагностические акустические метрики отражают, например, числовое ограничение амплитуды и длительность. Эти критерии не взаимозаменяемы. Речь может восприниматься естественно, но содержать неправильное число или пропущенное слово; она может быть менее естественной, но полностью понятной. Поэтому измеряют свойства по отдельности, а при итоговом сравнении заранее объявляют их приоритет.\n\n**Оценки слушателей.** Mean Opinion Score часто описывают как среднее оценок нескольких респондентов по согласованной шкале, например от одного до пяти. Представим вымышленные оценки [4,3,5,4]. Среднее 4. Выборочная дисперсия равна ((4−4)²+(3−4)²+(5−4)²+(4−4)²)/(4−1)=2/3, выборочное стандартное отклонение ≈0,816. Два варианта могут иметь одинаковое среднее при различном разбросе: [4,4,4,4] имеет нулевой разброс, первый набор — нет. Порядковая шкала не гарантирует равномерного психологического расстояния между баллами, поэтому среднее используют как описательный показатель в рамках одинакового протокола, дополнительно показывая распределение и количество оценок. При одном респонденте нельзя надёжно оценить межличностный разброс; выборочное стандартное отклонение с делением на n−1 не определено для n=1.\n\n**Парное сравнение.** Вместо абсолютных баллов можно показывать два разрешённых обычных синтетических варианта и спрашивать, какой понятнее либо естественнее согласно одному критерию. Если 12 респондентов дали 7 предпочтений A, 4 B и одну ничью, доли относительно всех ответов составляют 7/12, 4/12, 1/12. Если исключить ничью, доля A среди решивших — 7/11. Это другое число; объявите правило, прежде чем оценивать результат. Чтобы уменьшить позиционное смещение, порядок вариантов меняют случайно и сохраняют соответствие фактическим названиям. Респонденты должны понимать, что материал синтетический, и давать согласие на участие; оценки не требуют сбора сведений, идентифицирующих личность.\n\n**Автоматические показатели и их пределы.** Можно измерять содержание с помощью ASR и WER между требуемым текстом и распознанным, но такая метрика содержит ошибки самого распознавателя. Если WER выросла, причина может быть в дефекте речи или в зависимости ASR от конкретного акустического контекста. Для критичных значений, например дат или чисел, нужны отдельные проверки содержательной корректности, а не только средняя ошибка по словам. Диагностика клиппинга, времени обработки и продолжительности тоже отвечает на отдельные вопросы. Метрика, близкая к эталонным акустическим признакам, не подтверждает автоматически естественность и понятность.\n\n**Честный отчёт.** Сравнивайте варианты на одинаковом наборе разрешённых нейтральных текстов и одинаковых условиях измерения. Показывайте число респондентов, разброс, обработку ничьих, ошибки содержания и отдельно технические показатели. Не выбирайте только удобные удачные примеры. В задачах курса используются вымышленные таблицы оценок, числовые метрики и текстовые транскрипции; не требуется создавать или прослушивать голосовые материалы. Никакое значение качества не доказывает идентичность человека или наличие разрешения на использование его голоса.\n\n**Раздельные условия и осторожность при сравнении.** Если набор A состоит преимущественно из коротких простых фраз, а B из длинных предложений с числами, различие средних оценок нельзя автоматически приписать модели. Сформируйте парное сравнение по одним текстам либо покажите результаты по одинаковым категориям сложности. Записывайте также количество отсутствующих оценок и причины исключения. Систематическое отсутствие трудных случаев может завысить качество так же, как выборочное удаление низких баллов. Отчёт должен позволять другому специалисту восстановить правила подсчёта по предоставленной таблице оценок без догадок.",
+            "en": "**Measured qualities.** Intelligibility asks whether listeners understand words. Naturalness concerns perceived fluency and quality. Content correctness means the spoken content corresponds to the requested text; pronunciation and stress may affect its meaning even when spelling matches. Acoustic diagnostics describe properties such as clipping and duration. These criteria are not interchangeable. Speech can sound natural while omitting a word or using an incorrect number; less natural speech can remain fully intelligible. Evaluate dimensions separately and state priorities before comparing systems.\n\n**Listener scores.** Mean Opinion Score commonly describes an average of listener ratings under an agreed scale, for example one to five. Consider fictional scores [4,3,5,4]. Mean is four. Sample variance is ((4−4)²+(3−4)²+(5−4)²+(4−4)²)/(4−1)=2/3, and sample standard deviation approximately 0.816. Two systems can have the same mean with different spread: [4,4,4,4] has zero spread, unlike the first sample. An ordinal scale does not guarantee equal psychological distance between ratings, so the mean is descriptive under matched protocol. Show distributions and sample counts as well. One rating cannot establish between-listener variability; sample standard deviation with denominator n−1 is undefined when n=1.\n\n**Paired preference.** Rather than absolute scores, evaluators can compare two authorized generic synthetic variants under one criterion. Suppose twelve participants express seven preferences for A, four for B, and one tie. Fractions among all responses are 7/12,4/12,1/12. Excluding ties yields A fraction 7/11 among decided responses. These answer different questions; declare the rule. Randomize presentation order while preserving variant identities to reduce positional bias. Participants should know material is synthetic and consent to evaluation; collecting identifying information is unnecessary.\n\n**Automatic diagnostics and limits.** Content can be assessed using ASR and WER against intended text, but the score incorporates the recognizer's own errors. Increased WER might reflect output issues or recognizer sensitivity to acoustic conditions. Important content such as dates and numbers needs explicit checks beyond average word error. Clipping, processing time and duration are separate diagnostics. Similarity to reference acoustic features does not automatically establish intelligibility or naturalness. Report automatic and human indicators as distinct sources of evidence rather than collapsing them into one universal quality number.\n\n**Honest reporting.** Compare variants using the same authorized neutral texts and measurement conditions. Include listener counts, variability, tie handling, content errors and technical diagnostics separately. Avoid cherry-picking only successful examples. Course exercises use fictional ratings, numerical metrics and written transcripts; generating or listening to voices is unnecessary. No quality score establishes a person's identity or authorizes use of their voice.\n\n**Matched conditions.** If A mainly contains short simple phrases and B contains long numerical sentences, score differences may reflect dataset composition. Compare matched texts or report categories of equivalent difficulty. Record missing ratings and exclusion reasons. Systematic absence of challenging cases can inflate apparent quality. A report should permit reconstruction of its calculations from supplied rating tables."
           }
         }
       ],
@@ -1182,6 +1252,159 @@
           }
         ]
       }
+    },
+    {
+      "id": "audio-synthesis-understanding-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: акустические параметры и оценивание",
+        "en": "Practicum: acoustic parameters and evaluation"
+      },
+      "summary": {
+        "ru": "Проверьте временную разметку и метрики на числах и условных токенах.",
+        "en": "Verify timing annotations and metrics using numbers and abstract tokens."
+      },
+      "prerequisites": [
+        "audio-synthesis-understanding-assessment"
+      ],
+      "blocks": [
+        {
+          "id": "audio-synthesis-understanding-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "План практической работы",
+            "en": "Practicum workflow"
+          },
+          "text": {
+            "ru": "Работа выполняется исключительно с абстрактными токенами, числовыми матрицами и вымышленными метками качества. Создавать или воспроизводить аудио не требуется. В первой части даны лингвистические единицы и длительности в кадрах. Реализуйте length regulation: повторите каждую единицу заданное целое число раз. Ноль допустим в этом учебном контракте, однако в отчёте отдельно пометьте обычный токен с нулевой длительностью как риск потери содержания. При hop и sample rate рассчитайте номинальное время такой последовательности. Перечитайте урок acoustic: номинальное время сетки не обязано совпадать с длиной сырого сигнала из-за обработки границ.\n\nВторая часть — оценка классификатора по полностью числовой таблице меток, не обработка реальных звуковых событий. Постройте confusion matrix для заданного списка категорий. Строка относится к эталону, столбец — к гипотезе. Затем вычислите accuracy, а по отдельным классам в прикладных задачах — recall и precision. Если эталонной категории нет, её recall не определена; общий тест содержит непустой список. Рассмотрите хотя бы один случай дисбаланса, когда точность всех примеров выше качества редкой категории.\n\nВ локальном блокноте создайте таблицу из пяти игрушечных нейтральных текстов с условными токенами, длительностями и паузами. Отдельно задайте вымышленные метки класса и выходы модели, сравните с majority baseline. Сохраните размеры представлений, число потерянных токенов, матрицу ошибок и per-class метрики. На вымышленной таблице оценок рассчитайте среднее и разброс, не трактуйте числа как качество настоящего голоса или согласие на использование личности. В выводе раздельно опишите ошибки выравнивания, классификации и ограничения данных. Это проверка понимания акустического представления, а не демонстрация синтезированного материала.",
+            "en": "Work uses only abstract tokens, numerical matrices and fictional evaluation labels. No audio generation or playback is needed. The first part supplies linguistic units and frame durations. Implement length regulation by repeating each unit its nonnegative integer duration. Zero is allowed in this teaching contract, but separately flag ordinary content units with zero duration as potential content loss. Use hop and sample rate to calculate nominal duration for the frame grid. Review the acoustic lesson: nominal grid time is not necessarily raw sample length because of edge conventions.\n\nThe second part evaluates a classifier from an entirely numerical label table rather than actual sound events. Construct a confusion matrix using the supplied category order. Rows represent reference labels and columns predictions. Calculate accuracy; separate applied tasks measure class recall and precision. A class with no reference examples has undefined recall, while the overall test uses nonempty data. Consider imbalance, where high overall accuracy can hide poor minority-class recognition.\n\nIn a local notebook build a table of five fictional neutral texts with abstract token durations and pauses. Separately choose fictional class labels and predictions and compare them with a majority baseline. Save representation dimensions, lost-token counts, confusion matrices and per-class metrics. Calculate mean and variability from a fictional rating table without interpreting them as actual voice quality or identity consent. Discuss alignment errors, classification errors and dataset limitations separately. This is an acoustic-representation understanding exercise, not a demonstration of synthesized material. The final artifact is a numerical report and reproducible calculation script."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "audio-synthesis-understanding-practicum-exercise",
+        "title": {
+          "ru": "Расширение токенов",
+          "en": "Token expansion"
+        },
+        "description": {
+          "ru": "expand(tokens,durations,hop,fs) возвращает (список повторов, номинальные секунды до 4 знаков). Длительности неотрицательные, списки одинаковой длины.",
+          "en": "expand(tokens,durations,hop,fs) returns (expanded tokens, nominal seconds to 4 decimals). Nonnegative integer durations; equal lists."
+        },
+        "starter": "def expand(tokens,durations,hop,fs):\n    pass\n",
+        "solution": "def expand(tokens,durations,hop,fs):\n    out=[]\n    for token,d in zip(tokens,durations):out.extend([token]*d)\n    return out,round(len(out)*hop/fs,4)\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "expand([\"A\",\"B\"],[2,1],160,16000)==([\"A\",\"A\",\"B\"],.03)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "expand([\"A\",\"B\"],[0,2],80,8000)==([\"B\",\"B\"],.02)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "expand([],[],160,16000)==([],0)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "expand([1],[4],100,1000)==([1,1,1,1],.4)"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "audio-synthesis-understanding-practicum-transfer",
+        "title": {
+          "ru": "Матрица классов",
+          "en": "Class confusion matrix"
+        },
+        "description": {
+          "ru": "evaluate(classes,truth,pred) возвращает (матрица truth×pred в порядке classes, accuracy до 4 знаков), truth/pred непустые и одинаковой длины.",
+          "en": "evaluate(classes,truth,pred) returns (truth×prediction matrix in classes order, accuracy to 4 decimals), nonempty equal truth/pred."
+        },
+        "starter": "def evaluate(classes,truth,pred):\n    pass\n",
+        "solution": "def evaluate(classes,truth,pred):\n    index={c:i for i,c in enumerate(classes)}\n    m=[[0]*len(classes) for _ in classes]\n    for a,b in zip(truth,pred):m[index[a]][index[b]]+=1\n    return m,round(sum(m[i][i] for i in range(len(classes)))/len(truth),4)\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "evaluate([\"A\",\"B\"],[\"A\",\"A\",\"B\"],[\"A\",\"B\",\"B\"])==([[1,1],[0,1]],.6667)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "evaluate([0,1],[1,1],[0,0])==([[0,0],[2,0]],0)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "evaluate([\"A\"],[\"A\"],[\"A\"])==([[1]],1)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "evaluate([0,1,2],[0,1,2],[0,1,2])==([[1,0,0],[0,1,0],[0,0,1]],1)"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Может ли общая accuracy скрывать слабый класс?",
+          "en": "Can overall accuracy hide a weak class?"
+        },
+        "choices": [
+          {
+            "ru": "Да",
+            "en": "Yes"
+          },
+          {
+            "ru": "Нет",
+            "en": "No"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Частые классы могут доминировать.",
+          "en": "Frequent classes can dominate."
+        }
+      }
     }
   ],
   "project": {
@@ -1196,16 +1419,36 @@
     },
     "steps": [
       {
-        "en": "Generate synthetic event clips, split by seed and compare feature classifiers.",
-        "ru": "Создайте синтетические аудиособытия, разделите по seed и сравните классификаторы признаков."
+        "ru": "Сформируйте 120 числовых матриц: low/high равномерно низкие/высокие значения; X/Y две разные распределённые по полосам структуры одинаковой суммы. Добавьте малые неотрицательные вариации с seed, сохранив заявленное условие для X/Y. Не рендерите матрицы в звук.",
+        "en": "Create 120 numeric matrices: low/high uniformly lower/higher values; X/Y different band distributions with matched sums. Add small seeded nonnegative variations while preserving declared X/Y condition. Do not render matrices as sounds."
       },
       {
-        "en": "Use a permitted generic TTS voice to read original non-copyrighted test sentences, log latency and clipping.",
-        "ru": "Используйте разрешённый стандартный TTS-голос для оригинальных тестовых фраз, измерьте задержку и clipping."
+        "ru": "Разделите seed стратифицированно 18/6/6 записей каждого класса на train/validation/test; проверьте отсутствие повторов. Извлеките среднюю энергию и вектор средних по полосам.",
+        "en": "Stratify seeds 18/6/6 records per class for train/validation/test; verify no overlap. Extract average energy and mean-by-band vector."
       },
       {
-        "en": "Report per-class event performance, listener protocol, licenses, privacy and limitations.",
-        "ru": "Сообщите качество по классам событий, протокол слушателей, лицензии, приватность и ограничения."
+        "ru": "Постройте baseline только на среднем энергии: пороги low/high и фиксированный fallback для неоднозначных X/Y. Подберите пороги на validation и объясните, почему одинаковая энергия не различает два паттерна.",
+        "en": "Build mean-energy-only baseline with low/high thresholds and fixed fallback for ambiguous X/Y. Tune on validation and explain why equal energy cannot distinguish patterns."
+      },
+      {
+        "ru": "Локально обучите простой классификатор на четырёх средних по полосам, например logistic regression; выберите один параметр регуляризации на validation. Без изменения оцените test и baseline.",
+        "en": "Train a simple local classifier on four band means (e.g. logistic regression); select one regularization parameter on validation. Freeze and test against the baseline."
+      },
+      {
+        "ru": "Посчитайте confusion matrix, per-class precision/recall и macro. Покажите конкретные неверные числовые примеры; проверьте устойчивость на новой выборке seed и одинаковые правила сравнения.",
+        "en": "Compute confusion matrix, per-class precision/recall and macro. Show actual misclassified numerical examples; check new seeds with matched evaluation rules."
+      },
+      {
+        "ru": "Для пяти нейтральных собственных текстов вручную задайте нормализованный текст, условные лингвистические единицы, длительности и паузы. Рассчитайте суммарные кадры и номинальное время при hop=160, f_s=16000; выявите исчезнувший обычный токен с нулевой длительностью.",
+        "en": "For five own neutral texts, manually specify normalized text, abstract linguistic units, durations and pauses. Calculate total frames and nominal time with hop=160, f_s=16000; detect an ordinary token disappearing at zero duration."
+      },
+      {
+        "ru": "Проверьте числовую таблицу clipping и nominal memory/RTF по готовым измерениям, не делая выводов о личности или естественности из этих метрик. По вымышленным эталонам и текстовым гипотезам посчитайте content WER и правильность чисел.",
+        "en": "Check a numerical clipping table and nominal memory/RTF from given timings, without inferring identity or naturalness. Calculate content WER and number accuracy from fictional reference/hypothesis texts."
+      },
+      {
+        "ru": "Сохраните feature dataset, CSV оценок, confusion matrix, таблицу длительностей и отчёт. Встроенный assess_audio выполните на числовых массивах; оценку реального TTS обозначьте отдельной будущей задачей только на разрешённых обычных материалах.",
+        "en": "Save feature dataset, evaluation CSV, confusion matrix, duration table and report. Complete embedded assess_audio using numerical arrays; mark actual TTS quality assessment as a separate later task with authorized generic material only."
       }
     ],
     "exercise": {
@@ -1254,21 +1497,23 @@
     },
     "brief": {
       "data": {
-        "ru": "Создайте 120 синтетических событий (тишина/активность и два спектральных шаблона), split по seed; для TTS выберите 5 нейтральных собственных фраз.",
-        "en": "Create 120 synthetic sound events (silence/activity and two spectral patterns), split by seed; use five original neutral TTS sentences."
+        "ru": "120 полностью числовых feature-records четырёх категорий: 30 low-energy, 30 high-energy, 30 pattern-X и 30 pattern-Y. Для каждой записи 4 кадра×4 условные полосы, seed и label; для X/Y одинаковые средние энергии. Отдельно 5 собственных нейтральных текстов для разметки нормализации/длительности, без генерации голосов или аудио.",
+        "en": "120 fully numeric feature records across four categories: 30 low-energy, 30 high-energy, 30 pattern-X, 30 pattern-Y. Each record has 4 frames×4 fictional bands, seed and label; X/Y equal average energy. Separately five own neutral texts for normalization/duration annotation; no voice or audio generation."
       },
       "deliverables": {
-        "ru": "Базовый energy classifier, модель на спектральных признаках, confusion matrix, ошибки, демонстрация обычного синтеза речи с указанием голоса.",
-        "en": "Energy baseline, spectral-feature classifier, confusion matrix, error examples and normal speech-synthesis demo naming the installed voice."
+        "ru": "Notebook с feature dataset, energy baseline, spectral-feature classifier, train/validation/test split, confusion matrix и ошибки; таблица token durations, frame-grid, nominal storage/latency; числовой тест clipping; оценка понятности только по вымышленным таблицам эталонных текстов и результатов.",
+        "en": "Notebook with feature dataset, energy baseline, spectral-feature classifier, train/validation/test splits, confusion matrix and failures; token duration/frame-grid/nominal memory table; numerical clipping test; intelligibility arithmetic using only fictional reference/result text tables."
       },
       "criteria": {
-        "ru": "Порог фиксируется на validation; сравнение на том же test, clipping проверяется; не имитируйте голос конкретного человека.",
-        "en": "Freeze threshold on validation, same test, check clipping; no impersonation of a real person's voice."
+        "ru": "Split по seed без повторов, пороги baseline и параметры модели подбираются на validation, test однократно; per-class precision/recall, macro и confusion; X/Y одинаковая энергия не должна гарантировать различение energy baseline. Таблицы длительности согласованы с hop, clipping не интерпретируется как качество голоса. Никаких аудиогенерации и воспроизведения.",
+        "en": "Disjoint seed split, tune baseline thresholds and model on validation, evaluate test once; per-class precision/recall, macro and confusion; equal-energy X/Y must not imply energy separation. Duration tables match hop; clipping is not voice quality. No audio generation or playback."
       },
       "lessons": [
+        "audio-synthesis-understanding-production",
+        "audio-synthesis-understanding-acoustic",
         "audio-synthesis-understanding-vocoder",
         "audio-synthesis-understanding-events",
-        "audio-synthesis-understanding-production"
+        "audio-synthesis-understanding-assessment"
       ]
     }
   }

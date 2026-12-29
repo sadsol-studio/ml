@@ -1,0 +1,307 @@
+{
+  "id": "rl-engineer-discounted-returns",
+  "role": "rl-engineer",
+  "level": "foundation",
+  "title": {
+    "ru": "Вознаграждения и возврат",
+    "en": "Rewards and return"
+  },
+  "brief": {
+    "ru": "Рассчитайте дисконтированные возвраты для законченного учебного эпизода. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compute discounted returns for a complete training episode. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Рассчитайте дисконтированные возвраты для законченного учебного эпизода.\nCompute discounted returns for a complete training episode.",
+      "localized": {
+        "ru": "Рассчитайте дисконтированные возвраты для законченного учебного эпизода. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compute discounted returns for a complete training episode. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: rewards",
+        "en": "Input: rewards"
+      },
+      "content": "rewards = [1, 0, 4, 2]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          1,
+          0,
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: gamma",
+        "en": "Input: gamma"
+      },
+      "content": "gamma = 0.5"
+    },
+    {
+      "id": "A04",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "G_t=r_t+gamma*G_(t+1); последний шаг не имеет последующего вознаграждения.\nG_t=r_t+gamma*G_(t+1); final step has no subsequent reward.",
+      "localized": {
+        "ru": "G_t=r_t+gamma*G_(t+1); последний шаг не имеет последующего вознаграждения.",
+        "en": "G_t=r_t+gamma*G_(t+1); final step has no subsequent reward."
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nsteps_count: Episode steps?\nundiscounted: Undiscounted total?\ng0: Return G0?\ng1: Return G1?\ng2: Return G2?\ng3: Return G3?\ndiscount_loss: Difference between total and G0?\nlargest_return: Largest per-step return?",
+      "localized": {
+        "ru": "Переменные результата:\nsteps_count: Шагов эпизода?\nundiscounted: Недисконтированная сумма?\ng0: Возврат G0?\ng1: Возврат G1?\ng2: Возврат G2?\ng3: Возврат G3?\ndiscount_loss: Разница суммы и G0?\nlargest_return: Наибольший возврат по шагам?",
+        "en": "Result variables:\nsteps_count: Episode steps?\nundiscounted: Undiscounted total?\ng0: Return G0?\ng1: Return G1?\ng2: Return G2?\ng3: Return G3?\ndiscount_loss: Difference between total and G0?\nlargest_return: Largest per-step return?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "steps-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Шагов эпизода?",
+            "en": "Episode steps?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление steps_count: len(rewards). Для этих данных результат 4.",
+            "en": "Review steps_count: len(rewards). On these data the result is 4."
+          }
+        },
+        {
+          "id": "undiscounted",
+          "kind": "number",
+          "prompt": {
+            "ru": "Недисконтированная сумма?",
+            "en": "Undiscounted total?"
+          },
+          "expected": "7",
+          "feedback": {
+            "ru": "Проверьте вычисление undiscounted: sum(rewards). Для этих данных результат 7.",
+            "en": "Review undiscounted: sum(rewards). On these data the result is 7."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "g0",
+          "kind": "number",
+          "prompt": {
+            "ru": "Возврат G0?",
+            "en": "Return G0?"
+          },
+          "expected": "2.25",
+          "feedback": {
+            "ru": "Проверьте вычисление g0: returns[0]. Для этих данных результат 2.25.",
+            "en": "Review g0: returns[0]. On these data the result is 2.25."
+          }
+        },
+        {
+          "id": "g1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Возврат G1?",
+            "en": "Return G1?"
+          },
+          "expected": "2.5",
+          "feedback": {
+            "ru": "Проверьте вычисление g1: returns[1]. Для этих данных результат 2.5.",
+            "en": "Review g1: returns[1]. On these data the result is 2.5."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "g2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Возврат G2?",
+            "en": "Return G2?"
+          },
+          "expected": "5.0",
+          "feedback": {
+            "ru": "Проверьте вычисление g2: returns[2]. Для этих данных результат 5.0.",
+            "en": "Review g2: returns[2]. On these data the result is 5.0."
+          }
+        },
+        {
+          "id": "g3",
+          "kind": "number",
+          "prompt": {
+            "ru": "Возврат G3?",
+            "en": "Return G3?"
+          },
+          "expected": "2.0",
+          "feedback": {
+            "ru": "Проверьте вычисление g3: returns[3]. Для этих данных результат 2.0.",
+            "en": "Review g3: returns[3]. On these data the result is 2.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "discount-loss",
+          "kind": "number",
+          "prompt": {
+            "ru": "Разница суммы и G0?",
+            "en": "Difference between total and G0?"
+          },
+          "expected": "4.75",
+          "feedback": {
+            "ru": "Проверьте вычисление discount_loss: undiscounted-g0. Для этих данных результат 4.75.",
+            "en": "Review discount_loss: undiscounted-g0. On these data the result is 4.75."
+          }
+        },
+        {
+          "id": "largest-return",
+          "kind": "number",
+          "prompt": {
+            "ru": "Наибольший возврат по шагам?",
+            "en": "Largest per-step return?"
+          },
+          "expected": "5.0",
+          "feedback": {
+            "ru": "Проверьте вычисление largest_return: max(returns). Для этих данных результат 5.0.",
+            "en": "Review largest_return: max(returns). On these data the result is 5.0."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Постройте временную таблицу наград и возвратов, поясните роль gamma. Проверьте варианты gamma=0 и gamma=1 на тех же данных.",
+    "en": "Build a timeline of rewards and returns, explain gamma. Examine gamma=0 and gamma=1 on the same data."
+  },
+  "exercise": {
+    "id": "rl-engineer-discounted-returns-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: steps_count, undiscounted, g0, g1, g2, g3, discount_loss, largest_return. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: steps_count, undiscounted, g0, g1, g2, g3, discount_loss, largest_return. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "rewards = [1, 0, 4, 2]\ngamma = 0.5\n\n# TODO: implement the requested computations.\nsteps_count = None  # Episode steps?\nundiscounted = None  # Undiscounted total?\ng0 = None  # Return G0?\ng1 = None  # Return G1?\ng2 = None  # Return G2?\ng3 = None  # Return G3?\ndiscount_loss = None  # Difference between total and G0?\nlargest_return = None  # Largest per-step return?\n",
+    "solution": "rewards = [1, 0, 4, 2]\ngamma = 0.5\nreturns=[sum(gamma**j*r for j,r in enumerate(rewards[i:])) for i in range(len(rewards))]\nsteps_count = len(rewards)\nundiscounted = sum(rewards)\ng0 = returns[0]\ng1 = returns[1]\ng2 = returns[2]\ng3 = returns[3]\ndiscount_loss = undiscounted-g0\nlargest_return = max(returns)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Шагов эпизода?",
+          "en": "Episode steps?"
+        },
+        "expression": "abs(steps_count - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Недисконтированная сумма?",
+          "en": "Undiscounted total?"
+        },
+        "expression": "abs(undiscounted - 7) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Возврат G0?",
+          "en": "Return G0?"
+        },
+        "expression": "abs(g0 - 2.25) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Возврат G1?",
+          "en": "Return G1?"
+        },
+        "expression": "abs(g1 - 2.5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Возврат G2?",
+          "en": "Return G2?"
+        },
+        "expression": "abs(g2 - 5.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Возврат G3?",
+          "en": "Return G3?"
+        },
+        "expression": "abs(g3 - 2.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Разница суммы и G0?",
+          "en": "Difference between total and G0?"
+        },
+        "expression": "abs(discount_loss - 4.75) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Наибольший возврат по шагам?",
+          "en": "Largest per-step return?"
+        },
+        "expression": "abs(largest_return - 5.0) < 0.0001"
+      }
+    ]
+  }
+}

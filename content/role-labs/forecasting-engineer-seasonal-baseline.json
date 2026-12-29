@@ -1,0 +1,334 @@
+{
+  "id": "forecasting-engineer-seasonal-baseline",
+  "role": "forecasting-engineer",
+  "level": "advanced",
+  "title": {
+    "ru": "Выбор сезонной базовой модели",
+    "en": "Seasonal baseline selection"
+  },
+  "brief": {
+    "ru": "Сравните сезонный и несезонный прогнозы в последовательном контрольном периоде, включая систематическое смещение. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare seasonal and nonseasonal forecasts on consecutive evaluation periods, including systematic bias. Round fractional answers to four decimal places."
+  },
+  "minutes": 95,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Сравните сезонный и несезонный прогнозы в последовательном контрольном периоде, включая систематическое смещение.\nCompare seasonal and nonseasonal forecasts on consecutive evaluation periods, including systematic bias.",
+      "localized": {
+        "ru": "Сравните сезонный и несезонный прогнозы в последовательном контрольном периоде, включая систематическое смещение. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare seasonal and nonseasonal forecasts on consecutive evaluation periods, including systematic bias. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: actual",
+        "en": "Input: actual"
+      },
+      "content": "actual = [12, 18, 24, 16]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          12,
+          18,
+          24,
+          16
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: seasonal",
+        "en": "Input: seasonal"
+      },
+      "content": "seasonal = [10, 20, 22, 14]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          10,
+          20,
+          22,
+          14
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: nonseasonal",
+        "en": "Input: nonseasonal"
+      },
+      "content": "nonseasonal = [17, 17, 17, 17]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          17,
+          17,
+          17,
+          17
+        ]
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Сравнение только на одном и том же временном наборе, смещение actual−pred.\nCompare on the identical temporal holdout; bias is actual−pred.",
+      "localized": {
+        "ru": "Сравнение только на одном и том же временном наборе, смещение actual−pred.",
+        "en": "Compare on the identical temporal holdout; bias is actual−pred."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nn: Evaluation periods?\nseasonal_mae: Seasonal MAE?\nother_mae: Nonseasonal MAE?\nseasonal_mse: Seasonal MSE?\nother_mse: Nonseasonal MSE?\nseasonal_bias: Seasonal signed bias?\nother_bias: Nonseasonal signed bias?\nchoice: Lower MAE: SEASONAL/OTHER?",
+      "localized": {
+        "ru": "Переменные результата:\nn: Контрольных периодов?\nseasonal_mae: MAE сезонной?\nother_mae: MAE несезонной?\nseasonal_mse: MSE сезонной?\nother_mse: MSE несезонной?\nseasonal_bias: Signed bias сезонной?\nother_bias: Signed bias несезонной?\nchoice: Меньшая MAE: SEASONAL/OTHER?",
+        "en": "Result variables:\nn: Evaluation periods?\nseasonal_mae: Seasonal MAE?\nother_mae: Nonseasonal MAE?\nseasonal_mse: Seasonal MSE?\nother_mse: Nonseasonal MSE?\nseasonal_bias: Seasonal signed bias?\nother_bias: Nonseasonal signed bias?\nchoice: Lower MAE: SEASONAL/OTHER?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "n",
+          "kind": "number",
+          "prompt": {
+            "ru": "Контрольных периодов?",
+            "en": "Evaluation periods?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление n: len(actual). Для этих данных результат 4.",
+            "en": "Review n: len(actual). On these data the result is 4."
+          }
+        },
+        {
+          "id": "seasonal-mae",
+          "kind": "number",
+          "prompt": {
+            "ru": "MAE сезонной?",
+            "en": "Seasonal MAE?"
+          },
+          "expected": "2.0",
+          "feedback": {
+            "ru": "Проверьте вычисление seasonal_mae: a[0]. Для этих данных результат 2.0.",
+            "en": "Review seasonal_mae: a[0]. On these data the result is 2.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "other-mae",
+          "kind": "number",
+          "prompt": {
+            "ru": "MAE несезонной?",
+            "en": "Nonseasonal MAE?"
+          },
+          "expected": "3.5",
+          "feedback": {
+            "ru": "Проверьте вычисление other_mae: b[0]. Для этих данных результат 3.5.",
+            "en": "Review other_mae: b[0]. On these data the result is 3.5."
+          }
+        },
+        {
+          "id": "seasonal-mse",
+          "kind": "number",
+          "prompt": {
+            "ru": "MSE сезонной?",
+            "en": "Seasonal MSE?"
+          },
+          "expected": "4.0",
+          "feedback": {
+            "ru": "Проверьте вычисление seasonal_mse: a[1]. Для этих данных результат 4.0.",
+            "en": "Review seasonal_mse: a[1]. On these data the result is 4.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "other-mse",
+          "kind": "number",
+          "prompt": {
+            "ru": "MSE несезонной?",
+            "en": "Nonseasonal MSE?"
+          },
+          "expected": "19.0",
+          "feedback": {
+            "ru": "Проверьте вычисление other_mse: b[1]. Для этих данных результат 19.0.",
+            "en": "Review other_mse: b[1]. On these data the result is 19.0."
+          }
+        },
+        {
+          "id": "seasonal-bias",
+          "kind": "number",
+          "prompt": {
+            "ru": "Signed bias сезонной?",
+            "en": "Seasonal signed bias?"
+          },
+          "expected": "1.0",
+          "feedback": {
+            "ru": "Проверьте вычисление seasonal_bias: a[2]. Для этих данных результат 1.0.",
+            "en": "Review seasonal_bias: a[2]. On these data the result is 1.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "other-bias",
+          "kind": "number",
+          "prompt": {
+            "ru": "Signed bias несезонной?",
+            "en": "Nonseasonal signed bias?"
+          },
+          "expected": "0.5",
+          "feedback": {
+            "ru": "Проверьте вычисление other_bias: b[2]. Для этих данных результат 0.5.",
+            "en": "Review other_bias: b[2]. On these data the result is 0.5."
+          }
+        },
+        {
+          "id": "choice",
+          "kind": "text",
+          "prompt": {
+            "ru": "Меньшая MAE: SEASONAL/OTHER?",
+            "en": "Lower MAE: SEASONAL/OTHER?"
+          },
+          "expected": "SEASONAL",
+          "feedback": {
+            "ru": "Проверьте вычисление choice: \"SEASONAL\" if a[0]<b[0] else \"OTHER\". Для этих данных результат SEASONAL.",
+            "en": "Review choice: \"SEASONAL\" if a[0]<b[0] else \"OTHER\". On these data the result is SEASONAL."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Сопоставьте сезонную и несезонную модели по MAE/MSE и смещению. Предложите сравнение на нескольких следующих сезонах, не повторяя настройку по тестовым значениям.",
+    "en": "Compare seasonal and nonseasonal MAE/MSE and bias. Propose evaluation across future seasons without fitting on test observations."
+  },
+  "exercise": {
+    "id": "forecasting-engineer-seasonal-baseline-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: n, seasonal_mae, other_mae, seasonal_mse, other_mse, seasonal_bias, other_bias, choice. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: n, seasonal_mae, other_mae, seasonal_mse, other_mse, seasonal_bias, other_bias, choice. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "actual = [12, 18, 24, 16]\nseasonal = [10, 20, 22, 14]\nnonseasonal = [17, 17, 17, 17]\n\n# TODO: implement the requested computations.\nn = None  # Evaluation periods?\nseasonal_mae = None  # Seasonal MAE?\nother_mae = None  # Nonseasonal MAE?\nseasonal_mse = None  # Seasonal MSE?\nother_mse = None  # Nonseasonal MSE?\nseasonal_bias = None  # Seasonal signed bias?\nother_bias = None  # Nonseasonal signed bias?\nchoice = None  # Lower MAE: SEASONAL/OTHER?\n",
+    "solution": "actual = [12, 18, 24, 16]\nseasonal = [10, 20, 22, 14]\nnonseasonal = [17, 17, 17, 17]\ndef stats(y,p):\n e=[a-b for a,b in zip(y,p)]\n return sum(map(abs,e))/len(e),sum(x*x for x in e)/len(e),sum(e)/len(e)\na=stats(actual,seasonal);b=stats(actual,nonseasonal)\nn = len(actual)\nseasonal_mae = a[0]\nother_mae = b[0]\nseasonal_mse = a[1]\nother_mse = b[1]\nseasonal_bias = a[2]\nother_bias = b[2]\nchoice = \"SEASONAL\" if a[0]<b[0] else \"OTHER\"\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Контрольных периодов?",
+          "en": "Evaluation periods?"
+        },
+        "expression": "abs(n - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "MAE сезонной?",
+          "en": "Seasonal MAE?"
+        },
+        "expression": "abs(seasonal_mae - 2.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "MAE несезонной?",
+          "en": "Nonseasonal MAE?"
+        },
+        "expression": "abs(other_mae - 3.5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "MSE сезонной?",
+          "en": "Seasonal MSE?"
+        },
+        "expression": "abs(seasonal_mse - 4.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "MSE несезонной?",
+          "en": "Nonseasonal MSE?"
+        },
+        "expression": "abs(other_mse - 19.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Signed bias сезонной?",
+          "en": "Seasonal signed bias?"
+        },
+        "expression": "abs(seasonal_bias - 1.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Signed bias несезонной?",
+          "en": "Nonseasonal signed bias?"
+        },
+        "expression": "abs(other_bias - 0.5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Меньшая MAE: SEASONAL/OTHER?",
+          "en": "Lower MAE: SEASONAL/OTHER?"
+        },
+        "expression": "choice == 'SEASONAL'"
+      }
+    ]
+  }
+}

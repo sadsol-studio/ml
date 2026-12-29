@@ -1,0 +1,343 @@
+{
+  "id": "cv-engineer-box-review",
+  "role": "cv-engineer",
+  "level": "intermediate",
+  "title": {
+    "ru": "Геометрия детектора",
+    "en": "Detector geometry"
+  },
+  "brief": {
+    "ru": "Сравните координаты двух предсказанных рамок с эталоном, используя полуоткрытые интервалы. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare two predicted boxes with the reference using half-open intervals. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Сравните координаты двух предсказанных рамок с эталоном, используя полуоткрытые интервалы.\nCompare two predicted boxes with the reference using half-open intervals.",
+      "localized": {
+        "ru": "Сравните координаты двух предсказанных рамок с эталоном, используя полуоткрытые интервалы. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare two predicted boxes with the reference using half-open intervals. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: truth",
+        "en": "Input: truth"
+      },
+      "content": "truth = [1, 1, 7, 7]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          1,
+          1,
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: box_a",
+        "en": "Input: box_a"
+      },
+      "content": "box_a = [2, 2, 8, 8]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          2,
+          2,
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: box_b",
+        "en": "Input: box_b"
+      },
+      "content": "box_b = [1, 1, 6, 6]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          1,
+          1,
+          6,
+          6
+        ]
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: threshold",
+        "en": "Input: threshold"
+      },
+      "content": "threshold = 0.5"
+    },
+    {
+      "id": "A06",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Формат [x1,y1,x2,y2); ширина x2−x1, высота y2−y1. Координаты без добавления 1.\nFormat [x1,y1,x2,y2); width x2−x1, height y2−y1. No +1.",
+      "localized": {
+        "ru": "Формат [x1,y1,x2,y2); ширина x2−x1, высота y2−y1. Координаты без добавления 1.",
+        "en": "Format [x1,y1,x2,y2); width x2−x1, height y2−y1. No +1."
+      }
+    },
+    {
+      "id": "A07",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\ntruth_area: Reference area?\na_area: Box A area?\ninter_a: A/reference intersection?\nunion_a: A/reference union?\na_iou: A IoU?\nb_iou: B IoU?\npass_count: Boxes satisfying IoU>=0.5?\nbest: Higher IoU, A/B?",
+      "localized": {
+        "ru": "Переменные результата:\ntruth_area: Площадь эталона?\na_area: Площадь A?\ninter_a: Пересечение A и эталона?\nunion_a: Объединение A и эталона?\na_iou: IoU A?\nb_iou: IoU B?\npass_count: Сколько рамок проходят IoU>=0.5?\nbest: Какая рамка ближе по IoU, A/B?",
+        "en": "Result variables:\ntruth_area: Reference area?\na_area: Box A area?\ninter_a: A/reference intersection?\nunion_a: A/reference union?\na_iou: A IoU?\nb_iou: B IoU?\npass_count: Boxes satisfying IoU>=0.5?\nbest: Higher IoU, A/B?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "truth-area",
+          "kind": "number",
+          "prompt": {
+            "ru": "Площадь эталона?",
+            "en": "Reference area?"
+          },
+          "expected": "36",
+          "feedback": {
+            "ru": "Проверьте вычисление truth_area: area(truth). Для этих данных результат 36.",
+            "en": "Review truth_area: area(truth). On these data the result is 36."
+          }
+        },
+        {
+          "id": "a-area",
+          "kind": "number",
+          "prompt": {
+            "ru": "Площадь A?",
+            "en": "Box A area?"
+          },
+          "expected": "36",
+          "feedback": {
+            "ru": "Проверьте вычисление a_area: area(box_a). Для этих данных результат 36.",
+            "en": "Review a_area: area(box_a). On these data the result is 36."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "inter-a",
+          "kind": "number",
+          "prompt": {
+            "ru": "Пересечение A и эталона?",
+            "en": "A/reference intersection?"
+          },
+          "expected": "25",
+          "feedback": {
+            "ru": "Проверьте вычисление inter_a: overlap(truth,box_a). Для этих данных результат 25.",
+            "en": "Review inter_a: overlap(truth,box_a). On these data the result is 25."
+          }
+        },
+        {
+          "id": "union-a",
+          "kind": "number",
+          "prompt": {
+            "ru": "Объединение A и эталона?",
+            "en": "A/reference union?"
+          },
+          "expected": "47",
+          "feedback": {
+            "ru": "Проверьте вычисление union_a: area(truth)+area(box_a)-overlap(truth,box_a). Для этих данных результат 47.",
+            "en": "Review union_a: area(truth)+area(box_a)-overlap(truth,box_a). On these data the result is 47."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "a-iou",
+          "kind": "number",
+          "prompt": {
+            "ru": "IoU A?",
+            "en": "A IoU?"
+          },
+          "expected": "0.5319",
+          "feedback": {
+            "ru": "Проверьте вычисление a_iou: round(iou(truth,box_a),4). Для этих данных результат 0.5319.",
+            "en": "Review a_iou: round(iou(truth,box_a),4). On these data the result is 0.5319."
+          }
+        },
+        {
+          "id": "b-iou",
+          "kind": "number",
+          "prompt": {
+            "ru": "IoU B?",
+            "en": "B IoU?"
+          },
+          "expected": "0.6944",
+          "feedback": {
+            "ru": "Проверьте вычисление b_iou: round(iou(truth,box_b),4). Для этих данных результат 0.6944.",
+            "en": "Review b_iou: round(iou(truth,box_b),4). On these data the result is 0.6944."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "pass-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько рамок проходят IoU>=0.5?",
+            "en": "Boxes satisfying IoU>=0.5?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление pass_count: sum(iou(truth,b)>=threshold for b in [box_a,box_b]). Для этих данных результат 2.",
+            "en": "Review pass_count: sum(iou(truth,b)>=threshold for b in [box_a,box_b]). On these data the result is 2."
+          }
+        },
+        {
+          "id": "best",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какая рамка ближе по IoU, A/B?",
+            "en": "Higher IoU, A/B?"
+          },
+          "expected": "B",
+          "feedback": {
+            "ru": "Проверьте вычисление best: \"A\" if iou(truth,box_a)>iou(truth,box_b) else \"B\". Для этих данных результат B.",
+            "en": "Review best: \"A\" if iou(truth,box_a)>iou(truth,box_b) else \"B\". On these data the result is B."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Покажите площади, пересечения, объединения двух рамок и расчёт IoU. Опишите соглашение координат и решение по порогу, затем предложите проверку граничного случая.",
+    "en": "Show areas, intersections, unions and IoU for both boxes. Describe coordinate convention and threshold decision, then propose a boundary-case check."
+  },
+  "exercise": {
+    "id": "cv-engineer-box-review-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: truth_area, a_area, inter_a, union_a, a_iou, b_iou, pass_count, best. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: truth_area, a_area, inter_a, union_a, a_iou, b_iou, pass_count, best. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "truth = [1, 1, 7, 7]\nbox_a = [2, 2, 8, 8]\nbox_b = [1, 1, 6, 6]\nthreshold = 0.5\n\n# TODO: implement the requested computations.\ntruth_area = None  # Reference area?\na_area = None  # Box A area?\ninter_a = None  # A/reference intersection?\nunion_a = None  # A/reference union?\na_iou = None  # A IoU?\nb_iou = None  # B IoU?\npass_count = None  # Boxes satisfying IoU>=0.5?\nbest = None  # Higher IoU, A/B?\n",
+    "solution": "truth = [1, 1, 7, 7]\nbox_a = [2, 2, 8, 8]\nbox_b = [1, 1, 6, 6]\nthreshold = 0.5\ndef area(b):return max(0,b[2]-b[0])*max(0,b[3]-b[1])\ndef overlap(a,b):return max(0,min(a[2],b[2])-max(a[0],b[0]))*max(0,min(a[3],b[3])-max(a[1],b[1]))\ndef iou(a,b):return overlap(a,b)/(area(a)+area(b)-overlap(a,b))\ntruth_area = area(truth)\na_area = area(box_a)\ninter_a = overlap(truth,box_a)\nunion_a = area(truth)+area(box_a)-overlap(truth,box_a)\na_iou = round(iou(truth,box_a),4)\nb_iou = round(iou(truth,box_b),4)\npass_count = sum(iou(truth,b)>=threshold for b in [box_a,box_b])\nbest = \"A\" if iou(truth,box_a)>iou(truth,box_b) else \"B\"\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Площадь эталона?",
+          "en": "Reference area?"
+        },
+        "expression": "abs(truth_area - 36) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Площадь A?",
+          "en": "Box A area?"
+        },
+        "expression": "abs(a_area - 36) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Пересечение A и эталона?",
+          "en": "A/reference intersection?"
+        },
+        "expression": "abs(inter_a - 25) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Объединение A и эталона?",
+          "en": "A/reference union?"
+        },
+        "expression": "abs(union_a - 47) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "IoU A?",
+          "en": "A IoU?"
+        },
+        "expression": "abs(a_iou - 0.5319) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "IoU B?",
+          "en": "B IoU?"
+        },
+        "expression": "abs(b_iou - 0.6944) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сколько рамок проходят IoU>=0.5?",
+          "en": "Boxes satisfying IoU>=0.5?"
+        },
+        "expression": "abs(pass_count - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Какая рамка ближе по IoU, A/B?",
+          "en": "Higher IoU, A/B?"
+        },
+        "expression": "best == 'B'"
+      }
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "lessonId": "ml-unsupervised-practicum",
+  "mode": "local",
+  "title": {
+    "ru": "Проверка полного эксперимента кластеризации",
+    "en": "Full clustering experiment verification"
+  },
+  "instructions": {
+    "ru": "Выполните полный эксперимент Digits без target. Заполните TODO, сохраните имена переменных, списки параметров и seed. Присоедините validator после реализации. Не обучайте scaler, PCA или KMeans по отложенной части.",
+    "en": "Complete the full Digits experiment without target. Fill TODOs, preserving variable names, parameter grids and seed. Append validator after your code. Do not fit scaler, PCA or KMeans on held-out data."
+  },
+  "starter": "import numpy as np\nfrom sklearn.datasets import load_digits\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.decomposition import PCA\nfrom sklearn.cluster import KMeans,DBSCAN\nfrom sklearn.metrics import silhouette_score,adjusted_rand_score\nX=load_digits().data\n# TODO split indices 70/30, seed 29; fit scaler and PCA(8,seed29) only on train.\n# TODO evaluate k=5,8,12, n_init=1 for random_state 0,1,2.\n# scores is dict k:int -> average silhouette, stability dict k:int -> list of two ARIs vs seed0.\n# dbscan is dict eps:int -> tuple(cluster_count, retained_fraction, silhouette_or_None), min_samples=5.\n# TODO fit final selected KMeans n_init=10, random_state=29, then predict test labels.\n# TODO measure mean distances to closest centers separately for train and test.\ntrain_ids=test_ids=None\nscores=stability=dbscan={}\nselected_k=None\ntest_labels=None\ntrain_distance=test_distance=None\nraise NotImplementedError(\"Complete the clustering experiment\")\n",
+  "validator": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.decomposition import PCA\nfrom sklearn.cluster import KMeans,DBSCAN\nfrom sklearn.metrics import silhouette_score,adjusted_rand_score\n__tr,__te=train_test_split(np.arange(len(X)),test_size=.3,random_state=29)\n__sc=StandardScaler().fit(X[__tr])\n__p=PCA(n_components=8,random_state=29).fit(__sc.transform(X[__tr]))\n__A=__p.transform(__sc.transform(X[__tr]));__B=__p.transform(__sc.transform(X[__te]))\n__scores={};__stability={};__db={}\nfor k in (5,8,12):\n    ms=[KMeans(n_clusters=k,n_init=1,random_state=s).fit(__A) for s in range(3)]\n    __scores[k]=float(np.mean([silhouette_score(__A,m.labels_) for m in ms]))\n    __stability[k]=[float(adjusted_rand_score(ms[0].labels_,m.labels_)) for m in ms[1:]]\nfor eps in (1,2,3):\n    labs=DBSCAN(eps=eps,min_samples=5).fit_predict(__A);keep=labs!=-1;n=len(set(labs[keep]))\n    __db[eps]=(n,float(keep.mean()),float(silhouette_score(__A[keep],labs[keep])) if 2<=n<sum(keep) else None)\n__k=max(__scores,key=__scores.get);__m=KMeans(n_clusters=__k,n_init=10,random_state=29).fit(__A)\n__lab=__m.predict(__B);__dt=float(__m.transform(__A).min(axis=1).mean());__de=float(__m.transform(__B).min(axis=1).mean())\n__close=lambda a,b: np.allclose(np.asarray(a,dtype=float),np.asarray(b,dtype=float),rtol=1e-6,atol=1e-7)\n__dcheck=set(dbscan)==set(__db) and all(dbscan[e][0]==v[0] and __close(dbscan[e][1],v[1]) and ((dbscan[e][2] is None and v[2] is None) or (dbscan[e][2] is not None and v[2] is not None and __close(dbscan[e][2],v[2]))) for e,v in __db.items())\nresults={\"split\":bool(np.array_equal(train_ids,__tr) and np.array_equal(test_ids,__te)),\n\"grid\":bool(set(scores)==set(__scores) and all(__close(scores[k],v) for k,v in __scores.items())),\n\"stability\":bool(set(stability)==set(__stability) and all(__close(stability[k],v) for k,v in __stability.items())),\n\"dbscan\":bool(__dcheck),\"selected\":bool(selected_k==__k),\"labels\":bool(np.array_equal(test_labels,__lab)),\n\"distance\":bool(__close(train_distance,__dt) and __close(test_distance,__de))}\nevidence={\"train_ids\":list(map(int,train_ids)),\"test_ids\":list(map(int,test_ids)),\"selected_k\":int(__k),\n\"reference_scores\":__scores,\"reference_stability\":__stability,\"reference_dbscan\":__db,\n\"test_labels\":list(map(int,__lab)),\"train_distance\":__dt,\"test_distance\":__de}\n",
+  "rules": [
+    {
+      "id": "separate",
+      "label": {
+        "ru": "train_ids и test_ids не пересекаются",
+        "en": "train_ids and test_ids are disjoint"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "split",
+      "label": {
+        "ru": "Разбиение совпадает с заданным",
+        "en": "Split matches declaration"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "grid",
+      "label": {
+        "ru": "Все silhouette пересчитаны",
+        "en": "All silhouettes independently recomputed"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "stability",
+      "label": {
+        "ru": "ARI трёх запусков подтверждён",
+        "en": "Three-run ARI verified"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "dbscan",
+      "label": {
+        "ru": "DBSCAN: число групп, покрытие, silhouette",
+        "en": "DBSCAN: group count, coverage, silhouette"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "selected",
+      "label": {
+        "ru": "k выбран по среднему silhouette",
+        "en": "k chosen by mean silhouette"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "labels",
+      "label": {
+        "ru": "Назначения test соответствуют замороженным центрам",
+        "en": "Held-out labels match frozen centers"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "distance",
+      "label": {
+        "ru": "Расстояния до центров подтверждены",
+        "en": "Center distances verified"
+      },
+      "kind": "exact",
+      "expected": true
+    }
+  ]
+}

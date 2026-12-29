@@ -24,9 +24,19 @@
         "ml-unsupervised-isolation-one-class",
         "ml-unsupervised-manifold"
       ]
+    },
+    {
+      "id": "ml-unsupervised-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "ml-unsupervised-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Unsupervised learning",
     "ru": "Обучение без учителя"
@@ -143,7 +153,7 @@
         "en": "Measure similarity",
         "ru": "Измеряйте сходство"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [],
       "blocks": [
         {
@@ -251,6 +261,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "ml-unsupervised-distances-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Расстояние в пространстве признаков определяет, какие объекты алгоритм считает похожими. Для числовых векторов евклидова норма суммирует квадраты различий и извлекает корень; манхэттенская суммирует их модули. Косинусное сходство нормирует скалярное произведение на длины обоих векторов, поэтому сравнивает направление, а косинусное расстояние часто задают как 1−similarity. Представление должно соответствовать задаче: для частот слов важна относительная структура, для измерений температуры и массы — отдельно определённый масштаб. Между категориальными полями произвольный числовой код не образует осмысленного расстояния. Перед кластеризацией задайте единицы, типы признаков, допустимые пропуски и способ преобразования.\n\n**Разбор 1. Две геометрии.** Точки Q=(0,0), A=(3,3), B=(0,5). Сравним порядок соседства по L1 и L2.\n\nСначала зафиксируем условия и сделаем расчёт. L1(Q,A)=6, L1(Q,B)=5, ближе B. L2(Q,A)=√18≈4,24, L2(Q,B)=5, ближе A.\n\nТеперь интерпретируем результат относительно поставленной задачи. Выбор расстояния может менять не только численные значения, но и соседство, результаты KNN или кластеров.\n\nВажно не переносить этот вывод без проверки: Нет универсальной лучшей метрики: оценивайте поведение в контексте признаков и цели.\n\n**Разбор 2. Косинус и длина.** Вектора A=(1,2), B=(2,4), C=(2,0).\n\nСначала зафиксируем условия и сделаем расчёт. A·B=10; ||A||=√5, ||B||=√20; cosine=1. A·C=2, знаменатель 2√5; cosine≈0,447.\n\nТеперь интерпретируем результат относительно поставленной задачи. A и B имеют одинаковое направление, хотя разную длину. Если абсолютное количество важно, cosine скрывает различие.\n\nВажно не переносить этот вывод без проверки: Для нулевого вектора формула не определена. Согласуйте отдельное правило обработки или исключения с обоснованием.\n\n**Разбор 3. Масштаб двух столбцов.** Разности относительно запроса: A=(6,0), B=(0,500). Обучающие scale=(12,1000).\n\nСначала зафиксируем условия и сделаем расчёт. После деления на scale обе точки находятся на расстоянии 0,5. Без масштабирования ближайшей была бы A.\n\nТеперь интерпретируем результат относительно поставленной задачи. Шкалы делают размеры координат сравнимыми, если это соответствует задаче. Можно отдельно назначать предметные веса.\n\nВажно не переносить этот вывод без проверки: Параметры шкалы оценивают на reference/train, не на новых проверяемых объектах. Единицы и источник масштабов следует сохранить.\n\n**Как применить к самостоятельной работе.** В практикуме создайте матрицу различий, отдельно вычислите L1, квадрат L2 и cosine при ненулевых векторах. Объясните, почему порядок может отличаться. Если признаков много, сравните нескольких соседей до и после преобразования, не делая вывода о качестве по одному расстоянию.\n\nДля высокоразмерных признаков сравните распределение расстояний до ближайших и дальних точек. Если все расстояния почти одинаковы, алгоритму труднее различать окрестности. Это повод изучить информативность признакового пространства, удалить лишние столбцы по обоснованным критериям или применить сокращение размерности.\n\nЕщё одна полезная проверка — сравнить вклад каждой координаты в итоговую норму. Для разностей [1,10] квадрат евклидова расстояния 101, из которых 100 приходится на второй столбец. Если второй столбец в предметной задаче менее важен или измеряется в другой единице, выясните причину такого преобладания. Взвешенная норма возможна, но веса требуют явного выбора и проверки, поскольку они задают новое понятие похожести.",
+            "en": "**Problem formulation and mechanism.** Distance determines what an algorithm considers similar in feature space. Euclidean distance takes the root of summed squared differences; Manhattan sums absolute differences. Cosine similarity normalizes dot product by both lengths, comparing direction; cosine distance is often 1−similarity. Representation must match the task: word frequencies may care about relative composition, physical quantities need meaningful scales. Arbitrary numeric category codes do not create meaningful distances. Define units, feature types, missing values and transformations before clustering.\n\n**Worked example 1. Two geometries.** Q=(0,0), A=(3,3), B=(0,5). Compare ordering under L1 and L2.\n\nFirst identify the conditions and calculate the result. L1 Q-A6,Q-B5 favors B; L2 Q-A sqrt18≈4.24,Q-B5 favors A.\n\nInterpret the result against the original task. Metric changes numerical values and neighborhood ordering, affecting KNN or clusters.\n\nA limitation matters for transfer: No universal best metric: evaluate it in the context of features and purpose.\n\n**Worked example 2. Cosine and magnitude.** Vectors A=(1,2), B=(2,4), C=(2,0).\n\nFirst identify the conditions and calculate the result. A·B10; denominator sqrt5 sqrt20; cosine1. A·C2; denominator2sqrt5; cosine≈.447.\n\nInterpret the result against the original task. A and B share direction but differ in magnitude. If total count matters, cosine discards relevant difference.\n\nA limitation matters for transfer: Cosine undefined for zero vector; use an explicit handling policy with justification.\n\n**Worked example 3. Two-feature scaling.** Differences A=(6,0), B=(0,500). Training scales (12,1000).\n\nFirst identify the conditions and calculate the result. After scaling both distances are .5. Without scaling A appeared nearest.\n\nInterpret the result against the original task. Scaling makes axes comparable when appropriate; meaningful domain weights can be used separately.\n\nA limitation matters for transfer: Fit scales on reference/train, not evaluated new samples; preserve units and scale provenance.\n\n**Applying the method independently.** Construct a difference table, compute L1, squared L2 and cosine for nonzero vectors. Explain different ordering. For many features compare several neighbors before and after transformation rather than judging quality from one distance.\n\nFor high-dimensional data, compare nearest and farthest distance distributions. If distances become nearly identical, neighborhoods are harder to discriminate. Examine representation quality, justify feature removal, or consider dimensionality reduction rather than automatically trusting geometric clusters.\n\nInspect per-coordinate contributions. With differences [1,10], squared Euclidean distance is 101 with 100 contributed by the second feature. If that feature is less relevant or uses different units, investigate dominance. Weighted distance is possible, but weights define a new similarity notion and require validation."
+          }
         }
       ],
       "exercise": {
@@ -377,7 +399,7 @@
         "en": "Alternate assignments and centroids",
         "ru": "Чередуйте назначения и центроиды"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-unsupervised-distances"
       ],
@@ -501,6 +523,18 @@
           "runtime": "local",
           "language": "python",
           "code": "from sklearn.datasets import load_iris\nfrom sklearn.cluster import KMeans\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.metrics import silhouette_score, adjusted_rand_score\nX,y=load_iris(return_X_y=True)\nZ=StandardScaler().fit_transform(X)\ncandidates=[]\nfor k in [2,3,4,5]:\n    model=KMeans(n_clusters=k,n_init=10,random_state=0).fit(Z)\n    candidates.append((silhouette_score(Z,model.labels_),k,model.labels_))\nbest=max(candidates,key=lambda row:row[0])\nprint(\"selected by silhouette\",best[:2])\nprint(\"external comparison to species (not used for selection)\",adjusted_rand_score(y,best[2]))\n"
+        },
+        {
+          "id": "ml-unsupervised-kmeans-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** K-means решает задачу поиска k центров, минимизируя сумму квадратов расстояний от каждого объекта до назначенного центра. Алгоритм чередует два действия: при фиксированных центрах назначает ближайший; при фиксированных назначениях пересчитывает центры как средние. Каждая точная операция не увеличивает целевую функцию, но общий минимум не гарантирован: разные старты дают различные решения. Центроиды могут оказаться в местах, где исходных объектов нет, поскольку являются средними векторами. Число кластеров выбирают заранее или сравнивают несколько значений через дополнительные метрики, устойчивость и предметный смысл. Метки кластеров произвольны, поэтому индекс кластера не соответствует известной категории без отдельного согласования.\n\n**Разбор 1. Один полный шаг.** Точки [0,2,8,10], исходные центры 0 и 10. Используется одномерное расстояние.\n\nСначала зафиксируем условия и сделаем расчёт. 0,2 относятся к центру0; 8,10 к центру10. Новые средние 1 и 9. До пересчёта inertia=0+4+4+0=8, после 1+1+1+1=4.\n\nТеперь интерпретируем результат относительно поставленной задачи. После повторного назначения состав групп не меняется, поэтому алгоритм завершает итерации. На другой инициализации число шагов может быть больше.\n\nВажно не переносить этот вывод без проверки: Объект ровно посередине требует фиксированного правила равенства расстояний.\n\n**Разбор 2. Пустой кластер.** Точки [0,1,2], центры C1=0,C2=1,C3=100. C3 далеко от всех наблюдений.\n\nСначала зафиксируем условия и сделаем расчёт. 0 назначен C1, 1 и 2 — C2, C3 не получает объектов. Новый C1=0, C2=1,5. Среднее пустого набора не определено.\n\nТеперь интерпретируем результат относительно поставленной задачи. Реализация должна явно обработать пустой центр, например переинициализировать по согласованному правилу.\n\nВажно не переносить этот вывод без проверки: Не делите сумму на нулевое число объектов. Зафиксируйте этот случай и сравните итог нескольких запусков.\n\n**Разбор 3. Inertia и число групп.** Для точек [1,3,9,11] при k=1 центр6; при k=2 центры2 и10.\n\nСначала зафиксируем условия и сделаем расчёт. При k=1 inertia=25+9+9+25=68; k=2 inertia=1+1+1+1=4. При k=4, когда каждый объект в своём кластере, inertia=0.\n\nТеперь интерпретируем результат относительно поставленной задачи. Минимум inertia всегда благоприятствует росту числа центров, но k=4 лишь запоминает каждый объект и не создаёт обобщающую группировку.\n\nВажно не переносить этот вывод без проверки: Используйте silhouette, устойчивость запусков и смысл кластеров вместе. Сравнивайте только одинаково масштабированные данные.\n\n**Как применить к самостоятельной работе.** В самом простом расчёте выпишите расстояния каждого объекта до всех центров, назначения, размер кластеров и новые центроиды. Проверьте inertia до и после. Для самостоятельных запусков фиксируйте seed и число повторных инициализаций; оценивайте перенос новыми наблюдениями без переобучения шкал по ним.\n\nK-means особенно хорошо работает с компактными группами похожего масштаба в евклидовом пространстве. Длинные изогнутые кластеры или группы очень разной плотности могут рассекаться границами между центрами. В таком случае рассмотрите характер данных и сравните с иерархическим методом или DBSCAN. При анализе центров верните исходные единицы признаков, если ранее применялось масштабирование.\n\nПосле обучения модель можно применять к новым объектам через ближайший из сохранённых центров. Это не требует перерасчёта центров на тестовых точках. Отдельно проверяйте крупные расстояния до ближайшего центра: объект может быть отнесён к группе формально, хотя значительно отличается от всех обучающих объектов.",
+            "en": "**Problem formulation and mechanism.** K-means finds k centers minimizing total squared distance from each object to its assigned center. Alternate nearest-center assignment with recomputing each center as its assigned mean. Exact steps do not increase objective, but global optimality is not guaranteed; different initializations can converge differently. Centroids need not coincide with observed objects because they are averages. Select k beforehand or compare choices with stability, auxiliary criteria and domain context. Cluster labels are arbitrary and do not directly identify known categories.\n\n**Worked example 1. One full step.** Points [0,2,8,10], initial centers0,10, one-dimensional distance.\n\nFirst identify the conditions and calculate the result. 0,2 go to center0;8,10 center10. Updated means1,9; inertia decreases8 to4.\n\nInterpret the result against the original task. Repeated assignment unchanged, so iteration stops. Other initialization may take longer.\n\nA limitation matters for transfer: Objects exactly midway require a fixed tie rule.\n\n**Worked example 2. Empty cluster.** Points [0,1,2], centers C1=0,C2=1,C3=100. C3 far from observations.\n\nFirst identify the conditions and calculate the result. 0 goes C1,1 and2 C2, C3 empty. New C1=0,C2=1.5. Empty mean undefined.\n\nInterpret the result against the original task. Implementation needs explicit empty-center handling, e.g. a defined reinitialization.\n\nA limitation matters for transfer: Do not divide by zero members; record scenario and compare multiple starts.\n\n**Worked example 3. Inertia and cluster count.** Points [1,3,9,11]; k1 center6, k2 centers2,10.\n\nFirst identify the conditions and calculate the result. k1 inertia68; k2 inertia4; k4 singleton clusters gives0.\n\nInterpret the result against the original task. Inertia favors more centers; k4 memorizes each object instead of useful grouping.\n\nA limitation matters for transfer: Combine silhouette, stability and domain meaning; compare identically scaled inputs.\n\n**Applying the method independently.** List each object’s distances, assignment, cluster size and updated center. Verify inertia before and after. For independent runs record seed and initialization count; assess new observations with preprocessing fixed from training.\n\nK-means suits compact groups of similar scale in Euclidean space. Long curved shapes or widely different density groups can be split by center boundaries. Examine data structure and compare hierarchical methods or DBSCAN. When interpreting centroids, inverse-transform scaled features into original units if appropriate.\n\nAfter fitting, assign new observations to nearest retained centers without recomputing centers on test points. Inspect large nearest-center distances: an object can receive a cluster label even if very unlike every training observation. This is a distinct question from choosing k."
+          }
         }
       ],
       "exercise": {
@@ -620,7 +654,7 @@
         "en": "Interpret linkage",
         "ru": "Интерпретируйте linkage"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [
         "ml-unsupervised-kmeans"
       ],
@@ -713,6 +747,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "ml-unsupervised-hierarchical-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Агломеративная кластеризация строит иерархию снизу вверх: начинает с одиночных точек, затем объединяет наиболее близкие кластеры согласно выбранному linkage. После каждого объединения пересчитываются расстояния до нового кластера. Single linkage принимает минимальное расстояние между точками двух групп, complete максимальное, average среднее всех пар. Ward ориентирован на увеличение внутригрупповой суммы квадратов при евклидовой геометрии. Результатом является дерево слияний, которое можно разрезать на выбранной высоте или по числу групп. В отличие от K-means не требуется заранее задавать начальные центры, но необходимо учитывать вычислительные затраты и критерии объединения.\n\n**Разбор 1. Три linkage.** A содержит [0,2], B [5,9]. Расстояния между всеми парами 5,9,3,7.\n\nСначала зафиксируем условия и сделаем расчёт. Single=3, complete=9, average=(5+9+3+7)/4=6.\n\nТеперь интерпретируем результат относительно поставленной задачи. Single допускает объединение по одной близкой паре, complete требует учитывать самые удалённые точки.\n\nВажно не переносить этот вывод без проверки: Average не равен среднему значению single и complete в общем случае; считайте все межгрупповые пары.\n\n**Разбор 2. Последовательность слияний.** Одномерные точки 0,1,5,8, linkage single.\n\nСначала зафиксируем условия и сделаем расчёт. Сначала объединяются 0 и1 на высоте1. Между 5 и8 расстояние3; между группой {0,1} и5 —4. Следующее слияние {5,8} высотой3. Последнее объединение двух групп высотой4.\n\nТеперь интерпретируем результат относительно поставленной задачи. Разрез между 3 и4 формирует две группы, ниже 1 оставляет одиночные объекты.\n\nВажно не переносить этот вывод без проверки: С помощью dendrogram можно изучать естественные скачки высот, но они зависят от масштаба и метрики.\n\n**Разбор 3. Цепочки.** Точки 0,1,2,3,4. Single linkage видит соседние расстояния1. Complete же учитывает наиболее удалённые пары.\n\nСначала зафиксируем условия и сделаем расчёт. Порог слияния1 при single может соединить все точки по цепочке, хотя 0 и4 удалены на4. Complete при той же высоте не объединит всю цепь.\n\nТеперь интерпретируем результат относительно поставленной задачи. Такой эффект полезен для длинных связанных структур, но может объединить две группы через редкий мостик.\n\nВажно не переносить этот вывод без проверки: Выбор linkage отражает предположение о форме кластеров. Проверяйте совместимость с задачей.\n\n**Как применить к самостоятельной работе.** Для небольшой таблицы вычислите все межточечные расстояния, выберите минимум, обновите расстояния по linkage и сохраните высоту слияния. Покажите группы при двух разрезах. Укажите выбранное правило обработки равенств и не считайте кластерный ID фиксированным названием реальной категории.\n\nВ отличие от центроидных моделей, иерархический алгоритм обычно строит весь набор слияний и не обязательно поддерживает простой прогноз для будущей строки. Если требуется присваивать новые объекты, заранее определите отдельную стратегию и её критерии проверки. Для крупных выборок матрица расстояний может занимать память квадратично от числа объектов; оцените размер данных до запуска.\n\nПосле merge двух групп не заменяйте их средними точками, если применяется single, complete или average: эти правила определяются расстояниями исходных участников. Если в алгоритме используются средние центроиды, это другая разновидность linkage. В ручной таблице сохраните исходные множества ID после каждого шага.",
+            "en": "**Problem formulation and mechanism.** Agglomerative clustering builds a hierarchy bottom-up. Start with singleton points, merge the closest clusters under a linkage rule, and recompute distances. Single linkage uses minimum interpoint distance, complete maximum, average mean over all cross pairs. Ward focuses on increase in within-cluster sum of squared errors under Euclidean geometry. The resulting merge tree can be cut at a chosen height or cluster count. Unlike K-means initial centroids are unnecessary, but linkage and computation matter.\n\n**Worked example 1. Three linkages.** A=[0,2], B=[5,9]. Cross distances5,9,3,7.\n\nFirst identify the conditions and calculate the result. Single3, complete9, average6.\n\nInterpret the result against the original task. Single merges based on nearest pair; complete considers farthest pair.\n\nA limitation matters for transfer: Average is not generally the mean of single and complete; count every cross pair.\n\n**Worked example 2. Merge sequence.** One-dimensional points0,1,5,8, single linkage.\n\nFirst identify the conditions and calculate the result. Merge 0,1 at1. Distance5,8=3; {0,1} to5 min4. Merge {5,8} at3; final merge at4.\n\nInterpret the result against the original task. A cut between3 and4 gives two groups; below1 leaves singletons.\n\nA limitation matters for transfer: Dendrogram jumps are informative but depend on scaling and metric.\n\n**Worked example 3. Chaining effect.** Points0,1,2,3,4. Single sees unit neighbor distances; complete considers farthest pairs.\n\nFirst identify the conditions and calculate the result. Single at height1 can link all points despite endpoints distance4. Complete does not merge the full chain at same height.\n\nInterpret the result against the original task. Useful for connected elongated structure but may join groups through a narrow bridge.\n\nA limitation matters for transfer: Linkage encodes shape assumptions; validate against problem context.\n\n**Applying the method independently.** Compute pairwise distances for a small table, select minimum, update distances using linkage, and retain merge height. Show groups at two cuts, define tie policy, and avoid treating cluster IDs as permanent category names.\n\nUnlike centroid methods, hierarchical algorithms often build an entire merge tree and may not directly predict cluster assignment for future rows. If new-object assignment is required, define and evaluate a separate strategy. Pairwise-distance matrices can consume quadratic memory in sample count; estimate dataset size before fitting.\n\nAfter merging groups do not replace them by mean points for single, complete or average linkage; their definitions use original member distances. Centroid-based linkage is a different rule. Preserve original ID membership through each manual step."
+          }
         }
       ],
       "exercise": {
@@ -846,7 +892,7 @@
         "en": "Identify dense regions and noise",
         "ru": "Найдите плотные области и шум"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-unsupervised-hierarchical"
       ],
@@ -954,6 +1000,18 @@
           "runtime": "local",
           "language": "python",
           "code": "import numpy as np\nfrom sklearn.datasets import load_iris\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.cluster import KMeans,DBSCAN\nfrom sklearn.metrics import silhouette_score,adjusted_rand_score\nX=StandardScaler().fit_transform(load_iris().data)\nlabels={}\nfor k in [2,3,4]:\n    for seed in [0,1,2]:\n        labels[k,seed]=KMeans(n_clusters=k,n_init=1,random_state=seed).fit_predict(X)\n    print(\"K\",k,\"silhouette\",silhouette_score(X,labels[k,0]),\"stability\", [adjusted_rand_score(labels[k,0],labels[k,s]) for s in [1,2]])\nfor eps in [.3,.6,1.0]:\n    y=DBSCAN(eps=eps,min_samples=5).fit_predict(X);keep=y!=-1;groups=len(set(y[keep]))\n    score=silhouette_score(X[keep],y[keep]) if 2<=groups<sum(keep) else None\n    print(\"DBSCAN\",eps,\"clusters\",groups,\"noise fraction\",1-keep.mean(),\"retained silhouette\",score)\n"
+        },
+        {
+          "id": "ml-unsupervised-dbscan-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** DBSCAN определяет кластеры через плотность, а не через фиксированное число центров. Окрестность точки включает объекты на расстоянии не больше eps; в обычном соглашении min_samples учитывается и сама точка. Если число соседей достаточно, точка является ядром. Объекты, лежащие рядом с ядром, но не имеющие достаточного собственного числа соседей, могут быть пограничными. Остальные рассматриваются как шум. Кластеры образуются через связность окрестностей ядер, поэтому могут иметь нелинейную форму. Порядок обработки способен влиять на назначение неоднозначной пограничной точки, принадлежащей областям нескольких кластеров. Параметры eps и min_samples должны интерпретироваться в выбранной системе масштаба.\n\n**Разбор 1. Ядро и граница.** Одномерные точки [0,1,2,8], eps=1,1, min_samples=3 включая собственную точку.\n\nСначала зафиксируем условия и сделаем расчёт. Окрестность 0 содержит {0,1}; 1 содержит {0,1,2}; 2 содержит {1,2}; 8 только {8}. Ядро 1, пограничные 0,2, шум 8.\n\nТеперь интерпретируем результат относительно поставленной задачи. Три близкие точки образуют кластер через ядро. Пограничные имеют меньше min_samples, но принадлежат кластеру.\n\nВажно не переносить этот вывод без проверки: Не называйте все неядерные точки шумом, пока не проверена достижимость из ядер.\n\n**Разбор 2. Изменение плотности.** Точки [0,1,2,5,6,7], min_samples=2, eps=1.1.\n\nСначала зафиксируем условия и сделаем расчёт. Каждая из шести точек имеет минимум двух соседей с собой; группы {0,1,2} и {5,6,7} не соединены. Если eps увеличить до3, промежуток между 2 и5 покрывается, и группы объединяются.\n\nТеперь интерпретируем результат относительно поставленной задачи. Небольшое изменение eps у границы расстояний может значительно менять число кластеров.\n\nВажно не переносить этот вывод без проверки: Подбирать eps лишь для желаемого числа кластеров недостаточно; изучите формы, долю шума и устойчивость.\n\n**Разбор 3. Шкала пространства.** Два признака: время в минутах и размер в килобайтах. Разности A=(2,100), B=(4,0).\n\nСначала зафиксируем условия и сделаем расчёт. Без преобразования при eps=5 B попадает в окрестность, A нет. После деления на шкалы (4,200) A имеет расстояние √(.5²+.5²)≈.707; B=1, и при eps=.8 A попадает, B нет.\n\nТеперь интерпретируем результат относительно поставленной задачи. Масштабирование меняет геометрию и единицы eps. Числовой параметр из прежней шкалы нельзя переносить без проверки.\n\nВажно не переносить этот вывод без проверки: Шкалы fit только на разрешённом референсном наборе; добавление новых данных может потребовать пересмотра модели отдельно.\n\n**Как применить к самостоятельной работе.** В практическом расчёте сначала нарисуйте соседства, включая собственные точки, затем определите ядра. Найдите связные компоненты ядер и пограничные точки. Отметьте шум и объясните, зависит ли назначение от неоднозначной связи. Для анализа параметров сравнивайте одинаковое представление и отчёт о шуме.\n\nУ DBSCAN есть ограничение: одна величина eps может плохо описывать набор с сильно различающимися плотностями. Если одна компактная группа требует малого радиуса, а другая разрежена, тот же порог может раздробить вторую или объединить разные структуры. Сопоставьте карту окрестностей с распределениями расстояний до k-го соседа и предметными критериями. DBSCAN также не предоставляет универсальной прямой процедуры присвоения новой точки без пересмотра соседств.",
+            "en": "**Problem formulation and mechanism.** DBSCAN defines clusters by density rather than fixed center count. A neighborhood includes points within eps; standard min_samples counts the point itself. Enough neighbors makes a core point. Nearby points with insufficient own neighbors may be borders; remaining points are noise. Clusters form through connected core neighborhoods and can have nonlinear shapes. Processing order may influence an ambiguous border point shared by two regions. Eps and min_samples depend on metric and scale.\n\n**Worked example 1. Core and border.** One-dimensional [0,1,2,8], eps1.1,min_samples3 including self.\n\nFirst identify the conditions and calculate the result. Neighborhood0 {0,1}; 1 {0,1,2}; 2 {1,2}; 8 {8}. Core1, borders0,2, noise8.\n\nInterpret the result against the original task. Three nearby points connect through core; borders need not meet min_samples.\n\nA limitation matters for transfer: Non-core points are not necessarily noise; check connection to cores.\n\n**Worked example 2. Density change.** Points [0,1,2,5,6,7], min_samples2, eps1.1.\n\nFirst identify the conditions and calculate the result. Every point has two or more including self; {0,1,2} and {5,6,7} separate. At eps3, gap2–5 connects clusters.\n\nInterpret the result against the original task. A cutoff change at a distance boundary can sharply alter cluster count.\n\nA limitation matters for transfer: Do not tune eps only to obtain desired cluster count; inspect shapes, noise proportion and stability.\n\n**Worked example 3. Feature scale.** Two features time minutes and size kB. Differences A=(2,100), B=(4,0).\n\nFirst identify the conditions and calculate the result. Unscaled at eps5 B included, A excluded. With scales(4,200), A≈.707,B1; eps.8 includes A not B.\n\nInterpret the result against the original task. Scaling changes geometry and eps units; do not transfer old numeric eps uncritically.\n\nA limitation matters for transfer: Fit scales on permitted reference data; new data may require separate review.\n\n**Applying the method independently.** Draw neighborhoods including self, identify cores, then connected core components and borders. Mark noise and ambiguous assignments. Compare parameters on the same representation and report noise coverage.\n\nDBSCAN has a limitation: one eps may poorly represent variable-density datasets. A compact group may need a small radius while a sparse group fragments at that radius, or separate structures merge with a larger one. Compare neighborhood maps, k-th neighbor distance distributions and domain criteria. DBSCAN also lacks a universal direct out-of-sample assignment procedure without considering neighborhood changes."
+          }
         }
       ],
       "exercise": {
@@ -1080,7 +1138,7 @@
         "en": "Project centered features",
         "ru": "Проецируйте центрированные признаки"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-unsupervised-dbscan"
       ],
@@ -1174,6 +1232,18 @@
           "author": "Yury Kashnitsky / mlcourse.ai",
           "language": "en",
           "source": "https://mlcourse.ai/book/topic07/videolecture07.html"
+        },
+        {
+          "id": "ml-unsupervised-pca-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Метод главных компонент ищет ортогональные направления, вдоль которых дисперсия центрированных данных максимальна. Каждая последующая компонента ортогональна предыдущим и описывает оставшуюся дисперсию. Если X в форме n×d, сначала вычитают среднее каждого столбца по train, при необходимости стандартизируют. Затем используют разложение ковариационной матрицы или SVD. Проекция в k компонент представляет каждый объект k координатами вместо d. Объяснённая дисперсия — отношение суммы выбранных собственных значений к их полной сумме. PCA не использует целевые метки и не гарантирует, что направления большой дисперсии наиболее полезны для предсказания выбранной цели.\n\n**Разбор 1. Центрирование и проекция.** Точки train (1,1),(3,3), среднее (2,2). Первая компонента направлена (1,1)/√2.\n\nСначала зафиксируем условия и сделаем расчёт. Центрированные векторы (−1,−1),(1,1), их проекции −√2 и √2. Ортогональную компоненту (1,−1)/√2 обе точки имеют нулевой.\n\nТеперь интерпретируем результат относительно поставленной задачи. Все различия этих двух точек лежат вдоль одной прямой. Для них достаточно одной компоненты без потери геометрии.\n\nВажно не переносить этот вывод без проверки: Новый объект (3,1) после центрирования (1,−1) имеет нулевую первую координату, хотя отличается от среднего в другом направлении.\n\n**Разбор 2. Объяснённая дисперсия.** Собственные значения ковариации [8,2,1,1].\n\nСначала зафиксируем условия и сделаем расчёт. Сумма 12. Первая объясняет 8/12≈66,7%; первые две 10/12≈83,3%; первые три≈91,7%.\n\nТеперь интерпретируем результат относительно поставленной задачи. Если нужен минимум 90% на данном обучающем наборе, требуется три компоненты. Это описание дисперсии train, не точность будущей классификации.\n\nВажно не переносить этот вывод без проверки: Даже компонента с малой дисперсией может быть полезна для редкого события. Проверяйте downstream-метрику на validation.\n\n**Разбор 3. Восстановление объекта.** Согласованы компонента u=(1,0), среднее=(2,4), новый x=(5,7).\n\nСначала зафиксируем условия и сделаем расчёт. Центрированный x=(3,3), projection=3. Восстановление в исходных координатах=(2,4)+3×(1,0)=(5,4). Ошибка восстановления по второй координате 3.\n\nТеперь интерпретируем результат относительно поставленной задачи. Снижение размерности сохраняет вариацию вдоль компоненты, теряя ортогональную часть.\n\nВажно не переносить этот вывод без проверки: Не переоценивайте среднее по тестовой точке. Используйте сохранённые компоненты и train preprocessing.\n\n**Как применить к самостоятельной работе.** Задайте исходную размерность, train-средние, масштабирование, ортонормированные направления и число компонент. Рассчитайте проекцию и восстановление, затем объяснённую дисперсию. При реальном обучении используйте train fit и оценивайте downstream-модель с PCA и без PCA на общих фолдах.\n\nПри нескольких компонентах знаки направлений могут быть произвольны: u и −u описывают ту же ось, только координаты меняют знак. Не сравнивайте такие результаты покомпонентно без выравнивания знаков. Если собственные значения совпадают или очень близки, отдельные направления в соответствующем подпространстве могут поворачиваться при небольшом изменении данных. Стабильность целого подпространства не равна стабильности отдельных весов признаков. Для интерпретации исходных переменных анализируйте масштаб и loadings, но не делайте причинных выводов.\n\nНебольшой дополнительный пример: данные двух признаков имеют ковариационную матрицу [[4,0],[0,1]]. Признаки уже центрированы, явно не коррелируют. Собственные направления совпадают с осями координат, первая компонента объясняет 4/(4+1)=80%. Если перед PCA стандартизировать столбцы до единичной дисперсии, матрица для этих независимых направлений становится единичной и обе компоненты объясняют по 50%. Таким образом, стандартизация не просто техническая формальность, а изменение того, какую вариацию мы считаем важной. Если исходные единицы сопоставимы и различия дисперсии имеют предметный смысл, обоснуйте отказ или применение стандартизации. Сравните downstream-метрику при обоих вариантах только на корректных фолдах.\n\nОтдельно записывайте размер исходной матрицы и размер проекции.",
+            "en": "**Problem formulation and mechanism.** Principal component analysis finds orthogonal directions maximizing variance of centered data. Later components are orthogonal and explain remaining variance. For n×d X, subtract training column means and optionally standardize; covariance eigendecomposition or SVD yields components. Projecting onto k components represents each object by k instead of d coordinates. Explained variance ratio is selected eigenvalue sum divided by total. PCA does not use labels and high-variance directions need not be best for a prediction target.\n\n**Worked example 1. Centering and projection.** Train points (1,1),(3,3), mean (2,2), first direction (1,1)/sqrt2.\n\nFirst identify the conditions and calculate the result. Centered vectors (-1,-1),(1,1) project to -sqrt2,+sqrt2. Orthogonal direction (1,-1)/sqrt2 has zero projection.\n\nInterpret the result against the original task. Both points vary only along one line, so one component preserves this geometry.\n\nA limitation matters for transfer: New (3,1) centered (1,-1) has zero first projection despite differing from mean orthogonally.\n\n**Worked example 2. Explained variance.** Covariance eigenvalues [8,2,1,1].\n\nFirst identify the conditions and calculate the result. Total12. First66.7%; first two83.3%; first three91.7%.\n\nInterpret the result against the original task. A 90% training target needs three components; not future classification accuracy.\n\nA limitation matters for transfer: Low-variance component may be useful to detect rare events; validate downstream performance.\n\n**Worked example 3. Reconstruction.** Component u=(1,0), mean=(2,4), new x=(5,7).\n\nFirst identify the conditions and calculate the result. Centered(3,3), projection3; reconstructed(5,4); second-coordinate residual3.\n\nInterpret the result against the original task. Compression preserves component direction and loses orthogonal variation.\n\nA limitation matters for transfer: Do not refit mean using test point; apply fitted components and preprocessing.\n\n**Applying the method independently.** Record input dimensions, training means, scaling, orthonormal directions and component count. Compute projection, reconstruction, explained variance. Fit PCA on train and compare downstream modeling with and without PCA on shared folds.\n\nComponent signs may be arbitrary: u and −u describe the same axis with flipped coordinates. Align signs before comparing runs. Equal or nearly equal eigenvalues can allow rotations within the corresponding subspace after small data changes. Subspace stability differs from individual loadings stability. Examine scaling and feature loadings for interpretation without inferring causal mechanisms. Record the number of components, explained ratios, and features in the saved preprocessing configuration.\n\nA further example: two-feature data have covariance matrix [[4,0],[0,1]]. Features are centered and uncorrelated. Eigenvectors align with coordinate axes; first component explains 4/(4+1)=80%. Standardizing columns to unit variance before PCA gives the identity covariance matrix for these uncorrelated directions, and each explains 50%. Standardization therefore changes which variation is emphasized rather than being a technical formality. If source units are compatible and variance disparities have domain meaning, justify whether to standardize. Compare downstream metrics under both schemes only using proper fitting and validation folds.\n\nAlso record original matrix dimensions, projected dimensions, and retained training variance ratios for reproducible comparisons."
+          }
         }
       ],
       "exercise": {
@@ -1300,7 +1370,7 @@
         "en": "Measure separation cautiously",
         "ru": "Оценивайте разделимость осторожно"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [
         "ml-unsupervised-pca"
       ],
@@ -1398,6 +1468,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "ml-unsupervised-anomaly-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Оценка кластеров без разметки требует отличать внутренние геометрические критерии от полезности групп для задачи. Silhouette сравнивает среднее расстояние объекта до своей группы a с минимальным средним расстоянием до другой группы b: s=(b−a)/max(a,b). Значение близкое к единице означает компактное соседство своей группы относительно других; отрицательное сигнализирует, что объект ближе к соседней группе по используемой метрике. Для одиночного объекта и вырожденных случаев требуется оговорённое правило. Детекция аномалий решает другую задачу: выделяет необычные наблюдения по score или правилу и проверяет их предметную значимость. Аномалия не обязательно является ошибкой, вредным событием или нарушением.\n\n**Разбор 1. Ручной silhouette.** Объект X имеет a=2 и b=5 в заданной метрике. Объект Y имеет a=4,b=2.\n\nСначала зафиксируем условия и сделаем расчёт. Для X s=(5−2)/5=.6; Y=(2−4)/4=−.5. Среднее двух оценок .05, хотя X хорошо отделён, а Y нет.\n\nТеперь интерпретируем результат относительно поставленной задачи. Важно смотреть распределение по кластерам, а не только итоговое среднее. Отрицательная оценка — повод изучить границу и масштаб.\n\nВажно не переносить этот вывод без проверки: Метрика зависит от определения расстояния; хорошая геометрическая оценка сама по себе не доказывает деловую полезность.\n\n**Разбор 2. Порог необычности.** У пяти строк score [0,1;0,2;0,3;0,8;0,9]. По validation задано правило ≥0,7; подтверждённые редкие случаи среди строк 3 и 5.\n\nСначала зафиксируем условия и сделаем расчёт. Помечаются строки 4,5. TP=1, FP=1, FN=1, precision=.5, recall=.5.\n\nТеперь интерпретируем результат относительно поставленной задачи. Если метки появились после задания детектора, можно оценить полезность сигнала. При отсутствии меток число помеченных не равно числу настоящих аномалий.\n\nВажно не переносить этот вывод без проверки: Не переносите порог на новые данные без проверки распределения и нагрузки рецензентов.\n\n**Разбор 3. Устойчивость групп.** Два запуска на четырёх объектах дают метки A=[0,0,1,1], B=[1,1,0,0].\n\nСначала зафиксируем условия и сделаем расчёт. Поэлементное совпадение номеров равно 0, но группы идентичны с точностью до перестановки меток. Например, пара объектов1,2 остаётся вместе.\n\nТеперь интерпретируем результат относительно поставленной задачи. Для сравнения кластеров необходим критерий, инвариантный к перестановке ID, например согласие пар или adjusted Rand.\n\nВажно не переносить этот вывод без проверки: Одинаковая группировка на двух стартах подтверждает лишь устойчивость на данном наборе, не объясняет причины сходства.\n\n**Как применить к самостоятельной работе.** Рассчитайте silhouette по отдельным точкам, затем среднего значения и интерпретацию отрицательных случаев. Для аномалий запишите score, порог, число сигналов и состояние предметной проверки. Дополнительно сравните разбиения без зависимости от числового имени кластера.\n\nПри изменении числа кластеров сравнивайте метрики на одинаковом наборе и масштабе, учитывайте правила обработки шума. Если один алгоритм выделяет множество шумовых объектов, а другой размещает все, silhouette только по назначенным точкам может выглядеть лучше из-за исключения сложных строк. Сообщайте долю охвата и анализируйте исключённые наблюдения отдельно.\n\nКогда подтверждённых аномалий мало, сообщайте абсолютные числа и основания разметки рядом с долями. Одна неверно оценённая запись может резко менять recall. Для выбора порога учитывайте доступное время проверки и стоимость пропуска.",
+            "en": "**Problem formulation and mechanism.** Unsupervised cluster evaluation distinguishes geometry from practical usefulness. Silhouette compares mean within-cluster distance a with nearest-other-cluster mean b: s=(b−a)/max(a,b). Near one indicates relative compactness; negative indicates closer proximity to another cluster under the metric. Singleton and degenerate cases need conventions. Anomaly detection instead flags unusual observations using scores or rules, followed by domain review. Unusual does not automatically mean erroneous, harmful or violating policy.\n\n**Worked example 1. Manual silhouette.** X has a2,b5; Y a4,b2.\n\nFirst identify the conditions and calculate the result. X .6, Y -.5; mean .05 despite different local behavior.\n\nInterpret the result against the original task. Inspect per-cluster distributions, not only mean. Negative score motivates examining boundary and scaling.\n\nA limitation matters for transfer: Metric depends on distance; good geometry does not establish business utility.\n\n**Worked example 2. Anomaly cutoff.** Five scores [.1,.2,.3,.8,.9], fixed cutoff≥.7; confirmed unusual cases rows3,5.\n\nFirst identify the conditions and calculate the result. Rows4,5 flagged. TP1,FP1,FN1, precision .5, recall .5.\n\nInterpret the result against the original task. If review labels are available, measure signal usefulness. Without labels, alert count does not equal true anomaly count.\n\nA limitation matters for transfer: Do not transfer cutoff without checking distribution and review workload.\n\n**Worked example 3. Cluster stability.** Two runs for four objects: labels A=[0,0,1,1], B=[1,1,0,0].\n\nFirst identify the conditions and calculate the result. Direct label match is zero, but partitions identical up to relabeling. Pair1,2 stays together.\n\nInterpret the result against the original task. Use label-permutation invariant agreement, such as pair agreement or adjusted Rand.\n\nA limitation matters for transfer: Two matching runs establish stability on this data, not why groups arise.\n\n**Applying the method independently.** Compute per-point silhouette and mean, interpret negatives. For anomaly tasks record scores, cutoff, count and domain review state. Compare partitions without relying on arbitrary cluster labels.\n\nWhen changing cluster count, compare metrics on the same representation and account for noise handling. If one algorithm labels many objects noise and another assigns all, silhouette over assigned rows only may look better because difficult cases were excluded. Report coverage and review excluded observations separately.\n\nWhen confirmed anomalies are rare, report absolute counts and review criteria together with rates. A single changed label can greatly alter recall. Choose cutoff considering review capacity and missed-event costs."
+          }
         }
       ],
       "exercise": {
@@ -1524,7 +1606,7 @@
         "en": "Use soft assignments to fit mixtures",
         "ru": "Обучайте смеси с мягкими назначениями"
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [
         "ml-unsupervised-anomaly"
       ],
@@ -1625,6 +1707,18 @@
           "author": "Stanford Online",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=LmpkKwsyQj4"
+        },
+        {
+          "id": "ml-unsupervised-gmm-em-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Гауссова смесь описывает распределение в виде взвешенной суммы компонент. Каждая имеет среднее, ковариацию и вес π, причём веса неотрицательны и суммируются в единицу. В отличие от жёсткого назначения K-means, объект получает распределение ответственности между компонентами. В E-шаге EM вычисляются posterior-веса из текущих параметров смеси, в M-шаге обновляются параметры по взвешенным статистикам. Обновление повторяется до согласованного критерия сходимости. Плотность в точке не является вероятностью ровно этого значения, но нормированные responsibilities для конкретного объекта действительно суммируются в единицу.\n\n**Разбор 1. Постериорное распределение.** Для одного объекта priors π=[0,4;0,6], densities=[0,5;0,25].\n\nСначала зафиксируем условия и сделаем расчёт. Ненормированные веса .2 и .15; сумма .35. Responsibilities .2/.35=4/7≈.571, .15/.35=3/7≈.429.\n\nТеперь интерпретируем результат относительно поставленной задачи. Объект ближе по текущей модели к первой компоненте, но имеет существенную принадлежность второй. Жёсткая метка потеряет неопределённость.\n\nВажно не переносить этот вывод без проверки: Эти вероятности относятся к заданным компонентам модели, а не к автоматически установленным деловым категориям.\n\n**Разбор 2. M-шаг среднего.** Три объекта x=[0,4,8]. Ответственности одной компоненты r=[1,0,5,0,5] написаны как 1; 0,5; 0,5.\n\nСначала зафиксируем условия и сделаем расчёт. Эффективное число N_eff=2; взвешенная сумма=0×1+4×.5+8×.5=6; μ=6/2=3. Вес компоненты=2/3.\n\nТеперь интерпретируем результат относительно поставленной задачи. Объект с r=.5 вносит половинный вклад. Если N_eff очень мало, статистики становятся нестабильны.\n\nВажно не переносить этот вывод без проверки: Для нулевого N_eff среднее не определено; нужна специальная обработка вырожденной компоненты.\n\n**Разбор 3. Взвешенная дисперсия.** Используем те же x и веса r, среднее 3.\n\nСначала зафиксируем условия и сделаем расчёт. Взвешенная сумма квадратов=1×9+.5×1+.5×25=22. Делим на N_eff2: variance11 при ML-соглашении.\n\nТеперь интерпретируем результат относительно поставленной задачи. M-шаг обновляет не только центроиды, но и форму распределения. Ковариация отражает совместные вариации признаков.\n\nВажно не переносить этот вывод без проверки: Очень маленькая дисперсия отдельной компоненты может приводить к вырожденному likelihood; используют regularization и проверку устойчивости стартов.\n\n**Как применить к самостоятельной работе.** В каждом E-шаге запишите priors, likelihood и сумму произведений по объекту, затем нормируйте responsibilities. В M-шаге накопите эффективные веса и взвешенные статистики. Сравните несколько стартов по likelihood и устойчивости компонент, не трактуя их номера как фиксированные категории.\n\nЧисло компонент выбирают не только по росту обучающего likelihood: более гибкая смесь может улучшать fit за счёт малого объёма данных. Для сравнения моделей используют независимую likelihood и критерии с учётом числа параметров, например BIC, при условиях применимости. Регистрируйте выбранный тип ковариации, масштабирование и допуски сходимости; они влияют и на устойчивость, и на вычислительную стоимость.\n\nПроверим наблюдаемый log likelihood на двух условных объектах. Для первого сумма π_j p_j(x) равна 0,2, для второго 0,5. Совместный likelihood при предположении независимости наблюдений равен 0,2×0,5=0,1, а log likelihood равен ln(0,2)+ln(0,5)=ln(0,1). При большом числе наблюдений произведение малых чисел может потерять точность, тогда удобнее складывать логарифмы. В E-шаге также полезны устойчивые вычисления нормировки через log-sum-exp. Число 0,2 здесь плотность или оценка правдоподобия по принятой модели, а не обязательно вероятность появления точного непрерывного значения. Контролируйте динамику log likelihood, но дополнительно проверяйте вырожденные компоненты и устойчивость оценок при повторной инициализации.\n\nФиксируйте случайность стартовых параметров.",
+            "en": "**Problem formulation and mechanism.** A Gaussian mixture represents a distribution as a weighted sum of components, each with mean, covariance and nonnegative weight pi summing to one. Unlike hard K-means assignment, an observation receives component responsibilities. EM’s E-step computes posterior weights from current parameters, M-step updates weighted statistics. Repeat until agreed convergence. Density at a point is not probability of an exact value, but normalized responsibilities for that point sum to one.\n\n**Worked example 1. Posterior responsibilities.** For one object priors [.4,.6], densities [.5,.25].\n\nFirst identify the conditions and calculate the result. Unnormalized .2,.15; sum .35. Responsibilities 4/7≈.571,3/7≈.429.\n\nInterpret the result against the original task. First component more likely under current model, but second remains plausible. Hard assignment loses uncertainty.\n\nA limitation matters for transfer: Probabilities concern fitted model components, not automatically established semantic categories.\n\n**Worked example 2. M-step mean.** Three x values [0,4,8]. Responsibilities for one component [1,.5,.5].\n\nFirst identify the conditions and calculate the result. Effective count2, weighted sum6, mean3, component weight2/3.\n\nInterpret the result against the original task. Responsibility .5 contributes half weight. Tiny effective counts make estimates unstable.\n\nA limitation matters for transfer: For zero effective count mean undefined; need degenerate-component handling.\n\n**Worked example 3. Weighted variance.** Use same x, weights and mean3.\n\nFirst identify the conditions and calculate the result. Weighted squared sum9+.5+12.5=22, divide by effective2 gives variance11 under ML convention.\n\nInterpret the result against the original task. M-step updates shape as well as centers. Covariance captures joint feature variation.\n\nA limitation matters for transfer: Tiny component variance can yield degeneracy; regularization and multiple starts help.\n\n**Applying the method independently.** In each E-step write priors, likelihoods, products and normalization sum. M-step accumulates effective counts and weighted statistics. Compare starting points by likelihood and component stability, not treating IDs as fixed categories.\n\nComponent count is not selected from training likelihood growth alone; flexibility can overfit limited data. Compare held-out likelihood and criteria accounting for parameter count, such as BIC when applicable. Record covariance type, scaling and convergence tolerance because they influence stability and computation cost.\n\nConsider observed log likelihood for two fictional objects. For the first, sum_j pi_j p_j(x)=.2; for the other it is .5. Under independent observations, their joint likelihood is .2×.5=.1, with log likelihood ln(.2)+ln(.5)=ln(.1). Products of many small numbers can underflow, so log sums are preferable. E-step normalization can also use numerically stable log-sum-exp. A value .2 may be a continuous density or likelihood under the model, not probability of an exact continuous value. Track likelihood progression but also inspect degenerating components and estimate stability across initializations. Record convergence tolerance in the experiment.\n\nRecord random initialization seeds for reproducibility."
+          }
         }
       ],
       "exercise": {
@@ -1751,7 +1845,7 @@
         "en": "Compare anomaly detection assumptions",
         "ru": "Сравните допущения детекторов аномалий"
       },
-      "minutes": 65,
+      "minutes": 115,
       "prerequisites": [
         "ml-unsupervised-gmm-em"
       ],
@@ -1852,6 +1946,18 @@
           "author": "Jan van der Vegt / PyData",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=RyFQXQf4w4w"
+        },
+        {
+          "id": "ml-unsupervised-isolation-one-class-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Isolation Forest и One-Class SVM строят разные представления необычности. Isolation Forest случайно делит диапазоны признаков и анализирует длину пути до изолирования точки; редкие удалённые точки часто отделяются за меньшее число шагов. В One-Class SVM модель оценивает область типичных наблюдений в пространстве признаков или ядра и измеряет положение нового объекта относительно найденной границы. Эти оценки имеют разные шкалы и смысл. Параметр nu в стандартной формулировке One-Class SVM связан с допустимой долей нарушений на обучении и долей опорных векторов, но не является точной долей реальных аномалий на test. В обоих методах важно выбрать референсное множество данных, отражающее нормальный режим.\n\n**Разбор 1. Длина пути.** Две точки X,Y имеют средние длины пути 2 и 6, нормирующая константа c=4. Учебный score s=2^(−h/c).\n\nСначала зафиксируем условия и сделаем расчёт. X: 2^−.5≈.707; Y:2^−1.5≈.354. При пороге ≥.6 сигналом будет X.\n\nТеперь интерпретируем результат относительно поставленной задачи. Короткий путь означает, что случайные разбиения легко выделяют объект относительно обученного леса. Это геометрическое свойство данных.\n\nВажно не переносить этот вывод без проверки: Фактическое значение формулы зависит от реализации поправок и размера выборки. Не переносите абсолютный порог между библиотеками без проверки.\n\n**Разбор 2. Оценки One-Class.** Учебная модель выдаёт decision scores [−0,2;0,1;0,5] для трёх ID A,B,C. Политика модели помечает отрицательные scores.\n\nСначала зафиксируем условия и сделаем расчёт. Только A становится сигналом. Если после предметной проверки C также необычный, это будет пропуск выбранного порога.\n\nТеперь интерпретируем результат относительно поставленной задачи. Отрицательный score связан со стороной обученной границы, а не с вероятностью сбоя.\n\nВажно не переносить этот вывод без проверки: Не интерпретируйте score −.2 как вероятность 20%. В разных реализациях знак и шкала могут отличаться.\n\n**Разбор 3. Референсный режим.** Обучение выполнено на нормальном режиме датчиков 100 строк, где значения находятся около привычного уровня. Новый день начинается с утверждённого изменения режима. 15 из 40 строк помечены как необычные.\n\nСначала зафиксируем условия и сделаем расчёт. Доля сигналов 15/40=37,5%. Без предметной разметки неизвестно, сколько сигналов являются реальными проблемами.\n\nТеперь интерпретируем результат относительно поставленной задачи. И детектор, и порог могут отражать прежнее распределение, а новая частота сигналов мотивирует проверку сдвига данных.\n\nВажно не переносить этот вывод без проверки: Не обучайте автоматически на всех новых строках, потому что могут присутствовать реальные необычные события. Проверяйте референс и согласуйте обновление.\n\n**Как применить к самостоятельной работе.** Сначала запишите тип модели, ориентацию score, источник нормального референса и правило порога. При оценке укажите количество сигналов и статусы предметной проверки. Если доступны метки, рассчитайте precision и recall, если нет — охват и неопределённость. Оба метода сравнивайте на одинаковых строках с фиксированным правилом порога.\n\nРесурсные ограничения методов различаются. Случайный лес изолирования обычно работает с подвыборками, а ядерный SVM может зависеть от объёма train и требовать существенного времени. На одном и том же наборе сравните время fit, время score и качество сигналов, а не оценку плотности непосредственно между разными моделями.\n\nПомните, что загрязнённый референс может включать неизвестные аномальные наблюдения. Документируйте правила отбора обучающего периода и причины исключений, а не удаляйте точки только по высокому score после анализа всей оценки.",
+            "en": "**Problem formulation and mechanism.** Isolation Forest and One-Class SVM model unusualness differently. Isolation Forest randomly splits feature ranges and uses path length until isolation; sparse distant points often need fewer splits. One-Class SVM estimates a region of typical observations in feature or kernel space and evaluates new points relative to the boundary. Their scores have different units and meanings. Standard One-Class SVM nu relates to training violations and support-vector fraction but is not the exact true anomaly fraction on test. Both need a reference dataset representing typical operation.\n\n**Worked example 1. Path length.** Two points X,Y mean path lengths2 and6, normalization c4. Toy score s=2^(-h/c).\n\nFirst identify the conditions and calculate the result. X≈.707,Y≈.354. At threshold≥.6 flag X.\n\nInterpret the result against the original task. Short path means random partitions readily isolate a sample relative to the fitted forest.\n\nA limitation matters for transfer: Exact normalization depends on implementation and subsample size; do not transfer thresholds blindly.\n\n**Worked example 2. One-class scores.** Toy decision scores [-.2,.1,.5] for IDs A,B,C. Policy flags negative scores.\n\nFirst identify the conditions and calculate the result. Only A flagged. If domain review later identifies C as unusual, threshold has a miss.\n\nInterpret the result against the original task. Negative score indicates side of learned boundary, not failure probability.\n\nA limitation matters for transfer: Do not interpret -.2 as 20% probability. Score direction and scale vary by implementation.\n\n**Worked example 3. Reference regime.** Reference training includes 100 ordinary-mode sensor rows. New day starts after approved operating-mode change; 15 of40 flagged unusual.\n\nFirst identify the conditions and calculate the result. Flag fraction 37.5%; without review labels true problem count is unknown.\n\nInterpret the result against the original task. Detector and threshold reflect prior distribution; new alert frequency motivates shift review.\n\nA limitation matters for transfer: Do not automatically train on every new row; genuine anomalies may be present. Review and approve reference updates.\n\n**Applying the method independently.** Record model type, score direction, normal-reference source and cutoff. Report count and external review states. With labels compute precision and recall; without labels report coverage and uncertainty. Compare methods on identical rows with an agreed threshold rule.\n\nResource requirements differ. An isolation forest often uses subsamples, while kernel SVM can scale poorly with training volume. Compare measured fit time, scoring time, and alert quality on the same dataset rather than directly comparing incomparable score magnitudes.\n\nReference data may be contaminated by unknown anomalies. Document the normal-period selection rule and reasons for exclusions rather than dropping high-score examples after looking at the complete evaluation."
+          }
         }
       ],
       "exercise": {
@@ -1971,7 +2077,7 @@
         "en": "Explore nonlinear low-dimensional plots",
         "ru": "Исследуйте нелинейные представления"
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [
         "ml-unsupervised-isolation-one-class"
       ],
@@ -2081,6 +2187,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "ml-unsupervised-manifold-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Методы отображения многообразий пытаются представить данные в пространстве меньшей размерности, уделяя внимание локальным соседствам. t-SNE строит вероятностные сходства в исходном и низкоразмерном пространствах и минимизирует расхождение между ними. UMAP формирует взвешенный граф соседей и оптимизирует его представление в меньшей размерности. Оба подхода имеют параметры, регулирующие локальность, плотность отображения и случайность процедуры. Низкоразмерная картинка сама является результатом оптимизации, а не нейтральной фотографией исходного пространства. Поэтому расстояния между далёкими группами, размеры пятен и формы на графике нельзя интерпретировать как точные исходные расстояния без проверки.\n\n**Разбор 1. Соседи до и после.** В исходном пространстве ближайшие четыре соседа X: A,B,C,D. В проекции: A,B,E,F.\n\nСначала зафиксируем условия и сделаем расчёт. Пересечение содержит A,B, overlap=2/4=.5. Два исходных соседа не сохранились, два новых появились.\n\nТеперь интерпретируем результат относительно поставленной задачи. Даже визуально компактная группа может содержать ложных соседей. Рассчитайте качество сохранения для разных объектов.\n\nВажно не переносить этот вывод без проверки: Простая доля overlap не учитывает порядок или расстояния внутри списка; при необходимости используйте более строгие метрики.\n\n**Разбор 2. Изменяемая ориентация.** Два запуска на трёх объектах: X=(0,0),Y=(1,0),Z=(0,1). Во втором X=(5,5),Y=(5,6),Z=(4,5).\n\nСначала зафиксируем условия и сделаем расчёт. Обе схемы имеют XY=1,XZ=1,YZ=√2. Они различаются переносом и поворотом, но локальная геометрия сохранена.\n\nТеперь интерпретируем результат относительно поставленной задачи. Абсолютные координаты по осям не имеют прямого предметного смысла, особенно при случайных стартах.\n\nВажно не переносить этот вывод без проверки: Не сравнивайте точки разных запусков по x-координате как физическое измерение. Проверяйте соседства и инвариантные свойства.\n\n**Разбор 3. Роль локальности.** Рассмотрим два параметра окрестности: малый анализирует около 5 соседей, большой около 30. На одном графике малый параметр рисует много маленьких групп, большой объединяет часть в более крупную структуру.\n\nСначала зафиксируем условия и сделаем расчёт. Для одного X сохранено 4/5 ближайших соседей на первом запуске, 18/30 на втором. Мерой локального overlap служат .8 и .6, но k различается.\n\nТеперь интерпретируем результат относительно поставленной задачи. Нужно сравнивать одинаковое k, если цель — честная оценка локального сохранения. Два графика могут отвечать на разные вопросы о масштабе структуры.\n\nВажно не переносить этот вывод без проверки: Не выбирайте график только за красивую раздельность цветов, особенно если метки не участвовали в unsupervised постановке.\n\n**Как применить к самостоятельной работе.** При самостоятельной проверке фиксируйте исходное представление, metric, seed и параметры, затем сравните локальные соседства при одинаковом k. Если нужна модель для новых данных, проверьте наличие transform и обучайте на разрешённой части. Оценка визуальной структуры не заменяет проверку downstream-задачи.\n\nЕсли цель проекции — исследовать новые данные из другого периода, важно не смешивать задачу визуализации конечного набора с задачей переносимого преобразования. Некоторые алгоритмы имеют transform, другие требуют заново оптимизировать раскладку при добавлении точек. Повторная оптимизация может перемещать и старые точки, что затрудняет сравнение двух периодов. Для такой задачи фиксируйте единое обученное представление, если оно поддерживается, и отдельно измеряйте качество переноса.\n\nВ практической визуализации полезно сначала проверить дубликаты, масштаб и долю пропусков, поскольку именно подготовленное пространство определяет соседства. При сравнении нескольких графиков сохраняйте общие обозначения и ID точек, чтобы заметить перемещение конкретных наблюдений.",
+            "en": "**Problem formulation and mechanism.** Manifold methods try to represent high-dimensional data in fewer dimensions while preserving local neighborhoods. t-SNE defines probabilistic similarities in original and embedded spaces and minimizes their discrepancy. UMAP constructs a weighted neighbor graph and optimizes a low-dimensional representation. Parameters affect locality, layout density and randomness. The embedding is itself an optimization result, not a neutral photograph. Distances between remote groups, blob sizes and shapes cannot be treated as exact original distances without verification.\n\n**Worked example 1. Neighbors before and after.** Original top4 neighbors of X: A,B,C,D; embedding A,B,E,F.\n\nFirst identify the conditions and calculate the result. Intersection A,B, overlap .5. Two original neighbors lost, two new ones appeared.\n\nInterpret the result against the original task. Visually compact groups can contain false neighbors. Measure preservation over multiple points.\n\nA limitation matters for transfer: Overlap ignores ranking and distances; consider more detailed metrics if needed.\n\n**Worked example 2. Changing orientation.** Two layouts: X(0,0),Y(1,0),Z(0,1). Second X(5,5),Y(5,6),Z(4,5).\n\nFirst identify the conditions and calculate the result. Both distances XY1,XZ1,YZsqrt2. Layouts differ by translation and rotation but local geometry preserved.\n\nInterpret the result against the original task. Absolute axes need not have domain meaning, especially across random starts.\n\nA limitation matters for transfer: Do not compare x-axis values across runs as physical measurements; check neighborhood or invariant geometry.\n\n**Worked example 3. Locality scale.** Compare small neighborhood scale around five and large around thirty. Small layout shows many compact groups; larger combines some into broader structure.\n\nFirst identify the conditions and calculate the result. For X overlap4/5=.8 in first run,18/30=.6 in second; k differs.\n\nInterpret the result against the original task. Compare identical k for fair preservation metrics; layouts may answer different scale questions.\n\nA limitation matters for transfer: Avoid choosing layouts merely for attractive class-color separation in an unsupervised task.\n\n**Applying the method independently.** Record original representation, metric, seed and parameters, then examine localized neighbors using same k. For new data, verify transform support and fit only allowed data. Visual quality is not a substitute for downstream-task evaluation.\n\nWhen projecting new observations from another period, distinguish visualization of one finite dataset from a reusable transformation. Some algorithms provide transform; others need layout reoptimization when new points arrive. Reoptimization may move previous points, complicating comparisons between periods. Use a fixed fitted representation where supported and independently evaluate transfer.\n\nBefore visualization, review duplicates, scale, and missingness because prepared feature geometry defines neighborhoods. When comparing layouts, preserve point identifiers and shared labels to inspect changes for particular observations instead of relying solely on visual impressions. Report trustworthiness or another chosen neighborhood metric."
+          }
         }
       ],
       "exercise": {
@@ -2189,6 +2307,168 @@
           }
         ]
       }
+    },
+    {
+      "id": "ml-unsupervised-practicum",
+      "kind": "practicum",
+      "minutes": 130,
+      "title": {
+        "ru": "Практикум: кластеризация изображений без меток",
+        "en": "Practicum: cluster images without labels"
+      },
+      "summary": {
+        "ru": "Исследуйте Digits через PCA и устойчивость кластеров.",
+        "en": "Explore Digits with PCA and cluster stability."
+      },
+      "prerequisites": [
+        "ml-unsupervised-manifold"
+      ],
+      "blocks": [
+        {
+          "id": "ml-unsupervised-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий план и критерии",
+            "en": "Workflow and criteria"
+          },
+          "text": {
+            "ru": "Повторите уроки «Расстояния», «K-means», «DBSCAN» и «PCA». Используйте load_digits().data без target, чтобы исследовать структуру изображений. Разделите индексы без меток на 70% обучающих и 30% отложенных. Зафиксируйте StandardScaler и PCA с восемью компонентами только по train. PCA уменьшает размерность, но не создаёт истинные классы. Кластеризуйте обучающие координаты KMeans с k=5,8,12 и несколькими seed, сравните silhouette, inertia и adjusted Rand между запусками. Эти величины не требуют истинной метки. Для DBSCAN исследуйте три eps в восьмимерном пространстве и обязательно сохраняйте долю шума; одна группа не даёт silhouette. Для ускорения ограничьте число точек только в визуализации, а не в метрике. Зафиксируйте k по средней silhouette, примените predict KMeans к удержанным объектам и сравните средние расстояния до центров. DBSCAN не имеет стандартного predict, поэтому по нему отчёт только описательный. Постройте двухмерную диаграмму первых компонент с цветом кластера, но не судите о разделении только по этой проекции. Изучите по два ближайших и далёких от центра изображения; кластеры могут отражать толщину штриха, ориентацию и другие свойства. Не называйте их цифрами без независимого подтверждения.",
+            "en": "Review Distances, K-means, DBSCAN and PCA. Use load_digits().data without target to investigate image structure. Split indices without labels into 70% training and 30% held-out. Freeze StandardScaler and eight-component PCA fitted only on training. PCA reduces dimensionality, not creates true classes. Cluster training coordinates with KMeans at k=5,8,12 and several seeds; compare silhouette, inertia and adjusted Rand across runs. These need no true labels. For DBSCAN investigate three eps values in eight dimensions and retain noise coverage; one cluster has no silhouette. Limit points for display only, not metric computation. Freeze k using average silhouette, apply KMeans predict to held-out examples and compare mean center distances. DBSCAN has no standard predict, so its report is descriptive only. Plot first two components colored by cluster but do not infer separation only from this projection. Examine two nearest and two farthest images from a center; clusters may reflect stroke thickness, orientation and other properties. Do not call them digit labels without independent evidence."
+          }
+        },
+        {
+          "id": "ml-unsupervised-practicum-method",
+          "type": "theory",
+          "heading": {
+            "ru": "Порядок выполнения",
+            "en": "Execution sequence"
+          },
+          "text": {
+            "ru": "Работайте последовательно: сначала самостоятельно выполните две функции в браузере и проверьте их на дополнительных примерах. Зафиксируйте входы, промежуточные результаты и выходы; автопроверка подтверждает вычислительную часть, но не качество отчёта. Затем откройте код эксперимента в локальном Python или Colab с NumPy и scikit-learn. Запустите его без изменений, сохраните версии библиотек, seed, размеры частей и исходную таблицу результатов. Перед финальной проверкой исследуйте одно заранее описанное изменение только на обучающей и валидационной частях (закомментируйте итоговый вывод test до выбора). Финальную проверку проводите после фиксации выбранного решения; если уже просмотрели результаты на test, новый подбор по ним не является независимой проверкой. Приложите таблицу метрик, описание выбора, два наблюдения по ошибкам и вывод о переносимости. Выполните три самостоятельных кейса, объясняя расчёты своими словами. Критерий готовности — код повторно выполняется, результаты обоснованы, ограничения названы, а не произвольный высокий балл.",
+            "en": "Work sequentially: first implement the two browser functions yourself and test additional examples. Record inputs, intermediate values and outputs; automatic checks establish computational correctness, not report quality. Then open the experiment in local Python or Colab with NumPy and scikit-learn. Run it unchanged, save library versions, seed, split sizes and original result table. Before final evaluation explore one predeclared change using training and validation partitions only (comment out the final test output until selection). Carry out final evaluation after freezing your choice; if you have already inspected test results, additional tuning based on those results is not independent evaluation. Submit a metric table, selection rationale, two observations about errors and a transferability conclusion. Complete three independent cases, explaining calculations in your own words. Completion requires reproducible code, evidence-based results and stated limitations rather than an arbitrary high score."
+          }
+        },
+        {
+          "id": "ml-unsupervised-practicum-local",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom sklearn.datasets import load_digits\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.decomposition import PCA\nfrom sklearn.cluster import KMeans,DBSCAN\nfrom sklearn.metrics import silhouette_score,adjusted_rand_score\nX=load_digits().data\ntr,te=train_test_split(np.arange(len(X)),test_size=.3,random_state=29)\nsc=StandardScaler().fit(X[tr]);pca=PCA(n_components=8,random_state=29).fit(sc.transform(X[tr]))\nA=pca.transform(sc.transform(X[tr]));B=pca.transform(sc.transform(X[te]))\nscores={}\nfor k in (5,8,12):\n    ms=[KMeans(n_clusters=k,n_init=1,random_state=s).fit(A) for s in range(3)]\n    scores[k]=np.mean([silhouette_score(A,m.labels_) for m in ms])\n    print(k,scores[k],[adjusted_rand_score(ms[0].labels_,m.labels_) for m in ms[1:]])\nfor eps in (1,2,3):\n    labels=DBSCAN(eps=eps,min_samples=5).fit_predict(A);keep=labels!=-1;n=len(set(labels[keep]))\n    print(\"dbscan\",eps,n,keep.mean(),silhouette_score(A[keep],labels[keep]) if 2<=n<sum(keep) else None)\nk=max(scores,key=scores.get);m=KMeans(n_clusters=k,n_init=10,random_state=29).fit(A)\nprint(\"mean distance\",m.transform(A).min(axis=1).mean(),m.transform(B).min(axis=1).mean())\nplt.scatter(A[:,0],A[:,1],c=m.labels_,s=6);plt.show()\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Назначение ближайшего центра",
+          "en": "Nearest center assignment"
+        },
+        "description": {
+          "ru": "assign(points,centers) возвращает номера центров по квадрату евклидова расстояния; равенство — меньший номер.",
+          "en": "assign(points,centers) returns center indices by squared Euclidean distance; ties use lower index."
+        },
+        "starter": "def assign(points,centers):\n    pass",
+        "solution": "def assign(points,centers):\n    return [min(range(len(centers)),key=lambda i:sum((a-b)**2 for a,b in zip(p,centers[i]))) for p in points]",
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "assign([(0,1),(4,5)],[(0,0),(5,5)])==[0,1]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "assign([(1,0)],[(0,0),(2,0)])==[0]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "assign([(8,4)],[(10,10),(8,5)])==[1]"
+          }
+        ],
+        "hint": {
+          "ru": "Суммируйте квадраты по координатам.",
+          "en": "Sum squared differences across coordinates."
+        },
+        "explanation": {
+          "ru": "Корень не нужен для сравнения расстояний.",
+          "en": "Square root is unnecessary for distance ordering."
+        },
+        "id": "ml-unsupervised-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Проверка покрытия DBSCAN",
+          "en": "DBSCAN coverage check"
+        },
+        "description": {
+          "ru": "coverage(labels) возвращает число нешумовых кластеров, долю нешумовых строк, возможность silhouette. Шум −1.",
+          "en": "coverage(labels) returns non-noise cluster count, retained fraction and whether silhouette is defined. Noise −1."
+        },
+        "starter": "def coverage(labels):\n    pass",
+        "solution": "def coverage(labels):\n    keep=[x for x in labels if x!=-1];k=len(set(keep))\n    return k,len(keep)/len(labels),2<=k<len(keep)",
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "coverage([0,0,1,-1])==(2,.75,True)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "coverage([-1,-1])==(0,0,False)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "coverage([0,1])==(2,1,False)"
+          }
+        ],
+        "hint": {
+          "ru": "Условие 2≤k<n_retained.",
+          "en": "Condition is 2≤k<n_retained."
+        },
+        "explanation": {
+          "ru": "Шум не считается кластером; недостаточное число точек/групп делает метрику недоступной.",
+          "en": "Noise is not a cluster; too few points/groups leave metric undefined."
+        },
+        "id": "ml-unsupervised-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Как интерпретировать DBSCAN silhouette 0,9 при покрытии 5%?",
+          "en": "Interpret DBSCAN silhouette .9 at 5% coverage?"
+        },
+        "choices": [
+          {
+            "ru": "Только для оставшихся 5%; отчёт должен показать шум",
+            "en": "Only retained 5%; report noise"
+          },
+          {
+            "ru": "Все объекты хорошо сгруппированы",
+            "en": "All points clustered well"
+          },
+          {
+            "ru": "Модель предсказывает истинные классы",
+            "en": "Model predicts true classes"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Высокая silhouette небольшой части не характеризует всё множество.",
+          "en": "High silhouette on a small subset does not describe all rows."
+        }
+      }
     }
   ],
   "project": {
@@ -2203,20 +2483,36 @@
     },
     "steps": [
       {
-        "en": "Scale features.",
-        "ru": "Масштабируйте признаки."
+        "ru": "Реализуйте assign и update в checkpoint, запишите центры и inertia по итерациям, объясните критерий остановки и обработку пустого кластера.",
+        "en": "Implement assign and update in the checkpoint; record centers and inertia per iteration; explain termination and empty-cluster handling."
       },
       {
-        "en": "Assign points to candidate centers.",
-        "ru": "Назначьте точки центрам."
+        "ru": "Загрузите только массив Iris.data, проверьте форму, единицы и разброс каждого столбца. Цель — группировка измерений без информации о видах.",
+        "en": "Load only Iris.data, check shape, units and spread for each feature. The goal is to group measurements without species information."
       },
       {
-        "en": "Inspect the stability across initializations.",
-        "ru": "Проверьте устойчивость при стартах."
+        "ru": "Разделите индексы без меток на 120 обучающих и 30 отложенных строк с seed=42. StandardScaler обучите на 120 строках, преобразуйте обе части. Для описания групп используйте только train; test оставьте для проверки K-means.",
+        "en": "Split indices without labels into 120 training and 30 held-out rows using seed=42. Fit StandardScaler on 120 rows and transform both parts. Describe clusters on train; reserve test for K-means checking."
       },
       {
-        "en": "Compare both clustering families on real Iris features without labels. Include retained fraction and stability, not only silhouette.",
-        "ru": "Сравните оба метода кластеризации на реальных признаках Iris без меток. Укажите долю оставшихся объектов и устойчивость, не только silhouette."
+        "ru": "Для K-means возьмите baseline k=2, затем k=3,4,5. Для каждого k проведите три запуска с n_init=1, random_state=0,1,2. Запишите inertia и silhouette; устойчивость — adjusted_rand_score относительно запуска 0 на тех же строках (см. лабораторную DBSCAN).",
+        "en": "Use k=2 as the K-means baseline, then k=3,4,5. Run each with n_init=1 and random_state=0,1,2. Record inertia and silhouette; stability is adjusted_rand_score against run 0 on matched rows (see DBSCAN lab)."
+      },
+      {
+        "ru": "На train выполните DBSCAN с eps=0,3;0,6;1,0, min_samples=5. Для каждого укажите число кластеров, шум и долю сохранённых строк; silhouette считайте только если среди сохранившихся групп от двух до n_retained−1. Не сравнивайте её без доли сохранения.",
+        "en": "Fit DBSCAN on train with eps=0.3,0.6,1.0 and min_samples=5. Record cluster count, noise and retained fraction; calculate retained silhouette only for two to n_retained−1 groups. Never compare it without coverage."
+      },
+      {
+        "ru": "Выберите k по средней train silhouette, при равенстве меньший k; опишите устойчивость. Переобучите финальный K-means на тех же train с n_init=10, seed=0 и заморозьте. Для DBSCAN отдельно опишите, какой eps даёт разумное сочетание покрытия и разделения.",
+        "en": "Select k by mean training silhouette (smaller k on ties), discuss stability. Refit final K-means on same train with n_init=10, seed=0 and freeze. Separately describe the DBSCAN eps tradeoff between coverage and separation."
+      },
+      {
+        "ru": "Присвойте 30 отложенных строк ближайшим замороженным центрам через predict; сравните расстояния до центров и размеры групп с train. Для графика обучите PCA только на train и преобразуйте обе части; метрики кластеров вычислялись в четырёхмерном стандартизированном пространстве.",
+        "en": "Assign 30 held-out rows using frozen centers via predict; compare distances and group counts with train. Fit PCA only on train for plotting both sets; clustering metrics were computed in four-dimensional standardized space."
+      },
+      {
+        "ru": "Сохраните таблицы и графики. Объясните зависимость разбиения от масштаба и начальных центров, статус шумовых точек и почему высокое внутреннее качество не доказывает существование реальных клиентских сегментов.",
+        "en": "Save tables and plots. Explain dependence on scaling and initialization, noise-point status, and why high internal scores do not establish real customer segments."
       }
     ],
     "exercise": {
@@ -2265,21 +2561,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Синтетические двумерные точки из двух плотных групп и фонового шума (seed=42); затем признаки Iris без целевых меток.",
-        "en": "Synthetic 2D points from two dense clusters and background noise (seed=42); then Iris features without labels."
+        "ru": "Checkpoint: одномерные точки [0,1,2,8,9,10] и начальные центры [0,8]. Реальный набор Iris: sklearn.datasets.load_iris().data, 150 строк, четыре числовых признака; target не загружайте в эксперимент. Лабораторные K-means и DBSCAN — локальный Python/Colab со scikit-learn, Matplotlib, NumPy.",
+        "en": "Checkpoint: one-dimensional points [0,1,2,8,9,10] with initial centers [0,8]. Real Iris: sklearn.datasets.load_iris().data, 150 rows, four numeric features; do not use target. K-means and DBSCAN labs run locally/Colab with scikit-learn, Matplotlib and NumPy."
       },
       "deliverables": {
-        "ru": "Код масштабирования, K-means/DBSCAN, графики кластеров, число шумовых точек, silhouette при допустимом числе кластеров и результаты трёх запусков.",
-        "en": "Preprocessing, K-means/DBSCAN, cluster plots, noise counts, silhouette when defined, and three runs."
+        "ru": "Код итераций checkpoint; таблица silhouette, числа кластеров и доли шума; коэффициенты стабильности K-means; график PCA с цветами кластеров; отчёт об отложенном K-means и ограничениях DBSCAN.",
+        "en": "Checkpoint iteration code; silhouette, cluster counts and noise coverage; K-means stability coefficients; PCA plot colored by cluster; held-out K-means report and DBSCAN limitations."
       },
       "criteria": {
-        "ru": "Число кластеров и параметры выбираются без target; сравните устойчивость и долю оставшихся объектов, а не только красивую картинку.",
-        "en": "No target in clustering or parameter selection; compare stability and retained coverage, not just visually pleasing plots."
+        "ru": "Выбор не использует target. Метрики и доля сохранённых объектов указаны вместе; один кластер или все шум — недоступная silhouette. Для K-means test преобразуется train-scaler и присваивается замороженным центрам; DBSCAN не выдаётся за модель прогнозирования новых точек.",
+        "en": "No target in selection. Report metrics and retained fraction together; one cluster or all noise gives unavailable silhouette. Held-out K-means uses train scaler and frozen centers; DBSCAN is not presented as predicting new points."
       },
       "lessons": [
+        "ml-unsupervised-distances",
         "ml-unsupervised-kmeans",
         "ml-unsupervised-dbscan",
-        "ml-unsupervised-manifold"
+        "ml-unsupervised-pca"
       ]
     }
   }

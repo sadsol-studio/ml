@@ -20,9 +20,19 @@
         "recommendation-foundations-collaborative",
         "recommendation-foundations-ranking-metrics"
       ]
+    },
+    {
+      "id": "recommendation-foundations-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "recommendation-foundations-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Recommender systems foundations",
     "ru": "Основы рекомендательных систем"
@@ -51,7 +61,7 @@
   "lessons": [
     {
       "id": "recommendation-foundations-feedback",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Users, items and feedback",
         "ru": "Пользователи, объекты и обратная связь"
@@ -116,6 +126,18 @@
           "text": {
             "en": "Do not treat missing events as explicit dislike; check exposure and time. Avoid leaking future purchases into training representation; use anonymized or synthetic logs.",
             "ru": "Не считайте пропуски dislike, проверяйте exposure/время. Не передавайте будущие покупки в признаки; обезличенные или синтетические логи."
+          }
+        },
+        {
+          "id": "recommendation-foundations-feedback-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Рекомендательная система связывает пользователей, объекты и наблюдения взаимодействий. Взаимодействием может быть просмотр карточки, щелчок, сохранение, покупка или явная оценка. Это разные сигналы и они не равноценны по смыслу. Явная обратная связь содержит непосредственно заданную оценку, например пять звёзд. Неявная обратная связь подразумевает интерес через действие, но щелчок может быть случайным, а отсутствие щелчка может означать, что пользователь никогда не увидел объект. Поэтому нельзя автоматически считать все ненаблюдаемые пары пользователь–объект негативными примерами.\n\nВозьмём синтетический журнал: U1 просмотрел I1 трижды и купил I1 один раз, U1 просмотрел I2 один раз, U2 просмотрел I1 один раз и сохранял I3 дважды. Если определим условный вес просмотра 1, сохранения 3 и покупки 5, агрегированный сигнал U1–I1 равен 3×1+1×5=8, U1–I2 равен 1, U2–I1 равен 1, U2–I3 равен 2×3=6. Матрица из двух пользователей и трёх объектов имеет шесть возможных ячеек, наблюдаются четыре пары. Остальные две отсутствуют, а не имеют установленную нулевую оценку. Выбор цифровых весов является постановкой задачи: он отражает гипотезу о силе сигналов, которую нужно проверять по независимому целевому результату. Если одна покупка повторно зарегистрирована из-за сбоя сбора событий, вес искусственно увеличится; сначала дедуплицируйте события по ID.\n\nВ явной матрице оценок нужно отличать отсутствие записи от действительного нуля, если шкала допускает нулевую оценку. При обучении по известным оценкам функцию потерь считают только по наблюдаемым ячейкам. Неявные модели часто используют пары положительных взаимодействий с некоторыми выбраными ненаблюдаемыми объектами в качестве сравнений. Это не означает, что выбранные ненаблюдаемые объекты действительно не нравятся пользователю. Они служат приближёнными альтернативами, а семплирование влияет на поведение модели. Для оценки экспозиции полезно сохранять журнал показов. Например, объект I4 показан десять раз и получил два клика, CTR=20%. Объект I5 получил четыре клика из ста показов, CTR=4%. По абсолютному числу кликов I5 выше, по доле I4 выше; эти метрики отвечают на разные вопросы. Малое число показов делает оценку неопределённой, поэтому нельзя считать два клика надёжным доказательством предпочтения.\n\nВременные данные имеют особое значение: пользователь сегодня может купить объект, который ранее лишь просматривал. Если модель пытается предсказать следующий выбор на момент дня 5, события дня 6 не должны быть доступными признаками. Случайное разбиение строк иногда оставляет будущие события того же пользователя в train. Для реалистичной оценки выберите временной cutoff и формируйте историю только до него. Учитывайте удалённые объекты и изменения статуса доступности: рекомендация товара, которого уже нет в каталоге на момент запроса, может быть непригодной независимо от оценённого интереса.\n\nПеред обучением сформируйте словари user_id и item_id по доступным данным, сохраняйте исходные идентификаторы отдельно, не подменяйте их индексами без отображения. Новые пользователи и объекты в тестовом периоде требуют стратегии холодного старта. Для аудита журнала посчитайте уникальные пары, число событий по типу, повторные события и диапазоны времени. Выберите понятную целевую метрику, например последующую покупку либо сохранение, не смешивая эти цели без объяснения. В учебном наборе используйте вымышленные идентификаторы, чтобы проверять механизмы без обработки личных данных.",
+            "en": "A recommendation system connects users, items and observed interactions. An interaction may be a product view, click, save, purchase or explicit rating. These signals do not share identical meaning. Explicit feedback provides a directly assigned score, such as five stars. Implicit feedback suggests interest through behavior, but clicks may be accidental and an absence of clicks may mean the user never saw the item. Consequently, unobserved user-item pairs cannot automatically be treated as confirmed negative examples.\n\nConsider a synthetic log: U1 views I1 three times and buys it once, U1 views I2 once, U2 views I1 once and saves I3 twice. With toy weights of view one, save three and purchase five, aggregated U1–I1 value equals 3×1+1×5=8; U1–I2 equals one, U2–I1 equals one and U2–I3 equals 2×3=6. A matrix of two users and three items has six possible cells, with four observed pairs. The other two are missing, not established zero ratings. Numerical weights define an assumption about signal strength that should be evaluated against independent target outcomes. A duplicate purchase record from a collection failure would artificially increase weight; deduplicate event IDs first.\n\nExplicit rating matrices need to distinguish missing records from genuine zeros if zero is a valid rating. When training on known ratings, loss is calculated only over observed cells. Implicit models commonly pair positive interactions with sampled unobserved items as comparisons. This does not mean sampled items are genuinely disliked. They are approximate alternatives, and sampling shapes model behavior. Exposure measurement benefits from impression logs. Suppose I4 has ten impressions and two clicks, CTR=20%. I5 has four clicks from one hundred impressions, CTR=4%. By absolute click count I5 is higher; by fraction I4 higher. These metrics answer different questions. A small impression count yields uncertainty, so two clicks do not establish stable preference.\n\nTime matters: today a user may buy an item they previously only viewed. If a model predicts the next choice at day five, events on day six must be unavailable as features. Random splitting of interaction rows can expose future events from the same user in training. Use a temporal cutoff for realistic evaluation and construct history only before it. Account for removed items and availability changes: recommending a product unavailable at request time may be unsuitable despite estimated interest.\n\nBefore training, build user_id and item_id dictionaries from permitted data, preserving original identifiers separately and documenting index mappings. New users and items in a test period require cold-start handling. For event audit count unique pairs, event types, repetitions and time coverage. Choose a clear target such as a later purchase or save rather than mixing goals without explanation. Use fictional identifiers for teaching exercises so these mechanisms can be verified without processing personal data."
           }
         },
         {
@@ -250,7 +272,7 @@
     },
     {
       "id": "recommendation-foundations-popular",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Popularity and candidate generation",
         "ru": "Популярность и выбор кандидатов"
@@ -309,6 +331,18 @@
           "text": {
             "en": "Compute popularity only from events before query. Do not let unavailable items reappear after ranking. Decide whether repeats are useful for consumables versus unique content; metrics should match policy.",
             "ru": "Популярность только до запроса. Недоступные не должны вернуться после ranking. Повтор зависит от товара; метрики согласуйте с правилом."
+          }
+        },
+        {
+          "id": "recommendation-foundations-popular-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Популярность является естественной простой базовой моделью рекомендаций. Она не требует обучать сложные эмбеддинги или персональные зависимости: объекты ранжируются по агрегированной статистике взаимодействий. Такая модель полезна для новых пользователей, у которых ещё нет истории, и для проверки, действительно ли более сложная модель даёт дополнительную пользу. Важно определить, что означает популярность. Число просмотров, уникальных пользователей, покупок и доля покупок среди показов отражают разные цели. Если задача состоит в рекомендации часто покупаемых товаров, счётчик повторных просмотров одного пользователя может быть плохим заменителем покупок.\n\nРассмотрим вымышленный каталог из четырёх объектов. A имеет восемь покупок и десять просмотров, B шесть покупок и тринадцать просмотров, C четыре покупки и семь просмотров, D ноль покупок и два просмотра. При ранжировании по числу покупок получаем A,B,C,D; по просмотрам B,A,C,D. Для нового пользователя рекомендация первого варианта зависит от выбранной цели. Для пользователя U, который уже купил A, следует решить, исключаем ли ранее приобретённые объекты. Если политика рекомендует только новые покупки, фильтр удаляет A, и top-2 становится B,C. Если допускаются повторяющиеся расходные товары, прежняя покупка может быть положительным сигналом, и автоматическое исключение не подходит.\n\nПопулярность зависит от времени. Объект мог быть лидером по итогам года, но перестать быть доступным либо актуальным сегодня. Для оконной статистики используйте только события за последние определённые дни до момента запроса. Например, A имеет покупки 6,4,0 за условные дни 1,2,3, B — 1,3,5. За три дня A=10, B=9. За последние два дня A=4, B=8, и лидер меняется. Экспоненциальное затухание может плавно снижать вес старых событий; если вес вчерашнего взаимодействия 0,5, позавчерашнего 0,25, а сегодняшнего 1, оценка A составляет 6×0,25+4×0,5+0=3,5, B=1×0,25+3×0,5+5=6,75. Это отражает предпочтение свежих данных, но величина затухания должна соответствовать скорости изменения интересов.\n\nВо многих системах генерация кандидатов отделена от окончательного ранжирования. Популярность может сформировать список из ста доступных объектов, более персональный scorer пересортирует его. Если нужный объект отсутствует в кандидате, следующий этап не сможет его добавить без другого источника кандидатов. Поэтому оцените recall кандидатов отдельно. Популярный список легко ограничить категорией, языком, регионом доставки либо доступностью, если соответствующие атрибуты проверены. Нельзя показывать запрещённый либо отсутствующий объект только из-за высокого балла. Фильтры всегда оценивают к моменту запроса, со свежим снимком каталога.\n\nНедостаток популярной схемы — одинаковые рекомендации большинству пользователей, что ограничивает персонализацию и разнообразие. Популярные объекты получают больше показов, это может создать обратную связь: больше показов приносит больше взаимодействий, а затем ещё больше показов. Чтобы отличить интерес от влияния экспозиции, полезно измерять долю кликов при показе и качество результата в независимом эксперименте. Для оценки сравните простую популярность с персональной моделью на одинаковом наборе пользователей, временной границе, доступном каталоге и top-K. Сохраняйте правило сортировки при равных баллах и fallback для пустой истории или недоступного каталога. Качественное улучшение сложной модели должно быть видно относительно этой прозрачной базовой линии.\n\nПри агрегации по уникальным пользователям один пользователь засчитывается не более одного раза на объект за выбранный период. Это позволяет отличить широкий интерес от высокой активности отдельных аккаунтов. Сравните два счётчика на одном снимке: объект может иметь много просмотров, но очень мало уникальных пользователей. Отдельно фиксируйте событие и дедупликацию.",
+            "en": "Popularity is a natural simple recommender baseline. It does not require learned user embeddings or complex personalization: items are ranked by aggregate interaction statistics. This helps new users without histories and provides a check on whether a more complicated model adds benefit. Define popularity explicitly. View count, unique-user count, purchase count and purchase fraction among impressions represent different goals. If the goal is recommending frequently purchased products, repeated views by one user may be a poor substitute for purchases.\n\nConsider four fictional items. A has eight purchases and ten views, B six purchases and thirteen views, C four purchases and seven views, D zero purchases and two views. Ranking by purchases gives A,B,C,D; views gives B,A,C,D. A new user's result depends on the chosen target. For U who already purchased A, decide whether prior acquisitions are excluded. If policy recommends only new purchases, remove A and top-two becomes B,C. For consumable products permitting repurchase, previous purchases can be positive evidence and automatic exclusion is unsuitable.\n\nPopularity varies with time. An item might lead the annual ranking while becoming unavailable or outdated today. Windowed statistics should use only events from defined days before the request. For example, A has purchases 6,4,0 on reference days 1,2,3; B has 1,3,5. Across three days A=10 and B=9. Across the latest two days A=4 and B=8, changing the leader. Exponential decay can decrease older weights smoothly: with yesterday weighted 0.5, two days ago 0.25 and today one, A score is 6×0.25+4×0.5+0=3.5 and B score 1×0.25+3×0.5+5=6.75. This favors fresh observations but decay should match how quickly interests change.\n\nMany systems separate candidate generation from final ranking. Popularity may generate one hundred available items, with a personalized scorer reranking them. If a desired item never enters the candidate set, subsequent stages cannot add it without another candidate source. Evaluate candidate recall separately. Popular lists can be filtered by category, language, delivery region or availability, where attributes are verified. Disallowed or unavailable objects must not be displayed simply because they score highly. Evaluate constraints at request time using current catalog state.\n\nPopularity's limitation is similar recommendations across users, reducing personalization and diversity. Popular items receive more impressions, creating feedback: exposure produces interactions leading to more exposure. To distinguish preference from exposure, examine interaction rate conditional on impression and evaluate outcomes in independent experiments. Compare popularity with personalized models on a shared user group, time boundary, accessible catalog and K. Save tie-breaking and fallback behavior when histories or catalog options are missing. A complex model's claimed improvement should be visible against this transparent baseline.\n\nUnique-user popularity counts each user at most once per item within a period, distinguishing broad reach from repeated events by a few users."
           }
         },
         {
@@ -455,7 +489,7 @@
     },
     {
       "id": "recommendation-foundations-similarity",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Content and similarity",
         "ru": "Контент и сходство"
@@ -526,6 +560,18 @@
           "text": {
             "en": "Similarity is not measured relevance. Compare on future held-out interactions, handle missing metadata, and avoid over-personalizing based on sensitive traits.",
             "ru": "Сходство не измеренная релевантность. Оценка на будущих взаимодействиях, пропуски metadata, избегайте чувствительного профилирования."
+          }
+        },
+        {
+          "id": "recommendation-foundations-similarity-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Контентная рекомендательная система использует описание объектов, их свойства и предпочтения пользователя, сформированные по доступным взаимодействиям. Если объект представлен вектором жанров, категорий, числовых признаков или текстовых эмбеддингов, профиль пользователя может быть агрегированием векторов понравившихся объектов. Затем рейтинг кандидата вычисляется через меру сходства с этим профилем. В отличие от коллаборативной фильтрации, контентный подход способен включать новый объект без истории взаимодействий, если имеются его корректные атрибуты. При этом пользователь без истории по-прежнему нуждается в стартовом контексте или базовом списке.\n\nРазберём маленький каталог с тремя признаками: музыка, спорт, наука. Объект A=[1,0,0], B=[0,1,1], C=[1,1,0]. Пользователь взаимодействовал с A и B; веса предпочтений 2 и 1. Суммарный профиль равен 2A+B=[2,1,1]; среднее по сумме весов [2/3,1/3,1/3]. Косинус не меняется при положительном масштабировании профиля, поэтому обе формы дают одинаковый рейтинг. Норма суммарного профиля √6≈2,449. Для C скалярное произведение 3 и норма √2, косинус 3/√12≈0,866. Для A косинус 2/√6≈0,816. Для B скалярное произведение 2, норма √2, косинус 2/√12≈0,577. Если политика исключает уже взаимодействованные объекты, A и B не участвуют в итоговом списке, но используются для формирования профиля. Высокое сходство C не гарантирует, что пользователь обязательно выберет его, это лишь предположение по признакам.\n\nДля категориальных атрибутов используют one-hot или multi-hot представления. Например, цвет может быть одним из трёх, а жанров у книги несколько. Числовые признаки часто предварительно масштабируют. Если цена записана в рублях, а оценка имеет диапазон от одного до пяти, необработанное евклидово расстояние почти полностью определяется ценой. Приведение диапазонов либо стандартизация позволяет согласовать относительное влияние. Параметры масштабирования оценивают по обучающему каталогу и применяют одинаково к новым объектам. Признак с нулевой дисперсией требует отдельной обработки, иначе деление на стандартное отклонение не определено. В некоторых задачах цена не должна быть частью семантической близости, а лучше участвует в жёстком фильтре доступного бюджета. Это решение зависит от цели.\n\nПрофиль пользователя можно обновлять по мере появления событий, используя затухание старых взаимодействий или разные веса типов сигналов. Если интерес изменился, простое среднее по всей истории может продолжать долго отражать устаревшие предпочтения. С другой стороны, слишком короткое окно заставит систему чрезмерно реагировать на случайный просмотр. Проверяйте индивидуальные рекомендации по временным срезам, чтобы вектор пользователя не учитывал события, которые произошли после момента рекомендации.\n\nКонтентный метод имеет склонность к чрезмерной специализации: пользователь посмотрел несколько материалов одной темы и затем получает только похожие материалы. Это может помочь в узкой поисковой задаче, но ухудшить открытие новых категорий. Добавьте отдельную метрику разнообразия и сравните её с целевой полезностью. Разнообразие само по себе не гарантирует интереса; его следует балансировать с релевантностью и доступностью. Для нового объекта сначала проверьте полноту атрибутов. Нулевой либо пустой вектор не даёт определённого косинуса и требует fallback.\n\nВ локальном эксперименте сформируйте четыре–пять искусственных объектов с известными характеристиками. Рассчитайте профиль и несколько попарных баллов вручную, проверьте сортировку, исключение недоступных объектов и корректность появления нового элемента. После этого сравните метод с популярностью на одном временном тесте, измерив recall@K. Сохраните версию атрибутов и веса признаков: незаметное изменение категорий меняет пространство объектов и может разрушить прежние профили.",
+            "en": "A content-based recommender uses item descriptions, attributes and user preferences inferred from available interactions. When items are represented by genre, category, numeric-feature or text-embedding vectors, a user profile can aggregate vectors of liked objects. Candidate scores then measure similarity to that profile. Unlike collaborative filtering, a content method can include new items without interaction history if their attributes are available. A user with no history still requires starting context or a fallback list.\n\nConsider a toy catalog with three features: music, sports and science. Item A=[1,0,0], B=[0,1,1], C=[1,1,0]. A user interacted with A and B using preference weights two and one. Aggregate profile equals 2A+B=[2,1,1]; weighted mean is [2/3,1/3,1/3]. Cosine is invariant to positive profile scaling, so both forms give the same ranking. Aggregate norm is √6≈2.449. For C, dot product three and norm √2 give cosine 3/√12≈0.866. For A, cosine is 2/√6≈0.816. For B, dot product two and norm √2 give 2/√12≈0.577. If policy excludes previously interacted items, A and B are absent from recommendation output but still contribute to the profile. High similarity of C does not guarantee user choice; it expresses a feature-based hypothesis.\n\nCategorical properties use one-hot or multi-hot representations. For example, color may take one of three values while a book has several genres. Numeric features often need scaling. If price is stored in hundreds of currency units and rating ranges from one to five, raw Euclidean distance is dominated by price. Range normalization or standardization can align relative influences. Fit scaling parameters on the training catalog and apply them consistently to new items. Zero-variance features need explicit handling because division by standard deviation is undefined. In some applications price belongs in a hard budget filter rather than semantic similarity. This decision depends on the task.\n\nUser profiles can update with interactions using temporal decay or different signal weights. When preferences shift, averaging entire history may preserve outdated interests. Conversely, a short window may overreact to accidental clicks. Evaluate personal recommendations over temporal snapshots so profiles never contain events occurring after recommendation time.\n\nA content method tends toward overspecialization: after viewing several items on one topic, a user only sees related topics. This can help focused search but hinder discovering new categories. Add a diversity metric and compare against target utility. Diversity alone does not guarantee interest; balance it with relevance and available inventory. Check feature completeness for new items. A zero or empty vector has undefined cosine and needs fallback handling.\n\nFor a local experiment, create four or five artificial items with known properties. Compute a profile and several pairwise scores manually, then test ranking, availability exclusion and insertion of a new catalog entry. Compare with popularity on the same temporal test using recall@K. Preserve attribute versions and feature weights: silently changing category encodings modifies the item space and can invalidate old profiles."
           }
         },
         {
@@ -679,7 +725,7 @@
     },
     {
       "id": "recommendation-foundations-collaborative",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Collaborative filtering",
         "ru": "Коллаборативная фильтрация"
@@ -750,6 +796,18 @@
           "text": {
             "en": "Cold-user and cold-item lack history; fallback popular/content. Sparse overlap can produce noisy scores. Use temporal split and do not train on held-out future items.",
             "ru": "Cold-user/item без истории: popularity/content fallback. Малый overlap даёт шум. Временной split, будущие товары не train."
+          }
+        },
+        {
+          "id": "recommendation-foundations-collaborative-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Коллаборативная фильтрация использует структуру взаимодействий между пользователями и объектами. Вместо описания объекта рассматривается, кто с ним взаимодействовал, и какие ещё объекты выбирали эти же пользователи. User-based подход ищет похожих пользователей и рекомендует объекты из их истории. Item-based подход определяет похожие объекты по множествам пользователей и рекомендует соседей просмотренных или купленных элементов. Оба способа зависят от количества и распределения наблюдений; новые объекты без взаимодействий сложно рекомендовать только коллаборативными методами.\n\nВозьмём журнал по четырём пользователям: U1={A,B}, U2={A,C}, U3={B,C}, U4={A,B,C}. Для A множество взаимодействовавших пользователей {U1,U2,U4}, для B {U1,U3,U4}, для C {U2,U3,U4}. Косинус бинарных векторов A и B равен числу общих пользователей 2, делённому на √3×√3=3, то есть 2/3. Сходства A–C и B–C тоже 2/3. Если у пользователя U1 известны A и B, кандидат C имеет два сигнала сходства. При простом суммировании балл C=2/3+2/3=4/3. Это не вероятность: сумма может быть больше единицы. Если усреднить вклад по числу взаимодействованных объектов, получится 2/3. Выбор способа агрегации влияет на сопоставимость профилей разной длины.\n\nUser-based схема использует сходства строк матрицы. Для U1={A,B} и U2={A,C} косинус равен 1/(√2×√2)=1/2. Для U1 и U4 сходство 2/(√2×√3)=2/√6≈0,816. U4 сильнее похож на U1 по известным объектам и может поддержать рекомендацию C. Однако высокая похожесть при малом числе взаимодействий может быть случайной. Если два пользователя имеют по одному общему объекту и никаких других наблюдений, бинарный косинус равен единице, хотя уверенность в устойчивом сходстве низка. Можно применять минимальный порог числа общих объектов или уменьшать балл с учётом поддержки. Необходимо измерять, как такие пороги влияют на покрытие рекомендаций.\n\nДля явных рейтингов сходство должно учитывать не только факт оценки, но и предпочтения. Один пользователь регулярно ставит оценки пять, другой три; прямое сравнение сырых чисел может отражать индивидуальную шкалу. Среднее центрирование или корреляция на совместно оценённых объектах помогают учесть систематические различия. При недостаточном числе общих оценок корреляция нестабильна, а при нулевой дисперсии не определена. Поэтому задайте fallback и не трактуйте любые математические совпадения как доказательство общего вкуса.\n\nМатрица взаимодействий часто очень разрежена. Хранение всех возможных user-item пар становится дорогим при миллионах пользователей и объектов. Списки соседей и разреженные операции позволяют вычислять только наблюдавшиеся сигналы. Для item-based модели сходства можно предвычислять на фиксированном снимке, а затем использовать top-K соседей объекта. При обновлении истории следует согласованно перестраивать или инкрементально обновлять статистики. Если в текущий тест попало взаимодействие после временной границы, включать его при расчёте соседей нельзя.\n\nЛокально проверьте бинарную матрицу с несколькими пользователями, вычислите условные сходства и постройте top-K для одного пользователя. Убедитесь, что исключения уже известных и недоступных объектов соответствуют задаче. Сравните фактическое покрытие, долю пользователей без рекомендаций и recall@K с популярной базой. В отчёте отдельно укажите, как система обрабатывает нового пользователя, новый объект и недостаточное число общих взаимодействий.\n\nПри сохранении соседей фиксируйте, симметрична ли мера сходства, и не путайте это свойство с направленным top-K списком. A может входить в десять ближайших соседей B, но B не обязан входить в десять ближайших A, если у A больше сильных соседей.",
+            "en": "Collaborative filtering uses patterns of interactions between users and items. Instead of relying on item descriptions, consider who interacted with an item and which other items those users selected. User-based methods find similar users and recommend items from their histories. Item-based methods derive item similarity from interacting users and recommend neighbors of viewed or purchased objects. Both depend on the amount and distribution of observations; new items without feedback are difficult to recommend through collaborative signals alone.\n\nConsider four user histories: U1={A,B}, U2={A,C}, U3={B,C}, U4={A,B,C}. Item A has interacting users {U1,U2,U4}, B {U1,U3,U4}, and C {U2,U3,U4}. Cosine of binary item vectors A and B equals shared user count two divided by √3×√3=3, or 2/3. A–C and B–C also have cosine 2/3. If U1 knows A and B, candidate C receives two similarity contributions. Simple summation gives C score 2/3+2/3=4/3. This is not probability: the sum can exceed one. Averaging across known items gives 2/3. Aggregation affects comparability of profiles with different history lengths.\n\nUser-based methods compare matrix rows. For U1={A,B} and U2={A,C}, cosine equals 1/(√2×√2)=1/2. U1 versus U4 has similarity 2/(√2×√3)=2/√6≈0.816. U4 is more similar to U1 through known items and can support recommending C. High similarity with little support may be accidental. Two users with one shared item and no other observations have binary cosine one despite weak evidence of persistent similarity. Use minimum shared-item thresholds or discount scores based on support, evaluating effects on recommendation coverage.\n\nFor explicit ratings, similarity should account for preferences rather than just observed ratings. One user consistently rates five and another three; raw comparison may reflect individual rating scales. Mean centering or correlation across co-rated items can account for systematic differences. With too few shared scores correlation becomes unstable, and it is undefined at zero variance. Specify fallback behavior and do not interpret every mathematical coincidence as evidence of persistent common taste.\n\nInteraction matrices are often very sparse. Storing every potential user-item pair becomes costly with millions of users and items. Neighbor lists and sparse operations process observed signals only. An item-based model may precompute similarities on a fixed snapshot and retain top-K neighbors per item. On history updates, rebuild or incrementally maintain statistics consistently. Do not use interactions occurring after the temporal test boundary when calculating neighbors.\n\nLocally verify a binary matrix with several users, compute example similarities and construct top-K for one user. Check whether exclusion of seen and unavailable items matches the task. Compare actual coverage, fraction of users receiving no recommendations and recall@K against popularity. Report handling of new users, new items and insufficient co-interaction support separately."
           }
         },
         {
@@ -891,7 +949,7 @@
     },
     {
       "id": "recommendation-foundations-ranking-metrics",
-      "minutes": 65,
+      "minutes": 115,
       "title": {
         "en": "Top-K metrics and temporal evaluation",
         "ru": "Метрики top-K и временная оценка"
@@ -950,6 +1008,18 @@
           "text": {
             "en": "Deduplicate recommendations; do not divide precision by fewer than requested k without stating convention. For no relevant test items recall undefined or exclude with count. Candidate recall bounds final recall; comparison requires same eligible catalog.",
             "ru": "Убирайте дубли; denominator precision не меняйте молча. При отсутствии релевантных recall неопределённа или исключение с объёмом. Candidate recall ограничивает final recall; нужен общий eligible-каталог."
+          }
+        },
+        {
+          "id": "recommendation-foundations-ranking-metrics-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Рекомендательные модели обычно оценивают не точность предсказания каждого из миллионов объектов, а полезность короткого ранжированного списка для пользователя. Precision@K равна числу релевантных объектов в первых K позициях, делённому на K при фиксированном списке длины K. Recall@K делит то же число попаданий на количество всех известных релевантных объектов. Hit Rate@K показывает долю запросов пользователей, у которых хотя бы один релевантный объект попал в top-K. Разные метрики отвечают на разные вопросы: сколько рекомендаций полезны, какую часть целевых объектов найдено и насколько часто вообще есть попадание. При разных K их нельзя непосредственно трактовать как одинаковый критерий.\n\nРазберём один запрос. Эталон релевантных объектов {B,D,F}, список [A,B,C,D] для K=4. Попадания B и D дают precision@4=2/4=0,5, recall@4=2/3≈0,667, Hit@4=1. Первый релевантный объект стоит на позиции 2, поэтому reciprocal rank равен 1/2. Если переставить B на позицию 1, precision и recall не изменятся, а reciprocal rank увеличится до единицы. MRR — среднее таких значений по запросам; когда нет попаданий, вклад равен нулю. Это поощряет раннее появление хотя бы одного полезного элемента, но не различает, сколько ещё релевантных объектов было найдено позднее.\n\nnDCG учитывает позиции нескольких результатов и может работать со степенями релевантности. Discounted cumulative gain при бинарной релевантности и весе 1/log2(rank+1) суммирует вклады релевантных позиций. Для предыдущего top-4 попадания на рангах 2 и 4 дают DCG=1/log2(3)+1/log2(5)≈0,631+0,431=1,062. Идеальный список при трёх релевантных объектах располагает их в первых трёх позициях. IDCG=1+1/log2(3)+1/log2(4)≈2,131, nDCG≈1,062/2,131≈0,498. При градуированной релевантности часто используют gain=2^rel−1, поэтому формулу нужно фиксировать. Когда нет релевантных объектов, IDCG равен нулю; определите заранее, исключаете ли таких пользователей или присваиваете специальный результат. Не включайте их молча в знаменатель так, чтобы сравнение метрик изменилось между экспериментами.\n\nВременное разбиение отличается от случайного разбиения взаимодействий. Если день 10 является cutoff, тренировочные признаки учитывают только данные до дня 10, а целевые взаимодействия берутся после него. На момент рекомендации объект должен существовать и быть доступным в каталоге. Показ уже купленного товара зависит от политики повторных покупок и задач набора. Формировать рекомендации для каждого тестового пользователя только среди заранее выбранного негативного набора может дать другой результат, чем поиск по всему доступному каталогу. Поэтому при сравнении моделей сохраняйте одинаковый candidate pool. Для полноты оценивайте долю новых пользователей, долю новых объектов и качество отдельно по этим группам.\n\nАгрегирование метрик обычно выполняет среднее по пользователям или запросам. Если один пользователь имеет сотни взаимодействий, а другой одно, усреднение по попаданиям даёт первому больше веса. При macro по пользователям вклад каждого равен независимо от объёма, что тоже является осмысленным выбором. Уточните, что именно используется в отчёте, и показывайте размер выборки и доверительные ограничения. При сравнении популярной модели и персонализированной используйте одинаковые временные границы и фильтры. Если новый метод повысил recall, но возвращает множество недоступных объектов, технический результат не соответствует реальной задаче.\n\nДля самостоятельного эксперимента сформируйте маленький набор пользователей, релевантных ID и нескольких ранжированных списков. Рассчитайте metrices вручную, затем проверьте программное вычисление при повторных ID; дубликаты не должны искусственно засчитывать одно релевантное попадание несколько раз. Отдельно обработайте пустой эталон, пустой результат и равные баллы. Зафиксируйте правила до итоговой оценки.",
+            "en": "Recommendation models are usually judged not by correctly predicting each of millions of items, but by usefulness of a short ranked list. Precision@K is the number of relevant objects in the first K positions divided by K for fixed-length K lists. Recall@K divides the same hit count by the total number of known relevant objects. Hit Rate@K measures the fraction of user queries with at least one relevant item in top-K. These answer different questions: how many recommendations are useful, what fraction of desired items was retrieved, and how often retrieval succeeds at all. Different K values do not yield directly identical criteria.\n\nWork through a query with gold set {B,D,F} and top-four list [A,B,C,D]. Hits B and D give precision@4=2/4=0.5, recall@4=2/3≈0.667 and Hit@4=1. The first relevant item is at rank two, so reciprocal rank equals 1/2. Moving B to rank one preserves precision and recall but increases reciprocal rank to one. MRR averages reciprocal ranks across queries, with zero contribution for no hit. It rewards early appearance of at least one useful item but does not distinguish additional relevant items at later positions.\n\nnDCG accounts for positions of multiple results and can handle graded relevance. Discounted cumulative gain with binary relevance and weight 1/log2(rank+1) adds relevant-position contributions. The previous top-four has hits at ranks two and four, DCG=1/log2(3)+1/log2(5)≈0.631+0.431=1.062. An ideal list with three relevant items places them at the first three ranks, IDCG=1+1/log2(3)+1/log2(4)≈2.131. nDCG≈1.062/2.131≈0.498. Graded relevance often uses gain=2^rel−1, so record the chosen formula. If there are no relevant items, IDCG equals zero; define whether such users are excluded or receive a special result. Do not silently alter evaluation denominators across experiments.\n\nTemporal splitting differs from random interaction partitioning. With day ten as cutoff, training features include only data up to that boundary, while target interactions occur afterwards. At recommendation time an item must already exist and be available in the catalog. Recommending previously purchased objects depends on repeat-purchase policy and dataset task. Generating recommendations for each test user from a presampled negative set may produce different metrics from retrieving all available catalog items. Keep the candidate pool identical across compared models. Report fractions of new users and new items and evaluate these groups independently.\n\nMetric aggregation often averages across users or requests. A user with hundreds of interactions can receive more weight than someone with one interaction when pooling hits. Macro user averaging gives equal contribution regardless of activity, another meaningful convention. State exactly which aggregation is used and report sample size and uncertainty. Compare popularity and personalization with the same temporal boundaries and availability filters. A model increasing recall while recommending many unavailable items is not solving the practical task correctly.\n\nFor an independent experiment create a small set of users, relevant IDs and multiple ranked lists. Calculate metrics manually and test implementation with duplicate IDs; an item must not artificially contribute several hits. Handle empty relevance sets, empty results and ties separately. Freeze these rules before the final evaluation."
           }
         },
         {
@@ -1115,6 +1185,159 @@
           }
         ]
       }
+    },
+    {
+      "id": "recommendation-foundations-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: temporal holdout и метрики",
+        "en": "Practicum: temporal holdout and metrics"
+      },
+      "summary": {
+        "ru": "Соберите популярность из прошлого и оцените top-K без утечки.",
+        "en": "Build popularity from past events and evaluate top-K without leakage."
+      },
+      "prerequisites": [
+        "recommendation-foundations-ranking-metrics"
+      ],
+      "blocks": [
+        {
+          "id": "recommendation-foundations-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "План практической работы",
+            "en": "Practicum workflow"
+          },
+          "text": {
+            "ru": "Вы получили маленький вымышленный каталог книг и датированные события. Для первой задачи запись имеет вид (day,user,item), каталог сообщает день появления каждой книги. Прогноз для пользователя строится в момент day=cutoff. Обучающая статистика использует только записи строго раньше cutoff, а история пользователя строится по тому же правилу. Кандидаты, которые ещё не появились, исключаются, как и уже виденные пользователем. Популярность равна числу прошлых событий; при равных значениях сортируйте по ID. Список может быть короче k, если нет достаточного числа доступных объектов. Источники — лишь вымышленные данные, никакие внешние учётные записи не нужны.\n\nВручную разберите небольшой набор с одним поздним событием, объектом из будущего и известной историей пользователя. Проверьте, что изменение поздней строки не влияет на результат раннего запроса. Затем напишите метрику top-K. Сравнивайте уникальные релевантные ID с фактически выданным списком; для precision знаменатель — фактическая длина списка, для recall — размер эталонного множества. Пустой список имеет precision 0, а пустое релевантное множество делает recall неопределённым. Это явное соглашение, а не универсальная единственная формула.\n\nВ локальном блокноте создайте повторяемый каталог из десяти книг с тегами и семь вымышленных читателей. Сравните популярность с простым content baseline по совпадению тегов и cold-start fallback. Разделите историю по дате, выберите настройку на validation и зафиксируйте test. Сохраните списки результатов, Recall и Precision, каталог coverage, число недоступных случаев. Проверьте отсутствие будущих объектов и дубликатов. Покажите минимум два конкретных пропуска релевантных книг в отчёте и причину каждого, не придумывая предпочтения в отсутствующих записях. Используйте уроки data split, similarity и ranking metrics.",
+            "en": "You receive a small fictional book catalog and dated events. In the first exercise each event is (day,user,item), and the catalog contains item availability dates. A request occurs at day=cutoff. Training statistics use events strictly earlier than cutoff; user history follows the same rule. Exclude items not yet available and items already seen by that user. Popularity counts past events; break ties by ID. Return fewer than k if too few eligible candidates exist. All data is fictional, requiring no external account access.\n\nManually trace a tiny example containing a future event, a not-yet-released item and known user history. Verify that changing a later record has no influence on an earlier request. Then implement top-K metrics. Compare unique reference IDs with actual recommendation IDs; precision divides by actual list length, recall by reference-set size. An empty list has precision zero; empty reference makes recall undefined. This is the declared exercise convention, not the only possible convention.\n\nIn a local notebook create a reproducible catalog of ten tagged books and seven fictional readers. Compare popularity against a simple content baseline based on overlapping tags with cold-start fallback. Split histories by date, tune on validation and freeze test. Save result lists, Recall and Precision, catalog coverage, and counts of ineligible cases. Verify absence of future items and duplicate IDs. Report at least two concrete missed relevant items and reasons without inventing preferences from missing records. Use data split, similarity and ranking-metrics lessons. Keep the event timestamps and recommendation IDs with outputs to support independent checking."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "recommendation-foundations-practicum-exercise",
+        "title": {
+          "ru": "Популярность в момент запроса",
+          "en": "Timestamped popularity"
+        },
+        "description": {
+          "ru": "recommend(catalog,events,user,cutoff,k) возвращает до k ID; catalog={item:available_day}, events=(day,user,item), учитывать только day<cutoff, исключить просмотренное и available_day>cutoff. Score — число прошлых событий, ties по ID.",
+          "en": "recommend(catalog,events,user,cutoff,k) returns up to k IDs; catalog={item:available_day}, events=(day,user,item), count only day<cutoff, exclude seen and available_day>cutoff. Score past event count, ties by ID."
+        },
+        "starter": "def recommend(catalog,events,user,cutoff,k):\n    pass\n",
+        "solution": "def recommend(catalog,events,user,cutoff,k):\n    hist=[e for e in events if e[0]<cutoff]\n    seen={i for _,u,i in hist if u==user}\n    eligible=[i for i,day in catalog.items() if day<=cutoff and i not in seen]\n    return sorted(eligible,key=lambda i:(-sum(x==i for _,_,x in hist),i))[:k]\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "recommend({\"A\":0,\"B\":0,\"C\":5},[(1,\"u\",\"A\"),(2,\"v\",\"B\"),(6,\"v\",\"C\")],\"u\",3,3)==[\"B\"]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "recommend({\"A\":0,\"B\":0},[],\"new\",1,2)==[\"A\",\"B\"]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "recommend({\"A\":1,\"B\":2},[(1,\"u\",\"A\")],\"u\",2,5)==[\"B\"]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "recommend({\"A\":5},[],\"u\",1,2)==[]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "recommendation-foundations-practicum-transfer",
+        "title": {
+          "ru": "Метрики top-K",
+          "en": "Top-K metrics"
+        },
+        "description": {
+          "ru": "metrics(ranked,relevant) получает списки уникальных ID выдачи и эталона, возвращает (hits,precision,recall) до 4 знаков; пустая выдача precision=0, пустой эталон recall=None.",
+          "en": "metrics(ranked,relevant) receives unique output and reference IDs, returns (hits,precision,recall) to 4 decimals; empty output precision=0, empty reference recall=None."
+        },
+        "starter": "def metrics(ranked,relevant):\n    pass\n",
+        "solution": "def metrics(ranked,relevant):\n    h=len(set(ranked)&set(relevant))\n    return h,round(h/len(ranked),4) if ranked else 0,round(h/len(relevant),4) if relevant else None\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "metrics([\"A\",\"B\"],[\"B\",\"C\",\"D\"])==(1,.5,.3333)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "metrics([],[\"A\"])==(0,0,0)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "metrics([\"A\"],[])==(0,0,None)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "metrics([\"A\",\"B\"],[\"A\",\"B\"])==(2,1,1)"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Можно ли использовать взаимодействие после cutoff для популярности?",
+          "en": "Can an interaction after cutoff be used for popularity?"
+        },
+        "choices": [
+          {
+            "ru": "Нет",
+            "en": "No"
+          },
+          {
+            "ru": "Да, если объект популярный",
+            "en": "Yes, if item is popular"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Это утечка будущего.",
+          "en": "It leaks future data."
+        }
+      }
     }
   ],
   "project": {
@@ -1129,20 +1352,36 @@
     },
     "steps": [
       {
-        "en": "Create fictional users, articles with tags and dated reading records.",
-        "ru": "Создайте вымышленных пользователей, статьи с тегами и датированные истории."
+        "ru": "Создайте catalog.csv и interactions.csv с датами, уникальными ID и повторяемым seed. Проверьте отсутствие взаимодействий до available_from; сформируйте холодных читателей и книги с отложенным появлением.",
+        "en": "Create catalog.csv and interactions.csv with dates, unique IDs and reproducible seed. Verify no interactions precede available_from; construct cold readers and delayed-release books."
       },
       {
-        "en": "Hold out the latest item for each user and generate top-5 candidates with three approaches.",
-        "ru": "Отложите последнее чтение каждого пользователя и создайте топ-5 кандидатов тремя подходами."
+        "ru": "Разделите события по двум глобальным датам cutoff на train/validation/test. Для каждого запроса строится история только до его timestamp; заранее зафиксируйте, что повторно просмотренные книги исключаются из рекомендаций и релевантности.",
+        "en": "Split events at two global cutoff dates into train/validation/test. Each query history uses only events before its timestamp; prespecify that previously viewed books are excluded from recommendations and eligible relevance."
       },
       {
-        "en": "Compare recall@5 and explain results for sparse histories and new items.",
-        "ru": "Сравните recall@5 и объясните результаты для коротких историй и новых объектов."
+        "ru": "Реализуйте popularity baseline счётом train-взаимодействий; равные scores сортируйте по ID. Для нового объекта без наблюдений допускайте fallback по тегам или значение popularity 0 с явно зафиксированным смыслом.",
+        "en": "Implement popularity baseline from train interaction counts; resolve equal scores by ID. For new items with no observations, use tag-based fallback or popularity count zero with explicit meaning."
       },
       {
-        "en": "Try the MovieLens local extension and report eligible and excluded users.",
-        "ru": "Попробуйте локальное расширение на MovieLens и отчитайте подходящих и исключённых пользователей."
+        "ru": "Представьте книги бинарными векторами тегов; user profile — среднее векторов его прошлых объектов, косинусное сходство по кандидатам. Если профиль пуст или норму нельзя вычислить, примените popularity fallback.",
+        "en": "Represent books with binary tag vectors; user profile averages past-item vectors, score candidates by cosine. If profile is empty or norm undefined, use popularity fallback."
+      },
+      {
+        "ru": "Рассчитайте co-occurrence по train историям: совпадение пар книг в одной истории, с дедупликацией на пользователя. Зафиксируйте нормировку и fallback для объекта без соседа; выберите одну настройку на validation.",
+        "en": "Compute train co-occurrence from book pairs in the same user history, deduplicating per reader. Specify normalization and fallback for items without neighbors; tune one choice on validation."
+      },
+      {
+        "ru": "Заморозьте все методы, постройте точные top-5 на test timestamp при одинаковых фильтрах. Проверьте уникальность ID, отсутствие недоступного и просмотренного. Выполните встроенный evaluate как ручную проверку метрик.",
+        "en": "Freeze methods and build exact top-5 at test timestamps with identical filtering. Verify unique IDs, no unavailable/seen items. Complete embedded evaluate to check metric arithmetic."
+      },
+      {
+        "ru": "Сравните Recall@5, NDCG@5, каталог coverage и число запросов без eligible релевантных отдельно для warm/cold; покажите по три примера удачных и неудачных рекомендаций.",
+        "en": "Compare Recall@5, NDCG@5, catalog coverage and count of queries without eligible relevant items separately for warm/cold; show three successful and three unsuccessful examples."
+      },
+      {
+        "ru": "Сохраните CSV рекомендаций, матрицу метрик, правила split и fallback. Не утверждайте переносимость на реальных читателей по маленькой синтетике.",
+        "en": "Save recommendation CSV, metric table, split and fallback rules. Do not claim generalization to real readers from a small fictional dataset."
       }
     ],
     "exercise": {
@@ -1191,16 +1430,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Используйте 20 вымышленных читателей и 30 книг или подготовленную лилираторную MovieLens. Сохраните время событий и разделите каждый warm-профиль хронологически.",
-        "en": "Use 20 fictional readers and 30 books or the prepared MovieLens lab. Keep event timestamps and split each warm profile chronologically."
+        "ru": "Локальный каталог 30 вымышленных книг с ID, заголовком, 2–4 тематическими тегами, available_from day; 20 вымышленных читателей с хронологическими историями по 6–10 событий. Для cold-start добавьте 3 новых читателя без train событий и минимум 3 новых книги после train cutoff. Фиксированный seed.",
+        "en": "Local catalog of 30 fictional books with ID, title, 2–4 topic tags and available_from day; 20 fictional readers with chronological histories of 6–10 interactions. Cold start: add 3 new readers without train events and at least 3 new books after training cutoff. Fixed seed."
       },
       "deliverables": {
-        "ru": "Популярность, content similarity и co-occurrence, top-k для трёх читателей, Recall@K/NDCG@K, coverage и разбор cold-start.",
-        "en": "Popularity/content/co-occurrence recommenders, top-k for three readers, Recall@K/NDCG@K, coverage and cold-start analysis."
+        "ru": "CSV catalog/interactions, временной протокол, три recommender (popularity, content cosine, co-occurrence), top-5 примеры и матрица Recall@5/NDCG@5/coverage по warm/cold, fallback, проверяемые инварианты и отчёт о пропусках.",
+        "en": "Catalog/interactions CSV, temporal protocol, three recommenders (popularity, content cosine, co-occurrence), example top-5 lists and Recall@5/NDCG@5/coverage by warm/cold, fallback, verified invariants and missing-case report."
       },
       "criteria": {
-        "ru": "Популярность считается на train, ранее просмотренное исключено, целевые релевантные объекты и знаменатель зафиксированы; не удаляйте неудобные случаи.",
-        "en": "Train-only popularity, seen items excluded, fixed relevant sets and denominator; do not discard difficult cases."
+        "ru": "Train-only статистики, кандидаты доступны на timestamp, просмотренные исключаются по фиксированному правилу, score ties решаются по ID. Test relevance не используется для настройки; denominators и неизвестные случаи явны; три метода сравниваются на одних запросах, все результаты сохранены.",
+        "en": "Train-only statistics, eligible-at-timestamp candidates, consistent seen exclusion, score ties by ID. Test relevance not used for tuning; denominators and unknown cases explicit; all three methods evaluated on identical requests with all results kept."
       },
       "lessons": [
         "recommendation-foundations-ranking-metrics",

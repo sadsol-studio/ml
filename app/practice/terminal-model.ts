@@ -1,6 +1,6 @@
 /** A deliberately limited teaching simulator. Nothing in this module invokes a
  * shell, host filesystem, subprocess, network, or server endpoint. */
-export const TERMINAL_LESSONS = ["developer-tools-shell", "developer-tools-pipeline", "developer-tools-git"] as const;
+export const TERMINAL_LESSONS = ["developer-tools-shell", "developer-tools-pipeline", "developer-tools-git", "developer-tools-practicum"] as const;
 type TerminalLesson = typeof TERMINAL_LESSONS[number];
 type LocaleText = { en: string; ru: string };
 type Entry = { kind: "directory" } | { kind: "file"; text: string };
@@ -26,6 +26,7 @@ function initialFiles():Record<string,Entry>{
 export function createTerminalState(lesson:TerminalLesson):TerminalState {
   const files=initialFiles();
   if(lesson==="developer-tools-pipeline") files[HOME+"/sample.log"]={kind:"file",text:LOG};
+  if(lesson==="developer-tools-practicum") files[HOME+"/events.log"]={kind:"file",text:"accepted load\nrejected parse\naccepted clean\naccepted train\nrejected validation\naccepted save\n"};
   return {lesson,cwd:HOME,files,repo:null,evidence:[]};
 }
 function pathOf(cwd:string,value:string):string {
@@ -332,8 +333,16 @@ const gitGoals:TerminalGoal[]=[
   }},
   {id:"review",title:text("Inspect a nonempty staged diff and view commit history.","Изучите непустой staged diff и историю коммитов."),hint:text("Run git diff --cached before committing; run git log --oneline on experiment afterwards.","Выполните git diff --cached перед коммитом; после — git log --oneline на experiment."),check:s=>s.evidence.includes("git-reviewed-staged")&&s.evidence.includes("git-viewed-log")},
 ];
+const reportPath=HOME+"/report",acceptedReport="accepted load\naccepted clean\naccepted train\naccepted save\n";
+const reportGoals:TerminalGoal[]=[
+ {id:"directory",title:text("Create the report directory and enter it.","Создайте каталог report и перейдите в него."),hint:text("mkdir report, then cd report","mkdir report, затем cd report"),check:s=>s.files[reportPath]?.kind==="directory"},
+ {id:"filter",title:text("Save the accepted records from the original log to accepted.log.","Сохраните принятые записи исходного журнала в accepted.log."),hint:text("From report, use grep with a literal prefix and ../events.log, redirect to accepted.log.","В report используйте grep для строк с префиксом accepted из ../events.log, перенаправив результат в accepted.log."),check:s=>file(s,reportPath+"/accepted.log",acceptedReport)&&file(s,HOME+"/events.log","accepted load\nrejected parse\naccepted clean\naccepted train\nrejected validation\naccepted save\n")},
+ {id:"count",title:text("Count accepted lines and inspect the saved result.","Подсчитайте принятые строки и прочитайте результат."),hint:text("cat accepted.log | wc -l > count.txt; then read count.txt with a separate command.","cat accepted.log | wc -l > count.txt; отдельной командой прочитайте count.txt."),check:s=>file(s,reportPath+"/count.txt","4\n")&&s.evidence.includes("cat:"+reportPath+"/count.txt")},
+ {id:"initial",title:text("Initialize Git in report; stage and commit both output files on main.","Инициализируйте Git в report; добавьте и закоммитьте оба выходных файла на main."),hint:text("git init; git add accepted.log; git add count.txt; inspect git diff --cached; then commit.","git init; git add accepted.log; git add count.txt; проверьте git diff --cached и выполните commit отдельными командами."),check:s=>{const r=s.repo;const c=r?.commits.find(x=>x.id===r.branches.main);return r?.root===reportPath&&c?.files["accepted.log"]===acceptedReport&&c.files["count.txt"]==="4\n"}},
+ {id:"branch",title:text("On experiment, commit a nonempty notes.txt describing the filter; inspect Git history.","В ветке experiment закоммитьте непустой notes.txt с описанием фильтра; проверьте историю Git."),hint:text("git switch -c experiment; write notes.txt, stage it, inspect diff, commit and use git log --oneline.","git switch -c experiment; запишите notes.txt, добавьте его, проверьте diff, закоммитьте и выполните git log --oneline."),check:s=>{const r=s.repo,head=r?.commits.find(c=>c.id===r.branches.experiment);return Boolean(r?.branch==="experiment"&&head?.parent===r.branches.main&&head?.files["notes.txt"]?.trim()&&isEqual(head.files,r.staged)&&isEqual(r.staged,workFiles(s,r))&&s.evidence.includes("git-viewed-log"))}},
+];
 export function terminalGoals(lesson:TerminalLesson):TerminalGoal[]{
-  return lesson==="developer-tools-shell"?shellGoals:lesson==="developer-tools-pipeline"?pipelineGoals:gitGoals;
+  return lesson==="developer-tools-shell"?shellGoals:lesson==="developer-tools-pipeline"?pipelineGoals:lesson==="developer-tools-practicum"?reportGoals:gitGoals;
 }
 export function terminalScore(state:TerminalState){
   const goals=terminalGoals(state.lesson);

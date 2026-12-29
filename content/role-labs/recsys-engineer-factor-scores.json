@@ -1,0 +1,314 @@
+{
+  "id": "recsys-engineer-factor-scores",
+  "role": "recsys-engineer",
+  "level": "intermediate",
+  "title": {
+    "ru": "Скрытые факторы рекомендаций",
+    "en": "Latent factor recommendation scores"
+  },
+  "brief": {
+    "ru": "Рассчитайте скалярные произведения пользователя с тремя векторами товаров и выберите top-2. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compute user-item dot products for three items and select top-2. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Рассчитайте скалярные произведения пользователя с тремя векторами товаров и выберите top-2.\nCompute user-item dot products for three items and select top-2.",
+      "localized": {
+        "ru": "Рассчитайте скалярные произведения пользователя с тремя векторами товаров и выберите top-2. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compute user-item dot products for three items and select top-2. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: user",
+        "en": "Input: user"
+      },
+      "content": "user = [2, 1]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: items",
+        "en": "Input: items"
+      },
+      "content": "items = {'A': [1, 3], 'B': [4, 0], 'C': [0, 2]}"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: seen",
+        "en": "Input: seen"
+      },
+      "content": "seen = ['B']"
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Исключайте ранее просмотренные товары после подсчёта score.\nExclude previously viewed items after scoring.",
+      "localized": {
+        "ru": "Исключайте ранее просмотренные товары после подсчёта score.",
+        "en": "Exclude previously viewed items after scoring."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\ndimension: Latent dimension?\nscore_a: Score A?\nscore_b: Score B?\nscore_c: Score C?\nbest: Best before filtering?\nbest_unseen: Best unseen?\nunseen_count: Unseen items?\nscore_gap: Score gap of unseen pair?",
+      "localized": {
+        "ru": "Переменные результата:\ndimension: Размерность скрытого вектора?\nscore_a: Score A?\nscore_b: Score B?\nscore_c: Score C?\nbest: Лучший товар до фильтрации?\nbest_unseen: Лучший невиденный?\nunseen_count: Невиденных товаров?\nscore_gap: Разница оценок двух невиденных?",
+        "en": "Result variables:\ndimension: Latent dimension?\nscore_a: Score A?\nscore_b: Score B?\nscore_c: Score C?\nbest: Best before filtering?\nbest_unseen: Best unseen?\nunseen_count: Unseen items?\nscore_gap: Score gap of unseen pair?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "dimension",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размерность скрытого вектора?",
+            "en": "Latent dimension?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление dimension: len(user). Для этих данных результат 2.",
+            "en": "Review dimension: len(user). On these data the result is 2."
+          }
+        },
+        {
+          "id": "score-a",
+          "kind": "number",
+          "prompt": {
+            "ru": "Score A?",
+            "en": "Score A?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление score_a: scores[\"A\"]. Для этих данных результат 5.",
+            "en": "Review score_a: scores[\"A\"]. On these data the result is 5."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "score-b",
+          "kind": "number",
+          "prompt": {
+            "ru": "Score B?",
+            "en": "Score B?"
+          },
+          "expected": "8",
+          "feedback": {
+            "ru": "Проверьте вычисление score_b: scores[\"B\"]. Для этих данных результат 8.",
+            "en": "Review score_b: scores[\"B\"]. On these data the result is 8."
+          }
+        },
+        {
+          "id": "score-c",
+          "kind": "number",
+          "prompt": {
+            "ru": "Score C?",
+            "en": "Score C?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление score_c: scores[\"C\"]. Для этих данных результат 2.",
+            "en": "Review score_c: scores[\"C\"]. On these data the result is 2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "best",
+          "kind": "text",
+          "prompt": {
+            "ru": "Лучший товар до фильтрации?",
+            "en": "Best before filtering?"
+          },
+          "expected": "B",
+          "feedback": {
+            "ru": "Проверьте вычисление best: ordered[0]. Для этих данных результат B.",
+            "en": "Review best: ordered[0]. On these data the result is B."
+          }
+        },
+        {
+          "id": "best-unseen",
+          "kind": "text",
+          "prompt": {
+            "ru": "Лучший невиденный?",
+            "en": "Best unseen?"
+          },
+          "expected": "A",
+          "feedback": {
+            "ru": "Проверьте вычисление best_unseen: unseen[0]. Для этих данных результат A.",
+            "en": "Review best_unseen: unseen[0]. On these data the result is A."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "unseen-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Невиденных товаров?",
+            "en": "Unseen items?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление unseen_count: len(unseen). Для этих данных результат 2.",
+            "en": "Review unseen_count: len(unseen). On these data the result is 2."
+          }
+        },
+        {
+          "id": "score-gap",
+          "kind": "number",
+          "prompt": {
+            "ru": "Разница оценок двух невиденных?",
+            "en": "Score gap of unseen pair?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление score_gap: scores[unseen[0]]-scores[unseen[1]]. Для этих данных результат 3.",
+            "en": "Review score_gap: scores[unseen[0]]-scores[unseen[1]]. On these data the result is 3."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Покажите все dot-product оценки и порядок до и после фильтрации истории. Объясните, как вектор пользователя меняет ранжирование и предложите тест на неизвестном товаре.",
+    "en": "Show all dot-product scores and rankings before/after history filtering. Explain user-vector effect and propose a cold-item test."
+  },
+  "exercise": {
+    "id": "recsys-engineer-factor-scores-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: dimension, score_a, score_b, score_c, best, best_unseen, unseen_count, score_gap. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: dimension, score_a, score_b, score_c, best, best_unseen, unseen_count, score_gap. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "user = [2, 1]\nitems = {'A': [1, 3], 'B': [4, 0], 'C': [0, 2]}\nseen = ['B']\n\n# TODO: implement the requested computations.\ndimension = None  # Latent dimension?\nscore_a = None  # Score A?\nscore_b = None  # Score B?\nscore_c = None  # Score C?\nbest = None  # Best before filtering?\nbest_unseen = None  # Best unseen?\nunseen_count = None  # Unseen items?\nscore_gap = None  # Score gap of unseen pair?\n",
+    "solution": "user = [2, 1]\nitems = {'A': [1, 3], 'B': [4, 0], 'C': [0, 2]}\nseen = ['B']\nscores={k:sum(a*b for a,b in zip(user,v)) for k,v in items.items()}\nordered=sorted(scores,key=lambda k:(-scores[k],k))\nunseen=[k for k in ordered if k not in seen]\ndimension = len(user)\nscore_a = scores[\"A\"]\nscore_b = scores[\"B\"]\nscore_c = scores[\"C\"]\nbest = ordered[0]\nbest_unseen = unseen[0]\nunseen_count = len(unseen)\nscore_gap = scores[unseen[0]]-scores[unseen[1]]\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Размерность скрытого вектора?",
+          "en": "Latent dimension?"
+        },
+        "expression": "abs(dimension - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Score A?",
+          "en": "Score A?"
+        },
+        "expression": "abs(score_a - 5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Score B?",
+          "en": "Score B?"
+        },
+        "expression": "abs(score_b - 8) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Score C?",
+          "en": "Score C?"
+        },
+        "expression": "abs(score_c - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Лучший товар до фильтрации?",
+          "en": "Best before filtering?"
+        },
+        "expression": "best == 'B'"
+      },
+      {
+        "label": {
+          "ru": "Лучший невиденный?",
+          "en": "Best unseen?"
+        },
+        "expression": "best_unseen == 'A'"
+      },
+      {
+        "label": {
+          "ru": "Невиденных товаров?",
+          "en": "Unseen items?"
+        },
+        "expression": "abs(unseen_count - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Разница оценок двух невиденных?",
+          "en": "Score gap of unseen pair?"
+        },
+        "expression": "abs(score_gap - 3) < 0.0001"
+      }
+    ]
+  }
+}

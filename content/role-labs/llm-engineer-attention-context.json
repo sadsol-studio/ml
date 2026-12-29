@@ -1,0 +1,339 @@
+{
+  "id": "llm-engineer-attention-context",
+  "role": "llm-engineer",
+  "level": "intermediate",
+  "title": {
+    "ru": "Малый расчёт внимания",
+    "en": "Small attention calculation"
+  },
+  "brief": {
+    "ru": "Выполните одношаговое dot-product attention на трёх ключах и скалярных значениях. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Implement single-query dot-product attention over three keys and scalar values. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Выполните одношаговое dot-product attention на трёх ключах и скалярных значениях.\nImplement single-query dot-product attention over three keys and scalar values.",
+      "localized": {
+        "ru": "Выполните одношаговое dot-product attention на трёх ключах и скалярных значениях. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Implement single-query dot-product attention over three keys and scalar values. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: query",
+        "en": "Input: query"
+      },
+      "content": "query = [1, 2]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: keys",
+        "en": "Input: keys"
+      },
+      "content": "keys = [[1, 0], [0, 1], [1, 1]]",
+      "preview": {
+        "kind": "matrix",
+        "values": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: values",
+        "en": "Input: values"
+      },
+      "content": "values = [10, 20, 30]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          10,
+          20,
+          30
+        ]
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Учебный не масштабированный dot product; softmax со сдвигом max по всем трём score.\nUnscaled educational dot product; numerically stable softmax over all three scores.",
+      "localized": {
+        "ru": "Учебный не масштабированный dot product; softmax со сдвигом max по всем трём score.",
+        "en": "Unscaled educational dot product; numerically stable softmax over all three scores."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nkey_count: Number of keys?\ns1: First key score?\ns2: Second score?\ns3: Third score?\nw1: First softmax weight?\nw3: Third weight?\nweight_sum: Sum of weights?\noutput: Weighted output?",
+      "localized": {
+        "ru": "Переменные результата:\nkey_count: Ключей?\ns1: Score первого ключа?\ns2: Score второго?\ns3: Score третьего?\nw1: Первый вес softmax?\nw3: Третий вес?\nweight_sum: Сумма весов?\noutput: Взвешенное значение output?",
+        "en": "Result variables:\nkey_count: Number of keys?\ns1: First key score?\ns2: Second score?\ns3: Third score?\nw1: First softmax weight?\nw3: Third weight?\nweight_sum: Sum of weights?\noutput: Weighted output?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "key-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ключей?",
+            "en": "Number of keys?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление key_count: len(keys). Для этих данных результат 3.",
+            "en": "Review key_count: len(keys). On these data the result is 3."
+          }
+        },
+        {
+          "id": "s1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Score первого ключа?",
+            "en": "First key score?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление s1: scores[0]. Для этих данных результат 1.",
+            "en": "Review s1: scores[0]. On these data the result is 1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "s2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Score второго?",
+            "en": "Second score?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление s2: scores[1]. Для этих данных результат 2.",
+            "en": "Review s2: scores[1]. On these data the result is 2."
+          }
+        },
+        {
+          "id": "s3",
+          "kind": "number",
+          "prompt": {
+            "ru": "Score третьего?",
+            "en": "Third score?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление s3: scores[2]. Для этих данных результат 3.",
+            "en": "Review s3: scores[2]. On these data the result is 3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "w1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Первый вес softmax?",
+            "en": "First softmax weight?"
+          },
+          "expected": "0.09",
+          "feedback": {
+            "ru": "Проверьте вычисление w1: round(weights[0],4). Для этих данных результат 0.09.",
+            "en": "Review w1: round(weights[0],4). On these data the result is 0.09."
+          }
+        },
+        {
+          "id": "w3",
+          "kind": "number",
+          "prompt": {
+            "ru": "Третий вес?",
+            "en": "Third weight?"
+          },
+          "expected": "0.6652",
+          "feedback": {
+            "ru": "Проверьте вычисление w3: round(weights[2],4). Для этих данных результат 0.6652.",
+            "en": "Review w3: round(weights[2],4). On these data the result is 0.6652."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "weight-sum",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма весов?",
+            "en": "Sum of weights?"
+          },
+          "expected": "1.0",
+          "feedback": {
+            "ru": "Проверьте вычисление weight_sum: round(sum(weights),4). Для этих данных результат 1.0.",
+            "en": "Review weight_sum: round(sum(weights),4). On these data the result is 1.0."
+          }
+        },
+        {
+          "id": "output",
+          "kind": "number",
+          "prompt": {
+            "ru": "Взвешенное значение output?",
+            "en": "Weighted output?"
+          },
+          "expected": "25.7521",
+          "feedback": {
+            "ru": "Проверьте вычисление output: round(sum(w*v for w,v in zip(weights,values)),4). Для этих данных результат 25.7521.",
+            "en": "Review output: round(sum(w*v for w,v in zip(weights,values)),4). On these data the result is 25.7521."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Покажите score, устойчивый softmax, сумму весов и итоговое значение. Объясните, как изменение запроса влияет на распределение, и проверьте одинаковые ключи.",
+    "en": "Show scores, stable softmax, weight sum and output. Explain effect of changing query and check identical keys."
+  },
+  "exercise": {
+    "id": "llm-engineer-attention-context-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: key_count, s1, s2, s3, w1, w3, weight_sum, output. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: key_count, s1, s2, s3, w1, w3, weight_sum, output. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "query = [1, 2]\nkeys = [[1, 0], [0, 1], [1, 1]]\nvalues = [10, 20, 30]\n\n# TODO: implement the requested computations.\nkey_count = None  # Number of keys?\ns1 = None  # First key score?\ns2 = None  # Second score?\ns3 = None  # Third score?\nw1 = None  # First softmax weight?\nw3 = None  # Third weight?\nweight_sum = None  # Sum of weights?\noutput = None  # Weighted output?\n",
+    "solution": "query = [1, 2]\nkeys = [[1, 0], [0, 1], [1, 1]]\nvalues = [10, 20, 30]\nimport math\nscores=[sum(a*b for a,b in zip(query,k)) for k in keys]\ne=[math.exp(x-max(scores)) for x in scores];weights=[x/sum(e) for x in e]\nkey_count = len(keys)\ns1 = scores[0]\ns2 = scores[1]\ns3 = scores[2]\nw1 = round(weights[0],4)\nw3 = round(weights[2],4)\nweight_sum = round(sum(weights),4)\noutput = round(sum(w*v for w,v in zip(weights,values)),4)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Ключей?",
+          "en": "Number of keys?"
+        },
+        "expression": "abs(key_count - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Score первого ключа?",
+          "en": "First key score?"
+        },
+        "expression": "abs(s1 - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Score второго?",
+          "en": "Second score?"
+        },
+        "expression": "abs(s2 - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Score третьего?",
+          "en": "Third score?"
+        },
+        "expression": "abs(s3 - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Первый вес softmax?",
+          "en": "First softmax weight?"
+        },
+        "expression": "abs(w1 - 0.09) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Третий вес?",
+          "en": "Third weight?"
+        },
+        "expression": "abs(w3 - 0.6652) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сумма весов?",
+          "en": "Sum of weights?"
+        },
+        "expression": "abs(weight_sum - 1.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Взвешенное значение output?",
+          "en": "Weighted output?"
+        },
+        "expression": "abs(output - 25.7521) < 0.0001"
+      }
+    ]
+  }
+}

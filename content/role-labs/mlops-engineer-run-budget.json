@@ -1,0 +1,298 @@
+{
+  "id": "mlops-engineer-run-budget",
+  "role": "mlops-engineer",
+  "level": "foundation",
+  "title": {
+    "ru": "Реестр экспериментов",
+    "en": "Experiment registry"
+  },
+  "brief": {
+    "ru": "Из записи нескольких обучений оцените качество и время; выберите лучший подтверждённый запуск в заданном бюджете. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Review recorded training runs and choose the best verified candidate within a time budget. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Из записи нескольких обучений оцените качество и время; выберите лучший подтверждённый запуск в заданном бюджете.\nReview recorded training runs and choose the best verified candidate within a time budget.",
+      "localized": {
+        "ru": "Из записи нескольких обучений оцените качество и время; выберите лучший подтверждённый запуск в заданном бюджете. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Review recorded training runs and choose the best verified candidate within a time budget. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: runs",
+        "en": "Input: runs"
+      },
+      "content": "runs = [('R1', 40, 0.78, True), ('R2', 55, 0.84, True), ('R3', 75, 0.88, True), ('R4', 35, 0.91, False)]"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: limit_min",
+        "en": "Input: limit_min"
+      },
+      "content": "limit_min = 60"
+    },
+    {
+      "id": "A04",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Не сравнивать неподтверждённые как готовые решения. Лимит включительный.\nDo not consider unverified runs eligible. Limit inclusive.",
+      "localized": {
+        "ru": "Не сравнивать неподтверждённые как готовые решения. Лимит включительный.",
+        "en": "Do not consider unverified runs eligible. Limit inclusive."
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nruns_count: Total runs?\nverified_count: Verified runs?\neligible_count: Eligible time and verification?\nr1_score: R1 score?\ntime_total: Verified run minutes?\nbest_id: Best eligible ID?\nbest_score: Its score?\nremaining: Best run remaining minutes to limit?",
+      "localized": {
+        "ru": "Переменные результата:\nruns_count: Запусков всего?\nverified_count: Подтверждённых запусков?\neligible_count: Допущенных по времени и подтверждению?\nr1_score: Оценка R1?\ntime_total: Минут всех подтверждённых?\nbest_id: ID лучшего допущенного?\nbest_score: Его оценка?\nremaining: Оставшиеся минуты до лимита лучшего?",
+        "en": "Result variables:\nruns_count: Total runs?\nverified_count: Verified runs?\neligible_count: Eligible time and verification?\nr1_score: R1 score?\ntime_total: Verified run minutes?\nbest_id: Best eligible ID?\nbest_score: Its score?\nremaining: Best run remaining minutes to limit?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "runs-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Запусков всего?",
+            "en": "Total runs?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление runs_count: len(runs). Для этих данных результат 4.",
+            "en": "Review runs_count: len(runs). On these data the result is 4."
+          }
+        },
+        {
+          "id": "verified-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Подтверждённых запусков?",
+            "en": "Verified runs?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление verified_count: sum(r[3] for r in runs). Для этих данных результат 3.",
+            "en": "Review verified_count: sum(r[3] for r in runs). On these data the result is 3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "eligible-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Допущенных по времени и подтверждению?",
+            "en": "Eligible time and verification?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление eligible_count: len(eligible). Для этих данных результат 2.",
+            "en": "Review eligible_count: len(eligible). On these data the result is 2."
+          }
+        },
+        {
+          "id": "r1-score",
+          "kind": "number",
+          "prompt": {
+            "ru": "Оценка R1?",
+            "en": "R1 score?"
+          },
+          "expected": "0.78",
+          "feedback": {
+            "ru": "Проверьте вычисление r1_score: runs[0][2]. Для этих данных результат 0.78.",
+            "en": "Review r1_score: runs[0][2]. On these data the result is 0.78."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "time-total",
+          "kind": "number",
+          "prompt": {
+            "ru": "Минут всех подтверждённых?",
+            "en": "Verified run minutes?"
+          },
+          "expected": "170",
+          "feedback": {
+            "ru": "Проверьте вычисление time_total: sum(r[1] for r in runs if r[3]). Для этих данных результат 170.",
+            "en": "Review time_total: sum(r[1] for r in runs if r[3]). On these data the result is 170."
+          }
+        },
+        {
+          "id": "best-id",
+          "kind": "text",
+          "prompt": {
+            "ru": "ID лучшего допущенного?",
+            "en": "Best eligible ID?"
+          },
+          "expected": "R2",
+          "feedback": {
+            "ru": "Проверьте вычисление best_id: best[0]. Для этих данных результат R2.",
+            "en": "Review best_id: best[0]. On these data the result is R2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "best-score",
+          "kind": "number",
+          "prompt": {
+            "ru": "Его оценка?",
+            "en": "Its score?"
+          },
+          "expected": "0.84",
+          "feedback": {
+            "ru": "Проверьте вычисление best_score: best[2]. Для этих данных результат 0.84.",
+            "en": "Review best_score: best[2]. On these data the result is 0.84."
+          }
+        },
+        {
+          "id": "remaining",
+          "kind": "number",
+          "prompt": {
+            "ru": "Оставшиеся минуты до лимита лучшего?",
+            "en": "Best run remaining minutes to limit?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление remaining: limit_min-best[1]. Для этих данных результат 5.",
+            "en": "Review remaining: limit_min-best[1]. On these data the result is 5."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Оформите реестр запусков с версиями качества и времени, отделите eligibility от рейтинга. Обоснуйте выбранный запуск, опишите воспроизводимый повтор и условия пересмотра.",
+    "en": "Document runs with quality and time, separate eligibility from ranking. Justify choice and define reproducible repeat and review conditions."
+  },
+  "exercise": {
+    "id": "mlops-engineer-run-budget-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: runs_count, verified_count, eligible_count, r1_score, time_total, best_id, best_score, remaining. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: runs_count, verified_count, eligible_count, r1_score, time_total, best_id, best_score, remaining. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "runs = [('R1', 40, 0.78, True), ('R2', 55, 0.84, True), ('R3', 75, 0.88, True), ('R4', 35, 0.91, False)]\nlimit_min = 60\n\n# TODO: implement the requested computations.\nruns_count = None  # Total runs?\nverified_count = None  # Verified runs?\neligible_count = None  # Eligible time and verification?\nr1_score = None  # R1 score?\ntime_total = None  # Verified run minutes?\nbest_id = None  # Best eligible ID?\nbest_score = None  # Its score?\nremaining = None  # Best run remaining minutes to limit?\n",
+    "solution": "runs = [('R1', 40, 0.78, True), ('R2', 55, 0.84, True), ('R3', 75, 0.88, True), ('R4', 35, 0.91, False)]\nlimit_min = 60\neligible=[r for r in runs if r[1]<=limit_min and r[3]];best=max(eligible,key=lambda r:r[2])\nruns_count = len(runs)\nverified_count = sum(r[3] for r in runs)\neligible_count = len(eligible)\nr1_score = runs[0][2]\ntime_total = sum(r[1] for r in runs if r[3])\nbest_id = best[0]\nbest_score = best[2]\nremaining = limit_min-best[1]\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Запусков всего?",
+          "en": "Total runs?"
+        },
+        "expression": "abs(runs_count - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Подтверждённых запусков?",
+          "en": "Verified runs?"
+        },
+        "expression": "abs(verified_count - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Допущенных по времени и подтверждению?",
+          "en": "Eligible time and verification?"
+        },
+        "expression": "abs(eligible_count - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Оценка R1?",
+          "en": "R1 score?"
+        },
+        "expression": "abs(r1_score - 0.78) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Минут всех подтверждённых?",
+          "en": "Verified run minutes?"
+        },
+        "expression": "abs(time_total - 170) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "ID лучшего допущенного?",
+          "en": "Best eligible ID?"
+        },
+        "expression": "best_id == 'R2'"
+      },
+      {
+        "label": {
+          "ru": "Его оценка?",
+          "en": "Its score?"
+        },
+        "expression": "abs(best_score - 0.84) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Оставшиеся минуты до лимита лучшего?",
+          "en": "Best run remaining minutes to limit?"
+        },
+        "expression": "abs(remaining - 5) < 0.0001"
+      }
+    ]
+  }
+}

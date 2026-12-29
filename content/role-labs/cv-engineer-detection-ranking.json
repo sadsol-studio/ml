@@ -1,0 +1,329 @@
+{
+  "id": "cv-engineer-detection-ranking",
+  "role": "cv-engineer",
+  "level": "advanced",
+  "title": {
+    "ru": "Ранжирование детекций",
+    "en": "Detection ranking"
+  },
+  "brief": {
+    "ru": "Оцените отсортированные результаты детектора по подтверждённым TP/FP, не меняя порядок уверенности. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Evaluate ranked detections using verified TP/FP outcomes without changing confidence order. Round fractional answers to four decimal places."
+  },
+  "minutes": 100,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Оцените отсортированные результаты детектора по подтверждённым TP/FP, не меняя порядок уверенности.\nEvaluate ranked detections using verified TP/FP outcomes without changing confidence order.",
+      "localized": {
+        "ru": "Оцените отсортированные результаты детектора по подтверждённым TP/FP, не меняя порядок уверенности. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Evaluate ranked detections using verified TP/FP outcomes without changing confidence order. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: scores",
+        "en": "Input: scores"
+      },
+      "content": "scores = [0.95, 0.88, 0.8, 0.7, 0.5, 0.4]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          0.95,
+          0.88,
+          0.8,
+          0.7,
+          0.5,
+          0.4
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: hit",
+        "en": "Input: hit"
+      },
+      "content": "hit = [1, 0, 1, 1, 0, 1]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          1,
+          0,
+          1,
+          1,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: ground_truth_count",
+        "en": "Input: ground_truth_count"
+      },
+      "content": "ground_truth_count = 5"
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "hit=1 означает уникально сопоставленный объект; повторные рамки уже размечены как FP. AP здесь — дискретное неинтерполированное определение в указанном порядке.\nhit=1 means a uniquely matched object; duplicates are already marked FP. AP uses the discrete noninterpolated definition in the supplied order.",
+      "localized": {
+        "ru": "hit=1 означает уникально сопоставленный объект; повторные рамки уже размечены как FP. AP здесь — дискретное неинтерполированное определение в указанном порядке.",
+        "en": "hit=1 means a uniquely matched object; duplicates are already marked FP. AP uses the discrete noninterpolated definition in the supplied order."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\ndetections: Detections?\ntp: Total TP?\nfp: Total FP?\nprecision3: Precision@3?\nrecall3: Recall@3?\nrecall_all: Final recall?\naverage_precision: AP as sum of precision at TP ranks divided by 5?\nmissed: Missed reference objects?",
+      "localized": {
+        "ru": "Переменные результата:\ndetections: Число детекций?\ntp: TP за весь список?\nfp: FP за весь список?\nprecision3: Precision@3?\nrecall3: Recall@3?\nrecall_all: Итоговый recall?\naverage_precision: AP как сумма precision при TP, делённая на 5?\nmissed: Число не найденных истинных объектов?",
+        "en": "Result variables:\ndetections: Detections?\ntp: Total TP?\nfp: Total FP?\nprecision3: Precision@3?\nrecall3: Recall@3?\nrecall_all: Final recall?\naverage_precision: AP as sum of precision at TP ranks divided by 5?\nmissed: Missed reference objects?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "detections",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число детекций?",
+            "en": "Detections?"
+          },
+          "expected": "6",
+          "feedback": {
+            "ru": "Проверьте вычисление detections: len(hit). Для этих данных результат 6.",
+            "en": "Review detections: len(hit). On these data the result is 6."
+          }
+        },
+        {
+          "id": "tp",
+          "kind": "number",
+          "prompt": {
+            "ru": "TP за весь список?",
+            "en": "Total TP?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление tp: sum(hit). Для этих данных результат 4.",
+            "en": "Review tp: sum(hit). On these data the result is 4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "fp",
+          "kind": "number",
+          "prompt": {
+            "ru": "FP за весь список?",
+            "en": "Total FP?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление fp: len(hit)-sum(hit). Для этих данных результат 2.",
+            "en": "Review fp: len(hit)-sum(hit). On these data the result is 2."
+          }
+        },
+        {
+          "id": "precision3",
+          "kind": "number",
+          "prompt": {
+            "ru": "Precision@3?",
+            "en": "Precision@3?"
+          },
+          "expected": "0.6667",
+          "feedback": {
+            "ru": "Проверьте вычисление precision3: round(precision[2],4). Для этих данных результат 0.6667.",
+            "en": "Review precision3: round(precision[2],4). On these data the result is 0.6667."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "recall3",
+          "kind": "number",
+          "prompt": {
+            "ru": "Recall@3?",
+            "en": "Recall@3?"
+          },
+          "expected": "0.4",
+          "feedback": {
+            "ru": "Проверьте вычисление recall3: round(recall[2],4). Для этих данных результат 0.4.",
+            "en": "Review recall3: round(recall[2],4). On these data the result is 0.4."
+          }
+        },
+        {
+          "id": "recall-all",
+          "kind": "number",
+          "prompt": {
+            "ru": "Итоговый recall?",
+            "en": "Final recall?"
+          },
+          "expected": "0.8",
+          "feedback": {
+            "ru": "Проверьте вычисление recall_all: round(recall[-1],4). Для этих данных результат 0.8.",
+            "en": "Review recall_all: round(recall[-1],4). On these data the result is 0.8."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "average-precision",
+          "kind": "number",
+          "prompt": {
+            "ru": "AP как сумма precision при TP, делённая на 5?",
+            "en": "AP as sum of precision at TP ranks divided by 5?"
+          },
+          "expected": "0.6167",
+          "feedback": {
+            "ru": "Проверьте вычисление average_precision: round(sum(p for p,h in zip(precision,hit) if h)/ground_truth_count,4). Для этих данных результат 0.6167.",
+            "en": "Review average_precision: round(sum(p for p,h in zip(precision,hit) if h)/ground_truth_count,4). On these data the result is 0.6167."
+          }
+        },
+        {
+          "id": "missed",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число не найденных истинных объектов?",
+            "en": "Missed reference objects?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление missed: ground_truth_count-sum(hit). Для этих данных результат 1.",
+            "en": "Review missed: ground_truth_count-sum(hit). On these data the result is 1."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Постройте таблицу рангов с накопительными TP/FP, precision и recall. Объясните вычисление AP и почему дубли предсказаний не должны повторно увеличивать TP.",
+    "en": "Build a rank table of cumulative TP/FP, precision and recall. Explain AP computation and why duplicate predictions must not inflate TP."
+  },
+  "exercise": {
+    "id": "cv-engineer-detection-ranking-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: detections, tp, fp, precision3, recall3, recall_all, average_precision, missed. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: detections, tp, fp, precision3, recall3, recall_all, average_precision, missed. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "scores = [0.95, 0.88, 0.8, 0.7, 0.5, 0.4]\nhit = [1, 0, 1, 1, 0, 1]\nground_truth_count = 5\n\n# TODO: implement the requested computations.\ndetections = None  # Detections?\ntp = None  # Total TP?\nfp = None  # Total FP?\nprecision3 = None  # Precision@3?\nrecall3 = None  # Recall@3?\nrecall_all = None  # Final recall?\naverage_precision = None  # AP as sum of precision at TP ranks divided by 5?\nmissed = None  # Missed reference objects?\n",
+    "solution": "scores = [0.95, 0.88, 0.8, 0.7, 0.5, 0.4]\nhit = [1, 0, 1, 1, 0, 1]\nground_truth_count = 5\nprecision=[];recall=[];cumulative=0\nfor i,x in enumerate(hit):\n cumulative+=x;precision.append(cumulative/(i+1));recall.append(cumulative/ground_truth_count)\ndetections = len(hit)\ntp = sum(hit)\nfp = len(hit)-sum(hit)\nprecision3 = round(precision[2],4)\nrecall3 = round(recall[2],4)\nrecall_all = round(recall[-1],4)\naverage_precision = round(sum(p for p,h in zip(precision,hit) if h)/ground_truth_count,4)\nmissed = ground_truth_count-sum(hit)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Число детекций?",
+          "en": "Detections?"
+        },
+        "expression": "abs(detections - 6) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "TP за весь список?",
+          "en": "Total TP?"
+        },
+        "expression": "abs(tp - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "FP за весь список?",
+          "en": "Total FP?"
+        },
+        "expression": "abs(fp - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Precision@3?",
+          "en": "Precision@3?"
+        },
+        "expression": "abs(precision3 - 0.6667) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Recall@3?",
+          "en": "Recall@3?"
+        },
+        "expression": "abs(recall3 - 0.4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Итоговый recall?",
+          "en": "Final recall?"
+        },
+        "expression": "abs(recall_all - 0.8) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "AP как сумма precision при TP, делённая на 5?",
+          "en": "AP as sum of precision at TP ranks divided by 5?"
+        },
+        "expression": "abs(average_precision - 0.6167) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Число не найденных истинных объектов?",
+          "en": "Missed reference objects?"
+        },
+        "expression": "abs(missed - 1) < 0.0001"
+      }
+    ]
+  }
+}

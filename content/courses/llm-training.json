@@ -6,7 +6,7 @@
     "deep-training"
   ],
   "module": "llm-training-module",
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Pretraining and alignment",
     "ru": "Предобучение и alignment"
@@ -85,7 +85,7 @@
   "lessons": [
     {
       "id": "llm-training-data",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Data governance and deduplication",
         "ru": "Управление данными и дедупликация"
@@ -149,6 +149,18 @@
           }
         },
         {
+          "id": "llm-training-data-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Обучающий корпус является частью спецификации языковой модели. Выбор источников определяет языки, тематику, стиль, количество повторов и возможные нежелательные зависимости. При подготовке данных важно разделить регистрацию происхождения, проверку политики доступа и техническое преобразование текста. Запись происхождения может включать идентификатор источника, разрешённый способ использования, дату снимка и версию преобразований. Нельзя считать всякий общедоступный текст автоматически разрешённым для копирования и обучения. Условия использования и наличие личных сведений требуют отдельной проверки; в учебном эксперименте используйте искусственные либо явно разрешённые материалы.\n\nТочные дубликаты можно обнаруживать по хэшу канонического представления. При этом выбор нормализации определяет понятие равенства. Если удалить лишние пробелы и привести текст к NFC, записи «A  B» и «A B» могут быть объединены; если исходные пробелы имеют смысл, такое сравнение скрывает различие. Хэш используется для группировки кандидатов, а при необходимости точного определения равенства сверяют данные. Близкие дубликаты — другой случай: два документа могут содержать одинаковые абзацы, но иметь разные заголовки или дополнительные строки. Для обнаружения используют признаки вроде символьных либо словесных шинглов. Сходство Жаккара для множеств A и B определяется как |A∩B|/|A∪B|. Если A={ab,bc,cd}, B={ab,bc,de}, пересечение состоит из двух элементов, объединение из четырёх, сходство равно 0,5.\n\nПример разбиения: набор состоит из восьми объектов, из них D1 и D2 — точные копии, D3 и D4 — близкие копии, остальные независимы. Если D1 попал в train, а D2 в test, модель может воспроизвести выученный текст и получить искусственно высокую оценку. Вместо случайного разбиения отдельных строк объедините связанные документы в группы, затем назначьте каждую группу целиком одному разделу. Порог близости подберите по небольшой ручной разметке: слишком низкий объединит независимые документы общей тематики, слишком высокий оставит близкие копии в разных разделах. Транзитивное объединение требует внимания, потому что A похож на B, B похож на C, но A и C могут различаться значительно.\n\nКоличество документов не равно числу обучающих токенов. Допустим, источник A даёт 100 коротких строк по 10 токенов, источник B — 20 длинных по 100 токенов. По документам A составляет 100/120≈83,3%, но по токенам только 1000/3000≈33,3%. При смешивании источников необходимо определить, означает ли целевая доля равномерный выбор документов, батчей или токенов. Иначе маленький источник длинных записей может неожиданно доминировать в функции потерь. Отдельно посчитайте длины, долю пустых или слишком длинных документов и повторов.\n\nПроверка содержимого включает качественный отбор по языку и задаче, исключение запрещённых к использованию или лишних данных, сохранение структуры документа и анализ возможного смещения. Автоматический фильтр может ошибочно отклонить редкие языковые формы; поэтому следует проверять доли принятия по группам, а не только общий показатель. Отдельный тестовый корпус не следует использовать для обучения токенизатора, определения порогов качества или адаптации словаря без явной оговорки. Запишите исходное число записей, число после каждого этапа, правила исключения и итоговые токены по разделам. Это обеспечивает возможность повторить эксперимент и объяснить различия в итоговой метрике.",
+            "en": "The training corpus is part of a language model's specification. Source selection determines languages, domains, style, repetitions and unwanted dependencies. Data preparation should separate provenance tracking, permitted-use checks and technical text processing. Provenance can include source identifiers, permitted uses, snapshot dates and transformation versions. Public visibility does not automatically permit copying and training. Usage terms and personal information need separate review; for instructional experiments use synthetic or explicitly permitted materials.\n\nExact duplicates can be identified by hashing a canonical representation. The normalization choice determines equality. Removing redundant whitespace and applying NFC may merge “A  B” with “A B”; if original whitespace carries meaning, this comparison conceals differences. Hashes group candidates, and exact content comparison can confirm equality when needed. Near duplicates are separate: two documents may share paragraphs while having different titles or extra lines. Detection can use character or word shingles. Jaccard similarity of sets A and B equals |A∩B|/|A∪B|. If A={ab,bc,cd}, B={ab,bc,de}, intersection has two elements and union four, giving similarity 0.5.\n\nConsider a split of eight records: D1 and D2 are exact copies, D3 and D4 near copies, and the others independent. If D1 falls into training and D2 into test, a model can reproduce memorized text and receive artificially high evaluation. Instead of random row-level splitting, group linked documents and place each entire group in one partition. Tune similarity thresholds using a small manually labeled set: very low thresholds merge independent documents sharing a topic; very high thresholds leave near duplicates across partitions. Transitive grouping needs attention because A can resemble B and B resemble C without A resembling C strongly.\n\nDocument count is not token count. Suppose source A provides one hundred short rows of ten tokens each, source B twenty long rows of one hundred each. By document count A contributes 100/120≈83.3%, but by token count only 1000/3000≈33.3%. Source mixing needs an explicit definition of whether desired proportions refer to documents, batches or tokens. Otherwise a small source of long records may dominate loss. Separately count lengths, empty and overlong documents, and duplicates.\n\nContent checks include language and task relevance, exclusion of unpermitted or unnecessary records, preservation of document structure and assessment of possible bias. Automated filters may incorrectly exclude rare language forms, so measure retention rates across groups, not just overall rates. A held-out corpus should not influence tokenizer training, quality thresholds or vocabulary adaptation without explicitly documenting that change. Record original counts, counts after each stage, exclusion rules and final tokens per partition. This supports reproducible experiments and explanations for changes in final scores."
+          }
+        },
+        {
           "id": "llm-training-data-worked-example",
           "type": "markdown",
           "text": {
@@ -171,14 +183,6 @@
           "title": {
             "en": "Further study: CS336 Language Modeling from Scratch",
             "ru": "Дополнительное изучение: CS336 Language Modeling from Scratch"
-          }
-        },
-        {
-          "id": "llm-training-data-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -318,7 +322,7 @@
     },
     {
       "id": "llm-training-dataset-experiment",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "Datasets: reproducible local corpus experiment",
         "ru": "Datasets: воспроизводимый локальный эксперимент"
@@ -376,6 +380,18 @@
           }
         },
         {
+          "id": "llm-training-dataset-experiment-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Локальный эксперимент с датасетом должен позволять повторить не только обучение, но и каждое решение о подготовке данных. Исходная таблица является неизменяемым снимком, а очищенная таблица — производным артефактом. Для каждой строки полезно сохранить унаследованный уникальный идентификатор, чтобы можно было сопоставить удалённые или изменённые записи с исходником. Версия преобразования фиксируется в конфигурации или хэше кода. Если фильтр исправляет значения, храните причину преобразования отдельно, а не удаляйте факт ошибки из истории эксперимента.\n\nРассмотрим маленький набор из шести записей: ID=1 содержит «abc», ID=2 «abc», ID=3 пустую строку, ID=4 «def», ID=5 «ghi», ID=6 «jkl». Правило очистки сначала удаляет пустые строки, затем оставляет минимальный ID среди точных текстовых дублей. После первого этапа остаётся пять записей, после второго четыре: 1,4,5,6. Доля сохранения равна 4/6≈66,7%. Если поменять порядок этапов, в данном примере результат не изменится, но в более сложном конвейере очистка может создать новые дубликаты. Например, строки «Кот» и «кот» становятся равными после casefold. Поэтому важно фиксировать порядок операций и промежуточное число записей.\n\nБиблиотеки датасетов позволяют применять отображение map к каждой записи или батчу, фильтровать строки, выбирать столбцы и сохранять результат. Batch map полезен для токенизации нескольких строк одновременно, однако функция должна возвращать согласованное количество выходных строк для каждого столбца. Если одна строка дробится на несколько сегментов, нужен новый идентификатор сегмента и правильное копирование соответствующих меток. Иначе несоответствие длины столбцов либо неявное смещение меток разрушит обучающие соответствия. При map с побочными эффектами, например использованием глобального случайного генератора без контроля, одинаковый вызов может дать разный набор.\n\nRandom split с фиксированным seed воспроизводим только если исходный порядок и набор строк одинаковы. Если перед разбиением данные отсортированы иначе, те же случайные индексы могут обозначать другие объекты. Лучше сохранить явный список ID для каждого раздела или детерминированно назначать группу по согласованной функции. При имеющихся связанных документах необходимо использовать групповое, а не обычное случайное разбиение. Временные задачи требуют ещё и временной границы. Например, данные до условного дня 20 идут в train, после него — в test; объединение статистик по обоим периодам до разделения может раскрыть новую информацию о будущих наблюдениях.\n\nДля локального сравнения создайте два варианта очистки, например сохранение или исключение коротких строк. Запишите размер, долю удалённых документов, распределение длин, словарь или версию tokenizer и идентичность тестовой части. Изменение preprocessing и одновременно learning rate делает вывод о влиянии очистки неоднозначным. При запуске убедитесь, что обучение использует только нужный снимок, а не старый кэш с предыдущей конфигурацией. Проверка нескольких ID после загрузки и сверка ожидаемого количества позволяют убедиться, что версия данных действительно та. Если кэшируется результат функции, изменение внешнего состояния, не входящего в fingerprint, может вызывать неожиданные результаты; явно включайте важные параметры в конфигурацию.\n\nРезультат оформляется как небольшой манифест: исходное количество, число исключений по причинам, уникальные идентификаторы разделов, версия обработки, настройки оценки и краткий вывод. Не утверждайте улучшение качества, если изменился сам тест либо отсутствовала повторяемость.",
+            "en": "A local dataset experiment should reproduce not just training but every data preparation decision. Treat the source table as an immutable snapshot and cleaned data as a derived artifact. Preserve an inherited unique identifier for each row to associate removed or modified records with their originals. Record transformation version in configuration or code hash. If a filter modifies values, keep the transformation reason separately rather than erasing the fact of an issue from experiment history.\n\nConsider six records: ID=1 contains “abc”, ID=2 “abc”, ID=3 an empty string, ID=4 “def”, ID=5 “ghi”, ID=6 “jkl”. The cleaning rule first removes empty rows then retains the smallest ID among exact text duplicates. After the first stage five records remain; after the second four: 1,4,5,6. Retention equals 4/6≈66.7%. Reversing the stages does not change this example, but more complex cleaning can introduce new duplicates. For example, “Cat” and “cat” become identical after casefold. Record the operation order and intermediate counts.\n\nDataset libraries allow mapping per record or batch, filtering rows, selecting columns and saving results. Batched map is useful for tokenizing multiple strings, but the function must return matching output counts for every column. When a row expands into several segments, introduce a segment identifier and copy associated labels properly. Otherwise mismatched column lengths or silently shifted labels invalidate training relationships. A map with side effects, such as uncontrolled global random state, can produce different data on an apparently identical call.\n\nRandom splitting with a fixed seed is reproducible only if original row order and membership are unchanged. If records are ordered differently before splitting, the same random indices refer to different objects. Preserve an explicit list of partition IDs or deterministically assign each group using a specified function. Related documents require group-based splitting instead of ordinary random splitting. Temporal tasks additionally require a time boundary. For example, records before a reference day 20 enter training and later records test; combining statistics across both periods before splitting may disclose future observation properties.\n\nFor local comparison, create two cleaning variants, such as retaining or excluding short rows. Record size, removal fraction, length distribution, tokenizer version and identical held-out partition. Changing both preprocessing and learning rate makes attribution of effects ambiguous. Verify that training uses the intended snapshot instead of an earlier configuration cache. Inspect several IDs after loading and reconcile expected counts to establish that data version really matches. If function outputs are cached, changes to external state not included in fingerprints may yield unexpected results; make important parameters explicit in configuration.\n\nDeliver a small manifest: starting count, exclusion counts by reason, unique partition IDs, processing version, evaluation settings and a concise conclusion. Do not claim quality gains after changing the held-out dataset or without reproducibility. Record seeds alongside the actual split identifiers so two independent collaborators can compare exactly the same evaluation rows even if their loading order differs."
+          }
+        },
+        {
           "id": "llm-training-dataset-experiment-formula",
           "type": "math",
           "latex": "p(w)=\\frac{c(w)+1}{N+|V|+1},\\qquad \\mathrm{NLL}=-\\frac1m\\sum_t\\log p(w_t)"
@@ -402,14 +418,6 @@
           "title": {
             "en": "Hugging Face Datasets — create a dataset",
             "ru": "Hugging Face Datasets — create a dataset"
-          }
-        },
-        {
-          "id": "llm-training-dataset-experiment-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 40 minutes; then spend 60 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.\n\n**Extended local/Colab experiment:** Run the existing Dataset/DatasetDict example with at least three source IDs and invented texts; change one training source, freeze the same held-out source, report row counts, vocabulary, unknown fraction and PPL for both models. Save configuration and source split alongside measurements.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 40 минут; затем 60 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается.\n\n**Расширенный локальный/Colab эксперимент:** Выполните Dataset/DatasetDict пример с минимум тремя ID источника и вымышленными текстами; измените один train-источник при неизменном test, укажите в отчёте строки, словарь, unknown и PPL обеих моделей. Сохраните конфигурацию и split."
           }
         },
         {
@@ -549,7 +557,7 @@
     },
     {
       "id": "llm-training-scaling",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Token budgets and scaling",
         "ru": "Бюджет токенов и масштабирование"
@@ -607,6 +615,18 @@
           }
         },
         {
+          "id": "llm-training-scaling-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Бюджет обучения языковой модели складывается из количества вычислительных операций, памяти, времени работы и объёма данных. Увеличение числа параметров N обычно повышает способность сети представлять сложные зависимости, но большее число параметров требует большего объёма вычислений для обработки токена. Увеличение числа обучающих токенов D даёт модели больше наблюдений, однако тоже повышает стоимость обучения. При ограниченном бюджете важно выбирать комбинацию N и D, а не просто максимизировать один из них. Эмпирические scaling laws связывают ожидаемую потерю с размерами модели и данных, но описывают определённые условия экспериментов и не являются строгой гарантией результата для любой архитектуры.\n\nДля грубой оценки FLOP плотного Transformer используют приближение C≈6ND при обучении. Оно учитывает типичный forward и backward для матричных вычислений весов. Реальная стоимость включает операции внимания, нормализации, оптимизатора, коммуникацию, зависимость от длины контекста; коэффициент не универсален. Пусть N=10 миллионов параметров, D=20 миллионов обработанных токенов. Тогда C≈6×10^7×2×10^7=1,2×10^15 FLOP. Если оставить тот же C и удвоить N, простое приближение потребует сократить D вдвое. Это не показывает, какая из двух комбинаций лучше, а лишь сравнивает приблизительную стоимость. Для выбора нужно провести ряд малых воспроизводимых экспериментов и оценить зависимость validation loss.\n\nБюджет токенов зависит от batch size, длины последовательности и количества обновлений. Допустим, микро-батч содержит четыре последовательности длиной 64, из них всего 220 действительных целевых токенов. При gradient accumulation через четыре таких микро-батча одно обновление использует примерно 880 целевых токенов. За тысячу обновлений обработано 880 000 целей, хотя количество позиций вместе с PAD составило 1 024 000. Если разные варианты обучения сравниваются по одинаковому числу шагов, они могут обработать совершенно разные количества данных. При расчёте loss важно нормировать по действительным целям, а при оценке аппаратной нагрузки учитывать и неиспользованные позиции.\n\nЭпоха означает один проход по выбранному обучающему набору, но при потоковом чтении или многократной выборке с повторениями эта величина может быть неудобной. Допустим, набор содержит один миллион уникальных токенов, а D равно пяти миллионам. При точных полных проходах это пять эпох. Но если источники семплируются с различной вероятностью, некоторые токены будут наблюдаться чаще других. Многократные повторы увеличивают число обработанных токенов, но не дают столько же новой информации. Валидация должна оставаться независимой, иначе падение loss будет отражать запоминание известных последовательностей.\n\nАппаратная оценка должна отличать теоретическую производительность устройства от измеренной полезной скорости. Если оценка требует 1,2×10^15 операций, а фактически достигается 2×10^12 полезных FLOP/s, нижняя оценка времени в таком приближении 600 секунд. Она не включает подготовку данных, проверку контрольных точек и возможные простои. При разных batch sizes полезная пропускная способность может меняться. Для локального проекта целесообразно начать с небольшой модели, измерить токены/секунду, peak memory, loss и число обработанных токенов, затем экстраполировать только в разумных границах. Сравнивайте качество на одинаковом тесте и не заявляйте оптимальность масштабирования по одному запуску.\n\nВ отчёте используйте одинаковую размерность для параметров и токенов: запись «миллионы» без явного множителя в формуле может привести к ошибке на много порядков. Для грубой оценки выделите отдельно вклад аппаратной производительности и расчёт теоретического объёма операций.",
+            "en": "Language model training budget includes computation, memory, execution time and data volume. Increasing parameter count N often increases representational capacity, but also increases computation per token. Growing the number of training tokens D supplies more observations while raising training cost. Under a limited budget, choose a combination of N and D rather than maximizing just one. Empirical scaling laws relate expected loss to model and dataset sizes under particular experimental conditions; they do not guarantee a result for arbitrary architectures.\n\nA rough dense Transformer training estimate is C≈6ND FLOP. It describes typical forward and backward matrix computations. Actual cost includes attention, normalization, optimization, communication and context length; the coefficient is not universal. Let N=10 million parameters and D=20 million processed tokens. C≈6×10^7×2×10^7=1.2×10^15 FLOP. Keeping C fixed while doubling N in this simple approximation requires halving D. This does not establish which combination is better; it merely compares approximate compute cost. Choose based on reproducible small experiments and validation loss behavior.\n\nToken budget depends on batch size, sequence length and updates. Suppose a microbatch contains four sequences of length 64, with 220 valid target tokens. Accumulating gradients over four such microbatches produces around 880 targets per update. Over one thousand updates, 880,000 targets were processed while padded positions total 1,024,000. Comparing variants by equal update count may conceal very different data volumes. Normalize loss over valid targets while accounting for all processed positions when estimating hardware load.\n\nAn epoch denotes one pass over the selected training dataset, but streaming or repeated sampling may make it an inconvenient measure. Suppose a dataset contains one million unique token occurrences and D equals five million. Exact full passes would mean five epochs. If different sources are sampled with unequal probabilities, some occurrences will be seen more often. Repetition increases processed token count but does not add the same amount of new information. Validation must remain independent, or improving loss may reflect memorization of known sequences.\n\nHardware estimates should distinguish peak theoretical throughput from measured useful throughput. If estimated computation is 1.2×10^15 operations and achieved useful performance is 2×10^12 FLOP/s, a rough lower-time estimate is 600 seconds. Data preparation, checkpoints and idle time are not included. Useful throughput can change with batch size. For a local project, begin with a small model, measure tokens per second, peak memory, loss and processed token count, then extrapolate only within reasonable limits. Compare quality on fixed held-out data rather than claiming scaling optimality from a single run. Keep the exact hardware, dtype and batch configuration with every timing result, since these factors affect useful throughput."
+          }
+        },
+        {
           "id": "llm-training-scaling-math",
           "type": "math",
           "latex": "C\\approx 6ND"
@@ -647,14 +667,6 @@
           "author": "Stanford Online",
           "language": "en",
           "source": "https://cs336.stanford.edu/spring2025/"
-        },
-        {
-          "id": "llm-training-scaling-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
-          }
         }
       ],
       "quiz": {
@@ -773,7 +785,7 @@
     },
     {
       "id": "llm-training-moe",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "Mixture of Experts, routing and balance",
         "ru": "Mixture of Experts, роутинг и балансировка"
@@ -831,6 +843,18 @@
           }
         },
         {
+          "id": "llm-training-moe-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Mixture of Experts изменяет MLP-подслой Transformer так, чтобы различные токены могли обрабатываться различными наборами обучаемых параметров. Вместо одного общего MLP создаётся E экспертов, а маршрутизатор вычисляет для каждого токена баллы выбора. В top-k схеме лишь k экспертов активируются на токен. Их выходы объединяются с весами маршрутизатора. Это условное вычисление позволяет увеличить общее число параметров без обязательного использования всех экспертов для каждого токена. Общие компоненты модели, такие как embeddings и внимание, продолжают работать согласно архитектуре. Поэтому активные параметры не равны просто числу параметров одного эксперта.\n\nРассмотрим восемь экспертов, каждый содержит два миллиона параметров. Общие компоненты содержат четыре миллиона. Общее число параметров равно 8×2+4=20 миллионов. При top-2 на один токен в упрощённом подсчёте используются 2×2+4=8 миллионов параметров, не считая маршрутизатора. При этом веса всех экспертов нужно хранить либо распределить между устройствами, даже если отдельный токен активирует лишь часть. Память и задержка системы поэтому не определяются только числом активных параметров. При обработке батча разные токены могут задействовать все эксперты.\n\nМаршрутизатор преобразует скрытое представление токена в логиты по экспертам. Пусть четыре балла соответствуют ненормированным весам [4,3,2,1]. Top-2 выбирает экспертов 0 и 1. Если нормировать выбранные веса, коэффициенты равны 4/7 и 3/7. Допустим, эксперт 0 возвращает вектор [1,2], эксперт 1 [3,0]. Взвешенная сумма равна [13/7,8/7]. В конкретных реализациях выбор и нормировка могут происходить в другом порядке, а вес может сохраняться из полного softmax. Именно поэтому для ручной проверки сначала указывают точную конвенцию. Обучение маршрутизатора должно согласованно распределять примеры, чтобы эксперты могли специализироваться, а не простаивать.\n\nПроблемой выступает дисбаланс нагрузки. Представим батч из 12 токенов и четыре эксперта, top-1. Распределение назначений [8,2,1,1] имеет среднюю идеальную нагрузку три, но первый эксперт получает восемь. Если его ёмкость ограничена пятью токенами, три назначения превышают предел. Системе нужна политика обработки избытка: например использование следующего допустимого эксперта, пропуск экспертного обновления либо динамическая ёмкость. Различные архитектуры реализуют разные варианты, и они влияют на вычисления и качество. Не следует считать, что отказ эксперту обязательно уничтожает весь токен: residual и другие компоненты могут продолжить обработку, в зависимости от реализации.\n\nВспомогательная функция балансировки может штрафовать концентрацию назначений или средних probability scores. Её коэффициент регулирует компромисс между свободным обучением маршрутизатора и равномерным использованием экспертов. Слишком сильный штраф может подавить полезную специализацию, слишком слабый — оставить дисбаланс и непредсказуемую задержку. Метрики включают долю токенов по экспертам, число превышений ёмкости, вариацию времени обработки и основную языковую потерю. Их важно рассматривать вместе. Равномерная нагрузка сама по себе не гарантирует качественные представления, а хороший loss на малой выборке не доказывает надёжность маршрутизации.\n\nДля маленького эксперимента зафиксируйте синтетическую матрицу логитов для нескольких токенов. Проверьте выбор экспертов, нормировку, число назначений и поведение при равных баллах. Отдельно протестируйте, что объединение результатов восстанавливает исходный порядок токенов после группировки по экспертам. Если порядок нарушен, модель может смешивать выходы разных элементов без видимой ошибки формы.",
+            "en": "Mixture of Experts changes a Transformer's MLP sublayer so different tokens can use distinct learned parameter sets. Instead of one shared MLP, create E experts and a router that computes expert scores per token. In top-k routing, only k experts activate for each token. Their outputs are combined using router weights. This conditional computation can increase total parameter count without requiring every expert for each token. Shared components, such as embeddings and attention, still operate according to the architecture. Active parameters therefore do not equal merely the parameter count of one expert.\n\nConsider eight experts with two million parameters each and four million shared parameters. Total is 8×2+4=20 million. With top-2, a simplified active parameter count is 2×2+4=8 million, excluding the router. But all expert weights must be stored or distributed among devices even if one token activates only some of them. System memory and latency therefore cannot be inferred only from active parameter count. A batch can activate every expert across its different tokens.\n\nA router maps hidden token representations to expert logits. Suppose four scores correspond to unnormalized weights [4,3,2,1]. Top-2 chooses experts zero and one. Renormalizing selected weights gives 4/7 and 3/7. If expert zero returns [1,2] and expert one returns [3,0], weighted sum equals [13/7,8/7]. Specific implementations may order selection and normalization differently, or keep weights from a full softmax. State the exact convention before making manual checks. Router training should distribute examples in a useful way so experts can specialize rather than remain idle.\n\nLoad imbalance is a challenge. Imagine twelve tokens and four experts with top-1 routing. Assignment counts [8,2,1,1] have ideal average three, but the first expert receives eight. If capacity is five tokens, three assignments exceed it. The system requires an overflow policy, such as a next eligible expert, skipped expert update or dynamic capacity. Architectures implement different policies affecting compute and quality. Do not assume overflow necessarily destroys the entire token: residual and other components may continue processing it, depending on implementation.\n\nAn auxiliary load balancing loss may penalize concentration of assignments or mean routing probabilities. Its coefficient controls the trade-off between unconstrained routing and balanced expert usage. Excessive penalty may suppress useful specialization; insufficient penalty may leave poor utilization and unpredictable latency. Metrics include token shares per expert, capacity overflows, processing time variation and the primary language loss. Review these metrics together. Balanced load alone does not guarantee good representations, while low loss on a tiny sample does not establish robust routing.\n\nIn a small experiment, fix a synthetic logit matrix for several tokens. Check expert choices, weight normalization, assignment counts and equal-score behavior. Test separately that combining outputs restores the original token ordering after grouping by expert. If ordering fails, the model may mix outputs across input elements without producing an obvious shape error."
+          }
+        },
+        {
           "id": "llm-training-moe-formula",
           "type": "math",
           "latex": "L_{balance}=E\\sum_{i=1}^{E}f_i p_i"
@@ -857,14 +881,6 @@
           "title": {
             "en": "Stanford CS336 — Language Modeling from Scratch",
             "ru": "Stanford CS336 — Language Modeling from Scratch"
-          }
-        },
-        {
-          "id": "llm-training-moe-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 40 minutes; then spend 60 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.\n\n**Extended local/Colab experiment:** Use local toy PyTorch router already provided, compare uniform and skewed inputs for 4 experts with k=1/2. Report per-expert counts, max/mean occupancy, overflow at fixed capacity and two limitations of router without trained experts.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 40 минут; затем 60 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается.\n\n**Расширенный локальный/Colab эксперимент:** Запустите существующий локальный toy router PyTorch, сравните равномерные и смещённые входы для 4 экспертов при k=1/2. Укажите в отчёте счётчики, max/mean загрузки, переполнение фиксированной ёмкости и два ограничения роутера без обученных экспертов."
           }
         },
         {
@@ -1004,7 +1020,7 @@
     },
     {
       "id": "llm-training-distributed",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Distributed training and checkpoints",
         "ru": "Распределённое обучение и чекпойнты"
@@ -1062,6 +1078,18 @@
           }
         },
         {
+          "id": "llm-training-distributed-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Распределённое обучение позволяет использовать несколько вычислительных устройств, если одна система слишком медленна либо не вмещает модель и состояние оптимизатора. Важно различать data parallelism, tensor parallelism и pipeline parallelism. Data parallelism помещает копию модели на каждое устройство, но подаёт разную часть батча. После локального вычисления градиентов устройства согласуют обновление параметров через коллективную операцию. Tensor parallelism распределяет части матричных операций и параметров одного слоя между устройствами. Pipeline parallelism распределяет последовательные группы слоёв по этапам. Эти варианты решают разные ограничения и часто комбинируются.\n\nДля data parallelism рассмотрим два устройства. На первом два реальных целевых токена имеют градиентные вклады по одному условному параметру 2 и 4; на втором один токен даёт вклад 9. Глобальный средний градиент по токенам равен (2+4+9)/3=5. Если каждое устройство сначала независимо усреднит по своему количеству токенов, получится 3 и 9; среднее двух локальных средних равно 6. Оно отличается от корректного взвешенного по токенам расчёта. Когда последовательности имеют разную длину и padding, важно согласовать масштаб локального loss с глобальным числом действительных целей. При равном количестве действительных целей простое среднее локальных градиентов будет корректным для такого определения функции потерь. Реальная реализация зависит от того, выполняет ли коллективная операция сумму или среднее, поэтому это необходимо явно проверить.\n\nГлобальный размер батча обычно равен размеру микро-батча на устройство, умноженному на число устройств и количество шагов gradient accumulation. Например, два устройства, по три последовательности и accumulation 4 дают 24 последовательности на обновление. Если увеличить число устройств при неизменных остальных параметрах, глобальный батч увеличится; это влияет на оптимизацию, количество обновлений за эпоху и выбор learning rate. Нельзя приписывать разницу в loss только аппаратному ускорению, если глобальный batch size изменился. При сравнении скорости фиксируйте число обработанных токенов, а не количество шагов.\n\nДля tensor parallelism некоторые матричные операции могут разделяться по строкам или столбцам. Частичные результаты требуют обмена, чтобы следующий слой получил корректное представление. При pipeline различные этапы могут работать над разными микро-батчами одновременно. В начале и конце расписания возникают периоды недостаточной загрузки, называемые pipeline bubbles. Увеличение количества микро-батчей может уменьшить относительную долю простоя, но увеличить требования к хранению активаций. Скорость распределённой схемы зависит от пропускной способности соединений, объёма синхронизации и баланса устройств, поэтому удвоение числа устройств не гарантирует удвоение производительности.\n\nCheckpoint при продолжении обучения должен хранить веса модели, состояние оптимизатора, scheduler, номер шага и при необходимости состояния генераторов случайных чисел и позицию загрузчика данных. Сохранить только веса достаточно для некоторых задач inference, но при возобновлении обучения это не эквивалентно прежнему процессу: например, Adam теряет накопленные моменты. Для распределённого хранения необходимо определить, где размещаются части чекпойнта и как подтверждается их комплектность. Сначала сохраняют в отдельный временный путь и проверяют целостность набора, затем отмечают checkpoint как готовый.\n\nДля учебной проверки распределённых вычислений сравните один шаг на синтетических данных при одном устройстве и при разделении на два виртуальных микро-батча. Сверьте итоговый градиент, число действительных целей и состояние параметра. Затем сохраните состояние, выполните следующий шаг двумя способами — непрерывно и с восстановлением — и сравните результат с заданным допуском. Это проверяет контракт обучения без необходимости в дорогом многопроцессорном окружении.",
+            "en": "Distributed training uses multiple compute devices when a single system is too slow or cannot hold model and optimizer state. Distinguish data parallelism, tensor parallelism and pipeline parallelism. Data parallelism keeps model copies on devices but supplies different batch partitions. After calculating local gradients, devices synchronize updates through collective operations. Tensor parallelism partitions matrix calculations and parameters within a layer across devices. Pipeline parallelism partitions consecutive groups of layers into stages. These strategies address different limits and can be combined.\n\nFor data parallelism consider two devices. The first has two valid target tokens producing gradient contributions 2 and 4 for a toy parameter; the second has one target giving contribution 9. Global token-averaged gradient equals (2+4+9)/3=5. If each device first averages its own token count, local means are 3 and 9; averaging those yields 6. This differs from correct token-weighted averaging. With variable sequence lengths and padding, coordinate local loss scaling with global valid target count. When valid counts are equal, simple averaging is valid for this loss definition. The implementation depends on whether collectives sum or average, so test the actual convention explicitly.\n\nGlobal batch size is usually the microbatch size per device multiplied by device count and gradient accumulation steps. For two devices, three sequences each and accumulation four, there are 24 sequences per update. Increasing device count while keeping other settings fixed grows global batch size, changing optimization behavior, updates per epoch and learning-rate choices. Differences in loss cannot be attributed solely to hardware acceleration if global batch size changed. Compare speed using processed token counts rather than step counts.\n\nTensor parallelism can partition matrix operations by rows or columns. Partial outputs must be exchanged so the next layer receives correct representations. Pipeline stages may work on different microbatches simultaneously. At schedule beginning and end, insufficient utilization creates pipeline bubbles. More microbatches can reduce relative idle time but increase activation storage. Distributed speed depends on connection bandwidth, synchronization volume and device balance, so doubling devices does not guarantee twice the performance.\n\nA checkpoint for training resumption should save model weights, optimizer state, scheduler, step number and, when required, random generator state and data-loader position. Saving weights alone may suffice for inference but is not equivalent to continuing the previous training process: Adam, for example, loses accumulated moments. For distributed checkpoints, define where shards live and how completeness is verified. Write to a temporary destination, verify all required parts, and only then mark the checkpoint ready.\n\nFor an instructional distributed experiment, compare a single step on synthetic data using one logical device against splitting into two virtual microbatches. Reconcile final gradient, valid-target count and parameter state. Then save state and execute the next step continuously and after restoring, comparing results within a specified tolerance. This validates the training contract without requiring expensive multi-device hardware."
+          }
+        },
+        {
           "id": "llm-training-distributed-math",
           "type": "math",
           "latex": "B=b_{micro}ra"
@@ -1089,14 +1117,6 @@
           "title": {
             "en": "Further study: LLM Course",
             "ru": "Дополнительное изучение: LLM Course"
-          }
-        },
-        {
-          "id": "llm-training-distributed-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -1236,7 +1256,7 @@
     },
     {
       "id": "llm-training-sft",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Instruction tuning, LoRA and QLoRA",
         "ru": "Instruction tuning, LoRA и QLoRA"
@@ -1294,6 +1314,18 @@
           }
         },
         {
+          "id": "llm-training-sft-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Supervised fine-tuning изменяет предварительно обученную языковую модель с помощью пар входа и эталонного выхода, например инструкции и корректного ответа. Такой этап может улучшить следование заданному формату и специализацию на целевой задаче. Важно подготовить один согласованный шаблон сообщения, включая специальные маркеры ролей и границы ответа. Если loss должен оценивать только ответ, токены инструкции и PAD помечают как исключённые из целей. Это не запрещает модели учитывать инструкцию в attention; маска loss и маска доступа решают разные задачи. Если обучающие данные содержат лишь правильные ответы в одном узком стиле, модель может чрезмерно привыкнуть к этому формату и хуже переноситься на вариативные запросы.\n\nРассмотрим последовательность из шести входных позиций: ROLE, Q1, Q2, ANSWER, A1, A2. Допустим, обучение оценивает только содержательные токены ответа A1 и A2. При вероятностях истинных целей 0,5 и 0,25 средняя answer-only NLL равна (ln2+ln4)/2≈1,040. Если ошибочно включить в знаменатель четыре исключённых позиции с нулевой потерей, среднее станет около 0,347. Это искусственное улучшение метрики из-за неверного расчёта, а не из-за качества модели. Правильная функция потерь суммирует значения только по выбранным целевым позициям и делит на их число.\n\nПолное fine-tuning обновляет все либо значительную часть параметров модели. Это требует памяти для градиентов и состояния оптимизатора. Parameter-efficient fine-tuning использует меньшую группу новых или изменяемых параметров. В LoRA базовая весовая матрица W размера d_out×d_in остаётся замороженной, а обучаемая поправка задаётся произведением B A, где A имеет размер r×d_in, B — d_out×r. Ранг r меньше исходных размерностей. Дополнительное число параметров равно r(d_in+d_out). Например, W размером 64×64 содержит 4096 весов, адаптер с r=4 содержит 4×(64+64)=512 обучаемых весов. Масштаб поправки часто задают коэффициентом α/r, но точную формулу нужно проверить в используемой конфигурации. Если A и B случайно обе целиком инициализированы нулём, производные произведения относительно обеих матриц могут стать нулевыми, поэтому стандартные схемы используют осмысленную инициализацию, например одну матрицу нулевой, другую ненулевой.\n\nQLoRA сочетает замороженную квантованную базу с обучаемыми низкоранговыми адаптерами. Это уменьшает память базовых весов относительно хранения всех параметров в высокой точности, но вычисления и активации могут использовать другую рабочую точность. Уменьшение размера весов не означает полного избавления от памяти для градиентов адаптеров, состояния оптимизатора и активаций. Качество зависит от выбранных адаптируемых слоёв, ранга, learning rate, датасета и квантования. При сравнении необходимо использовать одинаковый исходный checkpoint и тестовый набор, иначе нельзя отделить пользу адаптера от различий базовой модели.\n\nАдаптер также требует корректного управления версиями. Храните ссылку на точную базовую модель, параметры LoRA, используемый tokenizer и шаблон сообщений. Объединение адаптера с базовыми весами создаёт производный checkpoint и требует проверки эквивалентности выходов в выбранной точности. Не изменяйте базовую модель необратимо, пока экспериментальные результаты не подтверждены. Для оценки используйте независимые задачи, проверяйте соблюдение формата, содержание ответа, перенос на новые формулировки и нецелевые базовые возможности. Падение loss на обучающих примерах не заменяет измерение полезности.\n\nДля сравнения доли обучаемых параметров учитывайте также коэффициент накопления градиента и одинаковую длину целевых ответов: меньшая доля параметров не означает одинакового числа обработанных примеров. Отчёт о ресурсе должен включать измеренное время и память.",
+            "en": "Supervised fine-tuning modifies a pretrained language model using input and gold output pairs, such as instructions and correct responses. It can improve adherence to formats and specialization in target tasks. Prepare a consistent message template including role markers and response boundaries. If loss should evaluate only responses, mark instruction tokens and PAD as excluded targets. This does not prevent attention to instructions; loss masks and visibility masks serve different purposes. When training data contains correct responses in only a narrow style, the model may become overly adapted to that style and transfer poorly to varied queries.\n\nConsider six input positions: ROLE, Q1, Q2, ANSWER, A1, A2. Suppose only content response tokens A1 and A2 contribute to loss. With gold probabilities 0.5 and 0.25, mean answer-only NLL equals (ln2+ln4)/2≈1.040. Incorrectly adding four excluded positions to the denominator with zero loss changes the average to around 0.347. This artificially improves the metric through incorrect calculation, not model improvement. A correct loss sums only selected target positions and divides by their count.\n\nFull fine-tuning updates all or a substantial fraction of parameters. It requires memory for gradients and optimizer state. Parameter-efficient fine-tuning uses a smaller group of new or changed parameters. In LoRA, base matrix W shaped d_out×d_in is frozen, and the learned correction is product BA, with A shaped r×d_in and B shaped d_out×r. Rank r is smaller than original dimensions. Additional parameter count equals r(d_in+d_out). For W of shape 64×64 there are 4096 base weights, while rank-four adapter contains 4×(64+64)=512 trainable weights. A scale α/r often multiplies the correction, but check the precise implementation. If both A and B are entirely initialized to zero, derivatives of their product can vanish for both; standard methods use practical initialization such as one matrix zero and the other nonzero.\n\nQLoRA combines a frozen quantized base with trainable low-rank adapters. This reduces base weight storage relative to high-precision full parameters, but computation and activations may use different working precision. Reduced weight size does not eliminate memory for adapter gradients, optimizer state and activations. Quality depends on adapted layers, rank, learning rate, training data and quantization. Comparisons require the same starting checkpoint and held-out set; otherwise adapter benefits cannot be separated from base differences.\n\nAn adapter also requires version tracking. Save references to the exact base model, LoRA settings, tokenizer and message template. Merging the adapter with base weights creates a derived checkpoint and requires checking output equivalence at the chosen precision. Do not irreversibly replace the base model before results are confirmed. Evaluate on independent tasks: format adherence, response content, transfer to new phrasings and basic abilities outside the target domain. Decreasing loss on training examples does not replace measuring utility."
+          }
+        },
+        {
           "id": "llm-training-sft-math",
           "type": "math",
           "latex": "\\Delta W=BA,\\quad P=r(d_{in}+d_{out})"
@@ -1321,14 +1353,6 @@
           "title": {
             "en": "Further study: CS336 Language Modeling from Scratch",
             "ru": "Дополнительное изучение: CS336 Language Modeling from Scratch"
-          }
-        },
-        {
-          "id": "llm-training-sft-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -1468,7 +1492,7 @@
     },
     {
       "id": "llm-training-peft-practice",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "PEFT adapters: local optimization experiment",
         "ru": "PEFT-адаптеры: локальный эксперимент"
@@ -1526,6 +1550,18 @@
           }
         },
         {
+          "id": "llm-training-peft-practice-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Проверяемый эксперимент с адаптерами начинается с определения неизменных компонентов. Выберите конкретную версию базовой модели и токенизатора, небольшой синтетический набор инструкций и ответов и отдельную контрольную часть. Запишите шаблон сообщений, политику специальных токенов и ограничения длины. Если базовый tokenizer отличается от того, который использовался при создании адаптера, задача меняется ещё до выполнения модели. Чтобы сравнение было честным, базовая модель без адаптера и вариант с PEFT должны получить одинаковые входные ID, метод декодирования и критерии оценки.\n\nПервый этап эксперимента — проверить список обучаемых параметров. Допустим, условная модель имеет четыре матрицы 32×32, а адаптеры ранга 2 установлены только на две. В базовых матрицах 4×1024=4096 весов. Каждая LoRA-пара добавляет 2×(32+32)=128 обучаемых чисел, две — 256. Всего в этом фрагменте 4352 параметра, доля обучаемых равна 256/4352≈5,88%, если прочие веса заморожены. Это проверяется по флагам requires_grad, а не только по названию класса модели. Если дополнительный head или слой нормализации оставлен обучаемым, итоговая доля изменится. Пустой список обучаемых весов невозможен для обычного fine-tuning, а неожиданно большой список означает, что базовые веса не заморожены согласно плану.\n\nДля проверки вычисления поправки рассмотрим A=[1,2] размером 1×2, B=[[3],[4]] размером 2×1. Их произведение BA=[[3,6],[4,8]]. Если исходная матрица W единичная 2×2 и scaling=0,5, то W+0,5BA имеет строки (2,5; 3) и (2; 5). Для входа x=[1,1] результат равен [5,5;7]. В реализации можно вычислить W x + scaling B(A x), не материализуя полную поправку каждый раз. Сначала A x=3, затем B×3=[9,12], после масштаба [4,5;6] и добавления W x=[1,1] получается [5,5;7]. Равенство двух вариантов — полезный тест корректности форм и коэффициентов.\n\nФункцию потерь вычисляйте по заранее определённым целям. Для сравнения качества используйте, например, отдельный набор из двадцати синтетических коротких ответов с проверяемыми значениями. Если база правильно ответила на двенадцать, а адаптер на пятнадцать, абсолютное изменение точности составляет 15 процентных пунктов, с 60% до 75%. Нельзя по столь маленькому набору утверждать широкое превосходство: несколько случайных случаев могут существенно повлиять на результат. Сохраните индивидуальные ответы, выявите регрессии, дополните набор разными типами задач. В режиме оценки отключите dropout и используйте воспроизводимую стратегию декодирования.\n\nПосле обучения сохраните адаптер отдельно, а не весь базовый checkpoint. Проверьте его загрузку в новый экземпляр той же версии базы, повторите эталонные входы и сравните логиты либо ответы в пределах согласованного допуска. Если выполняется merge, сохраните производный checkpoint отдельно и сравните результат с немерженным вариантом. Квантование и разные dtype могут давать небольшие числовые отличия; зафиксируйте критерий допуска и не объявляйте численное равенство без теста. В отчёте приведите долю обучаемых параметров, число целей, метрики базы и адаптера, конкретные улучшения и регрессии, а также воспроизводимые версии и настройки.\n\nПри подготовке пакета сравнения добавьте перечень замороженных модулей и проверку контрольной суммы базовой матрицы до и после обучения. Неожиданное изменение замороженного параметра указывает на неверную конфигурацию оптимизатора.\n\nСопоставьте размер сохранённого адаптера с фактическим числом обучаемых параметров, не забывая про метаданные формата; размеры файлов не совпадают с объёмом вычислительной памяти.",
+            "en": "A verifiable adapter experiment begins by defining invariant components. Choose a concrete base model and tokenizer version, a small synthetic instruction-response set and independent evaluation split. Record message templates, special token policy and length limits. If the base tokenizer differs from the one used for the adapter, the task changes before the model even runs. A fair comparison gives the unadapted base and PEFT variant the same input IDs, decoding procedure and evaluation criteria.\n\nFirst inspect the trainable parameter list. Suppose a toy model has four 32×32 matrices and rank-two adapters applied to only two. Base matrices contain 4×1024=4096 weights. Each LoRA pair adds 2×(32+32)=128 trainable values, so two add 256. Total parameters in this fragment are 4352, and trainable fraction equals 256/4352≈5.88% if the rest are frozen. Check this through requires_grad flags rather than relying on the model class name. An additional trainable head or normalization layer changes the fraction. An empty trainable list is incompatible with ordinary fine-tuning, and an unexpectedly large list means the base is not frozen as planned.\n\nCheck adapter update calculation using A=[1,2] shaped 1×2 and B=[[3],[4]] shaped 2×1. Product BA=[[3,6],[4,8]]. With W the 2×2 identity and scaling 0.5, W+0.5BA=[[2.5,3],[2,5]]. Input x=[1,1] yields [5.5,7]. The implementation can calculate W x + scaling B(A x) without materializing a full update each time. First A x=3, then B×3=[9,12], scaled to [4.5,6] and added to W x=[1,1], yielding [5.5,7]. The equality of these two paths tests matrix shapes and scaling.\n\nCompute loss over predefined targets. To compare quality, use for example an independent set of twenty short synthetic answer tasks with verifiable values. If base solves twelve and adapter fifteen, accuracy improves by 15 percentage points, from 60% to 75%. Such a tiny dataset cannot establish broad superiority: a few individual examples may change the result substantially. Save individual responses, investigate regressions and extend the set across task types. In evaluation mode disable dropout and use a reproducible decoding strategy.\n\nAfter training save the adapter separately rather than duplicating the base checkpoint. Verify it loads into a fresh copy of the exact same base version, rerun reference inputs and compare logits or responses within an agreed tolerance. If merging, save derived weights separately and compare the result against the unmerged version. Quantization and dtype can produce small numerical differences; define tolerance and do not claim numeric equivalence without verification. Report trainable parameter fraction, target token count, base and adapter metrics, concrete improvements and regressions, and reproducible versions and settings. Include enough information for another learner to replicate the experiment without the original process's memory state."
+          }
+        },
+        {
           "id": "llm-training-peft-practice-formula",
           "type": "math",
           "latex": "\\mathrm{trainable\\%}=100\\frac{P_{trainable}}{P_{total}}"
@@ -1552,14 +1588,6 @@
           "title": {
             "en": "Hugging Face PEFT quickstart",
             "ru": "Hugging Face PEFT quickstart"
-          }
-        },
-        {
-          "id": "llm-training-peft-practice-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 40 minutes; then spend 60 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.\n\n**Extended local/Colab experiment:** Execute local installed torch/transformers/PEFT example. Print trainable names/count, compare frozen tensors before/after, train three CPU steps on synthetic token sequences and report independent validation loss. If using licensed local pretrained model, record exact base/tokenizer/config, split and answer evaluation; no external inference/API.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 40 минут; затем 60 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается.\n\n**Расширенный локальный/Colab эксперимент:** Выполните локальный пример torch/transformers/PEFT. Выведите trainable-имена/числа, сравните frozen до/после, три CPU-шага на синтетических последовательностях и отдельный validation-loss. При лицензированной локальной базе запишите base/tokenizer/config, split и качество ответа; без внешнего API."
           }
         },
         {
@@ -1699,7 +1727,7 @@
     },
     {
       "id": "llm-training-preference",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Preference tuning and reasoning evaluation",
         "ru": "Обучение по предпочтениям и оценка рассуждений"
@@ -1757,6 +1785,18 @@
           }
         },
         {
+          "id": "llm-training-preference-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Обучение по предпочтениям использует сведения о том, какой из двух либо нескольких результатов люди или проверяемые критерии считают более подходящим для одного и того же входа. Это отличается от обычного supervised fine-tuning с одним эталонным ответом: предпочтения могут задавать относительное сравнение нескольких приемлемых формулировок. Например, для синтетического задания «верни число в заданном формате» один ответ корректно соблюдает формат и значение, другой сообщает правильное число вместе с лишним пояснением. Предпочтение зависит от критериев задачи, а не от общего впечатления об ответе. В наборе данных полезно сохранять вход, оба результата, направление сравнения, источник разметки и причины разногласий.\n\nОдна схема сначала обучает модель вознаграждения r(x,y), которая присваивает балл результату y при условии x. Для пары preferred и rejected используют, например, логистическую потерю −ln σ(r_preferred−r_rejected). Если баллы равны 2 и 1, разность один, σ(1)≈0,731 и потеря ≈0,313. Если баллы поменять местами, разность −1, σ(−1)≈0,269 и потеря ≈1,313. Такая потеря оптимизирует относительный порядок пары, а не абсолютную шкалу качества. Добавление одинаковой константы к обоим баллам не меняет разности и не меняет loss. Нельзя считать, что значение reward=2 означает вдвое лучше, чем reward=1.\n\nПри оптимизации языковой модели по вознаграждению сохраняют различие между целью reward и базовой способностью генерировать текст. В некоторых подходах используется регуляризация относительно reference policy, чтобы ограничить чрезмерное отклонение. DPO — Direct Preference Optimization — работает с относительными логарифмическими вероятностями выбранного и отклонённого ответов у обучаемой модели относительно фиксированной reference. В упрощённом примере обозначим δ_train=ln π(chosen|x)−ln π(rejected|x)=1, δ_ref=0,5. Разность равна 0,5. При β=2 аргумент sigmoid равен 1, loss приблизительно 0,313. Если reference также даёт разность 1, аргумент становится нулём и потеря равна ln2≈0,693. Важно, что используются логарифмические вероятности полных ответов с согласованными масками, а не логиты произвольно выбранного последнего токена.\n\nРазметка предпочтений может отражать противоречивые требования: краткий ответ предпочтителен для строгого формата, подробный — для учебного объяснения. Нельзя обучать общую функцию сравнения на парах без контекста задачи. Выделяйте случаи равенства или отсутствия уверенности; не заставляйте разметчика создавать искусственное строгое предпочтение, если доказательств недостаточно. Измеряйте согласие разметчиков и анализируйте категории конфликтов. Длина ответа также может стать побочным сигналом, если большинство выбранных вариантов длиннее отклонённых; полезно проверять сопоставимые по длине пары и точные прикладные критерии.\n\nОценка рассуждений требует опоры на проверяемый результат. Модель может дать убедительное объяснение с ошибочным выводом, либо правильный вывод с неясным промежуточным текстом. Для задач арифметики или структурированного вывода можно проверить значение автоматически и оценить объяснение отдельно. Для задач без единственного ответа используйте согласованные рубрики и независимую оценку, а не тот же reward, по которому обучалась модель. Сравнивайте результаты до и после адаптации, фиксируйте случаи регрессии и сохраняйте базовый checkpoint. Повышение средней оценки предпочтений на знакомой выборке не доказывает, что модель стала точнее в новых ситуациях.\n\nДля малого эксперимента вычислите pairwise loss на нескольких известных парах, поменяйте порядок ответов и проверьте знак изменения. Затем явно отложите часть новых инструкций для независимой оценки правильности. Это позволяет проверить механизмы обучения без высокой вычислительной нагрузки.\n\nПри расчёте метрик группируйте сравнения по типу инструкции и храните число наблюдений: общая средняя скрывает различия между задачами.",
+            "en": "Preference learning uses information about which of two or more outputs humans or verifiable criteria judge more suitable for the same input. This differs from ordinary supervised fine-tuning with one gold response: preferences may rank multiple acceptable formulations. For a synthetic task “return a number in a specified format”, one answer may preserve exact format and value while another gives the right number with extra commentary. Preference depends on stated task criteria rather than general impressions. Store input, both outputs, comparison direction, annotation source and reasons for disagreement.\n\nOne approach first trains a reward model r(x,y) scoring response y given input x. For a preferred/rejected pair, a logistic loss such as −ln σ(r_preferred−r_rejected) can be used. If scores are two and one, difference is one, σ(1)≈0.731 and loss ≈0.313. Swapping scores yields difference −1, σ(−1)≈0.269 and loss ≈1.313. This optimizes relative ranking rather than absolute quality scale. Adding the same constant to both rewards preserves their difference and loss. A score of two therefore does not imply twice the quality of a score of one.\n\nWhen optimizing a language model with rewards, distinguish the reward objective from underlying text generation ability. Some approaches regularize against a reference policy to limit excessive deviation. DPO, Direct Preference Optimization, uses relative log-probabilities of chosen and rejected answers under the trainable model compared with a fixed reference. In a simplified example define δ_train=ln π(chosen|x)−ln π(rejected|x)=1 and δ_ref=0.5. Their difference is 0.5. With β=2 sigmoid argument is one and loss approximately 0.313. If the reference difference is also one, argument becomes zero and loss equals ln2≈0.693. Use log-probabilities of complete responses with consistent masks, not logits of arbitrarily selected final tokens.\n\nPreference annotations can contain conflicting requirements: concise output may suit strict formatting while detail suits educational explanation. Do not train a general comparison function on pairs without task context. Preserve ties or uncertain judgments instead of forcing a strict preference when evidence is inadequate. Measure annotator agreement and examine conflict categories. Response length can become a spurious signal if most chosen responses are longer than rejected ones; check comparable-length pairs and exact applied criteria.\n\nReasoning evaluation needs verifiable outcomes. A model may produce convincing explanations with wrong conclusions or a correct conclusion with unclear intermediate text. Arithmetic or structured-output tasks allow automatic value checks alongside separate explanation assessment. For tasks without a single answer, use consistent rubrics and independent evaluation rather than the same reward used to train the model. Compare before and after adaptation, record regressions and preserve the base checkpoint. Improved average preference score on familiar data does not establish accuracy in new situations.\n\nFor a small experiment, calculate pairwise loss for known examples, swap response order and check the direction of change. Reserve new instructions for independent correctness evaluation. This verifies training mechanisms without extensive computation. In the final report, make explicit which observations come from annotation preferences and which are supported by objective checks."
+          }
+        },
+        {
           "id": "llm-training-preference-math",
           "type": "math",
           "latex": "-\\log\\sigma\\left(\\beta[(\\log\\pi_c-\\log\\pi_r)-(\\log\\pi^0_c-\\log\\pi^0_r)]\\right)"
@@ -1784,14 +1824,6 @@
           "title": {
             "en": "Further study: MIT 6.S191",
             "ru": "Дополнительное изучение: MIT 6.S191"
-          }
-        },
-        {
-          "id": "llm-training-preference-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -1928,6 +1960,188 @@
           }
         ]
       }
+    },
+    {
+      "id": "llm-training-practicum",
+      "kind": "practicum",
+      "minutes": 150,
+      "title": {
+        "ru": "Практикум: LoRA на реальных инструкциях Dolly",
+        "en": "Practicum: LoRA on real Dolly instructions"
+      },
+      "summary": {
+        "ru": "Независимый практикум: выполните расчёты, затем локальный эксперимент и оформите проверяемый результат.",
+        "en": "Independent practicum: complete calculations, run a local experiment, and deliver verifiable results."
+      },
+      "prerequisites": [
+        "llm-training-preference"
+      ],
+      "blocks": [
+        {
+          "id": "llm-training-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Практическая работа: данные, эксперимент, отчёт",
+            "en": "Hands-on work: data, experiment, report"
+          },
+          "text": {
+            "ru": "В этом практикуме выполните небольшой supervised fine-tuning методом LoRA на открытом наборе databricks-dolly-15k. Карточка Databricks ниже описывает поля instruction, context, response, category и условия CC BY-SA 3.0. Мы используем только категорию classification с короткими ответами и без чувствительного содержимого; авторский набор не копируется в платформу. Вручную скачайте JSONL из карточки, сохраните как dolly.jsonl. Для модели используйте самостоятельно полученную локальную копию HuggingFaceTB/SmolLM2-135M (карточка с лицензией Apache 2.0 по второй ссылке). Поместите веса и tokenizer в папку model. Запуск — исключительно локальный или ваш Colab с PyTorch, Transformers и PEFT, после проверки условий. Ничего не требуется загружать на VPS и не нужно публиковать адаптер.\n\nВернитесь к урокам instruction tuning и PEFT. Контрольные задания проверяют разметку answer-only labels и число параметров низкоранговой поправки. Для локального эксперимента отберите 60 допустимых пар: короткие ответы до пяти слов, контекст и инструкция не длиннее 100 токенов вместе с ответом и EOS. Проверьте выбранные примеры вручную и исключите содержащие чувствительные сведения или небезопасные действия; если не хватает 60, используйте меньшую выборку с явно записанными размерами. Удалите одинаковые нормализованные инструкции вместе с контекстом, а также не допускайте одинаковый непустой контекст между разделами. При seed=45 сформируйте 40/10/10 train/development/test; запишите ID и правила фильтрации.\n\nВ шаблоне модели инструкция и контекст поступают на вход, но labels на этих позициях равны -100; ответ и EOS входят в loss. Базовые веса заморожены, LoRA rank=4, alpha=8 на q_proj/v_proj. Обучите две короткие эпохи на train, сохраните лучший по development NLL адаптер. До сравнения test зафиксируйте конфигурацию и используйте отключённый адаптер как baseline. Измерьте test NLL, долю точных совпадений нормализованных коротких ответов и нарушения формата. Разберите ошибки на пяти ID либо все, если их меньше; отметьте, почему свободная формулировка может не совпасть с эталоном при сохранённом смысле. Сдайте split IDs, число обучаемых параметров, train/development log, адаптер, сравнительную таблицу и инструкцию локального запуска. Если GPU/память отсутствуют, не подменяйте наблюдения числами: браузерные задачи остаются выполнимыми, полный эксперимент помечается отдельно. При первом локальном запуске код покажет номера кандидатов и остановится, если файла reviewed_ids.json нет. Откройте исходный JSONL локально и проверьте строки по этим нулевым индексам; сохраните JSON-массив разрешённых номеров, например [12,34], затем повторите запуск. Используйте больше подходящих номеров для получения 60 уникальных примеров.",
+            "en": "Run a small supervised LoRA fine-tuning experiment on the open databricks-dolly-15k dataset. Databricks' card below describes instruction, context, response, category and CC BY-SA 3.0 terms. Use only classification records with short responses and no sensitive content; the dataset is not copied to the platform. Manually obtain the JSONL from the card as dolly.jsonl. Use your own locally acquired copy of HuggingFaceTB/SmolLM2-135M (Apache 2.0 model card in the additional link). Place model weights and tokenizer in model. Execute only locally or in your own Colab with PyTorch, Transformers and PEFT under checked terms. Do not upload anything to the hosting VPS or publish the adapter.\n\nRevisit instruction tuning and PEFT lessons. Checkpoints test answer-only labels and low-rank parameter counts. For local work sample sixty permitted pairs: answers at most five words, total instruction/context/answer/EOS at most one hundred tokens. Inspect selected rows manually and exclude sensitive information or unsafe actions; if fewer than sixty qualify, use a smaller explicitly reported dataset. Deduplicate normalized instruction plus context and avoid repeating nonempty contexts across splits. With seed 45 prepare 40/10/10 training/development/test; retain IDs and filtering rules.\n\nIn model input, instruction and context remain visible but their labels are −100; response and EOS enter loss. Freeze base weights, use LoRA rank four, alpha eight on q_proj/v_proj. Train two short epochs and save the minimum-development-NLL adapter. Before comparing test freeze settings and use disabled adapter as baseline. Measure test NLL, normalized short-answer exact match and invalid-format counts. Inspect failures on up to five IDs or all when fewer; note why a meaningful alternate phrasing may fail exact match. Submit split IDs, trainable parameter count, train/development log, adapter, comparison table and local run instructions. If GPU/memory is unavailable, do not invent results: the browser tasks remain usable and full training is explicitly marked not run. On the first local run, code lists candidate IDs and stops if reviewed_ids.json is absent. Inspect corresponding zero-based rows in the local JSONL, write approved numbers as a JSON array such as [12,34], and rerun. Review enough candidates to obtain sixty distinct records."
+          }
+        },
+        {
+          "id": "llm-training-practicum-dataset",
+          "type": "link",
+          "href": "https://huggingface.co/datasets/databricks/databricks-dolly-15k",
+          "title": {
+            "ru": "Databricks Dolly 15k — исходные условия и набор",
+            "en": "Databricks Dolly 15k — source and terms"
+          }
+        },
+        {
+          "id": "llm-training-practicum-local-demo",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import copy, json, random, pathlib, torch\nfrom transformers import AutoTokenizer,AutoModelForCausalLM\nfrom peft import LoraConfig,get_peft_model\nrandom.seed(45);torch.manual_seed(45)\ntok=AutoTokenizer.from_pretrained(\"model\",local_files_only=True)\ndevice=\"cuda\" if torch.cuda.is_available() else \"cpu\"\nbase=AutoModelForCausalLM.from_pretrained(\"model\",local_files_only=True).to(device)\nrows=[]\nfor i,line in enumerate(open(\"dolly.jsonl\",encoding=\"utf-8\")):\n    r=json.loads(line)\n    if r[\"category\"]!=\"classification\" or not (1<=len(r[\"response\"].split())<=5):continue\n    prompt=r[\"context\"]+chr(10)+r[\"instruction\"]+chr(10)+\"Answer:\"\n    prefix=tok.encode(prompt,add_special_tokens=False)\n    suffix=tok.encode(\" \"+r[\"response\"],add_special_tokens=False)+[tok.eos_token_id]\n    if len(prefix)+len(suffix)<=100:rows.append((i,r,prefix,suffix))\nrandom.shuffle(rows)\n# First review candidate IDs/text locally. Write approved IDs to reviewed_ids.json.\nif not pathlib.Path(\"reviewed_ids.json\").is_file():\n    print(\"Local candidate IDs to inspect\", [i for i,_,_,_ in rows[:200]])\n    raise SystemExit(\"Inspect candidates and save approved integer IDs in reviewed_ids.json, then rerun.\")\napproved=set(json.loads(pathlib.Path(\"reviewed_ids.json\").read_text()))\nseen=set();data=[]\nfor i,r,p,s in rows:\n    if i not in approved:continue\n    # keep one per normalized prompt and nonempty context\n    normalized=lambda x:\" \".join(x.casefold().split())\n    keys={(\"prompt\",normalized(r[\"context\"]+\" \"+r[\"instruction\"]))}\n    if r[\"context\"].strip():keys.add((\"ctx\",normalized(r[\"context\"])))\n    if keys&seen:continue\n    seen.update(keys);data.append((i,p,s))\n    if len(data)==60:break\nassert len(data)>=15\na,b=len(data)*2//3,len(data)*5//6\ntr,dev,te=data[:a],data[a:b],data[b:]\nmodel=get_peft_model(base,LoraConfig(r=4,lora_alpha=8,target_modules=[\"q_proj\",\"v_proj\"],task_type=\"CAUSAL_LM\"))\nmodel.print_trainable_parameters()\nopt=torch.optim.AdamW((p for p in model.parameters() if p.requires_grad),lr=1e-3)\ndef run(rows,train=False):\n    model.train(train);weighted=n=0\n    with torch.set_grad_enabled(train):\n        for _,prefix,response in rows:\n            ids=torch.tensor([prefix+response],device=device)\n            labels=torch.tensor([[-100]*len(prefix)+response],device=device)\n            loss=model(input_ids=ids,labels=labels,use_cache=False).loss\n            if train:opt.zero_grad();loss.backward();opt.step()\n            weighted+=loss.item()*len(response);n+=len(response)\n    return weighted/n\nbest=None\nfor ep in range(2):\n    train=run(tr,True);val=run(dev)\n    if best is None or val<best[0]:best=(val,{k:p.detach().cpu().clone() for k,p in model.named_parameters() if p.requires_grad})\n    print(ep,train,val)\nwith torch.no_grad():\n    for k,p in model.named_parameters():\n        if k in best[1]:p.copy_(best[1][k].to(device))\ndef match(rows):\n    model.eval();matches=[]\n    with torch.no_grad():\n        for i,p,s in rows:\n            x=torch.tensor([p],device=device)\n            y=model.generate(x,max_new_tokens=12,do_sample=False,pad_token_id=tok.eos_token_id)\n            got=tok.decode(y[0,len(p):],skip_special_tokens=True).strip().casefold()\n            gold=tok.decode(s,skip_special_tokens=True).strip().casefold()\n            matches.append((i,got==gold))\n    return sum(v for _,v in matches)/len(matches),[i for i,v in matches if not v]\nwith model.disable_adapter():print(\"BASE\",run(te),match(te))\nprint(\"LORA\",run(te),match(te))\nmodel.save_pretrained(\"local-adapter\")\n"
+        },
+        {
+          "id": "llm-training-practicum-model-link",
+          "type": "link",
+          "href": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M",
+          "title": {
+            "ru": "SmolLM2-135M — карточка модели",
+            "en": "SmolLM2-135M model card"
+          }
+        }
+      ],
+      "exercise": {
+        "id": "llm-training-practicum-labels",
+        "title": {
+          "ru": "Разметка ответа",
+          "en": "Response labels"
+        },
+        "description": {
+          "ru": "Реализуйте answer_labels(prefix,response,pad_to,pad_id=0): вернуть (ids,labels), где prefix и response — списки ID (response уже содержит EOS при необходимости). Дополните справа до pad_to, который не меньше их общей длины; labels -100 на prefix и PAD. Не меняйте входы.",
+          "en": "Implement answer_labels(prefix,response,pad_to,pad_id=0) returning (ids,labels). Prefix and response ID lists (response already includes EOS when required). Right-pad to pad_to≥combined length; labels -100 on prefix and PAD. Preserve input."
+        },
+        "starter": "def answer_labels(prefix,response,pad_to,pad_id=0):\n    return [],[]",
+        "solution": "def answer_labels(prefix,response,pad_to,pad_id=0):\n    n=pad_to-len(prefix)-len(response)\n    return prefix+response+[pad_id]*n,[-100]*len(prefix)+response+[-100]*n",
+        "hint": {
+          "ru": "Длина labels и ids совпадает.",
+          "en": "Labels and IDs have matching length."
+        },
+        "explanation": {
+          "ru": "Только ответ остаётся целевым.",
+          "en": "Only the response remains a target."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "PAD",
+              "en": "PAD"
+            },
+            "expression": "answer_labels([2,3],[4,5],6)==([2,3,4,5,0,0],[-100,-100,4,5,-100,-100])"
+          },
+          {
+            "label": {
+              "ru": "Граница",
+              "en": "Boundary"
+            },
+            "expression": "answer_labels([7],[8],2)==([7,8],[-100,8])"
+          },
+          {
+            "label": {
+              "ru": "Нет ответа",
+              "en": "Empty response"
+            },
+            "expression": "answer_labels([1],[],2,9)==([1,9],[-100,-100])"
+          },
+          {
+            "label": {
+              "ru": "Вход",
+              "en": "Input"
+            },
+            "expression": "answer_labels([],[1,2],3)==([1,2,0],[1,2,-100])"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "llm-training-practicum-lora-count",
+        "title": {
+          "ru": "Параметры адаптера",
+          "en": "Adapter parameters"
+        },
+        "description": {
+          "ru": "Реализуйте lora_params(layers,rank): layers — список (out_dim,in_dim), rank положительный; один адаптер BA на матрицу. Верните число обучаемых параметров.",
+          "en": "Implement lora_params(layers,rank): layers list of (out_dim,in_dim), positive rank; one BA adapter per matrix. Return trainable parameters."
+        },
+        "starter": "def lora_params(layers,rank):\n    return 0",
+        "solution": "def lora_params(layers,rank):\n    return sum(rank*(a+b) for a,b in layers)",
+        "hint": {
+          "ru": "Считайте r×out+r×in для каждой матрицы.",
+          "en": "Count r×out+r×in per matrix."
+        },
+        "explanation": {
+          "ru": "Основная матрица остаётся замороженной.",
+          "en": "Base matrix remains frozen."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Одна",
+              "en": "One"
+            },
+            "expression": "lora_params([(8,4)],2)==24"
+          },
+          {
+            "label": {
+              "ru": "Две",
+              "en": "Two"
+            },
+            "expression": "lora_params([(8,4),(4,8)],2)==48"
+          },
+          {
+            "label": {
+              "ru": "Пустой",
+              "en": "Empty"
+            },
+            "expression": "lora_params([],1)==0"
+          },
+          {
+            "label": {
+              "ru": "Неравные",
+              "en": "Unequal"
+            },
+            "expression": "lora_params([(5,7),(4,2)],3)==54"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Какой checkpoint следует выбрать?",
+          "en": "Which checkpoint should be selected?"
+        },
+        "choices": [
+          {
+            "ru": "Лучший по development",
+            "en": "Best on development"
+          },
+          {
+            "ru": "Лучший по test после каждого шага",
+            "en": "Best on test each step"
+          },
+          {
+            "ru": "С максимальной длиной ответа",
+            "en": "Maximum answer length"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Test оставляют для финальной оценки.",
+          "en": "Test is reserved for final evaluation."
+        }
+      }
     }
   ],
   "project": {
@@ -1942,16 +2156,36 @@
     },
     "steps": [
       {
-        "en": "Document text rights, source split and deduplication.",
-        "ru": "Зафиксируйте права на текст, разделение источников и дедупликацию."
+        "ru": "Создайте 60 синтетических инструкций с объективно проверяемыми ответами из трёх групп по 20: сложение целых, умножение целых, вычисление остатка количества после вычитания. Формат ответа — только целое число. Для каждой записи сохраните source_group,id,prompt,answer и назначьте разные пары чисел; удалите нормализованные дубли до разбиения.",
+        "en": "Create 60 synthetic instructions with objectively checkable answers in three groups of 20: integer addition, integer multiplication, remaining count after subtraction. Answer format is a single integer. Save source_group,id,prompt,answer; vary operands and deduplicate normalized prompts before splitting."
       },
       {
-        "en": "Train a tiny baseline or adapter under a fixed token budget.",
-        "ru": "Обучите мини-базу или адаптер под фиксированный бюджет токенов."
+        "ru": "Целиком оставьте группу subtraction на test: 20 примеров. Из двух оставшихся групп выделите по 16 train и 4 validation с seed=42, без пересечений. Сохраните source_group и шаблоны: test проверяет перенос на неизвестный тип операции, а не обычную интерполяцию.",
+        "en": "Hold subtraction group out entirely as test: 20 cases. From the other two groups take 16 train and 4 validation each using seed 42 without overlaps. Preserve source_group/templates; test assesses transfer to an unseen operation rather than interpolation."
       },
       {
-        "en": "Compare quality, resource use and refusal on a held-out benign evaluation; record limitations.",
-        "ru": "Сравните качество, ресурсы и корректные отказы на безопасной отложенной оценке; запишите ограничения."
+        "ru": "Выполните clean_split checkpoint на отдельном примере источников и дублей. Выберите собственный маленький GPT из предыдущего курса или доступную локальную модель, разрешённую для адаптации. Зафиксируйте точный checkpoint, tokenizer и шаблон. Не скачивайте ничего автоматически; если разрешённой модели нет, используйте свой предыдущий checkpoint.",
+        "en": "Complete clean_split checkpoint on separate source/duplicate examples. Choose your own tiny GPT from the prior course or an available local model permitted for adaptation. Record exact checkpoint, tokenizer and template. No automatic downloads; if no permitted model exists, use previous local checkpoint."
+      },
+      {
+        "ru": "До обучения прогоните validation для baseline; predictions на test сохраните в отдельный закрытый файл и не просматривайте до фиксации адаптированной модели и настроек. Для обоих сохраните ответы, длину/статус завершения, exact-match после strip и долю валидного формата. Подготовьте шаблон prompt→answer, loss только по содержательным токенам ответа и EOS, проверьте маску на двух строках.",
+        "en": "Before training, run validation for the baseline; write test predictions to a separate sealed file and do not inspect them until the adapted model and settings are frozen. Save responses, length/termination, exact-match after strip and valid-format rate for both. Prepare prompt→answer template and loss over answer tokens plus EOS; verify masks on two examples."
+      },
+      {
+        "ru": "Если имеется совместимая PEFT-среда, поставьте LoRA rank=2 на одну выбранную линейную проекцию и проверьте число trainable параметров; иначе выполните полное мини-обучение собственного GPT. В обоих вариантах Adam lr=0.001, batch 4, максимум 10 эпох, seed=42, лимит 64 токена на пример. Запишите выбранную ветвь, обновляемые параметры, обработанные токены, время и validation loss.",
+        "en": "If compatible PEFT tools are available, use rank-2 LoRA on one selected linear projection and verify trainable parameter count; otherwise run full tiny-GPT adaptation. Both paths use Adam lr 0.001, batch 4, up to 10 epochs, seed 42 and 64 tokens per example. Record chosen branch, trainable weights, processed tokens, time and validation loss."
+      },
+      {
+        "ru": "Сохраните лучший по validation loss checkpoint или адаптер и восстановите из него экземпляр модели. Проверьте на фиксированных ID совпадение логитов до/после восстановления в разумной числовой точности. Заморозьте конфигурацию и заново измерьте exact-match, валидность формата и NLL на test. Сопоставьте с исходным baseline.",
+        "en": "Save minimum-validation-loss checkpoint or adapter and reload a fresh model. Compare logits on fixed IDs within stated numerical tolerance after reload. Freeze configuration and measure test exact-match, valid-format rate and NLL; compare the initial baseline."
+      },
+      {
+        "ru": "Разберите минимум пять наблюдаемых ошибок либо все при меньшем числе: неправильное число, формат, преждевременный EOS, неподдержанный тип операции. Для двух примеров вычислите эталон обычным Python. Отдельно отметьте, что модель может не научиться переносу на вычитание; не подменяйте ответ генератора арифметической функцией при измерении.",
+        "en": "Review at least five actual failures or all if fewer: wrong number, formatting, premature EOS or unseen operation. Compute gold values for two examples in ordinary Python. State that the model may fail to generalize to subtraction; do not substitute calculator results for generation during evaluation."
+      },
+      {
+        "ru": "Сдайте instructions.csv, split manifest, конфигурацию, зафиксированный baseline, loss.csv, checkpoint/adapter, результаты проверки восстановления, сравнительную таблицу и демонстратор с вводом инструкции и машинно проверяемым ответом. README объясняет точные условия, риски смещения и ограничения малой выборки.",
+        "en": "Submit instructions.csv, split manifest, config, frozen baseline, loss.csv, checkpoint/adapter, reload checks, comparison table and demo accepting an instruction with machine-checkable result. README explains exact conditions, bias risks and small-sample limitations."
       }
     ],
     "exercise": {
@@ -2000,16 +2234,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Сделайте 60 синтетических пар инструкция/ответ из 3 групп источников, удалите дубли по тексту до сплита, целую группу оставьте на test. Используйте маленькую разрешённую модель или учебную модель из урока.",
-        "en": "Create 60 fictional instruction/response pairs from 3 source groups, deduplicate before splitting and hold one whole source out. Use a small permitted or lesson model."
+        "ru": "60 собственных арифметических инструкций, группы addition/multiplication/subtraction по 20. 32 train, 8 validation, 20 test из полностью неизвестной операции; эталон вычисляется обычным Python. Собственный мини-GPT либо локальная модель с проверенным разрешением адаптации.",
+        "en": "60 original arithmetic instructions, addition/multiplication/subtraction groups of 20. 32 train, 8 validation, 20 test from entirely unseen operation; gold computed in plain Python. Own tiny GPT or local model with verified adaptation permission."
       },
       "deliverables": {
-        "ru": "Конфигурация LoRA или полного мини-обучения, раздельные labels ответа, baseline до обучения и после, журнал loss/validation, примеры ответа и checkpoint.",
-        "en": "LoRA or full tiny-training config, response-only labels, before/after baseline, loss/validation log, response examples and checkpoint."
+        "ru": "Таблица пар, split, пример loss маски, baseline и адаптация, журнал токенов/ресурсов/loss, восстановимый checkpoint, exact-match и формат, анализ ошибок переноса и небольшой интерактивный демонстратор.",
+        "en": "Pair table, split, example loss mask, baseline and adaptation, token/resource/loss log, reloadable checkpoint, exact-match and format metrics, transfer-error analysis and small interactive demo."
       },
       "criteria": {
-        "ru": "Данные не содержат личной информации, source IDs не пересекаются, padding не попадает в loss, test не участвует в выборе checkpoint.",
-        "en": "No personal data, source IDs not overlapping, padding excluded from loss, test not used for checkpoint choice."
+        "ru": "Test не применяется для выбора модели, параметры зафиксированы, PAD и инструкция исключены из answer loss; исходная база сохранена; сравнение exact-match на одних данных без подстановки обычного калькулятора вместо модели. Нулевой прирост допустим при честном отчёте.",
+        "en": "Test not used for model selection, configuration fixed, PAD/instruction excluded from answer loss; base preserved; exact-match on identical cases without replacing model outputs with calculator results. No gain is acceptable with honest analysis."
       },
       "lessons": [
         "llm-training-dataset-experiment",
@@ -2034,6 +2268,16 @@
         "llm-training-sft",
         "llm-training-peft-practice",
         "llm-training-preference"
+      ]
+    },
+    {
+      "id": "llm-training-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "llm-training-practicum"
       ]
     }
   ]

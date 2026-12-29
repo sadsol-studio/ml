@@ -1,0 +1,45 @@
+import {test,expect} from '@playwright/test';
+import {reviewQuestionsForCourse} from '../app/personalization/review-schedule';
+test('mobile review presents card, records an error, recommends topic, advances and persists',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/ru/review?course=neural-networks');
+ await expect(page.getByRole('heading',{name:'Карточки курса'})).toBeVisible();
+ await page.getByRole('combobox',{name:'Тип карточек'}).selectOption('problem');
+ await page.getByRole('button',{name:'Повторять этот курс'}).click();
+ const cards=reviewQuestionsForCourse('neural-networks').filter(x=>x.kind==='problem');
+ const q=cards[0];
+ await expect(page.getByRole('heading',{name:q.prompt.ru,exact:true})).toBeVisible();
+ if(q.choices){await page.getByRole('radio',{name:q.choices.find(c=>c.ru!==q.shortAnswer?.ru)!.ru,exact:true}).check()}else await page.getByRole('textbox',{name:'Ваш ответ'}).fill('неверное значение');
+ await page.getByRole('button',{name:'Проверить ответ повторения'}).click();
+ await expect(page.getByText('Неверно',{exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Темы, которые стоит закрепить'})).toBeVisible();
+ await page.getByRole('button',{name:'Следующая карточка'}).click();
+ await expect(page.getByRole('heading',{name:q.prompt.ru,exact:true})).toHaveCount(0);
+ await page.reload();
+ await expect(page.getByRole('heading',{name:'Темы, которые стоит закрепить'})).toBeVisible();
+});
+test('full PyTorch practicum has its own notebook, measured report and completion gate',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/ru/courses/pytorch-practice/pytorch-practice-practicum');
+ const final=page.getByRole('region',{name:'Итоговая проверка практикума'});await expect(final).toBeVisible();
+ await expect(final.getByRole('button',{name:'Скачать ноутбук с проверкой'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Отметить урок пройденным'})).toBeDisabled();
+ await expect(final.getByRole('button',{name:'Проверить итог практикума'})).toBeDisabled();
+ const download=page.waitForEvent('download');await final.getByRole('button',{name:'Скачать ноутбук с проверкой'}).click();
+ expect((await download).suggestedFilename()).toContain('pytorch-practice-practicum.ipynb');
+});
+test('real PyTorch measured JSON and CSV must both agree before completion',async({page})=>{
+ test.setTimeout(90000);
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/ru/courses/pytorch-practice/pytorch-practice-practicum');
+ const final=page.getByRole('region',{name:'Итоговая проверка практикума'});
+ await expect(final).toBeVisible();
+ await final.getByLabel('Результат проверки (JSON)').setInputFiles('tests/fixtures/pytorch-practice-result.json');
+ await final.getByLabel('Предсказания (CSV)').setInputFiles('tests/fixtures/pytorch-practice-predictions.csv');
+ await final.getByRole('button',{name:'Проверить итог практикума'}).click();
+ await expect(final.getByText('CSV: метрика пересчитана',{exact:false})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Отметить урок пройденным'})).toBeEnabled();
+ await page.getByRole('button',{name:'Отметить урок пройденным'}).click();
+ await page.reload();
+ await expect(page.getByRole('button',{name:'Отметить как непройденный'})).toBeVisible();
+});

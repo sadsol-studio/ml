@@ -1,0 +1,95 @@
+{
+  "lessonId": "llm-multimodal-practicum",
+  "mode": "local",
+  "title": {
+    "ru": "Проверка итогового эксперимента",
+    "en": "Final experiment verification"
+  },
+  "instructions": {
+    "ru": "Обучите локальную двухбашенную модель на load_digits и сравните с центроидами. Проверка пересчитает классификацию и retrieval.",
+    "en": "Train the local two-tower model on load_digits and compare centroids. Verification recalculates classification and retrieval."
+  },
+  "starter": "import copy, numpy as np, torch\nfrom torch import nn\nfrom sklearn.datasets import load_digits\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score,f1_score\ntorch.manual_seed(48)\nd=load_digits();X=torch.tensor(d.data/16,dtype=torch.float32);y=torch.tensor(d.target)\na,te=train_test_split(np.arange(len(y)),test_size=.2,stratify=d.target,random_state=48)\ntr,dev=train_test_split(a,test_size=.25,stratify=d.target[a],random_state=48)\ncentroids=torch.stack([X[tr][y[tr]==i].mean(0) for i in range(10)])\nnorm=nn.functional.normalize\nbase=norm(X[te])@norm(centroids).T\nclass Dual(nn.Module):\n    def __init__(self):\n        super().__init__();self.visual=nn.Sequential(nn.Linear(64,32),nn.ReLU(),nn.Linear(32,16));self.text=nn.Embedding(10,16)\n    def forward(self,x):return 10*norm(self.visual(x))@norm(self.text.weight).T\nm=Dual();opt=torch.optim.Adam(m.parameters(),lr=.01)\nbest=None\nfor epoch in range(15):\n    m.train()\n    for b in torch.tensor(tr)[torch.randperm(len(tr))].split(32):\n        loss=nn.functional.cross_entropy(m(X[b]),y[b]);opt.zero_grad();loss.backward();opt.step()\n    m.eval()\n    with torch.no_grad():score=(m(X[dev]).argmax(1)==y[dev]).float().mean().item()\n    if best is None or score>best[0]:best=(score,copy.deepcopy(m.state_dict()))\nm.load_state_dict(best[1]);m.eval()\ndef report(scores):\n    pred=scores.argmax(1)\n    top=scores.T.topk(5,dim=1).indices\n    precision=(y[te][top]==torch.arange(10)[:,None]).float().mean().item()\n    print(\"image accuracy\",accuracy_score(y[te],pred),\"macro F1\",f1_score(y[te],pred,average=\"macro\"),\"text precision@5\",precision)\n    print(\"wrong IDs\",te[(pred!=y[te]).numpy()][:5])\nreport(base)\nwith torch.no_grad():\n    report(m(X[te]))\n    print(\"diagnostic reduced contrast\");report(m(X[te]*.5))\ntorch.save(m.state_dict(),\"digits-dual.pt\")\n",
+  "validator": "\nfrom sklearn.metrics import accuracy_score\nwith torch.no_grad():\n scores=m(X[te]); prediction=scores.argmax(1); top=scores.T.topk(5,dim=1).indices\nactual=y[te].tolist();predicted=prediction.tolist()\nevidence={'train_ids':tr.tolist(),'dev_ids':dev.tolist(),'test_ids':te.tolist(),'y_true':actual,'y_pred':predicted}\nprecision=float((y[te][top]==torch.arange(10)[:,None]).float().mean().item())\nresults={'accuracy':float(accuracy_score(actual,predicted)),'test_count':len(te),'classes':len(set(actual)),'precision_at_5':precision,'shape':list(scores.shape)==[len(te),10],'unique_top':all(len(set(row.tolist()))==5 for row in top)}\n",
+  "rules": [
+    {
+      "id": "train_dev",
+      "label": {
+        "ru": "Train и development разделены",
+        "en": "Training and development separate"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "dev_ids"
+    },
+    {
+      "id": "train_test",
+      "label": {
+        "ru": "Train и test разделены",
+        "en": "Training and test separate"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "dev_test",
+      "label": {
+        "ru": "Development и test разделены",
+        "en": "Development and test separate"
+      },
+      "kind": "disjoint",
+      "left": "dev_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "test_count",
+      "label": {
+        "ru": "Тест содержит 360 изображений",
+        "en": "Test contains 360 images"
+      },
+      "kind": "exact",
+      "expected": 360
+    },
+    {
+      "id": "classes",
+      "label": {
+        "ru": "В test десять классов",
+        "en": "Test contains ten classes"
+      },
+      "kind": "exact",
+      "expected": 10
+    },
+    {
+      "id": "accuracy",
+      "label": {
+        "ru": "Accuracy проверена по меткам",
+        "en": "Accuracy checked against labels"
+      },
+      "kind": "accuracy",
+      "actual": "y_true",
+      "predicted": "y_pred",
+      "metric": "accuracy",
+      "tolerance": 1e-08
+    },
+    {
+      "id": "precision_at_5",
+      "label": {
+        "ru": "Precision@5 в допустимом диапазоне",
+        "en": "Precision@5 is in range"
+      },
+      "kind": "range",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "unique_top",
+      "label": {
+        "ru": "По 5 разных ID для запроса",
+        "en": "Five distinct IDs per query"
+      },
+      "kind": "exact",
+      "expected": true
+    }
+  ]
+}

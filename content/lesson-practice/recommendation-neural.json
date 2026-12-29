@@ -1,0 +1,734 @@
+{
+  "recommendation-neural-factorization": [
+    {
+      "id": "recommendation-neural-factorization-applied-1",
+      "title": {
+        "ru": "Факторизация и bias",
+        "en": "Factorization with biases"
+      },
+      "brief": {
+        "ru": "p=(2,1), q=(1,3), μ=2, b_u=0,5, b_i=−0,5.",
+        "en": "p=(2,1), q=(1,3), μ=2, b_u=0.5, b_i=−0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Скалярное произведение?",
+            "en": "Dot product?"
+          },
+          "explanation": {
+            "ru": "2·1+1·3=5.",
+            "en": "2·1+1·3=5."
+          },
+          "expected": "5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Итоговый score?",
+            "en": "Final score?"
+          },
+          "explanation": {
+            "ru": "2+0,5−0,5+5=7.",
+            "en": "2+0.5−0.5+5=7."
+          },
+          "expected": "7"
+        }
+      ]
+    },
+    {
+      "id": "recommendation-neural-factorization-applied-2",
+      "title": {
+        "ru": "Объём параметров",
+        "en": "Parameter storage"
+      },
+      "brief": {
+        "ru": "1000 пользователей, 500 объектов, d=8. Сравните только факторы и плотную матрицу.",
+        "en": "1000 users, 500 items, d=8. Compare factors only against dense matrix."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число параметров факторов?",
+            "en": "Factor parameter count?"
+          },
+          "explanation": {
+            "ru": "(1000+500)·8=12000.",
+            "en": "(1000+500)·8=12000."
+          },
+          "expected": "12000"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число ячеек плотной матрицы?",
+            "en": "Dense matrix cells?"
+          },
+          "explanation": {
+            "ru": "1000·500=500000.",
+            "en": "1000·500=500000."
+          },
+          "expected": "500000"
+        }
+      ]
+    },
+    {
+      "id": "recommendation-neural-factorization-applied-3",
+      "title": {
+        "ru": "Один SGD-шаг",
+        "en": "One SGD update"
+      },
+      "brief": {
+        "ru": "Одномерные p=2,q=3,rating=4, loss=(pq−rating)²/2, lr=0,1, без регуляризации; обновлять из старых факторов.",
+        "en": "One-dimensional p=2,q=3,rating=4, loss=(pq−rating)²/2, lr=0.1, no regularization; update from old factors."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Новое p?",
+            "en": "Updated p?"
+          },
+          "explanation": {
+            "ru": "e=2; p−0,1·2·3=1,4.",
+            "en": "e=2; p−0.1·2·3=1.4."
+          },
+          "expected": "1.4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Новое q?",
+            "en": "Updated q?"
+          },
+          "explanation": {
+            "ru": "q−0,1·2·2=2,6.",
+            "en": "q−0.1·2·2=2.6."
+          },
+          "expected": "2.6"
+        }
+      ]
+    }
+  ],
+  "recommendation-neural-losses": [
+    {
+      "id": "recommendation-neural-losses-applied-1",
+      "title": {
+        "ru": "Попарная потеря",
+        "en": "Pairwise loss"
+      },
+      "brief": {
+        "ru": "Положительный s=4, альтернативный s=3. BPR=−lnσ(s_pos−s_neg).",
+        "en": "Positive s=4, alternative s=3. BPR=−lnσ(s_pos−s_neg)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Margin?",
+            "en": "Margin?"
+          },
+          "explanation": {
+            "ru": "4−3=1.",
+            "en": "4−3=1."
+          },
+          "expected": "1"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "BPR loss до трёх знаков?",
+            "en": "BPR loss to three decimals?"
+          },
+          "explanation": {
+            "ru": "−lnσ(1)≈0,313.",
+            "en": "−lnσ(1)≈0.313."
+          },
+          "expected": "0.313"
+        }
+      ]
+    },
+    {
+      "id": "recommendation-neural-losses-applied-2",
+      "title": {
+        "ru": "Отбор альтернатив",
+        "en": "Negative selection"
+      },
+      "brief": {
+        "ru": "Каталог 6 объектов A–F. Положительные A,C; F недоступен, остальные доступны.",
+        "en": "Catalog 6 items A–F. Known positives A,C; F unavailable, others eligible."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число допустимых неявных негативов?",
+            "en": "Eligible unobserved negatives count?"
+          },
+          "explanation": {
+            "ru": "B,D,E.",
+            "en": "B,D,E."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько исключено до сэмплирования?",
+            "en": "Items excluded before sampling?"
+          },
+          "explanation": {
+            "ru": "A,C,F.",
+            "en": "A,C,F."
+          },
+          "expected": "3"
+        }
+      ]
+    },
+    {
+      "id": "recommendation-neural-losses-applied-3",
+      "title": {
+        "ru": "Объём попарного батча",
+        "en": "Pairwise batch volume"
+      },
+      "brief": {
+        "ru": "400 положительных событий; на каждое по 4 альтернативы, затем сравнение с режимом 6 альтернатив.",
+        "en": "400 positive events; four alternatives each, compared with six alternatives."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Пар при 4?",
+            "en": "Pairs with four?"
+          },
+          "explanation": {
+            "ru": "400·4=1600.",
+            "en": "400·4=1600."
+          },
+          "expected": "1600"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Дополнительных пар при 6?",
+            "en": "Additional pairs with six?"
+          },
+          "explanation": {
+            "ru": "400·(6−4)=800.",
+            "en": "400·(6−4)=800."
+          },
+          "expected": "800"
+        }
+      ]
+    }
+  ],
+  "recommendation-neural-two-tower": [
+    {
+      "id": "recommendation-neural-two-tower-applied-1",
+      "title": {
+        "ru": "Две similarity",
+        "en": "Two similarities"
+      },
+      "brief": {
+        "ru": "u=(1,0),A=(4,3),B=(3,0).",
+        "en": "u=(1,0),A=(4,3),B=(3,0)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Первый объект по dot?",
+            "en": "First item by dot?"
+          },
+          "explanation": {
+            "ru": "4>3.",
+            "en": "4>3."
+          },
+          "expected": "A"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Первый по cosine?",
+            "en": "First by cosine?"
+          },
+          "explanation": {
+            "ru": "1>0,8.",
+            "en": "1>0.8."
+          },
+          "expected": "B"
+        }
+      ]
+    },
+    {
+      "id": "recommendation-neural-two-tower-applied-2",
+      "title": {
+        "ru": "Размер матрицы",
+        "en": "Score matrix shape"
+      },
+      "brief": {
+        "ru": "Батч 6 пользователей и 6 объектов, d=32. Перемножаем U·V^T.",
+        "en": "Batch of 6 users and 6 items, d=32. Multiply U·V^T."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число оценок в матрице?",
+            "en": "Number of scores?"
+          },
+          "explanation": {
+            "ru": "6·6=36.",
+            "en": "6·6=36."
+          },
+          "expected": "36"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число внедиагональных оценок?",
+            "en": "Off-diagonal score count?"
+          },
+          "explanation": {
+            "ru": "36−6=30.",
+            "en": "36−6=30."
+          },
+          "expected": "30"
+        }
+      ]
+    },
+    {
+      "id": "recommendation-neural-two-tower-applied-3",
+      "title": {
+        "ru": "Память индекса",
+        "en": "Index memory"
+      },
+      "brief": {
+        "ru": "Каталог 20000 объектов, d=128, float32, без служебных структур.",
+        "en": "Catalog 20000 items, d=128, float32, excluding index overhead."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число компонент?",
+            "en": "Number of components?"
+          },
+          "explanation": {
+            "ru": "20000·128=2560000.",
+            "en": "20000·128=2560000."
+          },
+          "expected": "2560000"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Объём байт?",
+            "en": "Bytes?"
+          },
+          "explanation": {
+            "ru": "2560000·4=10240000.",
+            "en": "2560000·4=10240000."
+          },
+          "expected": "10240000"
+        }
+      ]
+    }
+  ],
+  "recommendation-neural-sequence": [
+    {
+      "id": "recommendation-neural-sequence-applied-1",
+      "title": {
+        "ru": "Префиксы",
+        "en": "Building prefixes"
+      },
+      "brief": {
+        "ru": "История [A,B,C,D,E], максимальный lookback 2; прогноз каждого события после первого.",
+        "en": "History [A,B,C,D,E], max lookback 2; predict every event after first."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько обучающих пар?",
+            "en": "Training pair count?"
+          },
+          "explanation": {
+            "ru": "Цели B,C,D,E.",
+            "en": "Targets B,C,D,E."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Первый ID в префиксе цели E?",
+            "en": "First ID in E target prefix?"
+          },
+          "explanation": {
+            "ru": "Префикс [C,D].",
+            "en": "Prefix [C,D]."
+          },
+          "expected": "C"
+        }
+      ]
+    },
+    {
+      "id": "recommendation-neural-sequence-applied-2",
+      "title": {
+        "ru": "Маска наполнения",
+        "en": "Padding mask"
+      },
+      "brief": {
+        "ru": "Длины историй [2,4,1], max 4.",
+        "en": "History lengths [2,4,1], max 4."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число реальных событий?",
+            "en": "Real event count?"
+          },
+          "explanation": {
+            "ru": "2+4+1=7.",
+            "en": "2+4+1=7."
+          },
+          "expected": "7"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число PAD?",
+            "en": "PAD count?"
+          },
+          "explanation": {
+            "ru": "3·4−7=5.",
+            "en": "3·4−7=5."
+          },
+          "expected": "5"
+        }
+      ]
+    },
+    {
+      "id": "recommendation-neural-sequence-applied-3",
+      "title": {
+        "ru": "Частоты Markov",
+        "en": "Markov frequencies"
+      },
+      "brief": {
+        "ru": "После A наблюдались B 3 раза, C 5 раз, D 2 раза.",
+        "en": "After A, observed B three times, C five, D twice."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Эмпирическая вероятность C?",
+            "en": "Empirical probability C?"
+          },
+          "explanation": {
+            "ru": "5/10=0,5.",
+            "en": "5/10=0.5."
+          },
+          "expected": "0.5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Лучший кандидат?",
+            "en": "Highest-probability candidate?"
+          },
+          "explanation": {
+            "ru": "5 — максимум.",
+            "en": "5 is largest."
+          },
+          "expected": "C"
+        }
+      ]
+    }
+  ],
+  "recommendation-neural-retrieval-evaluation": [
+    {
+      "id": "recommendation-neural-retrieval-evaluation-applied-1",
+      "title": {
+        "ru": "Точный и приблизительный top",
+        "en": "Exact vs approximate top"
+      },
+      "brief": {
+        "ru": "Exact=[A,B,C,D], ANN=[A,B,E,F], релевантные {B,F,G}.",
+        "en": "Exact=[A,B,C,D], ANN=[A,B,E,F], relevant {B,F,G}."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Recall ANN относительно exact?",
+            "en": "ANN recall relative to exact?"
+          },
+          "explanation": {
+            "ru": "2/4=0,5.",
+            "en": "2/4=0.5."
+          },
+          "expected": "0.5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Recall ANN по релевантности до трёх знаков?",
+            "en": "ANN relevance recall to three decimals?"
+          },
+          "explanation": {
+            "ru": "B,F:2/3.",
+            "en": "B,F:2/3."
+          },
+          "expected": "0.667"
+        }
+      ]
+    },
+    {
+      "id": "recommendation-neural-retrieval-evaluation-applied-2",
+      "title": {
+        "ru": "Macro и pooled",
+        "en": "Macro and pooled"
+      },
+      "brief": {
+        "ru": "U1: 2 попадания из 4; U2: 1 из 1.",
+        "en": "U1: 2 hits out of 4; U2: 1 of 1."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Macro recall?",
+            "en": "Macro recall?"
+          },
+          "explanation": {
+            "ru": "(0,5+1)/2=0,75.",
+            "en": "(0.5+1)/2=0.75."
+          },
+          "expected": "0.75"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Pooled recall?",
+            "en": "Pooled recall?"
+          },
+          "explanation": {
+            "ru": "3/5=0,6.",
+            "en": "3/5=0.6."
+          },
+          "expected": "0.6"
+        }
+      ]
+    },
+    {
+      "id": "recommendation-neural-retrieval-evaluation-applied-3",
+      "title": {
+        "ru": "Потеря после фильтра",
+        "en": "Loss after filtering"
+      },
+      "brief": {
+        "ru": "Индекс вернул 20 уникальных кандидатов, 8 недоступны. Среди доступных найдены 3 из 5 релевантных.",
+        "en": "Index returns 20 unique candidates, eight unavailable. Among eligible candidates, three of five relevant found."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Кандидатов у ranker без backfill?",
+            "en": "Ranker candidates without backfill?"
+          },
+          "explanation": {
+            "ru": "20−8=12.",
+            "en": "20−8=12."
+          },
+          "expected": "12"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Верхняя граница итогового recall?",
+            "en": "Upper bound on final recall?"
+          },
+          "explanation": {
+            "ru": "3/5=0,6.",
+            "en": "3/5=0.6."
+          },
+          "expected": "0.6"
+        }
+      ]
+    }
+  ],
+  "recommendation-neural-practicum": [
+    {
+      "id": "recommendation-neural-practicum-applied-1",
+      "title": {
+        "ru": "Векторные оценки",
+        "en": "Vector scores"
+      },
+      "brief": {
+        "ru": "u=(2,1), A=(2,0), B=(1,3).",
+        "en": "u=(2,1), A=(2,0), B=(1,3)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Score A?",
+            "en": "A score?"
+          },
+          "expected": "4",
+          "explanation": {
+            "ru": "2·2.",
+            "en": "2·2."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Score B?",
+            "en": "B score?"
+          },
+          "expected": "5",
+          "explanation": {
+            "ru": "2·1+3.",
+            "en": "2·1+3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recommendation-neural-practicum-applied-2",
+      "title": {
+        "ru": "Margin и вероятность",
+        "en": "Margin and probability"
+      },
+      "brief": {
+        "ru": "pos=3,neg=1, sigmoid(margin).",
+        "en": "pos=3,neg=1, sigmoid(margin)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Margin?",
+            "en": "Margin?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "3−1.",
+            "en": "3−1."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вероятность до 4 знаков?",
+            "en": "Probability to 4 decimals?"
+          },
+          "expected": "0.8808",
+          "explanation": {
+            "ru": "σ(2)≈0,8808.",
+            "en": "σ(2)≈0.8808."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recommendation-neural-practicum-applied-3",
+      "title": {
+        "ru": "Следующий объект",
+        "en": "Next item"
+      },
+      "brief": {
+        "ru": "История A,B,C,D, lookback=2; D — target.",
+        "en": "History A,B,C,D; lookback=2; D is target."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число элементов входа?",
+            "en": "Input length?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "B,C.",
+            "en": "B,C."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Первый ID входа?",
+            "en": "First input ID?"
+          },
+          "expected": "B",
+          "explanation": {
+            "ru": "Префикс до D, два последних.",
+            "en": "Two latest before D."
+          }
+        }
+      ]
+    }
+  ]
+}

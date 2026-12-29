@@ -1,0 +1,77 @@
+{
+  "lessonId": "rl-dqn-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Аудит батчей DQN",
+    "en": "DQN batch audit"
+  },
+  "instructions": {
+    "ru": "Реализуйте audit(batches,gamma), batches словарь ID→список (current Q list, action zero-based, reward, online next, target next, true terminal). DQN target=max target next; Double chooses first max online, then target; terminal future=0. Huber delta=1 on gathered current action, mean per batch. Верните ID→(DQN targets, Double targets, DQN mean loss, Double mean loss, count terminal), округление до 4 знаков, None loss пустого батча.",
+    "en": "Implement audit(batches,gamma), batches maps ID→list (current Q list, zero-based action, reward, online next, target next, true terminal). DQN target=max target next; Double selects first max online, evaluates target; terminal future=0. Huber delta=1 on gathered current action, mean per batch. Return ID→(DQN targets, Double targets, DQN mean loss, Double mean loss, terminal count), rounded to 4 places, None loss for empty batch."
+  },
+  "exercise": {
+    "id": "rl-dqn-practicum-final",
+    "title": {
+      "ru": "Аудит батчей DQN",
+      "en": "DQN batch audit"
+    },
+    "description": {
+      "ru": "Реализуйте audit(batches,gamma), batches словарь ID→список (current Q list, action zero-based, reward, online next, target next, true terminal). DQN target=max target next; Double chooses first max online, then target; terminal future=0. Huber delta=1 on gathered current action, mean per batch. Верните ID→(DQN targets, Double targets, DQN mean loss, Double mean loss, count terminal), округление до 4 знаков, None loss пустого батча.",
+      "en": "Implement audit(batches,gamma), batches maps ID→list (current Q list, zero-based action, reward, online next, target next, true terminal). DQN target=max target next; Double selects first max online, evaluates target; terminal future=0. Huber delta=1 on gathered current action, mean per batch. Return ID→(DQN targets, Double targets, DQN mean loss, Double mean loss, terminal count), rounded to 4 places, None loss for empty batch."
+    },
+    "starter": "def audit(batches,gamma):\n    return None\n",
+    "solution": "def audit(batches,gamma):\n    out={}\n    def hub(e): \n        a=abs(e);return .5*a*a if a<=1 else a-.5\n    def mean(xs):return round(sum(xs)/len(xs),4) if xs else None\n    for key,rows in batches.items():\n        dt=[];dd=[];dl=[];ddl=[];n=0\n        for cur,a,r,on,tar,done in rows:\n            y=r if done else r+gamma*max(tar)\n            z=r if done else r+gamma*tar[max(range(len(on)),key=lambda i:on[i])]\n            n+=done;dt.append(round(y,4));dd.append(round(z,4))\n            dl.append(hub(y-cur[a]));ddl.append(hub(z-cur[a]))\n        out[key]=(dt,dd,mean(dl),mean(ddl),n)\n    return out\n",
+    "checks": [
+      {
+        "label": {
+          "ru": "Смешанный батч и два target",
+          "en": "Mixed batch and two targets"
+        },
+        "expression": "audit({'a':[([0,2],1,1,[3,1],[1,4],False),([0,1],0,-1,[],[],True)]},.5)=={'a':([3.0,-1],[1.5,-1],.5,.3125,1)}"
+      },
+      {
+        "label": {
+          "ru": "Равный online Q выбирает первый",
+          "en": "Online ties select first"
+        },
+        "expression": "audit({'t':[([0,0],0,0,[2,2],[1,5],False)]},1)['t'][:2]==([5],[1])"
+      },
+      {
+        "label": {
+          "ru": "Нулевой дисконт",
+          "en": "Zero discount"
+        },
+        "expression": "audit({'a':[([2,3],1,3,[1,2],[3,2],False)]},0)['a'][2:4]==(0,0)"
+      },
+      {
+        "label": {
+          "ru": "Отрицательные оценки",
+          "en": "Negative estimates"
+        },
+        "expression": "audit({'a':[([-2],0,-1,[-3],[-4],False)]},.5)['a'][:2]==([-3],[-3])"
+      },
+      {
+        "label": {
+          "ru": "Пустой батч",
+          "en": "Empty batch"
+        },
+        "expression": "audit({'a':[]},.9)=={'a':([],[],None,None,0)}"
+      },
+      {
+        "label": {
+          "ru": "Terminal маска",
+          "en": "Terminal mask"
+        },
+        "expression": "audit({'t':[([0],0,2,[],[],True)]},1)['t']==([2],[2],1.5,1.5,1)"
+      }
+    ],
+    "hint": {
+      "ru": "Сохраняйте две цели и две потери для одной и той же выполненной координаты.",
+      "en": "Keep two targets and two losses for the same executed action coordinate."
+    },
+    "explanation": {
+      "ru": "Сравнение идёт на общих переходах по батчам и проверяет gather, максимум, терминал, ties и обе ветви Huber.",
+      "en": "Compares batches on common transitions and checks gathering, max selection, terminal masking, ties, and both Huber branches."
+    }
+  }
+}

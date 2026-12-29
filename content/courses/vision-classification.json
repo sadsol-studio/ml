@@ -40,9 +40,19 @@
         "vision-classification-resnet",
         "vision-classification-digit-lab"
       ]
+    },
+    {
+      "id": "vision-classification-practicum",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "vision-classification-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Image classification and CNNs",
     "ru": "Классификация изображений и CNN"
@@ -101,7 +111,7 @@
   "lessons": [
     {
       "id": "vision-classification-baseline",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Linear classification and logits",
         "ru": "Линейная классификация и логиты"
@@ -134,6 +144,18 @@
           "text": {
             "en": "Classification maps an input to one label from a declared set. A training example pairs an input image x with its known class y; a prediction is a label inferred without accessing y. Flattening converts H×W pixel values into D=H·W features; RGB additionally multiplies D by three. A class k has weights w_k∈R^D and scalar bias b_k. The dot product sums products of matching features, producing logit z_k. Compare logits for a winning class; softmax converts them to normalized positive scores but need not be calibrated. Fit weights on training data, choose model on validation and report independent test. A linear classifier separates representations by hyperplanes, so changing pixel locations can affect scores despite same shape.",
             "ru": "Классификация переводит вход в метку из объявленного набора. Обучающий пример связывает изображение x с известным y; прогноз выводит метку, не имея y. Flatten превращает H×W в D=H·W признаков; RGB ещё умножает D на 3. Класс k имеет веса w_k∈R^D и скалярное смещение b_k. Скалярное произведение складывает соответствующие произведения и даёт логит z_k. Сравнивайте логиты для победителя; softmax нормирует положительные оценки, не гарантируя калибровку. Учите train, выбирайте на validation, оценивайте независимый test. Линейный классификатор разделяет представления гиперплоскостями; сдвиг пикселей меняет scores при прежней форме."
+          }
+        },
+        {
+          "id": "vision-classification-baseline-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Линейная граница в пиксельном пространстве и проверка протокола",
+            "en": "Linear pixel-space boundary and evaluation protocol"
+          },
+          "text": {
+            "ru": "**Подготовка входа.** Для маленького классификатора можно использовать непосредственно интенсивности пикселей. Пусть серое изображение имеет высоту четыре и ширину пять. После развёртки получаются двадцать координат, каждой соответствует конкретное положение исходной сетки. При развёртке по строкам первые пять значений относятся к верхней строке. Если вместо этого часть изображений развёрнута по столбцам, модель будет получать неодинаковый смысл одного и того же индекса. Форма в обоих случаях совпадёт, поэтому проверка только числа признаков не обнаружит проблему. Сохраняйте соглашение о порядке пикселей и проверяйте его на маленьком изображении с разными значениями в углах.\n\n**Разобранный пример.** Рассмотрим изображение два на два с числами [[1,2],[0,1]] и развёрткой x=(1,2,0,1). Для класса A задан вектор весов (1,0,−1,2) и смещение ноль; логит равен 1+0+0+2=3. Класс B имеет веса (0,2,1,0) и смещение −1; логит равен 4−1=3. Класс C имеет веса (−1,1,0,0) и смещение ноль; логит равен −1+2=1. Классы A и B имеют равные максимальные оценки. Необходимо заранее определить соглашение выбора при равенстве, например меньший индекс класса; порядок словаря тогда становится важным. Если логиты двух классов равны, их softmax вероятности также равны, но каждая из них не обязательно равна 0,5, потому что третий класс тоже имеет положительную вероятность. В приведённом примере суммы экспонент после вычитания трёх дают 1+1+exp(−2).\n\n**Граница классов.** Решение двух линейных моделей сравнивает их логиты. Переход от A к B происходит там, где (w_A−w_B)·x+b_A−b_B меняет знак. При фиксированном числе классов модель строит набор таких гиперплоскостей. В пространстве интенсивностей нельзя легко выразить многие правила формы и пространственной локальности одной линейной границей. Например, один и тот же объект, перенесённый на соседний пиксель, меняет несколько координат независимо от значения объекта для человека. Линейная модель может обучить полезные сочетания пикселей, но не имеет встроенного механизма совместного использования фильтра в разных местах.\n\n**Количество параметров и масштаб.** Для изображения двадцать на двадцать с одним каналом и десятью метками линейный слой имеет 4000 весов и десять смещений. Для того же пространства с тремя каналами число весов возрастает втрое, а число смещений остаётся прежним. Это не означает автоматическое повышение качества: дополнительные каналы могут не нести полезного сигнала для задачи. Нормализуйте пиксели по согласованному правилу, например преобразованием из диапазона 0…255 в 0…1, чтобы величины входов были известны. Не оценивайте средние и масштабы по test при настройке preprocessing.\n\n**Контроль baseline.** До обучения получите правильные формы входов и целей, перечень классов и частоты по train. Сравните модель с предсказанием наиболее частого класса. Если один класс составляет девяносто процентов данных, классификатор с общей точностью девяносто процентов может не использовать изображения вообще. Для такой задачи нужна отдельная оценка классов. Затем обучите простой линейный классификатор и сравните результаты с будущей CNN по тому же split. Фиксируйте число обучающих примеров, seed и выбранную метрику. Низкий показатель baseline не обязательно означает неправильный датасет, но может помочь обнаружить перепутанные метки, пустые входы или несовпадающие форматы. Если последующая сложная архитектура не превосходит baseline, сначала пересмотрите обучение, а не объясняйте результат одной лишь недостаточной глубиной. В отчёте укажите также диапазон пикселей, систему индексации и правила декодирования классов.",
+            "en": "**Preparing inputs.** A small classifier can use pixel intensities directly. Suppose grayscale images have height four and width five. Flattening creates twenty coordinates, each corresponding to a particular grid position. With row-major flattening the first five values are the top row. If other images are flattened column-first, the model receives inconsistent meanings for each feature index. Both shapes match, so feature counts alone cannot detect the problem. Preserve the ordering convention and verify it on a tiny image with distinct corner values.\n\n**Worked example.** Consider a two-by-two image [[1,2],[0,1]] with flattened vector x=(1,2,0,1). Class A has weights (1,0,−1,2) and zero bias; logit equals 1+0+0+2=3. Class B has weights (0,2,1,0) and bias −1; logit is 4−1=3. Class C has weights (−1,1,0,0) and zero bias, giving −1+2=1. Classes A and B tie at the maximum. Specify tie handling, for example the smaller class index, making vocabulary order important. Equal logits give equal softmax probabilities, but each need not equal 0.5 because a third class has positive probability. After subtracting three the sum of exponentials is 1+1+exp(−2).\n\n**Class boundaries.** Comparing two linear models means comparing their logits. Transition from A to B occurs when (w_A−w_B)·x+b_A−b_B changes sign. For a fixed class set the model constructs such hyperplanes. In pixel intensity space many rules of shape and locality are not easily expressed with one linear boundary. Moving the same object to an adjacent pixel changes several coordinates despite preserving its meaning to a person. Linear models can learn useful combinations of pixels, but lack built-in mechanisms for reusing one local filter across positions.\n\n**Parameter count and scale.** For a twenty-by-twenty grayscale image and ten classes a linear layer has 4000 weights and ten biases. Using three color channels triples weight count but not biases. This does not automatically improve quality: extra channels may not contain a useful signal for the task. Normalize pixels by an agreed procedure such as converting 0…255 into 0…1, making input magnitudes known. Do not estimate normalization means and scales on test during preprocessing decisions.\n\n**Baseline checks.** Before training verify input and target shapes, class inventory and frequencies on training data. Compare against a majority-class predictor. If one class represents ninety percent of data, ninety percent accuracy might not use images at all. Evaluate individual classes in that case. Train a simple linear classifier and compare its outcome with later CNNs on the same split. Record the training sample count, seed and selected metric. Poor baseline performance does not establish a faulty dataset, but it can uncover swapped labels, empty inputs or format mismatches. If a subsequent complex architecture does not beat the baseline, first investigate its training rather than attributing the result solely to insufficient depth. In the report identify pixel range, index convention and class-decoding rules. This makes results interpretable when another implementation processes the same source images."
           }
         },
         {
@@ -187,8 +209,8 @@
           "id": "vision-classification-baseline-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Flatten [[1,0],[0,1]] and define two opposing classes' weights. 2. Compute logits for x=[2,−1,3], W=[[1,0,1],[0,2,−1]], b=[1,0]; expect [6,−5], class 0 wins. 3. Implement logits and test shapes manually. 4. Transfer: design shifted binary patterns; compare predictions on original and shifted versions, then locally fit nn.Linear on shape labels and record a shift-induced mistake.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Разверните [[1,0],[0,1]], задайте веса двух классов. 2. Для x=[2,−1,3], W=[[1,0,1],[0,2,−1]], b=[1,0] ожидается [6,−5], класс 0. 3. Реализуйте logits, вручную проверьте размеры. 4. Перенос: придумайте сдвинутые бинарные рисунки, сравните прогнозы; локально обучите nn.Linear на метках фигур и сохраните ошибку при сдвиге."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Flatten [[1,0],[0,1]] and define two opposing classes' weights. 2. Compute logits for x=[2,−1,3], W=[[1,0,1],[0,2,−1]], b=[1,0]; expect [6,−5], class 0 wins. 3. Implement logits and test shapes manually. 4. Transfer: design shifted binary patterns; compare predictions on original and shifted versions, then locally fit nn.Linear on shape labels and record a shift-induced mistake.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Разверните [[1,0],[0,1]], задайте веса двух классов. 2. Для x=[2,−1,3], W=[[1,0,1],[0,2,−1]], b=[1,0] ожидается [6,−5], класс 0. 3. Реализуйте logits, вручную проверьте размеры. 4. Перенос: придумайте сдвинутые бинарные рисунки, сравните прогнозы; локально обучите nn.Linear на метках фигур и сохраните ошибку при сдвиге."
           }
         }
       ],
@@ -308,7 +330,7 @@
     },
     {
       "id": "vision-classification-conv",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Convolutional layers and dimensions",
         "ru": "Свёрточные слои и размеры"
@@ -343,6 +365,18 @@
           "text": {
             "en": "A CNN preserves spatial arrangement by applying learned kernels to local image patches. The input typically B×C×H×W holds B images and C channels. One output filter has a weight for each input channel and spatial kernel location; Cout filters make Cout response channels. A stride s moves the kernel by s pixels; padding p adds border values. Each axis output is floor((n+2p−k)/s)+1 for dilation=1, because complete windows must fit. Pooling aggregates nearby responses but loses exact location. A network combines local filters into larger receptive fields over layers, creating a useful inductive bias for visual patterns. Never flatten without knowing resulting sizes.",
             "ru": "CNN сохраняет пространственную форму, применяя обучаемые ядра к локальным окнам. Вход обычно B×C×H×W — B изображений и C каналов. Один фильтр имеет вес на каждый канал и позицию ядра, Cout фильтров создают Cout каналов откликов. Stride s сдвигает ядро на s, padding p добавляет края. Выход оси floor((n+2p−k)/s)+1 при dilation=1: окно должно помещаться целиком. Pooling агрегирует соседей, теряя точность координат. Стек расширяет receptive field, даёт подходящее предположение о визуальных паттернах. Не flatten без знания размеров."
+          }
+        },
+        {
+          "id": "vision-classification-conv-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Геометрия карты признаков и переход к классификации",
+            "en": "Feature-map geometry and transition to classification"
+          },
+          "text": {
+            "ru": "**Последовательность представлений.** В CNN первый слой принимает изображение, а последующие слои работают уже не с цветами, а с картами обученных признаков. Каждый выходной канал отражает применение отдельного фильтра. Смысл канала не следует фиксировать заранее как определённую часть объекта: сеть обучает параметры, и интерпретация зависит от данных и архитектуры. Размер каждой карты уменьшается или сохраняется в соответствии с padding, stride и размером ядра. При сборке модели удобно отслеживать три пространственно-канальные характеристики: количество каналов, высоту и ширину. Пропуск одной из них может привести к несогласованному head, даже если отдельная свёртка вычисляется правильно.\n\n**Разобранная архитектура.** Пусть вход одного батча состоит из изображений формы (B,3,32,32). Первый Conv2d имеет 8 выходных каналов, ядро 3×3, stride 1 и padding 1. Выход (B,8,32,32), число параметров 8·3·9+8=224 с bias. Затем MaxPool 2×2 со stride 2 уменьшает карту до (B,8,16,16), не добавляя обучаемых параметров. Второй Conv2d с шестнадцатью выходами, тем же ядром и padding 1 даёт (B,16,16,16), веса и bias в количестве 16·8·9+16=1168. После ещё одного pooling получаем (B,16,8,8). Если разворачивать карту, ширина головы равна 16·8·8=1024. Для пяти классов линейная голова содержит 5120 весов и пять смещений. Важно не подставлять число каналов вместо полной ширины развёртки. Если применить global average pooling по высоте и ширине, результат будет (B,16), голова потребует лишь 16·5+5=85 параметров.\n\n**Pooling и сохранение структуры.** MaxPool в окне два на два выбирает максимальную величину. Для [[1,5],[3,2]] он отдаёт 5, average pooling отдаёт 2,75. Первый сохраняет наиболее сильный локальный отклик, второй учитывает всю область. Оба теряют точное расположение значений внутри окна. Объект, сдвинутый на соседний пиксель внутри того же окна, может иметь прежний максимум. Однако при пересечении границы окна результат изменяется. Поэтому pooling не обеспечивает строгую инвариантность к произвольному сдвигу. При нечётной ширине проверьте правило округления выходного размера и включение крайних элементов; иначе линейная голова окажется неверной формы.\n\n**Рецептивное поле и стоимость.** Если сначала применяются ядро 3×3 со stride 1, затем pooling 2×2 со stride 2 и ещё свёртка 3×3 со stride 1, рецептивное поле по одной оси вычисляется последовательно: после свёртки размер поля 3, после pooling 4 при шаге между соседними позициями 2, после второй свёртки 8. Последний канал, таким образом, учитывает более широкую область исходного изображения. При больших пространственных картах каждая свёртка выполняется во множестве позиций; увеличение числа выходных каналов не только повышает параметрическую ёмкость, но и увеличивает объём активаций. Выбор архитектуры учитывает ограничение памяти и времени, а не только количество параметров.\n\n**Отладка и выбор.** До обучения вызовите модель на пробном батче фиксированного размера. Выведите формы после каждой свёртки, pooling и перед головой. Затем проверьте число обучаемых скаляров по независимому расчёту. Сравните классификацию на исходном изображении и его небольшом сдвиге в одинаковом режиме; один пример не доказывает устойчивость всей модели. Для оценки разных вариантов сохраняйте одинаковые данные, бюджет тренировок и правила аугментации. В отчёте укажите resolution, ширину каналов, pooling, размер головы и validation результат. Меньшая карта признаков может улучшать быстродействие, но уничтожать мелкие детали, необходимые для различения классов. Поэтому полезно отдельно оценить качество на изображениях с разным масштабом объекта, чтобы увидеть последствия выбранного пространственного уменьшения.",
+            "en": "**Sequence of representations.** The first CNN layer receives an image; later layers process learned feature maps rather than colors. Each output channel results from a distinct filter. Do not assign a fixed semantic object part to each channel in advance: learned parameters and data determine its meaning. Map dimensions shrink or stay fixed according to padding, stride and kernel size. When constructing the network, track three characteristics: channel count, height and width. Ignoring one may lead to an incompatible classifier head even if each convolution itself is correct.\n\n**Worked architecture.** Suppose batch images have shape (B,3,32,32). The first Conv2d uses eight output channels, kernel 3×3, stride one and padding one. Output is (B,8,32,32), parameter count 8·3·9+8=224 with biases. MaxPool 2×2 of stride two then reduces its map to (B,8,16,16), adding no trainable parameters. Another Conv2d with sixteen outputs, identical kernel and padding, gives (B,16,16,16), adding 16·8·9+16=1168 parameters. Another pool yields (B,16,8,8). Flattening makes head width 16·8·8=1024. A linear head for five classes needs 5120 weights and five biases. Do not substitute channel count for full flattened width. Global average pooling across height and width instead yields (B,16), requiring only 16·5+5=85 head parameters.\n\n**Pooling and preserved structure.** MaxPool selects the largest response inside a two-by-two window. For [[1,5],[3,2]], it yields five, while average pooling yields 2.75. MaxPool preserves the strongest local response while averaging considers the complete region. Both lose exact positions within a window. Shifting an object by one pixel within the same window may keep its maximum unchanged. Crossing the window boundary can change the output, so pooling does not guarantee arbitrary translation invariance. For odd input widths check output rounding and boundary inclusion; otherwise flattened head dimensions may be incorrect.\n\n**Receptive field and computation.** Suppose layers are 3×3 stride-one convolution, 2×2 stride-two pool, then 3×3 stride-one convolution. Receptive field along one axis evolves from three after convolution, to four after pooling with output jump two, to eight after the next convolution. Later output channels can therefore use a larger source area. For large spatial maps, convolution operates at many positions. Increasing output channels increases parameter capacity and activation storage. Architecture choice must consider memory and runtime limits as well as parameter count.\n\n**Debugging and selection.** Before training call the model with a probe batch. Inspect shapes after convolutions, pools and before the head. Verify trainable scalar count independently. Compare classification of an image and a small shift under equivalent modes, but one example cannot establish robustness of the entire model. For cross-architecture evaluation keep data, training budget and augmentation consistent. Report resolution, channel widths, pooling, head size and validation metrics. Smaller spatial maps may reduce runtime but remove fine details needed to distinguish classes. When averaging globally, verify whether small localized evidence remains detectable under the chosen task objective."
           }
         },
         {
@@ -401,8 +435,8 @@
           "id": "vision-classification-conv-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compute sizes for 28×28 input, k=5,p=2,s=1 (28), then k=2,p=0,s=2 (14). 2. Implement outsize for one axis; test odd dimensions. 3. Transfer: n=9,k=3,p=1,s=2 must yield 5. 4. Locally create tensor (2,1,28,28), conv 1→8 and maxpool 2; print sizes (2,8,28,28)→(2,8,14,14), verify parameter count including biases 8·25+8=208.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Посчитайте 28×28,k=5,p=2,s=1 (28), потом k=2,p=0,s=2 (14). 2. Реализуйте outsize одной оси, проверьте нечётные размеры. 3. Перенос: n=9,k=3,p=1,s=2 даёт 5. 4. Локально тензор (2,1,28,28), conv 1→8 и maxpool 2; формы (2,8,28,28)→(2,8,14,14), параметры с bias 8·25+8=208."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compute sizes for 28×28 input, k=5,p=2,s=1 (28), then k=2,p=0,s=2 (14). 2. Implement outsize for one axis; test odd dimensions. 3. Transfer: n=9,k=3,p=1,s=2 must yield 5. 4. Locally create tensor (2,1,28,28), conv 1→8 and maxpool 2; print sizes (2,8,28,28)→(2,8,14,14), verify parameter count including biases 8·25+8=208.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Посчитайте 28×28,k=5,p=2,s=1 (28), потом k=2,p=0,s=2 (14). 2. Реализуйте outsize одной оси, проверьте нечётные размеры. 3. Перенос: n=9,k=3,p=1,s=2 даёт 5. 4. Локально тензор (2,1,28,28), conv 1→8 и maxpool 2; формы (2,8,28,28)→(2,8,14,14), параметры с bias 8·25+8=208."
           }
         }
       ],
@@ -522,7 +556,7 @@
     },
     {
       "id": "vision-classification-learning",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Classification loss and learning",
         "ru": "Функция потерь классификации"
@@ -557,6 +591,18 @@
           "text": {
             "en": "Training requires a numerical loss that changes smoothly with logits; selecting argmax itself is not a useful differentiable objective. For logits z_k, softmax p_k=e^{z_k}/sum_j e^{z_j}; categorical cross entropy is −log p_y for the true class y. Equivalent logsumexp subtracts true logit, which enables stable computation using max subtraction. A confident wrong prediction has larger loss than an uncertain wrong one. Backward computes parameter gradients and optimizer steps update weights; validation measures generalization without updates. Use raw logits with standard cross-entropy implementations. Track loss separately from accuracy: the model can become more confident while accuracy stays fixed.",
             "ru": "Обучению нужна числовая loss, гладко меняющаяся с логитами; сам argmax непригоден как дифференцируемая цель. Для z_k softmax p_k=e^{z_k}/sum_j e^{z_j}; cross entropy = −log p_y для верного y. Эквивалент logsumexp минус верный логит вычисляется устойчиво вычитанием максимума. Уверенный неверный ответ имеет большую ошибку, чем неуверенный. Backward считает градиенты, optimizer обновляет веса; validation измеряет без updates. Передавайте сырые logits стандартной cross entropy. Loss отдельно от accuracy: confidence меняется при той же точности."
+          }
+        },
+        {
+          "id": "vision-classification-learning-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Кросс-энтропия, производная логитов и контроль цели",
+            "en": "Cross-entropy, logit gradients, and objective verification"
+          },
+          "text": {
+            "ru": "**Почему не точность как loss.** Для классификации взаимоисключающих классов argmax выбирает индекс наибольшего логита. Показатель accuracy меняется скачком, когда победитель меняется, и остаётся тем же при большинстве малых изменений логитов. Такой показатель не даёт полезной гладкой производной для обычного градиентного обучения. Cross entropy оценивает вероятность правильного класса даже тогда, когда текущий победитель не меняется. Если истинный класс занимает второе место, увеличение его вероятности может уменьшить loss, не изменив accuracy данного объекта. Это делает функцию обучения и показатель оценки различными, но взаимосвязанными.\n\n**Разобранный пример.** Пусть три логита равны ln 2, ln 3, ln 5. После экспоненты получаются числа 2,3,5, сумма десять, вероятности (0,2;0,3;0,5). Если истинный класс имеет индекс один при нумерации с нуля, вероятность верного класса равна 0,3 и loss=−ln 0,3≈1,2040. Если цель изменилась на индекс два, loss=−ln 0,5≈0,6931. Предсказанный класс остаётся классом с индексом 2 в обоих расчётах. Добавление одинакового числа ко всем логитам не изменяет softmax. Поэтому вычислительная формула с вычитанием максимума сохраняет вероятность, одновременно уменьшая риск переполнения exp. Функция cross_entropy во многих фреймворках ожидает исходные логиты; не применяйте softmax второй раз перед ней.\n\n**Градиент по логитам.** Для hard target y и cross entropy dL/dz_k=p_k−1[k=y]. Если p=(0,2;0,3;0,5), y=1, производная равна (0,2;−0,7;0,5). При градиентном спуске положительные компоненты уменьшают неверные логиты, отрицательный компонент увеличивает логит правильного класса. Сумма производных по всем классам равна нулю, что соответствует равнодушию loss к общему сдвигу логитов. Эти производные далее распространяются через параметры классификационной головы и все более ранние слои, если они участвуют в графе. Для среднего loss в батче градиенты отдельных объектов дополнительно нормируются на число соответствующих элементов.\n\n**Кодирование и веса.** Для задачи с ровно одной истинной категорией на объект целевой индекс должен принадлежать диапазону от нуля до K−1. Если исходные метки имеют значения 10, 20 и 30, требуется согласованное отображение в три индекса, а не использование их как прямых индексов логитов. При нескольких одновременно истинных метках нужен иной контракт, например независимые бинарные потери по каждому классу. В задачах с дисбалансом можно применить веса классов, но это изменит оптимизируемую величину. Сравнивая взвешенные и невзвешенные потери, проверяйте способ редукции. Например, для двух объектов с loss 0,5 и 1,5 и весами 1 и 3 взвешенная сумма равна 5, а среднее с делением на сумму весов равно 1,25. Деление на число объектов даст 2,5 и соответствует другой формуле.\n\n**Проверка обучения.** Сначала вычислите loss на маленьком искусственном векторе logits и ожидаемой метке. Сравните с фреймворком, затем проверьте величину и знак градиентов. После обновления на фиксированном батче проверьте, меняется ли loss ожидаемым образом. Для оценки на новых изображениях используйте отдельный validation split без случайных обучающих аугментаций. Test должен оставаться для финальной проверки. При обучении используйте метрики accuracy и per-class recall наряду с функцией потерь: высокая общая точность может скрывать уверенные ошибки в отдельных классах. В отчёте укажите словарь классов, редукцию loss, наличие весов и правила разделения данных. Даже если одна конфигурация имеет меньшую training loss, это не доказывает её лучшее качество на новых объектах. Например, рост уверенности на простых обучающих примерах может уменьшить loss даже при неизменном числе верных ответов.",
+            "en": "**Why not accuracy as loss.** For mutually exclusive classification, argmax selects the largest logit index. Accuracy jumps when the winner changes and stays constant under most small changes of logits. This is not a useful smooth derivative for ordinary gradient optimization. Cross entropy evaluates the correct-class probability even while the predicted winner remains unchanged. If the true class ranks second, increasing its probability may reduce loss without altering accuracy of that object. The training objective and evaluation metric are distinct but related.\n\n**Worked example.** Let three logits equal ln 2, ln 3, ln 5. Exponentiating gives values two, three and five, sum ten, probabilities (0.2,0.3,0.5). If the true zero-based class index is one, correct probability is 0.3 and loss=−ln0.3≈1.2040. If target becomes index two, loss=−ln0.5≈0.6931. Predicted class remains index two in both calculations. Adding the same constant to every logit does not alter softmax. Subtracting maximum thus preserves probabilities while reducing exp overflow risk. Many framework cross_entropy functions expect raw logits; do not apply softmax again before using them.\n\n**Logit gradient.** With hard target y, dL/dz_k=p_k−1[k=y]. For p=(0.2,0.3,0.5), y=1, derivative is (0.2,−0.7,0.5). Gradient descent lowers incorrect logits with positive derivatives and raises the correct logit with negative derivative. Summing derivatives across classes yields zero, reflecting invariance to shared logit shift. Derivatives propagate through classifier-head parameters and earlier layers participating in the graph. Batch mean losses additionally normalize per-example gradients by the appropriate count.\n\n**Coding and weights.** For one true category per object the target index must belong to zero through K−1. Original labels 10,20,30 require a consistent map to three indices rather than direct use as logit indices. Multiple simultaneous true labels require another objective contract, for instance independent binary losses per class. Class weights can address imbalance but alter optimized quantity. When comparing weighted and unweighted losses inspect reduction. For example, two objects with losses 0.5 and 1.5 and weights 1 and 3 give weighted sum five, and weighted mean dividing by total weight is 1.25. Dividing by object count gives 2.5, a different convention.\n\n**Training checks.** First calculate loss for a tiny synthetic vector of logits and known target. Compare with the framework, then verify gradient signs and magnitudes. After updating on a fixed batch, check whether loss changes as expected. For evaluation on new images use a separate validation split without random training augmentations. Preserve test for final independent assessment. During training record accuracy and per-class recall in addition to loss: aggregate accuracy can hide confident mistakes on individual classes. Report class vocabulary, loss reduction, weighting and split rules. Lower training loss for one configuration does not establish superior performance on new objects. Keep validation protocol unchanged so selection criteria remain comparable. Increasing confidence on easy training examples can reduce cross entropy while the number of correct predictions stays unchanged."
           }
         },
         {
@@ -610,8 +656,8 @@
           "id": "vision-classification-learning-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compare [2,0] for y=0 and y=1, expect loss ≈.127 vs 2.127. 2. Implement stable cross_entropy; test [1000,1000] and [−1000,−1000]. 3. Transfer: add 500 to all logits and demonstrate identical loss. 4. In a local CNN, train on a clean batch first; verify loss finite and decreases, then use train/validation curves on full data. Keep test untouched for final comparison.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Сравните [2,0] при y=0 и y=1, loss≈.127 и 2.127. 2. Реализуйте stable cross_entropy; проверьте [1000,1000] и [−1000,−1000]. 3. Перенос: прибавьте 500 всем логитам, loss тот же. 4. Локальная CNN: сначала чистый батч, убедитесь в конечном снижающемся loss, потом train/validation curves всего набора. Test оставьте на финал."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compare [2,0] for y=0 and y=1, expect loss ≈.127 vs 2.127. 2. Implement stable cross_entropy; test [1000,1000] and [−1000,−1000]. 3. Transfer: add 500 to all logits and demonstrate identical loss. 4. In a local CNN, train on a clean batch first; verify loss finite and decreases, then use train/validation curves on full data. Keep test untouched for final comparison.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Сравните [2,0] при y=0 и y=1, loss≈.127 и 2.127. 2. Реализуйте stable cross_entropy; проверьте [1000,1000] и [−1000,−1000]. 3. Перенос: прибавьте 500 всем логитам, loss тот же. 4. Локальная CNN: сначала чистый батч, убедитесь в конечном снижающемся loss, потом train/validation curves всего набора. Test оставьте на финал."
           }
         }
       ],
@@ -731,7 +777,7 @@
     },
     {
       "id": "vision-classification-metrics",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Confusion and macro metrics",
         "ru": "Матрица ошибок и macro-метрики"
@@ -766,6 +812,18 @@
           "text": {
             "en": "A confusion matrix is a table indexed by true class row and predicted class column. Diagonal counts correct predictions; off-diagonal cells specify which mistake occurred. For class c, TP=m[c,c], FN=sum(row c)−TP, FP=sum(column c)−TP. Recall is TP/(TP+FN), precision TP/(TP+FP); zero denominators need an explicit convention. Accuracy totals all diagonal entries divided by observation count. Macro averages class-wise metrics equally, whereas micro combines all counts first. Choose metrics based on the actual concern, report sample sizes, and inspect class-specific errors before adjusting the model. A small held-out subset has noisy estimates.",
             "ru": "Confusion matrix — таблица со строкой true и столбцом predicted. Диагональ верные, вне диагонали — тип ошибки. Для c: TP=m[c,c], FN=sum(row c)−TP, FP=sum(column c)−TP. Recall=TP/(TP+FN), precision=TP/(TP+FP), нулевой знаменатель требует правила. Accuracy делит диагональ на число примеров. Macro усредняет равно по классам, micro сначала объединяет счётчики. Выбирайте метрики по задаче, сообщайте число образцов, анализируйте класс до правок. Малая выборка даёт шумные оценки."
+          }
+        },
+        {
+          "id": "vision-classification-metrics-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Частоты ошибок, метрики редких классов и прозрачный отчёт",
+            "en": "Error frequencies, rare-class metrics, and transparent reporting"
+          },
+          "text": {
+            "ru": "**Матрица классификации.** Для K взаимоисключающих классов таблица размера K×K считает количество объектов по истинному и предсказанному классам. Сумма строк отражает фактическую численность классов; сумма столбцов показывает, сколько раз модель предсказывала каждый класс. Диагональ соответствует правильным решениям. При переупорядочивании классов обе оси необходимо переставлять одинаково. Иначе диагональ перестанет означать правильность, даже если значения таблицы не изменились. В практическом отчёте указывайте карту индексов и ориентацию строк: true rows, predicted columns.\n\n**Разобранная матрица.** Пусть строки A,B,C, столбцы A,B,C и таблица [[45,3,2],[10,8,2],[4,1,5]]. Всего 80 объектов, диагональ 58. Accuracy равна 58/80=0,725. Для B истинных объектов двадцать, правильно предсказано восемь, поэтому recall=0,4. Всего предсказаний B равно 3+8+1=12, precision=8/12≈0,6667. F1 — гармоническое среднее precision и recall: 2PR/(P+R)=2·(2/3)·0,4/(2/3+0,4)=0,5. Эквивалентная формула F1=2TP/(2TP+FP+FN); у B TP=8, FP=4, FN=12, получаем 16/32=0,5. Низкий recall B показывает, что значительная часть реального класса пропущена; precision показывает, насколько надёжны предсказания B. Эти свойства не взаимозаменяемы.\n\n**Macro и micro.** Recall A=45/50=0,9, B=8/20=0,4, C=5/10=0,5. Macro recall=(0,9+0,4+0,5)/3=0,6. Каждый класс получает одинаковый вес, хотя численность классов различна. Weighted recall взвешивает по числу истинных объектов: (50·0,9+20·0,4+10·0,5)/80=0,725. В задаче с ровно одной истинной и одной предсказанной категорией на объект micro precision и micro recall также совпадают с accuracy, поскольку совокупные TP равны диагонали, а количества false positive и false negative равны общему числу ошибок. Для multilabel задач это равенство может не выполняться; метрики рассчитывают по согласованной схеме.\n\n**Неопределённые показатели.** Если модель ни разу не предсказала класс D, знаменатель precision D равен нулю. Если в отложенном наборе нет ни одного истинного D, неопределён recall D. Выбор соглашения, например присвоить ноль или исключить класс из соответствующего macro, меняет итоговый показатель. В отчёте укажите число истинных и предсказанных объектов, иначе читатель не узнает, почему конкретная метрика получила ноль или отсутствует. Отсутствие объектов в validation не означает, что класс отсутствует в прикладной задаче.\n\n**Решение по практике.** Если редкий класс особенно важен, заранее задайте минимально допустимый recall или другой критерий наряду с общей accuracy. Например, accuracy 95% при recall важного класса 10% может быть неприемлемой. Чтобы понять ошибки, рассмотрите отложенные изображения, которые часто переходят между парой классов. Проверяйте метки, качество входа, условия освещения и разрешение; матрица ошибок показывает направление путаницы, но не устанавливает причину. При сравнении моделей удерживайте один split, карту классов и единую политику редукции. В отчёте публикуйте raw counts, per-class метрики и macro или micro, важные для задачи. Не меняйте threshold, правила выбора класса или способ обработки неопределённых результатов после просмотра test. Используйте validation для выбора, а test для результата на ранее не проверяемых данных. Если классы очень неравномерно представлены, у small support показатели имеют большую неопределённость: один дополнительный верный прогноз может сильно изменить долю. Приводите численность класса рядом с процентом. Для анализа конкретной пары классов можно сравнить обе клетки вне диагонали. Если например восемь истинных A предсказаны как B, а лишь один истинный B предсказан как A, ошибка асимметрична. Однако при существенно разном числе истинных объектов сравнение только абсолютных количеств может вводить в заблуждение. Дополните его долей ошибки внутри каждой истинной строки. Это покажет направление путаницы с учётом частот, не выдавая наблюдение матрицы за доказанную причину ошибки классификации.",
+            "en": "**Classification matrix.** For K mutually exclusive classes a K×K table counts objects by true and predicted class. Row sums give actual class counts; column sums show how often each class is predicted. The diagonal contains correct decisions. Reordering classes requires identical permutation on both axes. Otherwise the diagonal no longer means correctness even if table values remain unchanged. State index mapping and orientation: true rows, predicted columns.\n\n**Worked matrix.** Let rows A,B,C and columns A,B,C be [[45,3,2],[10,8,2],[4,1,5]]. There are eighty objects and diagonal sum fifty-eight. Accuracy is 58/80=0.725. For B there are twenty true examples and eight correctly predicted, so recall=0.4. There are 3+8+1=12 predictions of B, yielding precision=8/12≈0.6667. F1 is the harmonic mean 2PR/(P+R)=2·(2/3)·0.4/(2/3+0.4)=0.5. Equivalently F1=2TP/(2TP+FP+FN); for B, TP=8, FP=4, FN=12 yields 16/32=0.5. Low recall means many true B objects were missed; precision indicates how reliable B predictions are. These properties are not interchangeable.\n\n**Macro and micro.** Recall for A=45/50=0.9, B=8/20=0.4, C=5/10=0.5. Macro recall=(0.9+0.4+0.5)/3=0.6. Every class has equal weight despite different supports. Weighted recall uses true counts: (50·0.9+20·0.4+10·0.5)/80=0.725. With exactly one true and one predicted category per object, micro precision and recall also equal accuracy: pooled TP equals diagonal sum, and pooled FP and FN equal total errors. This relationship may not hold for multilabel tasks; calculate measures under their intended convention.\n\n**Undefined measures.** If D is never predicted, precision denominator is zero. If there are no true D examples in evaluation, recall is undefined. Choosing zero or omitting that class from its macro calculation changes the final score. Report true and predicted counts so readers know why a metric is zero or absent. Absence from validation does not prove that class is absent in the intended application.\n\n**Practical decisions.** For important rare classes define minimum recall or another requirement in addition to overall accuracy. Accuracy 95% with important-class recall 10% may be unacceptable. Inspect held-out images often confused between a class pair, reviewing labels, input quality, lighting and resolution. A confusion matrix identifies direction of error but does not establish cause. Compare models using the same split, class mapping and reduction policy. Report raw counts, per-class metrics and appropriate macro or micro measures. Do not change thresholds, selection rules or undefined-value conventions after examining test. Use validation for selection and test for previously unseen evaluation. With very unequal representation, low-support metrics are uncertain: one additional correct prediction can substantially change the fraction. Include class support beside percentages. This helps distinguish sample uncertainty from meaningful differences in performance. To analyze a confused class pair, compare both off-diagonal cells. If many more A examples are predicted as B than vice versa, errors are asymmetric in count. With distinct class supports, compare within-row mistake fractions as well: counts alone can mislead. These measurements describe error direction rather than proving its cause."
           }
         },
         {
@@ -824,8 +882,8 @@
           "id": "vision-classification-metrics-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. For truth [0,0,0,1,2] and predictions [0,1,0,2,2], draw a 3×3 table, expected [[2,1,0],[0,0,1],[0,0,1]]. 2. Implement confusion. 3. Compute accuracy=3/5 and recall [2/3,0,1], macro recall 5/9. 4. Transfer: compare a majority-only predictor on imbalanced shapes. Plot a confusion matrix locally and explain at least one off-diagonal error, not just aggregate accuracy.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Для truth [0,0,0,1,2], predicted [0,1,0,2,2] постройте 3×3 [[2,1,0],[0,0,1],[0,0,1]]. 2. Реализуйте confusion. 3. Посчитайте accuracy=3/5, recall [2/3,0,1], macro 5/9. 4. Перенос: сравните majority-only на несбалансированных фигурах; локально постройте матрицу и объясните одну ошибку вне диагонали."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. For truth [0,0,0,1,2] and predictions [0,1,0,2,2], draw a 3×3 table, expected [[2,1,0],[0,0,1],[0,0,1]]. 2. Implement confusion. 3. Compute accuracy=3/5 and recall [2/3,0,1], macro recall 5/9. 4. Transfer: compare a majority-only predictor on imbalanced shapes. Plot a confusion matrix locally and explain at least one off-diagonal error, not just aggregate accuracy.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Для truth [0,0,0,1,2], predicted [0,1,0,2,2] постройте 3×3 [[2,1,0],[0,0,1],[0,0,1]]. 2. Реализуйте confusion. 3. Посчитайте accuracy=3/5, recall [2/3,0,1], macro 5/9. 4. Перенос: сравните majority-only на несбалансированных фигурах; локально постройте матрицу и объясните одну ошибку вне диагонали."
           }
         }
       ],
@@ -945,7 +1003,7 @@
     },
     {
       "id": "vision-classification-transfer",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Transfer learning and leakage",
         "ru": "Transfer learning и утечки"
@@ -980,6 +1038,18 @@
           "text": {
             "en": "Transfer learning starts from a model learned on a source task, with backbone features and a task-specific head. Freezing means gradients do not update selected weights; it does not automatically set evaluation mode for stateful modules like BatchNorm. Fine-tuning updates some or all weights, usually with a smaller learning rate to preserve useful representations. Checkpoint preprocessing and input geometry must match the architecture. A frozen baseline measures whether representations transfer before spending compute on fine-tuning. Separately, avoid data leakage: separate groups of originals before augmentation rather than randomizing individual variants. Group IDs should refer to shared underlying data, not model labels.",
             "ru": "Transfer learning начинает с модели исходной задачи: backbone-признаки и голова новой. Freeze означает отсутствие обновления весов, не автоматический eval для BatchNorm. Fine-tuning обновляет часть/всё, обычно меньшим learning rate для сохранения признаков. Preprocessing и геометрия должны соответствовать checkpoint. Frozen baseline проверяет перенос до затрат fine-tuning. Отдельно исключите leakage: делите группы оригиналов до аугментации, не случайно варианты. Group ID обозначает общий исходник, не метку класса."
+          }
+        },
+        {
+          "id": "vision-classification-transfer-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Соответствие входной геометрии и контролируемая адаптация backbone",
+            "en": "Input geometry compatibility and controlled backbone adaptation"
+          },
+          "text": {
+            "ru": "**Контракт предобученной модели.** Предобученная сеть связана не только с весами, но и с тем, как формировался вход. Обычно ожидается определённое число каналов, порядок цветов, диапазон интенсивностей, способ resize и параметры нормализации. Для новой задачи сначала изучите ожидаемое преобразование. Если изменить его без проверки, распределение предактиваций первых слоёв изменится, и даже замороженные фильтры могут давать нехарактерные значения. При этом использовать ту же геометрию буквально не всегда оптимально: для маленьких деталей увеличение разрешения может оказаться полезным, но это уже отдельный эксперимент.\n\n**Пример crop и scale.** Пусть исходное прямоугольное изображение имеет ширину 400 и высоту 200. Прямое масштабирование до 224×224 изменяет пропорции вдвое: коэффициенты по x и y равны 0,56 и 1,12. Круг станет вытянутым по вертикали. Альтернативный вариант сохраняет соотношение, масштабируя до 224×112 и дополняя сверху и снизу до 224. Если используется центральная обрезка до квадрата, часть содержимого исчезнет. Эти процедуры неэквивалентны и могут существенно изменить полезность признаков. Выбор зависит от того, нужна ли полная область изображения и что является целевым признаком. При проверке визуализируйте несколько уже преобразованных объектов из train и validation, а не только исходники.\n\n**Нормализация.** Для канала с пиксельным значением 0,7, mean=0,5 и std=0,2 нормализованное число равно (0,7−0,5)/0,2=1. Если одновременно принять исходное значение 178,5 в шкале 0…255 и оставить те же mean/std, результат станет 890 — совсем другой масштаб. Сначала приведите вход к ожидаемой числовой шкале. Нормализация может отличаться по цветовому каналу, поэтому перепутанные RGB и BGR значения особенно вредны. Оценивать новые mean и std можно на целевом train, если это часть выбранной адаптации. Не вычисляйте их по test и не пытайтесь потом сравнивать с экспериментом, использовавшим только train. Запишите, применены исходные статистики предобучения или новые статистики целевого набора.\n\n**Голова и бюджет.** Пусть backbone формирует вектор признаков из 512 координат, новая задача имеет семь классов. Head Linear(512,7) с bias содержит 3584+7=3591 обучаемый скаляр. При первом этапе backbone заморожен, а оптимизатор получает только эти параметры. После размораживания блока из 50000 весов общий trainable count равен 53591. Для большой модели адаптация всех блоков может потребовать значительно больше памяти. Если выбран фиксированный извлекатель признаков и одинаковая детерминированная обработка, можно кэшировать его результат. Если аугментация генерируется по-новому на каждой эпохе, простой кэш прежних векторов изменит тренировочную постановку.\n\n**Проверка происхождения и независимости.** При работе с изображениями одного предмета удобно группировать кадры по предмету, сцене или документу до разделения. В наборе могут быть почти одинаковые снимки; случайная разбивка создаёт утечку. Предобученная модель также могла использовать родственные данные. При отсутствии полной информации об источниках не обещайте их независимость без проверки. Сравните frozen baseline, частичный fine-tuning и при возможности обучение меньшей модели с нуля. Для каждого варианта фиксируйте разрешение, нормализацию, число trainable, learning rates, способы аугментации и состояние BatchNorm. Оцените не только среднюю accuracy, но и важные классы: перенос может улучшить один класс и ухудшить другой. Зафиксируйте критерий выбора до финального test. В практических заданиях выделяйте, какая причина отличия вызвана геометрией, работой backbone или изменением головы. Без такой схемы нельзя объяснить полученные различия между экспериментами. Сравнивайте также время инференса и требования к памяти, если новая конфигурация меняет разрешение или число активных слоёв модели.",
+            "en": "**Pretrained model contract.** A pretrained network depends on its weights and the input construction used during training. Typically it expects a channel count, color order, intensity range, resizing method and normalization parameters. For a new task inspect the intended preprocessing first. Changing it without testing alters first-layer preactivation distributions, so even frozen filters can yield unusual values. However, preserving exact geometry may not always be optimal: higher resolution might help small details, but constitutes a separate experiment.\n\n**Crop and scale example.** Let original rectangular image width be 400 and height 200. Direct scaling to 224×224 transforms horizontal extent by 0.56 and vertical extent by 1.12, doubling their ratio. A circle becomes vertically stretched. Alternatively preserve aspect ratio by scaling to 224×112 and padding vertically to 224. Center cropping to a square instead removes part of the content. These procedures differ and can strongly alter feature usefulness. Choose according to required visible area and target feature. Inspect several transformed training and validation objects rather than only originals.\n\n**Normalization.** For channel value 0.7, mean=0.5, std=0.2, normalized value is (0.7−0.5)/0.2=1. If original value 178.5 in 0…255 is passed with the same mean and std, result becomes 890: a different scale entirely. First convert inputs to the expected numerical range. Channel-specific normalization makes swapped RGB and BGR values particularly detrimental. Estimating new means and scales on target training data may be part of adaptation. Do not estimate them on test and compare to experiments using training alone. Record whether source-model or new target-training statistics are applied.\n\n**Head and budget.** Suppose backbone outputs 512 features and the new task has seven classes. Linear(512,7) with bias contains 3584+7=3591 trainable scalars. In the first stage the backbone is frozen and optimizer receives only these parameters. Unfreezing a block of 50000 weights yields 53591 trainable values. Full fine-tuning of larger models may require substantially more memory. If feature extraction is fixed and deterministic, cached representations can support head training. If training augmentation redraws images per epoch, a simple cache of old representations changes the learning setup.\n\n**Provenance and independence.** For images of the same item, group pictures by object, scene, or document before splitting. Near-duplicate shots can produce leakage under random row splitting. The pretrained model may have seen related data too. With incomplete source information, do not guarantee independence without evidence. Compare frozen baseline, partial fine-tuning and, when possible, training a smaller model from scratch. For each variant record resolution, normalization, trainable count, learning rates, augmentation and BatchNorm state. Evaluate important classes as well as overall accuracy: transfer can improve one while harming another. Fix selection criterion before the final test. In practice distinguish differences due to geometry, backbone adaptation or changed head. Without that experimental structure, observed performance differences cannot be meaningfully attributed to individual modifications."
           }
         },
         {
@@ -1042,8 +1112,8 @@
           "id": "vision-classification-transfer-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Simulate group IDs: train=['part-a','part-b','part-b'], test=['part-c','part-b']; find shared group 'part-b'. 2. Implement group_overlap, remove entire leaking groups and recheck. 3. Transfer: duplicate IDs and order variations must not create repeated overlap results. 4. In local ResNet18 weights=None, freeze all but fc, print trainable parameters and compare eval/train mode behavior. Only if using official weights, obtain permission and document its source.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. ID: train=['part-a','part-b','part-b'], test=['part-c','part-b']; пересечение 'part-b'. 2. Реализуйте group_overlap, уберите пересекающуюся группу целиком и проверьте. 3. Перенос: дубликаты и порядок не должны повторять результат. 4. В ResNet18 weights=None заморозьте всё кроме fc, выведите trainable и сравните train/eval. Официальные веса только при разрешении с указанием источника."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Simulate group IDs: train=['part-a','part-b','part-b'], test=['part-c','part-b']; find shared group 'part-b'. 2. Implement group_overlap, remove entire leaking groups and recheck. 3. Transfer: duplicate IDs and order variations must not create repeated overlap results. 4. In local ResNet18 weights=None, freeze all but fc, print trainable parameters and compare eval/train mode behavior. Only if using official weights, obtain permission and document its source.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. ID: train=['part-a','part-b','part-b'], test=['part-c','part-b']; пересечение 'part-b'. 2. Реализуйте group_overlap, уберите пересекающуюся группу целиком и проверьте. 3. Перенос: дубликаты и порядок не должны повторять результат. 4. В ResNet18 weights=None заморозьте всё кроме fc, выведите trainable и сравните train/eval. Официальные веса только при разрешении с указанием источника."
           }
         }
       ],
@@ -1163,7 +1233,7 @@
     },
     {
       "id": "vision-classification-resnet",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Residual networks and architectural tradeoffs",
         "ru": "Residual Networks и компромиссы архитектуры"
@@ -1198,6 +1268,18 @@
           "text": {
             "en": "A deep stack can be hard to optimize even when enough parameters exist. A residual block uses y=F(x)+h(x), where F is learned transformation and h is shortcut. If shortcut is identity, derivative includes I plus derivative of F, creating a direct path rather than requiring every gradient to pass through all nonlinear layers. It does not guarantee stable gradients for any network, and normalized/activation choices still matter. When input and output shape differ, h can be a learned linear projection (typically 1×1 convolution). ResNet basic blocks and bottlenecks use different compute and parameters; compare empirical cost and accuracy instead of treating depth alone as better.",
             "ru": "Глубокий стек трудно оптимизировать даже при достаточных параметрах. Residual-блок y=F(x)+h(x), F — обучаемое преобразование, h — shortcut. При identity производная включает I плюс производную F, существует прямой путь, не только через все нелинейности. Это не гарантирует устойчивость любой сети, важны нормировка/активации. При разных формах h — обучаемая проекция (обычно 1×1 свёртка). Basic и bottleneck ResNet различаются вычислениями; сравнивайте качество/стоимость, не одну глубину."
+          }
+        },
+        {
+          "id": "vision-classification-resnet-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Проекции shortcut, расходы блока и перенос сигнала",
+            "en": "Shortcut projections, block budget, and signal propagation"
+          },
+          "text": {
+            "ru": "**Два пути информации.** Остаточный блок вычисляет main branch F(x) и shortcut h(x), после чего выполняет поэлементное сложение соответствующих координат. Если shortcut является identity, результат y=x+F(x), и прямой путь передаёт x без дополнительных параметров. Это облегчает выражение функции, близкой к тождественному отображению: достаточно приблизить F(x) к нулю. Такой блок не обязан буквально учить математическую ошибку предыдущей модели; «поправка» означает лишь форму архитектуры. Если размеры входа и выхода отличаются, тождественное сложение несовместимо. Нужно согласовать высоту, ширину и число каналов, а не только общее число элементов.\n\n**Разобранный блок.** Пусть вход (B,16,20,20), main branch содержит два Conv2d с 16 выходными каналами и ядром 3×3, stride 1, padding 1. После каждого spatial размер остаётся 20×20, число каналов 16. При отключённых bias первая и вторая свёртки имеют по 16·16·9=2304 веса, суммарно 4608. Shortcut identity не содержит весов. Сложение даёт (B,16,20,20). Если в следующем блоке первая свёртка изменяет ширину до 32 и stride=2, карта становится (B,32,10,10). Вторая свёртка оставляет её такой же. Входной shortcut может использовать Conv2d 1×1 со stride=2 и 32 выходами: его карта имеет нужную форму, весов 16·32=512 без bias. Такой shortcut теперь уже не identity, а обучаемая проекция.\n\n**Пример производной.** Рассмотрим скалярный аналог y=x+F(x), F(x)=a x², a=0,5. При x=2 получаем y=2+2=4. Производная y по x равна 1+2ax=3. Единица приходит по shortcut, оставшаяся двойка — по main branch. Если F(x)=−x, производная main branch равна −1 и вместе получается ноль. Следовательно, прямой путь не гарантирует ненулевую итоговую производную при любых параметрах. Нелинейность после сложения также меняет полный градиент: если после суммы применяется ReLU с отрицательной предактивацией, градиент блокируется. Положение нормализации и активации различается между вариантами residual-архитектур. В отчёте явно определите структуру блока, а не полагайтесь только на название ResNet.\n\n**Рост глубины.** Блоки помогают оптимизировать глубокие стеки, но не являются бесплатными. При одинаковой ширине и разрешении два дополнительных convolution увеличивают время и размер промежуточных активаций. Bottleneck-блоки могут использовать проекцию 1×1, уменьшающую ширину, затем пространственную свёртку и последующую проекцию 1×1 обратно. Это способ уменьшить стоимость крупных 3×3 преобразований. Например, при ширине 64 стандартная 3×3 свёртка 64→64 имеет 36864 веса, тогда как промежуточная ширина 16 позволяет использовать последовательность 64→16 через 1×1, 16→16 через 3×3, 16→64 через 1×1, всего 1024+2304+1024=4352 веса без bias. Но такая схема отличается по ёмкости и требует оценки качества.\n\n**Инженерная проверка.** Выпишите форму main и shortcut перед каждым сложением. Используйте пробный батч с нечётным пространственным размером, если архитектура может получать такой вход: две ветви могут округлять размер по-разному при изменении stride. Убедитесь, что сумма соответствует координатам, а не случайно расширяется через broadcasting. Проверьте число параметров и время inference при одинаковом устройстве, формате и размере батча. Сравните baseline без residual и сходную конфигурацию с блоками на одном validation. Если добавление глубины улучшает train, но ухудшает validation, рассмотрите ёмкость, регуляризацию и качество данных. Сбалансируйте заданное качество и допустимый ресурсный бюджет, указывая компромиссы в отчёте. Не полагайтесь на одно название сети как гарантию практической эффективности.",
+            "en": "**Two information paths.** A residual block computes main branch F(x) and shortcut h(x), then adds corresponding coordinates elementwise. With identity shortcut the result is y=x+F(x), giving x a parameter-free direct path. This makes functions near identity easier to represent: F(x) can approach zero. A block need not literally learn the prediction error of another model; correction describes its architectural form. When input and output shapes differ, identity addition is incompatible. Match height, width and channel count rather than simply total number of elements.\n\n**Worked block.** Let input be (B,16,20,20). The main branch contains two Conv2d layers with sixteen output channels, kernel 3×3, stride one and padding one. Each preserves spatial size 20×20 and sixteen channels. With no biases each has 16·16·9=2304 weights, totaling 4608. Identity shortcut has no weights and sum is (B,16,20,20). In the next block, a first convolution producing 32 channels at stride two gives (B,32,10,10). Another convolution preserves this shape. The shortcut can use a 1×1 Conv2d with stride two and 32 outputs, yielding the required shape and 16·32=512 weights without bias. It is now a learned projection rather than identity.\n\n**Derivative example.** Consider scalar analogue y=x+F(x) with F(x)=ax² and a=0.5. At x=2, y=2+2=4. Derivative with respect to x is 1+2ax=3. One contribution comes through shortcut; another two through main branch. If F(x)=−x, its derivative is −1 and the sum is zero. A direct path therefore does not guarantee nonzero total derivatives under every parameter choice. An activation after addition changes the derivative further: negative preactivation under ReLU can block gradients. Normalization and activation positions differ among residual designs. Describe the actual block structure rather than relying on the name ResNet.\n\n**Increasing depth.** Residual blocks can ease optimization of deeper stacks but are not free. Two extra convolutions at unchanged width and resolution raise runtime and intermediate activation storage. Bottleneck blocks may use a 1×1 projection reducing width, a spatial convolution and a 1×1 expansion. This reduces the cost of wide 3×3 transformations. For width 64, a 64→64 3×3 convolution has 36864 weights. Reducing to width sixteen through 1×1, using a 16→16 3×3, then expanding 16→64 requires 1024+2304+1024=4352 weights without biases. This is a different capacity choice requiring evaluation.\n\n**Engineering checks.** Write main and shortcut shapes before every sum. Use a probe with odd spatial dimensions if such input is supported: branches may round sizes differently while changing stride. Ensure addition aligns coordinates rather than relying on unintended broadcasting. Verify parameter count and inference duration using the same device, format and batch size. Compare baseline without residuals to a similar configuration with residual blocks on the same validation data. If greater depth improves training and harms validation, investigate capacity, regularization and data quality. Balance quality against resource budget, documenting tradeoffs. A network name alone cannot establish application performance. Report where measured inference time includes image preprocessing, because different resolution choices may change both model work and preprocessing cost."
           }
         },
         {
@@ -1260,8 +1342,8 @@
           "id": "vision-classification-resnet-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (45 min; theory 30 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Use x=[2,3], F=[1,−1]: expected [3,2]. 2. Implement residual_add with projection; test shape matching. 3. Transfer to projection [[1,0],[0,2],[1,1]] with residual [−2,1,0]; output [0,7,5]. 4. Run existing local ResNet18 code, print intermediate shapes, compare parameter counts of plain CNN and ResNet; evaluate under the identical synthetic or licensed digit setup.",
-            "ru": "### Осознанная практика (45 мин; теория 30 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. x=[2,3], F=[1,−1] дают [3,2]. 2. Реализуйте residual_add с проекцией и проверьте формы. 3. Перенос: projection [[1,0],[0,2],[1,1]], residual [−2,1,0]; [0,7,5]. 4. Запустите локальный ResNet18, выведите формы, сравните параметры простой CNN и ResNet на одинаковой синтетике/разрешённых цифрах."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Use x=[2,3], F=[1,−1]: expected [3,2]. 2. Implement residual_add with projection; test shape matching. 3. Transfer to projection [[1,0],[0,2],[1,1]] with residual [−2,1,0]; output [0,7,5]. 4. Run existing local ResNet18 code, print intermediate shapes, compare parameter counts of plain CNN and ResNet; evaluate under the identical synthetic or licensed digit setup.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. x=[2,3], F=[1,−1] дают [3,2]. 2. Реализуйте residual_add с проекцией и проверьте формы. 3. Перенос: projection [[1,0],[0,2],[1,1]], residual [−2,1,0]; [0,7,5]. 4. Запустите локальный ResNet18, выведите формы, сравните параметры простой CNN и ResNet на одинаковой синтетике/разрешённых цифрах."
           }
         }
       ],
@@ -1388,7 +1470,7 @@
     },
     {
       "id": "vision-classification-digit-lab",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Local lab: classification and augmentation",
         "ru": "Локальная лаборатория: классификация и аугментация"
@@ -1423,6 +1505,18 @@
           "text": {
             "en": "An augmentation is a controlled transformation intended to preserve the target class while adding realistic variation at training time. A small translation can shift a digit without changing its label; flipping certain digits changes meaning and is inappropriate. Zero filling differs from wraparound: pixels leaving the image disappear, rather than reappearing on the opposite side. Dataset UCI Optical Recognition of Handwritten Digits is preprocessed to 8×8 grayscale intensities and class 0–9, enabling a small CNN experiment. Train/test originate from different writer subsets in the official split; never use writer identity as a prediction goal. Compare fixed training conditions with and without augmentation and measure class-level outcomes rather than expecting guaranteed improvement.",
             "ru": "Аугментация — контролируемое преобразование, сохраняющее метку и добавляющее вариативность в train. Малый сдвиг цифры может сохранить класс; переворот некоторых цифр меняет смысл. Zero filling отличается от wraparound: вышедшие пиксели исчезают, не появляются на противоположном краю. UCI Optical Recognition of Handwritten Digits предобработан до 8×8 серых интенсивностей и класса 0–9, подходит для маленькой CNN. Официальные группы train/test записаны разными авторами, авторство не цель прогноза. Сравните одинаковые условия с/без аугментации, разберите качество по классам, не ожидайте гарантированного роста."
+          }
+        },
+        {
+          "id": "vision-classification-digit-lab-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Эксперимент с цифрами, преобразования и независимый контроль",
+            "en": "Digit experiment, transformations, and independent evaluation"
+          },
+          "text": {
+            "ru": "**Предобработанные признаки.** В указанном наборе каждый объект представлен 64 числовыми значениями, которые соответствуют сетке восемь на восемь. Исходные значения описывают агрегированную информацию о написанной от руки цифре, а не изображение произвольного высокого разрешения. При преобразовании строки файла нужно отделить ровно последний столбец метки, а первые 64 значения разместить по принятому порядку в сетке. Затем привести интенсивности к согласованной шкале, например делением на 16. Если метка случайно попадёт в признаки, модель сможет использовать правильную категорию непосредственно во время прогнозирования, и измеренная accuracy станет бессмысленной. Поэтому проверка структуры данных обязательна до запуска обучения.\n\n**Проверка размера и смещения.** Для маленькой учебной матрицы рассмотрим 3×3: [[0,1,0],[0,2,0],[0,3,0]]. Сдвиг вправо на один столбец с заполнением нулями даёт [[0,0,1],[0,0,2],[0,0,3]]. После сдвига вправо ещё на один исходные ненулевые значения покидают область, и получится нулевая матрица. Это не эквивалентно операции roll с циклическим переносом: циклические данные появились бы слева. На реальной сетке 8×8 даже маленькое перемещение может обрезать часть цифры. Если слишком крупные сдвиги делают форму неразборчивой, прежняя метка перестаёт быть уместной. Разумный диапазон преобразований следует проверять на примерах каждой категории, особенно цифр с короткими штрихами и близкой формой.\n\n**Построение экспериментального протокола.** Используйте предписанные официальные части данных и выделите validation из тренировочной части. Validation нужен для выбора числа эпох, величины аугментации и архитектуры, а официальная тестовая часть — для финального результата после выбора. Деление выполняется до создания аугментированных вариантов. Если исходное изображение попало в train, его искусственные сдвиги должны оставаться только в train, а не в validation или test. При обновлении аугментаций в каждом проходе программа может получать больше разнообразных входов, однако число исходных независимых объектов остаётся тем же. В отчёте различайте количество исходных записей и количество предъявлений после преобразований.\n\n**Сравнение вариантов.** Первый вариант обучения использует неизменные изображения, второй — согласованное малое перемещение с сохранением меток. Для корректного сравнения установите одинаковые split, архитектуру, learning rate, бюджет шагов и метрику. Допустим, validation имеет 250 элементов. Вариант A верно классифицировал 220, вариант B — 230. Их accuracy соответственно 88% и 92%, разница четыре процентных пункта. Но по одной выборке нельзя уверенно отвергнуть случайность; сравните несколько запусков с различными seed и посмотрите классы с наибольшей путаницей. Если улучшение в среднем обусловлено только частым классом, редкие классы могут не выиграть.\n\n**Диагностика.** До основной тренировки отобразите исходную сетку и несколько преобразованных вариантов вместе с истинной меткой. Проверьте range, форму и отсутствие циклического переноса в реализации. На пробном батче убедитесь, что выход имеет десять логитов и число меток совпадает с числом изображений. После обучения соберите confusion matrix, перечислите пары частых ошибок и выберите несколько контрольных примеров заранее оговорённым способом. Не заменяйте неудачные примеры только красивыми результатами. Если на test проявилась неожиданная ошибка, сохраните этот результат; последующее изменение метода должно снова проходить validation, а ранее просмотренный test уже не является полностью независимым от нового выбора. В итоговом отчёте укажите источник и версию набора, правила обработки, параметры сдвигов, размер обеих частей, выбранную архитектуру, результат и ограничения. Польза лаборатории состоит в воспроизводимом сравнении методов, а не в достижении одной заранее заданной красивой цифры.",
+            "en": "**Preprocessed features.** In the specified dataset each object has 64 numerical values corresponding to an eight-by-eight grid. Original intensities represent aggregated information about a handwritten digit rather than an arbitrary high-resolution image. Parse each source record by separating exactly its final label column and placing the first 64 values into the grid in the stated ordering. Convert intensities to an agreed scale, for example division by sixteen. Accidentally including the label among features allows the model to use the true category during prediction, making measured accuracy meaningless. Dataset structure checks are mandatory before training.\n\n**Dimension and shift check.** Take a small educational 3×3 grid [[0,1,0],[0,2,0],[0,3,0]]. Shifting right by one column with zero fill gives [[0,0,1],[0,0,2],[0,0,3]]. Another right shift removes nonzero values from the array, leaving zeros. This differs from a cyclic roll, which would wrap data onto the left. On a real eight-by-eight grid, even a small translation may crop part of a digit. If large shifts destroy its legibility, the original label becomes unsuitable. Inspect sensible transform ranges for examples of every category, particularly digits with short strokes and similar shapes.\n\n**Experimental protocol.** Use the specified official splits, creating validation from training data. Validation selects epoch count, augmentation strength and architecture; official test is reserved for final evaluation after selection. Split before producing augmentations. When an original image belongs to train, artificial shifted copies stay exclusively within train rather than entering validation or test. Redrawing transformations every epoch provides more varied inputs but does not increase independent source-object count. In the report distinguish original record count from number of presented transformed examples.\n\n**Comparing variants.** The first training variant uses unchanged images; the second applies agreed small translations that retain labels. For a meaningful comparison hold split, architecture, learning rate, update budget and metric fixed. Suppose validation has 250 objects. Variant A classifies 220 correctly, variant B 230. Accuracies are 88% and 92%, difference four percentage points. A single sample does not conclusively eliminate randomness; compare several seeds and examine frequently confused classes. If mean improvement is driven by common classes, rare classes may not benefit.\n\n**Diagnostics.** Before training display original grids and several transformed versions with verified labels. Check range, shape and absence of cyclic wrapping. In a probe batch confirm output has ten logits and label count matches image count. After training collect a confusion matrix, identify common error pairs, and select examples using an agreed procedure rather than replacing failures with attractive results. If an unexpected error appears on test, preserve that outcome; a subsequent method change should return to validation, while the already-inspected test is no longer fully independent of the new choice. Final reporting should identify dataset source and version, preprocessing, shift parameters, split sizes, architecture, outcome and limitations. The educational value is a reproducible method comparison rather than achieving a predetermined attractive metric. Distinguish the actual dataset evaluations from numerical checks on synthetic probe arrays, since they give evidence about different parts of the workflow."
           }
         },
         {
@@ -1485,8 +1579,8 @@
           "id": "vision-classification-digit-lab-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (45 min; theory 30 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Translate [[1,2,3],[4,5,6]] by dy=1,dx=−1. Expected [[0,0,0],[2,3,0]]. 2. Implement translation, predict identity and overflow cases. 3. Transfer: combine vertical/horizontal shifts, verify exact shape and no wrap-around. 4. Complete the provided local project: official UCI files only, CC BY 4.0 source attribution; inspect 65 columns, compare five-epoch fixed-seed runs, record confusion table with held-out test after settings are fixed; deliver script and mistakes.",
-            "ru": "### Осознанная практика (45 мин; теория 30 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Сдвиньте [[1,2,3],[4,5,6]] на dy=1,dx=−1. Ожидается [[0,0,0],[2,3,0]]. 2. Реализуйте сдвиг, предскажите identity/выход за край. 3. Перенос: сочетайте вертикальный/горизонтальный сдвиги, проверьте точную форму и отсутствие wraparound. 4. Полная локальная лаборатория: UCI официальные файлы, CC BY 4.0/атрибуция; 65 столбцов, сравните два прогона 5 эпох с seed, сохраните матрицу test после фиксации условий, сдайте скрипт и ошибки."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Translate [[1,2,3],[4,5,6]] by dy=1,dx=−1. Expected [[0,0,0],[2,3,0]]. 2. Implement translation, predict identity and overflow cases. 3. Transfer: combine vertical/horizontal shifts, verify exact shape and no wrap-around. 4. Complete the provided local project: official UCI files only, CC BY 4.0 source attribution; inspect 65 columns, compare five-epoch fixed-seed runs, record confusion table with held-out test after settings are fixed; deliver script and mistakes.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Сдвиньте [[1,2,3],[4,5,6]] на dy=1,dx=−1. Ожидается [[0,0,0],[2,3,0]]. 2. Реализуйте сдвиг, предскажите identity/выход за край. 3. Перенос: сочетайте вертикальный/горизонтальный сдвиги, проверьте точную форму и отсутствие wraparound. 4. Полная локальная лаборатория: UCI официальные файлы, CC BY 4.0/атрибуция; 65 столбцов, сравните два прогона 5 эпох с seed, сохраните матрицу test после фиксации условий, сдайте скрипт и ошибки."
           }
         },
         {
@@ -1618,6 +1712,170 @@
           }
         ]
       }
+    },
+    {
+      "id": "vision-classification-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: самостоятельно напишите CNN",
+        "en": "Practicum: build a CNN yourself"
+      },
+      "summary": {
+        "ru": "Реализуйте учебные ядра свёртки и классификации, затем обучите свою CNN на FashionMNIST.",
+        "en": "Implement convolution and classifier checkpoints, then train your own CNN on FashionMNIST."
+      },
+      "prerequisites": [
+        "vision-classification-digit-lab"
+      ],
+      "blocks": [
+        {
+          "id": "vision-classification-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий порядок и проверка",
+            "en": "Workflow and verification"
+          },
+          "text": {
+            "ru": "В этом занятии вы соберёте настоящий небольшой классификатор изображений. Автоматические задачи сначала проверяют две внутренние операции: valid свёртку с несколькими фильтрами одного серого канала и подсчёт матрицы ошибок. Прежде чем писать класс модели, вернитесь к уроку о свёрточных размерах. Возьмите одно изображение, выпишите положение каждого окна фильтра и получите одну карту на каждый фильтр. Сохраните результат в порядке каналов, затем сравните первую карту с вычислением вручную. Во второй задаче заполните матрицу ошибок, где строки — реальные классы, столбцы — предсказанные. Это пригодится после обучения.\n\nОсновной локальный эксперимент использует набор FashionMNIST: изображения одежды, 28 на 28, один канал и десять категорий. Официальное введение PyTorch с этим набором: https://docs.pytorch.org/tutorials/beginner/basics/intro.html . Для загрузки нужны Python, torch, torchvision и доступ к Интернету на вашем устройстве или в Colab. Используйте разрешённый источник, не отправляйте данные или обучение на сервер платформы. Пример ограничивает число обучающих объектов двумя тысячами и выделяет пятьсот отдельных validation объектов из официальной тренировочной части. DataLoader перемешивает только train.\n\nВ коде ниже уже есть обучающий цикл и проверка двух исходных вариантов: линейного baseline и готовой CNN с одним свёрточным слоем. Самостоятельно реализуйте SecondCNN по заданному контракту: два Conv2d слоя с ReLU и MaxPool, затем Flatten и Linear. Начните с ручного расчёта размера карты 28→14→7. Запустите probe на четырёх изображениях, убедитесь в десяти логитах. Затем обучите собственный класс тем же циклом и seed, сравните с простым линейным baseline и однослойной CNN и зафиксируйте число параметров.\n\nПредставьте validation метрики, матрицу ошибок и несколько выбранных ошибок. Не используйте официальную тестовую часть для выбора архитектуры. После выбора можете один раз оценить её. Три самостоятельные задачи уточняют размерности и метрики. В отличие от большого проекта это законченная небольшая тренировка с инструкцией: напишите собственную CNN, а не просто прочитайте чужую функцию.",
+            "en": "In this practicum you construct a real small image classifier. Automated tasks first verify two internal components: valid convolution with multiple filters on a grayscale input and confusion-matrix accounting. Before writing the model revisit convolution shape calculations. Take one image, enumerate filter windows and obtain one feature map per filter. Preserve channel order and compare the first map with a manual calculation. For the second task populate a confusion matrix with true classes in rows and predictions in columns. You will use it after training.\n\nThe main local experiment uses FashionMNIST, 28-by-28 single-channel clothing images with ten classes. The official PyTorch introduction uses this dataset: https://docs.pytorch.org/tutorials/beginner/basics/intro.html . Download requires Python, torch, torchvision and Internet on your own machine or Colab. Use the authorized source, not the platform's server for training. The example limits training to two thousand objects and takes five hundred separate validation objects from the official training portion. DataLoader shuffles only training.\n\nThe code below includes a training loop, a linear baseline and a complete single-convolution reference CNN. Independently implement SecondCNN under the specified contract: two Conv2d layers with ReLU and MaxPool, followed by Flatten and Linear. First calculate spatial resolution 28→14→7 by hand. Probe four images and confirm ten logits. Train your own class with the same loop and seed, compare with the linear baseline and single-convolution CNN and record parameter counts.\n\nReport validation metrics, confusion matrix and representative errors. Do not use official test data for architecture selection. Evaluate it once only after choosing. Three standalone tasks reinforce geometry and metrics. Unlike the larger project this is a self-contained compact training experience with a clear contract: write your own CNN rather than merely read someone else's function."
+          }
+        },
+        {
+          "id": "vision-classification-practicum-local-example",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "# LOCAL / Colab: torch + torchvision. Dataset is downloaded to your device.\nimport torch\nfrom torch import nn\nfrom torch.utils.data import DataLoader, Subset\nfrom torchvision.datasets import FashionMNIST\nfrom torchvision.transforms import ToTensor\ndata=FashionMNIST('data',train=True,download=True,transform=ToTensor())\nids=torch.randperm(len(data),generator=torch.Generator().manual_seed(42))\ntr,va=Subset(data,ids[:2000]),Subset(data,ids[2000:2500])\nclass SecondCNN(nn.Module):\n    def __init__(self):\n        super().__init__()\n        # TODO: independently construct two Conv2d blocks 1->8->16,\n        # k=3, padding=1, ReLU and MaxPool2d(2) after each.\n        # Then Flatten and Linear(16*7*7,10).\n        self.layers=nn.Sequential()  # replace this line\n    def forward(self,x):\n        return self.layers(x)\ndef fit(model):\n    opt=torch.optim.Adam(model.parameters(),lr=.001)\n    loader=DataLoader(tr,batch_size=64,shuffle=True,\n                      generator=torch.Generator().manual_seed(43))\n    for _ in range(3):\n        model.train()\n        for x,y in loader:\n            z=model(x)\n            assert z.shape==(len(x),10), 'check model output shape'\n            loss=nn.functional.cross_entropy(z,y)\n            opt.zero_grad();loss.backward();opt.step()\n    cm=torch.zeros(10,10,dtype=torch.long)\n    model.eval()\n    with torch.no_grad():\n        for x,y in DataLoader(va,batch_size=100):\n            pred=model(x).argmax(1)\n            cm+=torch.bincount(10*y+pred,minlength=100).reshape(10,10)\n    print('params',sum(p.numel() for p in model.parameters()),\n          'validation accuracy',float(cm.diag().sum()/cm.sum()))\n    print(cm.tolist())\ntorch.manual_seed(17)\nfit(nn.Sequential(nn.Flatten(),nn.Linear(784,10)))\n# Runnable reference CNN with one convolution, distinct from your two-layer CNN:\ntorch.manual_seed(17)\nfit(nn.Sequential(nn.Conv2d(1,8,3,padding=1),nn.ReLU(),nn.MaxPool2d(2),\n                  nn.Flatten(),nn.Linear(8*14*14,10)))\n# After independently implementing SecondCNN, run these three lines:\n# torch.manual_seed(17)\n# assert SecondCNN()(torch.zeros(4,1,28,28)).shape==(4,10)\n# fit(SecondCNN())\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Карты нескольких фильтров",
+          "en": "Multiple filter maps"
+        },
+        "description": {
+          "ru": "maps(image,kernels): grayscale H×W, список прямоугольных ядер, valid correlation без bias. Верните список матриц в порядке фильтров.",
+          "en": "maps(image,kernels): grayscale H×W and list of rectangular kernels, valid unflipped correlation, no bias. Return matrices in filter order."
+        },
+        "starter": "def maps(image,kernels):\n    raise NotImplementedError",
+        "solution": "def maps(image,kernels):\n    out=[]\n    for k in kernels:\n        h,w=len(k),len(k[0])\n        out.append([[sum(image[y+a][x+b]*k[a][b] for a in range(h) for b in range(w)) for x in range(len(image[0])-w+1)] for y in range(len(image)-h+1)])\n    return out",
+        "hint": {
+          "ru": "Внешний цикл по filters.",
+          "en": "Loop over filters first."
+        },
+        "explanation": {
+          "ru": "Каждый фильтр создаёт свою карту.",
+          "en": "Each filter produces one map."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Два фильтра",
+              "en": "Two filters"
+            },
+            "expression": "maps([[1,2],[3,4]],[[[1]],[[2]]])==[[[1,2],[3,4]],[[2,4],[6,8]]]"
+          },
+          {
+            "label": {
+              "ru": "Полное окно",
+              "en": "Full window"
+            },
+            "expression": "maps([[1,2],[3,4]],[[[1,1],[1,1]]])==[[[10]]]"
+          },
+          {
+            "label": {
+              "ru": "Горизонтальное ядро",
+              "en": "Horizontal kernel"
+            },
+            "expression": "maps([[2,5,1]],[[[1,-1]]])==[[[-3,4]]]"
+          },
+          {
+            "label": {
+              "ru": "Вертикальное ядро",
+              "en": "Vertical kernel"
+            },
+            "expression": "maps([[2,5],[1,3]],[[[1],[-1]]])==[[[1,2]]]"
+          }
+        ],
+        "id": "vision-classification-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Матрица ошибок",
+          "en": "Confusion matrix"
+        },
+        "description": {
+          "ru": "confusion(y,p,k) для равной длины y,p, метки 0..k-1; строки true, столбцы predicted.",
+          "en": "confusion(y,p,k) for equal-length lists and labels 0..k-1; true rows, predicted columns."
+        },
+        "starter": "def confusion(y,p,k):\n    raise NotImplementedError",
+        "solution": "def confusion(y,p,k):\n    m=[[0]*k for _ in range(k)]\n    for a,b in zip(y,p):m[a][b]+=1\n    return m",
+        "hint": {
+          "ru": "Увеличьте m[true][pred].",
+          "en": "Increment m[true][pred]."
+        },
+        "explanation": {
+          "ru": "Диагональ — верные прогнозы.",
+          "en": "Diagonal counts correct predictions."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Одна ошибка",
+              "en": "One error"
+            },
+            "expression": "confusion([0,1],[1,1],2)==[[0,1],[0,1]]"
+          },
+          {
+            "label": {
+              "ru": "Повторы",
+              "en": "Repeats"
+            },
+            "expression": "confusion([0,0,1],[0,0,1],2)==[[2,0],[0,1]]"
+          },
+          {
+            "label": {
+              "ru": "Три класса",
+              "en": "Three classes"
+            },
+            "expression": "confusion([2,0,1],[0,1,2],3)==[[0,1,0],[0,0,1],[1,0,0]]"
+          },
+          {
+            "label": {
+              "ru": "Пустой набор",
+              "en": "Empty set"
+            },
+            "expression": "confusion([],[],2)==[[0,0],[0,0]]"
+          }
+        ],
+        "id": "vision-classification-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Когда обращаться к официальному test?",
+          "en": "When should official test be evaluated?"
+        },
+        "choices": [
+          {
+            "ru": "При выборе размера первого фильтра",
+            "en": "While choosing first filter size"
+          },
+          {
+            "ru": "После выбора модели по validation",
+            "en": "After selecting by validation"
+          },
+          {
+            "ru": "Для обучения весов",
+            "en": "To train weights"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "ru": "Иначе test перестаёт быть независимым.",
+          "en": "Otherwise test loses independence."
+        }
+      }
     }
   ],
   "project": {
@@ -1632,16 +1890,40 @@
     },
     "steps": [
       {
-        "en": "Generate circles, rectangles and triangles with controlled seed, split by generation group.",
-        "ru": "Создайте круги, прямоугольники и треугольники с заданным seed, делите по группам."
+        "ru": "Начните с checkpoint classify_metrics: проверьте accuracy и macro recall на 5 парах (отсутствующий класс recall=0). Установите локально Python/PyTorch; GPU необязателен.",
+        "en": "Start with classify_metrics checkpoint: verify accuracy and macro recall on five pairs (absent class scores zero recall). Set up Python/PyTorch locally; GPU optional."
       },
       {
-        "en": "Compare a linear baseline and a small CNN under equal splits.",
-        "ru": "Сравните линейный baseline и небольшую CNN на одинаковых сплитах."
+        "ru": "Сгенерируйте три класса: круг радиусом 8–15, прямоугольник стороны 16–30, треугольник вершины внутри квадрата 20–30. На фоне 0, цвет 0,7–1, Gaussian noise σ=0,05, случайный центр в пределах 64×64. Проверяйте, что фигура видима целиком.",
+        "en": "Generate three classes: radius-8–15 circles, 16–30-side rectangles, triangle vertices inside 20–30 square. Background 0, foreground 0.7–1, Gaussian noise σ=0.05, random in-frame centers. Require entire shape visible."
       },
       {
-        "en": "Record per-class metrics, robustness to shifts and source code.",
-        "ru": "Запишите метрики по классам, устойчивость к сдвигам и код."
+        "ru": "Назначьте уникальный template ID каждой геометрии, аугментированные копии остаются в той же части. Сохраните manifest; проверьте 60/20/20 примеров на класс и отсутствие template overlap.",
+        "en": "Assign unique template IDs to geometry, keeping augmented views within their split. Save manifest; verify 60/20/20 examples per class and no template overlap."
+      },
+      {
+        "ru": "Baseline: majority и flatten Linear(4096,3). CNN: Conv 1→8,k3,p1, ReLU, MaxPool2, Conv 8→16,k3,p1, ReLU, MaxPool2, GAP→Linear(16,3). На batch 8 проверьте logits (8,3), целые labels, точный number parameters.",
+        "en": "Baselines: majority and flattened Linear(4096,3). CNN: Conv 1→8,k3,p1, ReLU, MaxPool2, Conv 8→16,k3,p1, ReLU, MaxPool2,GAP→Linear(16,3). Probe batch 8 for (8,3) logits, integer targets and exact parameter counts."
+      },
+      {
+        "ru": "Обучите Linear и CNN, Adam LR 0,001, batch 32, 30 эпох, seed 1,2,3. CrossEntropyLoss на logits. Validation eval/no_grad; лучшая эпоха по macro recall, tie-break по accuracy.",
+        "en": "Train Linear and CNN with Adam LR 0.001,batch 32,30 epochs, seeds 1,2,3. CrossEntropyLoss on logits. Validation in eval/no_grad; choose epoch by macro recall, tie-break accuracy."
+      },
+      {
+        "ru": "Ablation: CNN без аугментаций и с малым сдвигом ±2 только на train, padding нулём; при одинаковом бюджете оцените validation и заранее созданный сдвинутый validation probe.",
+        "en": "Ablate CNN without augmentations versus translations ±2 on train only, zero padding; compare validation and a fixed shifted validation probe under equal budgets."
+      },
+      {
+        "ru": "Зафиксируйте лучший вариант, однократно оцените test: accuracy, macro recall, confusion matrix true×predicted, precision/recall каждого класса и галерею всех типов ошибок. Сохраните checkpoint, label map и inference для одного PNG.",
+        "en": "Freeze selected variant and assess test once: accuracy, macro recall, true×pred confusion matrix, per-class precision/recall and gallery of error types. Save checkpoint, label map and single-PNG inference."
+      },
+      {
+        "ru": "Реальное продолжение: если доступны optdigits.tra/tes, загрузите официальный набор после ознакомления с лицензией, разделите train на train/val по seed, оставьте официальный test. Нормализация /16, CNN на 8×8 с головой на 10 классов; сравните linear baseline и CNN, отдельно без смешивания метрик.",
+        "en": "Real-data continuation: if optdigits.tra/tes are available, review license and download official data, split training file into train/val by seed, keep official test. Normalize by /16, CNN for 8×8 with ten classes; compare linear and CNN in a separate report."
+      },
+      {
+        "ru": "Напишите заключение: сравнение параметров/точности/времени, связь с проверкой сдвигов и реальным набором, что проверить далее. Если CNN не выигрывает, укажите измеренные причины или непроверенную гипотезу.",
+        "en": "Report parameters, accuracy, runtime, shift sensitivity and real-data extension; explain next checks. If CNN does not improve, distinguish measured causes from unconfirmed hypotheses."
       }
     ],
     "exercise": {
@@ -1690,21 +1972,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Создайте синтетический нилир кругов, треугольников и прямоугольников на 64×64, меняя масштаб, положение и шум. Не менее 300 изображений; split по seed/шаблонам 180/60/60.",
-        "en": "Generate at least 300 64×64 circles, triangles and rectangles with varying scale, position and noise; split by seed/templates 180/60/60."
+        "ru": "300 серых изображений 64×64: три класса круг/треугольник/прямоугольник, 100 на класс, группы геометрических шаблонов split 180/60/60 (60/20/20 каждого класса), seed 42 для train, 43/44 для validation/test. Реальный второй эксперимент: UCI Optical Recognition of Handwritten Digits https://doi.org/10.24432/C50P49 (CC BY 4.0, optdigits.tra/tes; 64 значения 8×8 и метка). Можно выполнить синтетику без загрузки; для реального переноса ознакомьтесь с источником. Локальный Python, NumPy, Pillow, PyTorch, matplotlib.",
+        "en": "300 grayscale 64×64 images: circle/triangle/rectangle, 100 per class, disjoint geometry-template groups split 180/60/60 (60/20/20 per class), seed 42 train, 43/44 validation/test. Real second experiment: UCI Optical Recognition of Handwritten Digits https://doi.org/10.24432/C50P49 (CC BY 4.0, optdigits.tra/tes; 64 values of an 8×8 grid and a label). Synthetic work requires no download; review source before real-data extension. Local Python, NumPy, Pillow, PyTorch, matplotlib."
       },
       "deliverables": {
-        "ru": "Генератор и manifest, простой baseline, малая CNN на PyTorch, train/val loss, test confusion matrix, accuracy/macro-recall и галерея ошибок.",
-        "en": "Generator/manifest, simple baseline, tiny PyTorch CNN, train/val loss, test confusion matrix, accuracy/macro-recall and error gallery."
+        "ru": "Генератор, manifest ID/класса/шаблона/split, baseline, малая CNN, checkpoint, таблица метрик по классам, матрица ошибок, галерея ошибок и тест сдвигов; при доступе UCI — отдельно второй отчёт по цифрам с атрибуцией.",
+        "en": "Generator, ID/class/template/split manifest, baselines, tiny CNN, checkpoint, class metrics, confusion matrix, error gallery and shift experiment; if UCI accessed, separate digit report with attribution."
       },
       "criteria": {
-        "ru": "Нет одинаковых шаблонов между split, augmentation только на train, предсказания сверены с размеченными ID. Отчитайте все классы, включая слабые.",
-        "en": "No cross-split duplicate templates, train-only augmentation, predictions matched to labels by ID; report all classes."
+        "ru": "Checkpoint метрик проходит; split уникальны по шаблонам, prediction соответствует ID и словарю классов, augmentation только train, validation выбирает модель. Для успешной CNN macro recall/accuracy на test превосходят хотя бы majority, иначе диагностируйте; все классы и число ошибок указаны. Реальные данные не смешиваются с синтетикой.",
+        "en": "Metric checkpoint passes; template groups split disjointly, predictions match IDs/class mapping, train-only augmentation, model selection via validation. Successful CNN beats majority in test macro recall/accuracy, otherwise diagnose; include every class and error counts. Keep real and synthetic results separate."
       },
       "lessons": [
         "vision-classification-digit-lab",
-        "vision-classification-resnet",
-        "vision-classification-transfer"
+        "vision-classification-baseline",
+        "vision-classification-conv",
+        "vision-classification-metrics"
       ]
     }
   }

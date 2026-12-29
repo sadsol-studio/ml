@@ -13,7 +13,7 @@ export const blockSchema = z.discriminatedUnion("type", [
   z.strictObject({ id, type: z.literal("table"), caption: enRu,
     headers: z.array(enRu).min(1).max(10), rows: z.array(z.array(enRu).min(1).max(10)).min(1).max(100),
   }).refine((table) => table.rows.every((row) => row.length === table.headers.length), "Rows must match the table header"),
-  z.strictObject({ id, type: z.literal("visualization"), kind: z.enum(["gradient-descent", "vector", "probability", "confusion", "attention", "convolution", "signal", "forecast", "recommendation", "rl"]) }),
+  z.strictObject({ id, type: z.literal("visualization"), kind: z.enum(["gradient-descent", "vector", "probability", "confusion", "attention", "convolution", "signal", "forecast", "recommendation", "rl", "derivative", "integration"]) }),
   z.strictObject({ id, type: z.literal("linear-fit"), title: enRu,
     points: z.array(z.tuple([z.number().min(-1000).max(1000), z.number().min(-1000).max(1000)])).min(2).max(100),
     weight: z.number().min(-5).max(5), bias: z.number().min(-10).max(10),
@@ -60,6 +60,7 @@ export type SqlPractice = z.infer<typeof sqlPracticeSchema>;
 
 const lessonSchema = z.strictObject({
   id,
+  kind: z.literal("practicum").optional(),
   minutes: z.number().int().positive(),
   title: enRu,
   summary: enRu,
@@ -90,7 +91,7 @@ export const courseSchema = z.strictObject({
   lessons: z.array(lessonSchema).min(1),
   project: z.strictObject({
     id, title: enRu, summary: enRu, steps: z.array(enRu).min(1).max(20),
-    brief: z.strictObject({data:enRu, deliverables:enRu, criteria:enRu, lessons:z.array(id).min(1).max(4)}).optional(),
+    brief: z.strictObject({data:enRu, deliverables:enRu, criteria:enRu, lessons:z.array(id).min(1).max(12)}).optional(),
     dataset: z.string().regex(/^\/datasets\/[a-z0-9_-]+\.csv$/).optional(),
     exercise: exerciseSchema.optional(),
   }).optional(),

@@ -1,0 +1,325 @@
+{
+  "id": "deep-learning-engineer-linear-neuron",
+  "role": "deep-learning-engineer",
+  "level": "foundation",
+  "title": {
+    "ru": "Один линейный нейрон",
+    "en": "One linear neuron"
+  },
+  "brief": {
+    "ru": "Рассчитайте прямой проход и один градиентный шаг для скалярного линейного нейрона. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compute forward pass and one gradient step for a scalar linear neuron. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Рассчитайте прямой проход и один градиентный шаг для скалярного линейного нейрона.\nCompute forward pass and one gradient step for a scalar linear neuron.",
+      "localized": {
+        "ru": "Рассчитайте прямой проход и один градиентный шаг для скалярного линейного нейрона. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compute forward pass and one gradient step for a scalar linear neuron. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: x",
+        "en": "Input: x"
+      },
+      "content": "x = 3"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: target",
+        "en": "Input: target"
+      },
+      "content": "target = 7"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: w",
+        "en": "Input: w"
+      },
+      "content": "w = 1"
+    },
+    {
+      "id": "A05",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: b",
+        "en": "Input: b"
+      },
+      "content": "b = 1"
+    },
+    {
+      "id": "A06",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: lr",
+        "en": "Input: lr"
+      },
+      "content": "lr = 0.05"
+    },
+    {
+      "id": "A07",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "L=(pred−target)²/2, градиентный спуск w←w−lr*dL/dw.\nL=(pred−target)^2/2; gradient descent w←w−lr*dL/dw.",
+      "localized": {
+        "ru": "L=(pred−target)²/2, градиентный спуск w←w−lr*dL/dw.",
+        "en": "L=(pred−target)^2/2; gradient descent w←w−lr*dL/dw."
+      }
+    },
+    {
+      "id": "A08",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nprediction: Initial prediction?\nresidual: Residual pred−target?\nloss: Half squared error?\ndw: Gradient for w?\ndb: Gradient for b?\nupdated_w: Updated w?\nupdated_b: Updated b?\nupdated_pred: New prediction?",
+      "localized": {
+        "ru": "Переменные результата:\nprediction: Первоначальный прогноз?\nresidual: Ошибка pred−target?\nloss: Половина квадрата ошибки?\ndw: Градиент по w?\ndb: Градиент по b?\nupdated_w: Новый w?\nupdated_b: Новый b?\nupdated_pred: Новый прогноз?",
+        "en": "Result variables:\nprediction: Initial prediction?\nresidual: Residual pred−target?\nloss: Half squared error?\ndw: Gradient for w?\ndb: Gradient for b?\nupdated_w: Updated w?\nupdated_b: Updated b?\nupdated_pred: New prediction?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "prediction",
+          "kind": "number",
+          "prompt": {
+            "ru": "Первоначальный прогноз?",
+            "en": "Initial prediction?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление prediction: pred. Для этих данных результат 4.",
+            "en": "Review prediction: pred. On these data the result is 4."
+          }
+        },
+        {
+          "id": "residual",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ошибка pred−target?",
+            "en": "Residual pred−target?"
+          },
+          "expected": "-3",
+          "feedback": {
+            "ru": "Проверьте вычисление residual: error. Для этих данных результат -3.",
+            "en": "Review residual: error. On these data the result is -3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "loss",
+          "kind": "number",
+          "prompt": {
+            "ru": "Половина квадрата ошибки?",
+            "en": "Half squared error?"
+          },
+          "expected": "4.5",
+          "feedback": {
+            "ru": "Проверьте вычисление loss: error**2/2. Для этих данных результат 4.5.",
+            "en": "Review loss: error**2/2. On these data the result is 4.5."
+          }
+        },
+        {
+          "id": "dw",
+          "kind": "number",
+          "prompt": {
+            "ru": "Градиент по w?",
+            "en": "Gradient for w?"
+          },
+          "expected": "-9",
+          "feedback": {
+            "ru": "Проверьте вычисление dw: grad_w. Для этих данных результат -9.",
+            "en": "Review dw: grad_w. On these data the result is -9."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "db",
+          "kind": "number",
+          "prompt": {
+            "ru": "Градиент по b?",
+            "en": "Gradient for b?"
+          },
+          "expected": "-3",
+          "feedback": {
+            "ru": "Проверьте вычисление db: grad_b. Для этих данных результат -3.",
+            "en": "Review db: grad_b. On these data the result is -3."
+          }
+        },
+        {
+          "id": "updated-w",
+          "kind": "number",
+          "prompt": {
+            "ru": "Новый w?",
+            "en": "Updated w?"
+          },
+          "expected": "1.45",
+          "feedback": {
+            "ru": "Проверьте вычисление updated_w: round(new_w,4). Для этих данных результат 1.45.",
+            "en": "Review updated_w: round(new_w,4). On these data the result is 1.45."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "updated-b",
+          "kind": "number",
+          "prompt": {
+            "ru": "Новый b?",
+            "en": "Updated b?"
+          },
+          "expected": "1.15",
+          "feedback": {
+            "ru": "Проверьте вычисление updated_b: round(new_b,4). Для этих данных результат 1.15.",
+            "en": "Review updated_b: round(new_b,4). On these data the result is 1.15."
+          }
+        },
+        {
+          "id": "updated-pred",
+          "kind": "number",
+          "prompt": {
+            "ru": "Новый прогноз?",
+            "en": "New prediction?"
+          },
+          "expected": "5.5",
+          "feedback": {
+            "ru": "Проверьте вычисление updated_pred: round(new_pred,4). Для этих данных результат 5.5.",
+            "en": "Review updated_pred: round(new_pred,4). On these data the result is 5.5."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Запишите прямой проход, функцию потерь, градиенты и шаг обновления. Проверьте уменьшение ошибки и объясните, как слишком большой шаг может изменить результат.",
+    "en": "Show forward pass, loss, gradients and update. Check loss change and explain how an oversized step might change the outcome."
+  },
+  "exercise": {
+    "id": "deep-learning-engineer-linear-neuron-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: prediction, residual, loss, dw, db, updated_w, updated_b, updated_pred. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: prediction, residual, loss, dw, db, updated_w, updated_b, updated_pred. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "x = 3\ntarget = 7\nw = 1\nb = 1\nlr = 0.05\n\n# TODO: implement the requested computations.\nprediction = None  # Initial prediction?\nresidual = None  # Residual pred−target?\nloss = None  # Half squared error?\ndw = None  # Gradient for w?\ndb = None  # Gradient for b?\nupdated_w = None  # Updated w?\nupdated_b = None  # Updated b?\nupdated_pred = None  # New prediction?\n",
+    "solution": "x = 3\ntarget = 7\nw = 1\nb = 1\nlr = 0.05\npred=w*x+b\nerror=pred-target\ngrad_w=error*x;grad_b=error\nnew_w=w-lr*grad_w;new_b=b-lr*grad_b\nnew_pred=new_w*x+new_b\nprediction = pred\nresidual = error\nloss = error**2/2\ndw = grad_w\ndb = grad_b\nupdated_w = round(new_w,4)\nupdated_b = round(new_b,4)\nupdated_pred = round(new_pred,4)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Первоначальный прогноз?",
+          "en": "Initial prediction?"
+        },
+        "expression": "abs(prediction - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Ошибка pred−target?",
+          "en": "Residual pred−target?"
+        },
+        "expression": "abs(residual - -3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Половина квадрата ошибки?",
+          "en": "Half squared error?"
+        },
+        "expression": "abs(loss - 4.5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Градиент по w?",
+          "en": "Gradient for w?"
+        },
+        "expression": "abs(dw - -9) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Градиент по b?",
+          "en": "Gradient for b?"
+        },
+        "expression": "abs(db - -3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Новый w?",
+          "en": "Updated w?"
+        },
+        "expression": "abs(updated_w - 1.45) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Новый b?",
+          "en": "Updated b?"
+        },
+        "expression": "abs(updated_b - 1.15) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Новый прогноз?",
+          "en": "New prediction?"
+        },
+        "expression": "abs(updated_pred - 5.5) < 0.0001"
+      }
+    ]
+  }
+}

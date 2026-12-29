@@ -82,3 +82,14 @@ test("terminal lesson displays the simulator, verifies commands, provides hints 
   await expect(lab.getByText("this attempt is assisted even after resetting",{exact:false})).toBeVisible();
   await expect(lab.getByRole("log")).not.toContainText("README.txt");
 });
+
+test("the separate developer practicum filters records, commits results and retains the original log",()=>{
+  let state=createTerminalState("developer-tools-practicum");
+  const commands=["mkdir report","cd report",'grep "^accepted " ../events.log > accepted.log',"cat accepted.log | wc -l > count.txt","cat count.txt","git init","git add accepted.log","git add count.txt","git diff --cached",'git commit -m "Initial report"',"git switch -c experiment",'printf "filter accepted\\n" > notes.txt',"git add notes.txt","git diff --cached",'git commit -m "Document filter"',"git log --oneline"];
+  for(const cmd of commands){
+    const result=runTerminalCommand(state,cmd);
+    expect(result.success,cmd+" "+result.output).toBe(true);
+    state=result.state;
+  }
+  expect(terminalScore(state)).toEqual({passed:5,total:5});
+});

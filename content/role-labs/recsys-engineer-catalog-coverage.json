@@ -1,0 +1,316 @@
+{
+  "id": "recsys-engineer-catalog-coverage",
+  "role": "recsys-engineer",
+  "level": "advanced",
+  "title": {
+    "ru": "Покрытие каталога и качество",
+    "en": "Catalog coverage and quality"
+  },
+  "brief": {
+    "ru": "Сопоставьте две системы на пользователях и оцените не только precision, но и число разных рекомендованных товаров. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare two systems across users, considering precision and unique catalog coverage. Round fractional answers to four decimal places."
+  },
+  "minutes": 95,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Сопоставьте две системы на пользователях и оцените не только precision, но и число разных рекомендованных товаров.\nCompare two systems across users, considering precision and unique catalog coverage.",
+      "localized": {
+        "ru": "Сопоставьте две системы на пользователях и оцените не только precision, но и число разных рекомендованных товаров. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare two systems across users, considering precision and unique catalog coverage. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: gold",
+        "en": "Input: gold"
+      },
+      "content": "gold = [['A', 'B'], ['C'], ['D', 'E']]"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: a",
+        "en": "Input: a"
+      },
+      "content": "a = [['A', 'B'], ['A', 'C'], ['A', 'D']]"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: b",
+        "en": "Input: b"
+      },
+      "content": "b = [['A', 'D'], ['C', 'F'], ['D', 'E']]"
+    },
+    {
+      "id": "A05",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: catalog",
+        "en": "Input: catalog"
+      },
+      "content": "catalog = ['A', 'B', 'C', 'D', 'E', 'F']"
+    },
+    {
+      "id": "A06",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Macro усредняет пользователей равномерно; покрытие — уникальные показанные товары / размер каталога.\nMacro gives equal weight to users; coverage is unique shown items / catalog size.",
+      "localized": {
+        "ru": "Macro усредняет пользователей равномерно; покрытие — уникальные показанные товары / размер каталога.",
+        "en": "Macro gives equal weight to users; coverage is unique shown items / catalog size."
+      }
+    },
+    {
+      "id": "A07",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nusers: Users?\na_precision: A macro precision?\nb_precision: B macro precision?\na_recall: A macro recall?\nb_recall: B macro recall?\na_coverage: A coverage?\nb_coverage: B coverage?\nbest_coverage: Greater coverage, A/B?",
+      "localized": {
+        "ru": "Переменные результата:\nusers: Пользователей?\na_precision: Macro precision A?\nb_precision: Macro precision B?\na_recall: Macro recall A?\nb_recall: Macro recall B?\na_coverage: Coverage A?\nb_coverage: Coverage B?\nbest_coverage: Выше покрытие, A/B?",
+        "en": "Result variables:\nusers: Users?\na_precision: A macro precision?\nb_precision: B macro precision?\na_recall: A macro recall?\nb_recall: B macro recall?\na_coverage: A coverage?\nb_coverage: B coverage?\nbest_coverage: Greater coverage, A/B?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "users",
+          "kind": "number",
+          "prompt": {
+            "ru": "Пользователей?",
+            "en": "Users?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление users: len(gold). Для этих данных результат 3.",
+            "en": "Review users: len(gold). On these data the result is 3."
+          }
+        },
+        {
+          "id": "a-precision",
+          "kind": "number",
+          "prompt": {
+            "ru": "Macro precision A?",
+            "en": "A macro precision?"
+          },
+          "expected": "0.6667",
+          "feedback": {
+            "ru": "Проверьте вычисление a_precision: round(m1[0],4). Для этих данных результат 0.6667.",
+            "en": "Review a_precision: round(m1[0],4). On these data the result is 0.6667."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "b-precision",
+          "kind": "number",
+          "prompt": {
+            "ru": "Macro precision B?",
+            "en": "B macro precision?"
+          },
+          "expected": "0.6667",
+          "feedback": {
+            "ru": "Проверьте вычисление b_precision: round(m2[0],4). Для этих данных результат 0.6667.",
+            "en": "Review b_precision: round(m2[0],4). On these data the result is 0.6667."
+          }
+        },
+        {
+          "id": "a-recall",
+          "kind": "number",
+          "prompt": {
+            "ru": "Macro recall A?",
+            "en": "A macro recall?"
+          },
+          "expected": "0.8333",
+          "feedback": {
+            "ru": "Проверьте вычисление a_recall: round(m1[1],4). Для этих данных результат 0.8333.",
+            "en": "Review a_recall: round(m1[1],4). On these data the result is 0.8333."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "b-recall",
+          "kind": "number",
+          "prompt": {
+            "ru": "Macro recall B?",
+            "en": "B macro recall?"
+          },
+          "expected": "0.8333",
+          "feedback": {
+            "ru": "Проверьте вычисление b_recall: round(m2[1],4). Для этих данных результат 0.8333.",
+            "en": "Review b_recall: round(m2[1],4). On these data the result is 0.8333."
+          }
+        },
+        {
+          "id": "a-coverage",
+          "kind": "number",
+          "prompt": {
+            "ru": "Coverage A?",
+            "en": "A coverage?"
+          },
+          "expected": "0.6667",
+          "feedback": {
+            "ru": "Проверьте вычисление a_coverage: round(m1[2],4). Для этих данных результат 0.6667.",
+            "en": "Review a_coverage: round(m1[2],4). On these data the result is 0.6667."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "b-coverage",
+          "kind": "number",
+          "prompt": {
+            "ru": "Coverage B?",
+            "en": "B coverage?"
+          },
+          "expected": "0.8333",
+          "feedback": {
+            "ru": "Проверьте вычисление b_coverage: round(m2[2],4). Для этих данных результат 0.8333.",
+            "en": "Review b_coverage: round(m2[2],4). On these data the result is 0.8333."
+          }
+        },
+        {
+          "id": "best-coverage",
+          "kind": "text",
+          "prompt": {
+            "ru": "Выше покрытие, A/B?",
+            "en": "Greater coverage, A/B?"
+          },
+          "expected": "B",
+          "feedback": {
+            "ru": "Проверьте вычисление best_coverage: \"A\" if m1[2]>m2[2] else \"B\". Для этих данных результат B.",
+            "en": "Review best_coverage: \"A\" if m1[2]>m2[2] else \"B\". On these data the result is B."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Представьте per-user метрики и покрытие каталога двух методов. Поясните tradeoff качества и разнообразия, предложите дополнительную метрику популярности.",
+    "en": "Report per-user metrics and catalog coverage for both methods. Explain quality/diversity tradeoff and propose a popularity metric."
+  },
+  "exercise": {
+    "id": "recsys-engineer-catalog-coverage-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: users, a_precision, b_precision, a_recall, b_recall, a_coverage, b_coverage, best_coverage. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: users, a_precision, b_precision, a_recall, b_recall, a_coverage, b_coverage, best_coverage. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "gold = [['A', 'B'], ['C'], ['D', 'E']]\na = [['A', 'B'], ['A', 'C'], ['A', 'D']]\nb = [['A', 'D'], ['C', 'F'], ['D', 'E']]\ncatalog = ['A', 'B', 'C', 'D', 'E', 'F']\n\n# TODO: implement the requested computations.\nusers = None  # Users?\na_precision = None  # A macro precision?\nb_precision = None  # B macro precision?\na_recall = None  # A macro recall?\nb_recall = None  # B macro recall?\na_coverage = None  # A coverage?\nb_coverage = None  # B coverage?\nbest_coverage = None  # Greater coverage, A/B?\n",
+    "solution": "gold = [['A', 'B'], ['C'], ['D', 'E']]\na = [['A', 'B'], ['A', 'C'], ['A', 'D']]\nb = [['A', 'D'], ['C', 'F'], ['D', 'E']]\ncatalog = ['A', 'B', 'C', 'D', 'E', 'F']\ndef metrics(ranks):\n hits=[sum(x in set(g) for x in r) for g,r in zip(gold,ranks)]\n p=sum(h/len(r) for h,r in zip(hits,ranks))/len(ranks)\n rec=sum(h/len(g) for h,g in zip(hits,gold))/len(ranks)\n coverage=len(set(x for row in ranks for x in row))/len(catalog)\n return p,rec,coverage\nm1=metrics(a);m2=metrics(b)\nusers = len(gold)\na_precision = round(m1[0],4)\nb_precision = round(m2[0],4)\na_recall = round(m1[1],4)\nb_recall = round(m2[1],4)\na_coverage = round(m1[2],4)\nb_coverage = round(m2[2],4)\nbest_coverage = \"A\" if m1[2]>m2[2] else \"B\"\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Пользователей?",
+          "en": "Users?"
+        },
+        "expression": "abs(users - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Macro precision A?",
+          "en": "A macro precision?"
+        },
+        "expression": "abs(a_precision - 0.6667) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Macro precision B?",
+          "en": "B macro precision?"
+        },
+        "expression": "abs(b_precision - 0.6667) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Macro recall A?",
+          "en": "A macro recall?"
+        },
+        "expression": "abs(a_recall - 0.8333) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Macro recall B?",
+          "en": "B macro recall?"
+        },
+        "expression": "abs(b_recall - 0.8333) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Coverage A?",
+          "en": "A coverage?"
+        },
+        "expression": "abs(a_coverage - 0.6667) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Coverage B?",
+          "en": "B coverage?"
+        },
+        "expression": "abs(b_coverage - 0.8333) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Выше покрытие, A/B?",
+          "en": "Greater coverage, A/B?"
+        },
+        "expression": "best_coverage == 'B'"
+      }
+    ]
+  }
+}

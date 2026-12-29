@@ -1,0 +1,978 @@
+{
+  "vision-classification-baseline": [
+    {
+      "title": {
+        "ru": "Логиты развёрнутого изображения",
+        "en": "Flattened-image logits"
+      },
+      "brief": {
+        "ru": "I=[[2,1],[0,3]], x=(2,1,0,3). A: w=(1,0,0,1), b=−1; B: w=(0,2,1,−1), b=1.",
+        "en": "I=[[2,1],[0,3]], x=(2,1,0,3). A: w=(1,0,0,1), b=−1; B: w=(0,2,1,−1), b=1."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Логит A?",
+            "en": "A logit?"
+          },
+          "explanation": {
+            "ru": "2+3−1=4.",
+            "en": "2+3−1=4."
+          },
+          "expected": "4",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Логит B?",
+            "en": "B logit?"
+          },
+          "explanation": {
+            "ru": "2−3+1=0.",
+            "en": "2−3+1=0."
+          },
+          "expected": "0",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-baseline-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Размер классификатора",
+        "en": "Classifier size"
+      },
+      "brief": {
+        "ru": "RGB H=6,W=5, 4 класса, flatten→Linear с bias.",
+        "en": "RGB H=6,W=5, 4 classes, flatten→Linear with bias."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Входных координат?",
+            "en": "Input feature count?"
+          },
+          "explanation": {
+            "ru": "6·5·3=90.",
+            "en": "6·5·3=90."
+          },
+          "expected": "90",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Параметров?",
+            "en": "Parameter count?"
+          },
+          "explanation": {
+            "ru": "90·4+4=364.",
+            "en": "90·4+4=364."
+          },
+          "expected": "364",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-baseline-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Baseline большинства",
+        "en": "Majority baseline"
+      },
+      "brief": {
+        "ru": "В validation 100 объектов: A=70, B=20, C=10. Постоянный прогноз A. Другая модель имеет 83 верных.",
+        "en": "Validation has 100 objects: A=70, B=20, C=10. Constant predictor A; another model has 83 correct."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Accuracy baseline в процентах?",
+            "en": "Baseline accuracy percent?"
+          },
+          "explanation": {
+            "ru": "70/100=70%.",
+            "en": "70/100=70%."
+          },
+          "expected": "70",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Выигрыш второй модели в процентных пунктах?",
+            "en": "Second model gain in percentage points?"
+          },
+          "explanation": {
+            "ru": "83−70=13.",
+            "en": "83−70=13."
+          },
+          "expected": "13",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-baseline-applied-3"
+    }
+  ],
+  "vision-classification-conv": [
+    {
+      "title": {
+        "ru": "Свёртка и pooling",
+        "en": "Convolution and pooling"
+      },
+      "brief": {
+        "ru": "Вход (B,1,20,20); Conv 6×3×3, stride=1,padding=1; MaxPool2 stride2.",
+        "en": "Input (B,1,20,20); Conv 6×3×3, stride=1,padding=1; MaxPool2 stride2."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Ширина карты после pooling?",
+            "en": "Map width after pooling?"
+          },
+          "explanation": {
+            "ru": "20/2=10.",
+            "en": "20/2=10."
+          },
+          "expected": "10",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Длина flatten после pooling?",
+            "en": "Flattened width after pooling?"
+          },
+          "explanation": {
+            "ru": "6·10·10=600.",
+            "en": "6·10·10=600."
+          },
+          "expected": "600",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-conv-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Сравнение голов",
+        "en": "Head comparison"
+      },
+      "brief": {
+        "ru": "Последняя карта (B,12,5,5), классов 4. Сравните flatten и global average pooling, затем Linear с bias.",
+        "en": "Last map (B,12,5,5), 4 classes. Compare flatten and global average pooling followed by Linear with bias."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Параметров flatten head?",
+            "en": "Flatten head parameter count?"
+          },
+          "explanation": {
+            "ru": "12·25·4+4=1204.",
+            "en": "12·25·4+4=1204."
+          },
+          "expected": "1204",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Параметров GAP head?",
+            "en": "GAP head parameter count?"
+          },
+          "explanation": {
+            "ru": "12·4+4=52.",
+            "en": "12·4+4=52."
+          },
+          "expected": "52",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-conv-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Оконный pooling",
+        "en": "Window pooling"
+      },
+      "brief": {
+        "ru": "Карта [[2,1],[4,5]], одно окно 2×2.",
+        "en": "Map [[2,1],[4,5]], one 2×2 window."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "MaxPool?",
+            "en": "MaxPool?"
+          },
+          "explanation": {
+            "ru": "Максимум 5.",
+            "en": "Maximum five."
+          },
+          "expected": "5",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "AveragePool?",
+            "en": "AveragePool?"
+          },
+          "explanation": {
+            "ru": "(2+1+4+5)/4=3.",
+            "en": "(2+1+4+5)/4=3."
+          },
+          "expected": "3",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-conv-applied-3"
+    }
+  ],
+  "vision-classification-learning": [
+    {
+      "title": {
+        "ru": "Вероятности из весов",
+        "en": "Probabilities from exponential weights"
+      },
+      "brief": {
+        "ru": "Экспоненты логитов (1,3,6); правильный класс индекс 1. -ln0,3≈1,2040.",
+        "en": "Exponentiated logits (1,3,6); true zero-based class index 1. -ln0.3≈1.2040."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Вероятность правильного класса?",
+            "en": "Correct class probability?"
+          },
+          "explanation": {
+            "ru": "3/10=0,3.",
+            "en": "3/10=0.3."
+          },
+          "expected": "0.3",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Градиент верного логита?",
+            "en": "Gradient of correct logit?"
+          },
+          "explanation": {
+            "ru": "0,3−1=−0,7.",
+            "en": "0.3−1=−0.7."
+          },
+          "expected": "-0.7",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-learning-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Взвешенная цель",
+        "en": "Weighted objective"
+      },
+      "brief": {
+        "ru": "Потери [2,1,3], веса [1,2,1]. Используйте weighted sum и деление на сумму весов.",
+        "en": "Losses [2,1,3], weights [1,2,1]. Use weighted sum and divide by total weight."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Взвешенная сумма?",
+            "en": "Weighted sum?"
+          },
+          "explanation": {
+            "ru": "2+2+3=7.",
+            "en": "2+2+3=7."
+          },
+          "expected": "7",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Взвешенное среднее?",
+            "en": "Weighted mean?"
+          },
+          "explanation": {
+            "ru": "7/4=1,75.",
+            "en": "7/4=1.75."
+          },
+          "expected": "1.75",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-learning-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Контроль суммы градиентов",
+        "en": "Gradient sum check"
+      },
+      "brief": {
+        "ru": "p=(0,1;0,2;0,7), истинный индекс 0.",
+        "en": "p=(0.1,0.2,0.7), true index 0."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Градиент z₀?",
+            "en": "Gradient z₀?"
+          },
+          "explanation": {
+            "ru": "0,1−1=−0,9.",
+            "en": "0.1−1=−0.9."
+          },
+          "expected": "-0.9",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма градиентов?",
+            "en": "Sum of gradients?"
+          },
+          "explanation": {
+            "ru": "−0,9+0,2+0,7=0.",
+            "en": "−0.9+0.2+0.7=0."
+          },
+          "expected": "0",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-learning-applied-3"
+    }
+  ],
+  "vision-classification-metrics": [
+    {
+      "title": {
+        "ru": "Матрица 2×2",
+        "en": "2×2 confusion matrix"
+      },
+      "brief": {
+        "ru": "Строки true, столбцы predicted: [[30,10],[5,15]]. Рассчитайте для класса 1.",
+        "en": "True rows, predicted columns: [[30,10],[5,15]]. Calculate for class 1."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Recall класса 1 в %?",
+            "en": "Class 1 recall percent?"
+          },
+          "explanation": {
+            "ru": "15/(5+15)=75%.",
+            "en": "15/(5+15)=75%."
+          },
+          "expected": "75",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Precision класса 1 в %?",
+            "en": "Class 1 precision percent?"
+          },
+          "explanation": {
+            "ru": "15/(10+15)=60%.",
+            "en": "15/(10+15)=60%."
+          },
+          "expected": "60",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-metrics-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Macro и общий recall",
+        "en": "Macro and overall recall"
+      },
+      "brief": {
+        "ru": "A: истинных 80, найдено 72; B: 20, найдено 6. Один класс на объект.",
+        "en": "A: 80 true, 72 correct; B: 20 true, 6 correct. One class per object."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Macro recall в %?",
+            "en": "Macro recall percent?"
+          },
+          "explanation": {
+            "ru": "(90+30)/2=60.",
+            "en": "(90+30)/2=60."
+          },
+          "expected": "60",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Accuracy в %?",
+            "en": "Accuracy percent?"
+          },
+          "explanation": {
+            "ru": "(72+6)/100=78%.",
+            "en": "(72+6)/100=78%."
+          },
+          "expected": "78",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-metrics-applied-2"
+    },
+    {
+      "title": {
+        "ru": "F1 из счётчиков",
+        "en": "F1 from counts"
+      },
+      "brief": {
+        "ru": "Для категории C: TP=12, FP=8, FN=12.",
+        "en": "For class C: TP=12, FP=8, FN=12."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Знаменатель 2TP+FP+FN?",
+            "en": "Denominator 2TP+FP+FN?"
+          },
+          "explanation": {
+            "ru": "24+8+12=44.",
+            "en": "24+8+12=44."
+          },
+          "expected": "44",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "F1 в долях, округлить до 4 знаков?",
+            "en": "F1 as fraction, round to four decimals?"
+          },
+          "explanation": {
+            "ru": "24/44≈0,5455.",
+            "en": "24/44≈0.5455."
+          },
+          "expected": "0.5455",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-metrics-applied-3"
+    }
+  ],
+  "vision-classification-transfer": [
+    {
+      "title": {
+        "ru": "Сохранение пропорций",
+        "en": "Preserve aspect ratio"
+      },
+      "brief": {
+        "ru": "Оригинал W=600,H=400; уменьшаем до W=300 с сохранением пропорций и дополняем до 300×300 по центру.",
+        "en": "Original W=600,H=400; scale to W=300 preserving ratio and center-pad to 300×300."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Высота после resize?",
+            "en": "Height after resize?"
+          },
+          "explanation": {
+            "ru": "400·0,5=200.",
+            "en": "400·0.5=200."
+          },
+          "expected": "200",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько строк padding сверху?",
+            "en": "Top padding rows?"
+          },
+          "explanation": {
+            "ru": "(300−200)/2=50.",
+            "en": "(300−200)/2=50."
+          },
+          "expected": "50",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-transfer-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Нормализация канала",
+        "en": "Channel normalization"
+      },
+      "brief": {
+        "ru": "Пиксели 64 и 192 в шкале 0..256 (учебная конвенция: делить на 256), mean=0,5,std=0,25.",
+        "en": "Pixels 64 and 192 on scale 0..256 (exercise convention: divide by 256), mean=0.5,std=0.25."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Нормализованный 64?",
+            "en": "Normalized 64?"
+          },
+          "explanation": {
+            "ru": "(0,25−0,5)/0,25=−1.",
+            "en": "(0.25−0.5)/0.25=−1."
+          },
+          "expected": "-1",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Нормализованный 192?",
+            "en": "Normalized 192?"
+          },
+          "explanation": {
+            "ru": "(0,75−0,5)/0,25=1.",
+            "en": "(0.75−0.5)/0.25=1."
+          },
+          "expected": "1",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-transfer-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Вариант адаптации",
+        "en": "Adaptation variant"
+      },
+      "brief": {
+        "ru": "Backbone output=256, 5 классов, голова Linear с bias. Размораживаем блок из 4096 параметров.",
+        "en": "Backbone output=256, 5 classes, Linear head with bias. Unfreeze block of 4096 parameters."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Trainable первой стадии?",
+            "en": "Trainable at first stage?"
+          },
+          "explanation": {
+            "ru": "256·5+5=1285.",
+            "en": "256·5+5=1285."
+          },
+          "expected": "1285",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Trainable второй стадии?",
+            "en": "Trainable at second stage?"
+          },
+          "explanation": {
+            "ru": "1285+4096=5381.",
+            "en": "1285+4096=5381."
+          },
+          "expected": "5381",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-transfer-applied-3"
+    }
+  ],
+  "vision-classification-resnet": [
+    {
+      "title": {
+        "ru": "Shortcut projection",
+        "en": "Shortcut projection"
+      },
+      "brief": {
+        "ru": "Input (B,8,18,18). Main: Conv 8→16, k=3,s=2,p=1, затем Conv16→16,k3,s1,p1. Shortcut Conv1×1 8→16 s=2 без bias.",
+        "en": "Input (B,8,18,18). Main: Conv 8→16,k=3,s=2,p=1 then Conv16→16,k3,s1,p1. Shortcut Conv1×1 8→16 stride 2 without bias."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Ширина обеих ветвей перед суммой?",
+            "en": "Spatial width of both branches before addition?"
+          },
+          "explanation": {
+            "ru": "Main и shortcut дают 9.",
+            "en": "Both main and shortcut yield nine."
+          },
+          "expected": "9",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Параметров shortcut?",
+            "en": "Shortcut parameter count?"
+          },
+          "explanation": {
+            "ru": "8·16=128.",
+            "en": "8·16=128."
+          },
+          "expected": "128",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-resnet-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Скалярный residual",
+        "en": "Scalar residual"
+      },
+      "brief": {
+        "ru": "y=x+0,25x², x=4.",
+        "en": "y=x+0.25x², x=4."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "y?",
+            "en": "y?"
+          },
+          "explanation": {
+            "ru": "4+0,25·16=8.",
+            "en": "4+0.25·16=8."
+          },
+          "expected": "8",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "dy/dx?",
+            "en": "dy/dx?"
+          },
+          "explanation": {
+            "ru": "1+0,5·4=3.",
+            "en": "1+0.5·4=3."
+          },
+          "expected": "3",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-resnet-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Бутылочный блок",
+        "en": "Bottleneck block"
+      },
+      "brief": {
+        "ru": "Без bias: обычный Conv3×3 32→32; bottleneck Conv1×1 32→8, Conv3×3 8→8, Conv1×1 8→32.",
+        "en": "No bias: ordinary Conv3×3 32→32; bottleneck Conv1×1 32→8, Conv3×3 8→8, Conv1×1 8→32."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Весов обычной свёртки?",
+            "en": "Ordinary convolution weights?"
+          },
+          "explanation": {
+            "ru": "32·32·9=9216.",
+            "en": "32·32·9=9216."
+          },
+          "expected": "9216",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Весов bottleneck?",
+            "en": "Bottleneck weights?"
+          },
+          "explanation": {
+            "ru": "256+576+256=1088.",
+            "en": "256+576+256=1088."
+          },
+          "expected": "1088",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-resnet-applied-3"
+    }
+  ],
+  "vision-classification-digit-lab": [
+    {
+      "title": {
+        "ru": "Формат строки",
+        "en": "Record format"
+      },
+      "brief": {
+        "ru": "Набор 64 признака + 1 метка; изображение 8×8. Batch=16.",
+        "en": "64 features + 1 label per record; image 8×8. Batch=16."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Скалярных входных признаков в батче?",
+            "en": "Input feature scalars in batch?"
+          },
+          "explanation": {
+            "ru": "16·64=1024.",
+            "en": "16·64=1024."
+          },
+          "expected": "1024",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Логитов в выходе для 10 классов?",
+            "en": "Output logits for ten classes?"
+          },
+          "explanation": {
+            "ru": "16·10=160.",
+            "en": "16·10=160."
+          },
+          "expected": "160",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-digit-lab-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Контроль аугментации",
+        "en": "Augmentation check"
+      },
+      "brief": {
+        "ru": "3×3 маска [[1,2,3],[0,0,0],[4,5,6]]. Сдвиг вправо на один, нулевое заполнение.",
+        "en": "3×3 mask [[1,2,3],[0,0,0],[4,5,6]]. Shift right by one, zero fill."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма всех интенсивностей до?",
+            "en": "Total intensity sum before?"
+          },
+          "explanation": {
+            "ru": "1+2+3+4+5+6=21.",
+            "en": "1+2+3+4+5+6=21."
+          },
+          "expected": "21",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма после?",
+            "en": "Sum after?"
+          },
+          "explanation": {
+            "ru": "Удалены 3 и 6.",
+            "en": "3 and 6 were lost."
+          },
+          "expected": "12",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-digit-lab-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Сравнение на validation",
+        "en": "Validation comparison"
+      },
+      "brief": {
+        "ru": "Два варианта на 400 одних и тех же validation-объектах: baseline 344 верных; augmented 356.",
+        "en": "Two variants on the same 400 validation objects: baseline 344 correct; augmented 356."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Accuracy baseline в процентах?",
+            "en": "Baseline accuracy percent?"
+          },
+          "explanation": {
+            "ru": "344/400×100=86.",
+            "en": "344/400×100=86."
+          },
+          "expected": "86",
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Выигрыш augmented в процентных пунктах?",
+            "en": "Augmented gain in percentage points?"
+          },
+          "explanation": {
+            "ru": "356/400×100=89; 89−86=3.",
+            "en": "356/400×100=89; 89−86=3."
+          },
+          "expected": "3",
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-digit-lab-applied-3"
+    }
+  ],
+  "vision-classification-practicum": [
+    {
+      "title": {
+        "ru": "Размер CNN",
+        "en": "CNN shape"
+      },
+      "brief": {
+        "ru": "Input 1×28×28, две Conv k3,p1,s1 с MaxPool2 после каждой; финальные каналы 16.",
+        "en": "Input 1×28×28, two Conv k3,p1,s1 each followed by MaxPool2; final channels 16."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Финальная ширина карты?",
+            "en": "Final map width?"
+          },
+          "expected": "7",
+          "explanation": {
+            "ru": "28→14→7.",
+            "en": "28→14→7."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Flatten width?",
+            "en": "Flatten width?"
+          },
+          "expected": "784",
+          "explanation": {
+            "ru": "16·7·7=784.",
+            "en": "16·7·7=784."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-practicum-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Количество весов",
+        "en": "Parameter count"
+      },
+      "brief": {
+        "ru": "Первый Conv 1→8,k3,bias; второй 8→16,k3,bias.",
+        "en": "First Conv 1→8,k3,bias; second 8→16,k3,bias."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Параметров первого слоя?",
+            "en": "First parameters?"
+          },
+          "expected": "80",
+          "explanation": {
+            "ru": "8·9+8=80.",
+            "en": "8·9+8=80."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Параметров второго слоя?",
+            "en": "Second parameters?"
+          },
+          "expected": "1168",
+          "explanation": {
+            "ru": "16·8·9+16=1168.",
+            "en": "16·8·9+16=1168."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-practicum-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Ошибка класса",
+        "en": "Class error"
+      },
+      "brief": {
+        "ru": "Confusion matrix [[18,2],[4,6]], строки true.",
+        "en": "Confusion matrix [[18,2],[4,6]], true rows."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Overall accuracy %?",
+            "en": "Overall accuracy %?"
+          },
+          "expected": "80",
+          "explanation": {
+            "ru": "24/30=80%.",
+            "en": "24/30=80%."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Recall класса 1 %?",
+            "en": "Class 1 recall %?"
+          },
+          "expected": "60",
+          "explanation": {
+            "ru": "6/10=60%.",
+            "en": "6/10=60%."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-classification-practicum-applied-3"
+    }
+  ]
+}

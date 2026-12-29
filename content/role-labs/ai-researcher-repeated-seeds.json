@@ -1,0 +1,318 @@
+{
+  "id": "ai-researcher-repeated-seeds",
+  "role": "ai-researcher",
+  "level": "foundation",
+  "title": {
+    "ru": "Повторяемость измерений",
+    "en": "Repeated-seed experiment"
+  },
+  "brief": {
+    "ru": "Сравните базовый метод и новый метод по пяти одинаковым независимым срабатываниям фиксированных seed. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare a baseline and candidate over five aligned independent seeds. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Сравните базовый метод и новый метод по пяти одинаковым независимым срабатываниям фиксированных seed.\nCompare a baseline and candidate over five aligned independent seeds.",
+      "localized": {
+        "ru": "Сравните базовый метод и новый метод по пяти одинаковым независимым срабатываниям фиксированных seed. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare a baseline and candidate over five aligned independent seeds. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: baseline",
+        "en": "Input: baseline"
+      },
+      "content": "baseline = [0.68, 0.71, 0.72, 0.69, 0.7]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          0.68,
+          0.71,
+          0.72,
+          0.69,
+          0.7
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: candidate",
+        "en": "Input: candidate"
+      },
+      "content": "candidate = [0.72, 0.7, 0.74, 0.73, 0.71]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          0.72,
+          0.7,
+          0.74,
+          0.73,
+          0.71
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Сопоставляйте результаты seed попарно. Не делайте вывода о значимости только по среднему.\nCompare results by paired seeds. Mean alone does not establish significance.",
+      "localized": {
+        "ru": "Сопоставляйте результаты seed попарно. Не делайте вывода о значимости только по среднему.",
+        "en": "Compare results by paired seeds. Mean alone does not establish significance."
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nruns: Paired runs?\nmean_baseline: Mean baseline?\nmean_candidate: Mean candidate?\nmean_diff: Mean paired difference?\nwins: Number of improved pairs?\nlosses: Number of worse pairs?\nstd_diff: Population SD of differences?\nmin_diff: Minimum difference?",
+      "localized": {
+        "ru": "Переменные результата:\nruns: Число пар запусков?\nmean_baseline: Средняя baseline?\nmean_candidate: Средняя candidate?\nmean_diff: Средняя парная разница?\nwins: Сколько улучшившихся пар?\nlosses: Сколько ухудшившихся пар?\nstd_diff: Популяционное std разниц?\nmin_diff: Минимальная разница?",
+        "en": "Result variables:\nruns: Paired runs?\nmean_baseline: Mean baseline?\nmean_candidate: Mean candidate?\nmean_diff: Mean paired difference?\nwins: Number of improved pairs?\nlosses: Number of worse pairs?\nstd_diff: Population SD of differences?\nmin_diff: Minimum difference?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "runs",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число пар запусков?",
+            "en": "Paired runs?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление runs: len(d). Для этих данных результат 5.",
+            "en": "Review runs: len(d). On these data the result is 5."
+          }
+        },
+        {
+          "id": "mean-baseline",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя baseline?",
+            "en": "Mean baseline?"
+          },
+          "expected": "0.7",
+          "feedback": {
+            "ru": "Проверьте вычисление mean_baseline: round(st.mean(baseline),4). Для этих данных результат 0.7.",
+            "en": "Review mean_baseline: round(st.mean(baseline),4). On these data the result is 0.7."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "mean-candidate",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя candidate?",
+            "en": "Mean candidate?"
+          },
+          "expected": "0.72",
+          "feedback": {
+            "ru": "Проверьте вычисление mean_candidate: round(st.mean(candidate),4). Для этих данных результат 0.72.",
+            "en": "Review mean_candidate: round(st.mean(candidate),4). On these data the result is 0.72."
+          }
+        },
+        {
+          "id": "mean-diff",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя парная разница?",
+            "en": "Mean paired difference?"
+          },
+          "expected": "0.02",
+          "feedback": {
+            "ru": "Проверьте вычисление mean_diff: round(st.mean(d),4). Для этих данных результат 0.02.",
+            "en": "Review mean_diff: round(st.mean(d),4). On these data the result is 0.02."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "wins",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько улучшившихся пар?",
+            "en": "Number of improved pairs?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление wins: sum(x>0 for x in d). Для этих данных результат 4.",
+            "en": "Review wins: sum(x>0 for x in d). On these data the result is 4."
+          }
+        },
+        {
+          "id": "losses",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько ухудшившихся пар?",
+            "en": "Number of worse pairs?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление losses: sum(x<0 for x in d). Для этих данных результат 1.",
+            "en": "Review losses: sum(x<0 for x in d). On these data the result is 1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "std-diff",
+          "kind": "number",
+          "prompt": {
+            "ru": "Популяционное std разниц?",
+            "en": "Population SD of differences?"
+          },
+          "expected": "0.019",
+          "feedback": {
+            "ru": "Проверьте вычисление std_diff: round(st.pstdev(d),4). Для этих данных результат 0.019.",
+            "en": "Review std_diff: round(st.pstdev(d),4). On these data the result is 0.019."
+          }
+        },
+        {
+          "id": "min-diff",
+          "kind": "number",
+          "prompt": {
+            "ru": "Минимальная разница?",
+            "en": "Minimum difference?"
+          },
+          "expected": "-0.01",
+          "feedback": {
+            "ru": "Проверьте вычисление min_diff: round(min(d),4). Для этих данных результат -0.01.",
+            "en": "Review min_diff: round(min(d),4). On these data the result is -0.01."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Сохраните попарные результаты, средний эффект и разброс. Объясните, зачем сопоставлять seed и как расширить число независимых повторов.",
+    "en": "Record paired results, mean effect and variability. Explain alignment of seeds and propose more independent repetitions."
+  },
+  "exercise": {
+    "id": "ai-researcher-repeated-seeds-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: runs, mean_baseline, mean_candidate, mean_diff, wins, losses, std_diff, min_diff. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: runs, mean_baseline, mean_candidate, mean_diff, wins, losses, std_diff, min_diff. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "baseline = [0.68, 0.71, 0.72, 0.69, 0.7]\ncandidate = [0.72, 0.7, 0.74, 0.73, 0.71]\n\n# TODO: implement the requested computations.\nruns = None  # Paired runs?\nmean_baseline = None  # Mean baseline?\nmean_candidate = None  # Mean candidate?\nmean_diff = None  # Mean paired difference?\nwins = None  # Number of improved pairs?\nlosses = None  # Number of worse pairs?\nstd_diff = None  # Population SD of differences?\nmin_diff = None  # Minimum difference?\n",
+    "solution": "baseline = [0.68, 0.71, 0.72, 0.69, 0.7]\ncandidate = [0.72, 0.7, 0.74, 0.73, 0.71]\nimport statistics as st\nd=[c-b for b,c in zip(baseline,candidate)]\nruns = len(d)\nmean_baseline = round(st.mean(baseline),4)\nmean_candidate = round(st.mean(candidate),4)\nmean_diff = round(st.mean(d),4)\nwins = sum(x>0 for x in d)\nlosses = sum(x<0 for x in d)\nstd_diff = round(st.pstdev(d),4)\nmin_diff = round(min(d),4)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Число пар запусков?",
+          "en": "Paired runs?"
+        },
+        "expression": "abs(runs - 5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Средняя baseline?",
+          "en": "Mean baseline?"
+        },
+        "expression": "abs(mean_baseline - 0.7) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Средняя candidate?",
+          "en": "Mean candidate?"
+        },
+        "expression": "abs(mean_candidate - 0.72) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Средняя парная разница?",
+          "en": "Mean paired difference?"
+        },
+        "expression": "abs(mean_diff - 0.02) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сколько улучшившихся пар?",
+          "en": "Number of improved pairs?"
+        },
+        "expression": "abs(wins - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сколько ухудшившихся пар?",
+          "en": "Number of worse pairs?"
+        },
+        "expression": "abs(losses - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Популяционное std разниц?",
+          "en": "Population SD of differences?"
+        },
+        "expression": "abs(std_diff - 0.019) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Минимальная разница?",
+          "en": "Minimum difference?"
+        },
+        "expression": "abs(min_diff - -0.01) < 0.0001"
+      }
+    ]
+  }
+}

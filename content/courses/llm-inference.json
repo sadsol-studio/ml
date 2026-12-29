@@ -6,7 +6,7 @@
     "deep-training"
   ],
   "module": "llm-inference-module",
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "LLM inference and optimization",
     "ru": "Инференс и оптимизация LLM"
@@ -55,7 +55,7 @@
   "lessons": [
     {
       "id": "llm-inference-cache",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Prefill, decoding and KV cache",
         "ru": "Prefill, декодинг и KV-cache"
@@ -119,6 +119,18 @@
           }
         },
         {
+          "id": "llm-inference-cache-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "При авторегрессионной генерации модель получает последовательность токенов, вычисляет распределение следующего токена и добавляет выбранный токен к префиксу. Наивная реализация каждый раз пересчитывает все состояния для всего префикса. Однако causal attention гарантирует, что представления прошлых позиций не изменяются от появления новых будущих токенов при неизменной конфигурации. Поэтому уже рассчитанные ключи K и значения V можно хранить и применять повторно. Запрос Q нового токена вычисляется заново и сравнивается с накопленными ключами, включая собственный ключ. В отличие от кэша результатов приложения, KV-cache является внутренним числовым состоянием конкретного префикса, конкретной модели и конкретной последовательности позиций.\n\nПервый этап inference, prefill, обрабатывает весь входной префикс. Decoder может вычислять позиции параллельно в рамках одного слоя, используя causal mask. После этого decode добавляет по одному токену, используя кэш. Если исходный промпт содержит пять токенов, а нужно сгенерировать четыре новых, сначала prefill обрабатывает пять, затем новые шаги добавляют позиции по мере генерации. При формировании вероятности первого нового токена уже есть последнее состояние входного префикса, поэтому точное число новых forward-вызовов зависит от реализации и от того, требуется ли сохранить состояние после последнего выбранного токена. Для оценки следует измерять фактическое число обработанных позиций. Главное преимущество состоит в исключении повторного пересчёта прошлых K,V, а не исчезновении внимания к их всем позициям.\n\nРазмер кэша приблизительно вычисляется как 2×layers×batch×length×n_kv_heads×head_dim×bytes_per_value. Двойка учитывает ключи и значения. Например, 4 слоя, 2 последовательности, длина кэша 10, 2 KV-головы, размерность головы 8 и float16 (2 байта) дают 2×4×2×10×2×8×2=5120 байтов. Реальные реализации могут иметь блоки выделенной памяти, служебные структуры и отдельные оптимизации. При grouped-query attention количество KV-голов меньше числа query-голов, поэтому формула должна использовать именно n_kv_heads. Удвоение длины последовательности при остальных равных удваивает объём кэша. Весовая память модели при этом не растёт.\n\nКэширование требует корректных позиций. Входные ID, позиционные индексы, маска и конфигурация модели должны соответствовать сохранённому состоянию. Нельзя повторно применить произвольный старый кэш к изменённому префиксу языка или к другой модели. При использовании RoPE новые позиции продолжают исходную нумерацию. Если у нескольких запросов действительно общий префикс, инфраструктура может применить безопасное переиспользование в пределах согласованной области доступа, но идентичность префикса требуется проверить. При освобождении запроса принадлежащие ему страницы кэша должны быть возвращены менеджеру памяти.\n\nВремя до первого токена обычно отражает prefill и ожидание в очереди; межтокенная задержка характеризует decode. Измеряйте оба показателя. Модель с быстрой обработкой одного короткого запроса может медленно обслуживать длинные префиксы в параллельном батче. Для проверки KV-cache возьмите фиксированный синтетический префикс, сравните логиты следующего токена при полном пересчёте и с сохранёнными K,V при одинаковых весах и позициях. Требуйте согласованности с заданным числовым допуском, учитывая особенности dtype. Затем увеличивайте длину и batch size, измеряя peak memory и время. Ошибка с позициями или маской может ухудшить качество незаметно, даже если кэш дал ускорение.",
+            "en": "In autoregressive generation, a model processes a token sequence, computes a next-token distribution and appends a selected token to its prefix. A naive implementation recalculates all states for the entire prefix every time. Causal attention ensures earlier representations do not change when future tokens arrive, under an unchanged configuration. Already computed keys K and values V can therefore be stored and reused. The new token's query Q is computed and compared with cached keys including its own key. Unlike an application result cache, KV-cache is internal numeric state of a particular prefix, model and sequence of positions.\n\nThe first inference stage, prefill, processes the full input prefix. Within a layer, decoder positions can be computed in parallel using a causal mask. Decode then extends the sequence one token at a time using cached K,V. If the prompt has five tokens and four new tokens are generated, prefill processes five, then decoding adds positions. When the first new token is selected, its probability comes from the last existing prompt state, so exact new forward-call count depends on implementation and whether state is required after the final selected token. Measure actual processed positions. The key advantage is avoiding recomputation of previous K,V, not removing attention to earlier positions entirely.\n\nApproximate cache size is 2×layers×batch×length×n_kv_heads×head_dim×bytes_per_value. The factor two covers keys and values. For four layers, two sequences, cache length ten, two KV heads, head dimension eight and float16 (two bytes), this gives 2×4×2×10×2×8×2=5120 bytes. Actual implementations may allocate pages, additional metadata and optimization structures. Grouped-query attention uses fewer KV heads than query heads, so use n_kv_heads in this formula. Doubling sequence length doubles cache volume with other values fixed. Model weight storage does not grow.\n\nCaching requires correct positional state. Input IDs, position indexes, masks and model configuration must match stored state. An arbitrary stale cache cannot be reused for a changed prefix or different model. With RoPE, new positions continue original indexing. When several requests have genuinely identical prefixes, infrastructure may safely reuse states within consistent access boundaries, but prefix identity must be verified. When a request completes, its allocated cache pages should return to the memory manager.\n\nTime to first token commonly reflects prefill and queueing; inter-token latency describes decode. Measure both. A model processing one short request rapidly may serve long prefixes in concurrent batches slowly. To test cache correctness, use a fixed synthetic prefix and compare next-token logits under full recomputation versus cached K,V using equal weights and positions. Check agreement under a numerical tolerance appropriate for dtype. Then increase lengths and batch sizes and measure peak memory and time. Position or mask errors may silently reduce quality even when caching improves speed."
+          }
+        },
+        {
           "id": "llm-inference-cache-worked-example",
           "type": "markdown",
           "text": {
@@ -167,14 +179,6 @@
           "author": "Stanford Online",
           "language": "en",
           "source": "https://cs336.stanford.edu/spring2025/"
-        },
-        {
-          "id": "llm-inference-cache-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
-          }
         }
       ],
       "quiz": {
@@ -293,7 +297,7 @@
     },
     {
       "id": "llm-inference-quantization",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "INT8, INT4 and model storage",
         "ru": "INT8, INT4 и хранение моделей"
@@ -351,6 +355,18 @@
           }
         },
         {
+          "id": "llm-inference-quantization-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Квантование снижает число битов, используемых для хранения либо представления чисел. Вместо непосредственного float значения хранится целочисленный код и параметры преобразования. В простейшем равномерном affine-квантовании q=clip(round(x/s)+z,qmin,qmax), а приближённое восстановление x_hat=s(q−z). Масштаб s положителен, zero point z задаёт код, соответствующий нулю. Симметричная схема часто использует z=0, если диапазон целочисленных значений включает отрицательные и положительные. Асимметричная схема может лучше распределять коды по данным, не симметричным относительно нуля.\n\nВозьмём учебное симметричное квантование со scale s=0,25, z=0 и допустимыми целыми q от −4 до 3. Для x=0,62 отношение x/s=2,48, после округления код 2, восстановленное значение 0,5. Абсолютная ошибка 0,12. Для x=1,2 отношение 4,8, округляется до 5, после clip становится 3, восстановление 0,75. Ошибка 0,45 превышает обычную половину шага квантования из-за насыщения. Это демонстрирует различие между ошибкой округления внутри диапазона и ошибкой отсечения значений за границей. При выборе s слишком широкий диапазон увеличивает шаг и теряет точность на малых величинах, слишком узкий создаёт насыщение выбросов.\n\nВесовое квантование может использовать один scale на весь тензор, отдельный scale на выходной канал матрицы либо scale на группу соседних значений. Чем меньше группа, тем лучше параметры масштаба подстраиваются к локальным диапазонам, но тем больше служебных чисел требуется хранить. Для матрицы из 256 весов в 4-битном представлении сырые коды занимают 256×4/8=128 байтов. Если группы содержат 32 веса, групп восемь. При двухбайтовом scale на группу это ещё 16 байтов, итого 144 байта без других параметров упаковки. Сравнение с float16 даёт 512/144≈3,56 раза, а не ровно четыре из-за метаданных. Реальные форматы могут включать zero point, особенности упаковки и выравнивание.\n\nНужно различать квантование весов и активаций. Weight-only подход хранит меньшие веса, но может преобразовывать их в более высокую точность в ядре вычисления, а активации остаются в выбранном dtype. Квантование активаций требует учитывать динамические диапазоны входных данных, что может быть сложнее. При integer вычислениях аккумулятор произведений часто шире входных кодов, чтобы избежать переполнения. Например, сумма ста произведений двух чисел 100 даёт миллион, что не помещается в int16. Точные детали реализуются в runtime, поэтому наличие файла INT4 не гарантирует, что устройство выполняет все операции четырёхбитно.\n\nПроверка численного качества включает сравнение исходных и восстановленных тензоров: среднюю абсолютную ошибку, максимальную ошибку, долю насыщенных значений. Но локальная ошибка весов не полностью предсказывает результат модели. Небольшие изменения логитов могут менять ранжирование токенов, особенно если несколько кандидатов почти равны. Поэтому сравнивайте прикладные метрики и поведение на одинаковых промптах, отдельно обращая внимание на редкие токены и длинные контексты. Замена dtype может улучшить память, не дав ускорения, если backend не поддерживает нужные ядра либо деквантование создаёт накладные расходы.\n\nНе изменяйте единственный исходный checkpoint. Сохраните квантованный вариант отдельно с указанием формата, scale-конвенции, версии runtime и источника калибровочных примеров, если они требуются. На синтетических небольших тензорах проверьте коды на границах диапазона, нулевые значения и сохранение форм. После этого измерьте память, время и качество на репрезентативном независимом наборе.",
+            "en": "Quantization reduces the bits used to store or represent numbers. Instead of a direct floating-point value, store an integer code and transformation parameters. In simple uniform affine quantization, q=clip(round(x/s)+z,qmin,qmax), and approximate restoration x_hat=s(q−z). Scale s is positive and zero point z defines the code corresponding to zero. Symmetric quantization often uses z=0 when integer ranges include positive and negative values. Asymmetric quantization may distribute codes more appropriately for data not symmetric around zero.\n\nConsider toy symmetric quantization with scale s=0.25, z=0 and integer codes from −4 to 3. For x=0.62, x/s=2.48 rounds to code two, restoration 0.5. Absolute error is 0.12. For x=1.2, x/s=4.8 rounds to five then clips to three, restoration 0.75. Error 0.45 exceeds the ordinary half-step from rounding because of saturation. This illustrates rounding error within range versus clipping loss beyond its boundaries. A range that is too wide increases quantization step and loses small-value precision, while a narrow range saturates outliers.\n\nWeight quantization may use one scale per tensor, separate scales per output channel or scales per groups of neighboring weights. Smaller groups fit local ranges more precisely but require more metadata. A matrix of 256 four-bit weights uses 256×4/8=128 bytes for raw codes. With groups of 32 weights, there are eight groups. Two-byte scales consume another sixteen bytes, for 144 total excluding other packing metadata. Float16 comparison gives 512/144≈3.56 times rather than exactly four because scales consume space. Actual formats may include zero points, packing and alignment overhead.\n\nDistinguish weight from activation quantization. Weight-only schemes store compressed weights but may convert them to higher precision inside computation kernels, while activations remain in their chosen dtype. Activation quantization needs dynamic input range handling, which can be more difficult. Integer computations often require accumulators wider than input codes to avoid overflow. For instance, one hundred products of 100 by 100 sum to one million, exceeding int16. Details depend on the runtime, so an INT4 file does not mean a device computes every operation at four-bit precision.\n\nNumeric quality checks compare original and restored tensors using mean absolute error, maximum error and saturation fraction. But local weight error does not fully predict model behavior. Small logit changes may reorder tokens, particularly near ties. Compare applied metrics and behavior on identical prompts, reviewing rare tokens and long contexts separately. Changing dtype may reduce memory without improving speed if the backend lacks suitable kernels or dequantization introduces overhead.\n\nPreserve the original checkpoint. Store quantized variants separately with format, scale convention, runtime version and calibration example source when required. Test codes at range boundaries, zero values and tensor shapes on small synthetic inputs. Then measure memory, speed and quality on representative held-out data."
+          }
+        },
+        {
           "id": "llm-inference-quantization-math",
           "type": "math",
           "latex": "M_{ideal}=\\left\\lceil\\frac{Nb}{8}\\right\\rceil"
@@ -378,14 +394,6 @@
           "title": {
             "en": "Further study: LLM Course",
             "ru": "Дополнительное изучение: LLM Course"
-          }
-        },
-        {
-          "id": "llm-inference-quantization-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -525,7 +533,7 @@
     },
     {
       "id": "llm-inference-attention-io",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "FlashAttention and block computation",
         "ru": "FlashAttention и блочные вычисления"
@@ -583,6 +591,18 @@
           }
         },
         {
+          "id": "llm-inference-attention-io-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Стоимость полного attention определяется не только числом умножений. На ускорителях обмен между уровнями памяти может занимать значительную долю времени. Стандартное вычисление QKᵀ, затем softmax и умножение на V может сохранять большую матрицу баллов в общей памяти и несколько раз читать её. FlashAttention — семейство точных алгоритмов вычисления attention блоками, направленное на сокращение передачи больших промежуточных матриц между уровнями памяти. Алгоритм не заменяет attention другим приближённым отношением и не обещает уменьшение квадратичного числа взаимодействий для полного attention; он меняет организацию вычисления.\n\nПредставим одну строку логитов [0,ln2,ln3,ln4] и скалярных значений [1,2,3,4]. Обычный результат: веса [1,2,3,4]/10, выход (1×1+2×2+3×3+4×4)/10=30/10=3. Если разбить ключи на два блока, нельзя вычислить softmax независимо в каждом и просто усреднить результаты: первый блок имеет массу 3 и результат (1+4)/3=5/3, второй массу 7 и результат (9+16)/7=25/7. Простое среднее даёт приблизительно 2,62 вместо трёх. Нужно сохранить общие числитель и знаменатель либо их устойчивые эквиваленты; взвешенное объединение по массам даёт правильный ответ.\n\nДля числовой устойчивости используют online softmax. При обработке блока хранится текущий максимум m, нормировочная сумма l=Σexp(s_i−m) и взвешенный числитель u=Σexp(s_i−m)v_i. Если приходит новый блок с локальным максимумом m_b, общий максимум становится m'=max(m,m_b). Старые l и u нужно умножить на exp(m−m'), а локальные суммы пересчитать в масштабе exp(m_b−m'). После соединения блоков результат u/l. Эта операция предотвращает переполнение при больших логитах. Например, если уже обработан один ключ с логитом 100, а новый имеет 101, оба обычно не возводятся непосредственно в exp(100) и exp(101): относительно нового максимума 101 веса пропорциональны exp(−1) и 1, что численно устойчивее. При всех запрещённых ключах требуется отдельное определённое поведение.\n\nС точки зрения памяти блоки Q, K и V загружаются во внутреннюю быструю память, локально вычисляют частичные скоры и обновляют online статистики. Размер блоков выбирают с учётом объёма shared memory, регистров и формы head_dim. Слишком маленький блок может увеличить накладные расходы, слишком большой — не помещаться в быструю память или уменьшать параллельную загрузку. На разных устройствах оптимальные размеры отличаются. Не следует утверждать, что FlashAttention всегда ускоряет модель при любой длине: для коротких контекстов накладные расходы и другие части модели могут доминировать.\n\nПри сравнении двух реализаций убедитесь в идентичности масок, масштабирования, dropout режима и dtype. Разный порядок суммирования в конечной точности может привести к небольшим числовым различиям, даже при математической эквивалентности. Устанавливайте допуск на абсолютную и относительную ошибку. Измеряйте пик памяти и задержку на нескольких длинах, а не только на одном удобном примере. Сравнивайте одинаковые входные тензоры и режимы работы с прогревом, чтобы первый запуск компиляции или выделения памяти не исказил результаты. При возможности проверяйте полный выход и градиенты отдельно, поскольку быстрая реализация должна оставаться корректной для выбранного режима обучения или inference.\n\nНа небольшом учебном наборе вычислите attention полностью и затем объедините несколько блоков через накопленные массы и числители. Такой тест обнаруживает неправильную нормировку и ошибку чтения границ блока до обращения к специализированным ускорителям.\n\nОтдельно измерьте фактическую длину маскированной последовательности. Если данные сильно дополнены PAD, часть блоков может не содержать реальных ключей. Алгоритм может пропускать их или всё равно выделять ресурс согласно форме тензора; сравнение должно описывать эту политику.",
+            "en": "Full attention cost depends on more than multiplication counts. Memory movement between accelerator levels can consume much of runtime. Standard QKᵀ computation, softmax and multiplication by V may materialize a large score matrix in global memory and read it repeatedly. FlashAttention is a family of exact tiled attention algorithms that reduces transfers of large intermediates between memory levels. It does not replace attention with an approximate relationship or promise to remove the quadratic interaction count for full attention; it reorganizes computation.\n\nConsider one logit row [0,ln2,ln3,ln4] with scalar values [1,2,3,4]. Ordinary weights are [1,2,3,4]/10 and output is (1×1+2×2+3×3+4×4)/10=30/10=3. If keys are split into two blocks, independently normalizing their softmax and averaging outputs is wrong: first block mass is three and output (1+4)/3=5/3, while second mass is seven and output (9+16)/7=25/7. Simple average is approximately 2.62 instead of three. Retain common numerator and denominator or stable equivalents; weighting block contributions by mass produces the correct result.\n\nOnline softmax provides numerical stability. While processing a block, retain current maximum m, normalization sum l=Σexp(s_i−m) and weighted numerator u=Σexp(s_i−m)v_i. For a new block with local maximum m_b, set shared maximum m'=max(m,m_b). Rescale the old l and u by exp(m−m') and new block sums by exp(m_b−m'). After merging blocks, output is u/l. This avoids overflow from large logits. For instance, if a previous key has logit 100 and a new key 101, avoid directly exponentiating both. Relative to new maximum 101, weights are proportional to exp(−1) and one, which is numerically more stable. All-masked rows require explicitly defined handling.\n\nFrom a memory perspective, blocks of Q, K and V are loaded into fast on-chip memory, compute partial scores and update running statistics. Tile dimensions depend on shared memory, registers and head dimensions. A very small tile increases overhead; a large tile may exceed fast memory or reduce parallel occupancy. Optimal sizes differ across hardware. Do not claim FlashAttention always accelerates arbitrary lengths; for short contexts, overhead and other model components may dominate.\n\nWhen comparing implementations, confirm matching masks, scaling, dropout mode and dtype. Different summation orders in finite precision can produce small differences despite mathematical equivalence. Define absolute and relative error tolerances. Measure peak memory and latency at multiple lengths, not only a convenient single case. Use identical inputs and execution modes with warm-up to avoid counting initial compilation or allocations as steady-state runtime. Where applicable, check outputs and gradients separately because optimized operations must remain correct in both training and inference modes.\n\nFor a small teaching example, compute full attention and then merge several blocks using running masses and numerators. The comparison catches incorrect normalization and block boundary errors before specialized accelerators are involved.\n\nMeasure actual unpadded lengths separately. Some tiles may contain only padding keys. An implementation may skip such tiles or allocate work for the padded tensor shape; a comparison should document this policy."
+          }
+        },
+        {
           "id": "llm-inference-attention-io-math",
           "type": "math",
           "latex": "M=Hn^2s"
@@ -602,14 +622,6 @@
           "title": {
             "en": "Further study: CS336 Language Modeling from Scratch",
             "ru": "Дополнительное изучение: CS336 Language Modeling from Scratch"
-          }
-        },
-        {
-          "id": "llm-inference-attention-io-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -749,7 +761,7 @@
     },
     {
       "id": "llm-inference-triton-kernels",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "Triton kernels, tiling and coalescing",
         "ru": "Ядра Triton, тайлинг и coalescing"
@@ -807,6 +819,18 @@
           }
         },
         {
+          "id": "llm-inference-triton-kernels-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Ускорение операций модели часто зависит от того, как тензор разбит на части для параллельного выполнения и как организовано чтение памяти. Triton — язык и компилятор для описания отдельных GPU-ядер через блоки элементов. Вместо ручного назначения каждой операции конкретному аппаратному потоку программа задаёт набор индексов, векторные операции и параметры плитки, а компилятор распределяет работу. Учебную проверку лучше начинать с элементарных операций на собственных синтетических массивах, сравнивая результат с обычной эталонной реализацией CPU.\n\nРассмотрим поэлементное сложение двух векторов длиной N=10 при размере блока B=4. Количество логических блоков равно ceil(N/B)=3. Блок 0 получает индексы 0,1,2,3; блок 1 — 4,5,6,7; блок 2 — 8,9,10,11. Последние два индекса за пределами массива. Поэтому операции чтения и записи используют маску i<N, а не обращаются к недопустимым позициям. Для валидных индексов выход равен A[i]+B[i]. При N кратном размеру блока полные блоки не требуют частичной маски, но проверка всё равно должна корректно обрабатывать нулевую длину и последний блок. Неправильное округление количества блоков вниз привело бы к потере элементов 8 и 9.\n\nДля матриц важно учитывать stride, шаг между соседними элементами по каждой оси в единицах элементов либо байтов. В стандартной построчной матрице формы [3,4] индексы позиции (i,j) соответствуют линейному смещению i×4+j. Элемент (2,1) имеет смещение 9. Если это транспонированное представление другой матрицы без копии данных, шаги могут отличаться. Нельзя предполагать непрерывное хранение после любой перестановки осей. Согласованное чтение соседних адресов может уменьшить количество транзакций памяти; этот принцип называют coalescing. Конкретная эффективность зависит от архитектуры и размера элементов. Если соседние вычислительные единицы читают сильно разнесённые адреса, запросы памяти могут оказаться менее эффективными даже при одинаковом числе арифметических операций.\n\nТайлинг матричного умножения разбивает выход C формы M×N на блоки. Каждая часть результата аккумулируется по блокам общей размерности K. Для M=5, N=7 и выходных плиток 2×3 требуется ceil(5/2)×ceil(7/3)=3×3=9 выходных плиток. Последние плитки частичные, поэтому проверяются ограничения строк и столбцов. Если K=8 и размер блока K равен 4, каждый выходной блок проходит два шага накопления. При ошибочном обнулении аккумулятора после первого шага останется лишь вклад последнего блока K. Проверка на маленькой матрице с предсказуемыми значениями помогает обнаружить такую ошибку.\n\nВыбор блока влияет на использование регистров, внутренней памяти и число параллельных программ. Большие плитки могут улучшать повторное использование данных, но иногда снижают степень параллелизма либо приводят к лишним перемещениям значений. Автоподбор параметров обычно измеряет несколько конфигураций для определённых форм и dtype. Не переносите результат одной формы на все входы без измерения. В benchmark исключайте время первой компиляции и синхронизируйте устройство при измерении асинхронных вычислений. Сравнивайте одинаковые типы данных и требования к точности.\n\nДля локального учебного эксперимента создайте несколько малых тензоров, включая некратные размеры, неплотные strides и пустой вход. Проверяйте форму результата, числовое совпадение с CPU или библиотечным эталоном, а затем измеряйте время нескольких повторов. Если GPU недоступен, арифметику плиток, маски и индексирование можно полноценно разобрать на бумаге либо обычным Python без выполнения специального ядра.",
+            "en": "Optimizing model operations depends on how tensors are partitioned for parallel execution and how memory reads are organized. Triton describes GPU kernels in terms of blocks of elements. Rather than manually mapping every operation to an individual hardware thread, a program specifies index sets, vector operations and tile parameters while the compiler schedules work. Instructional verification should begin with simple operations on synthetic arrays compared to ordinary CPU reference implementations.\n\nConsider elementwise addition of two vectors of length N=10 using block size B=4. Logical program count is ceil(N/B)=3. Program zero receives indices 0,1,2,3, program one 4,5,6,7, program two 8,9,10,11. The last two indices are outside the array. Memory reads and writes need mask i<N rather than accessing invalid positions. For valid indices output equals A[i]+B[i]. With N divisible by block size, no partial final block is required, but tests should still handle zero length and boundaries. Rounding block count downward would lose elements eight and nine.\n\nMatrix addressing depends on strides between adjacent elements along each axis, measured in elements or bytes. A standard row-major matrix of shape [3,4] maps index (i,j) to linear offset i×4+j. Element (2,1) is at offset nine. A transposed view without data copying may have other stride values. Do not assume contiguous storage after arbitrary dimension permutations. Neighboring addresses read together can reduce memory transactions, a principle called coalescing. Actual efficiency depends on architecture and element size. If neighboring computation units access widely separated addresses, memory requests may become less efficient despite equal arithmetic counts.\n\nTiled matrix multiplication divides output C of shape M×N into blocks. Every output tile accumulates contributions across blocks of common dimension K. With M=5, N=7 and output tile size 2×3, ceil(5/2)×ceil(7/3)=3×3=9 output tiles. Final tiles are partial, so check row and column boundaries. With K=8 and K-block size four, each output tile performs two accumulation steps. Incorrectly zeroing the accumulator after the first step leaves only the final K-block contribution. Checking a tiny matrix with predictable values catches such errors.\n\nBlock selection influences registers, fast memory and program parallelism. Large tiles may improve data reuse but sometimes decrease concurrent occupancy or cause extra data movement. Autotuning measures selected configurations for defined shapes and dtype. Do not generalize from one shape without measurement. Benchmarks should omit initial compilation and synchronize asynchronous device work when timing. Compare identical data types and numerical accuracy requirements.\n\nFor a local instructional experiment, build small tensors covering non-divisible dimensions, non-contiguous strides and empty input. Check output shape and numerical equivalence to CPU or library references, then time repeated runs. Without a GPU, tile arithmetic, masking and index mapping can still be fully studied using handwritten calculations or ordinary Python without specialized execution."
+          }
+        },
+        {
           "id": "llm-inference-triton-kernels-formula",
           "type": "math",
           "latex": "G=\\left\\lceil\\frac{N}{B}\\right\\rceil,\\qquad I_{add}=\\frac{1}{3s}\\ \\mathrm{FLOP/byte}"
@@ -833,14 +857,6 @@
           "title": {
             "en": "Triton tutorials — vector operations",
             "ru": "Triton tutorials — vector operations"
-          }
-        },
-        {
-          "id": "llm-inference-triton-kernels-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 40 minutes; then spend 60 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.\n\n**Extended local/Colab experiment:** On supported local GPU/Colab with manually installed compatible PyTorch and Triton, run doubling kernel example, test three block sizes on 1003 and 4096 elements. Compare allclose, warm-up and p50 latency with torch reference; disclose hardware and no result if GPU unavailable.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 40 минут; затем 60 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается.\n\n**Расширенный локальный/Colab эксперимент:** На поддерживаемом локальном GPU/Colab с вручную установленными PyTorch/Triton запустите ядро удвоения, три размера блока на 1003 и 4096 элементах. Сравните allclose, прогрев и p50 с torch-эталоном; укажите устройство и отсутствие результата без GPU."
           }
         },
         {
@@ -980,7 +996,7 @@
     },
     {
       "id": "llm-inference-serving",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Batching and speculative decoding",
         "ru": "Батчинг и спекулятивное декодирование"
@@ -1038,6 +1054,18 @@
           }
         },
         {
+          "id": "llm-inference-serving-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Система обслуживания языковой модели должна распределять ограниченные ресурсы между запросами с различными длинами и требованиями к задержке. В отличие от фиксированных батчей обучения, запросы inference появляются нерегулярно и заканчиваются в разные моменты. Если ждать полного завершения всех последовательностей в батче, короткие запросы освобождают ресурсы раньше длинных, но свободные места могут простаивать. Continuous batching добавляет новые запросы по мере завершения старых, сохраняя индивидуальные состояния декодирования. Такой подход повышает полезное использование оборудования, но требует планировщика, корректного управления памятью и предсказуемых ограничений.\n\nПредставим очередь из трёх запросов с выходными длинами 2,5,6 токенов. Если каждый шаг фиксированного батча включает три позиции до завершения самого длинного запроса, выделяется 3×6=18 условных слотов. Действительных выходных токенов 2+5+6=13; пять слотов приходится на уже завершённые запросы. В упрощённом примере использование равно 13/18≈72,2%. Планировщик, который после завершения коротких запросов принимает другие ожидающие, способен уменьшить простои. Однако реальные операции prefill и decode имеют различную стоимость, поэтому показатель условных слотов не является прямой оценкой времени. Нужно учитывать очередь, доступную память KV-cache и ограничители общего числа активных последовательностей.\n\nPrefill для длинного запроса может занимать значительную часть вычислительного бюджета и задерживать decode остальных. Система может обрабатывать допустимые сегменты prefill по частям либо применять отдельные правила планирования. Цель состоит не в максимизации токенов в секунду любой ценой: пользователю может быть важна предсказуемая задержка. Например, два режима имеют одинаковую среднюю скорость, но один регулярно заставляет отдельные запросы ждать долго. Для сравнения измерьте TTFT, межтокенную задержку, общую длительность и верхние процентили задержки, вместе с количеством активных запросов. Укажите нагрузочный сценарий и длины входов/выходов.\n\nСпекулятивное декодирование использует более быстрый draft для предложения нескольких последовательных кандидатов. Основная модель проверяет предложенные токены, потенциально обрабатывая несколько позиций вместе. При корректном алгоритме принятия и отклонения итоговое распределение может сохранять распределение целевой модели, но простая эвристическая замена её ответа предложением draft такого свойства не гарантирует. Если draft предлагает четыре токена, а целевая проверка принимает первые три и отвергает четвёртый, дальнейшее продолжение определяется правилом коррекции алгоритма; отвергнутый токен нельзя считать подтверждённым. При низкой доле принятия расходы на draft и проверку могут превысить выгоду. Измеряйте фактическое число принятых токенов на один цикл, дополнительную память и реальную задержку.\n\nВ очередях с ограниченным ресурсом необходимо определять поведение при перегрузке: ограничение длины, отказ в приёме нового запроса либо ожидание до допустимого срока. Нельзя позволять одному бесконечному запросу монополизировать память остальных; у генерации должен быть максимальный бюджет токенов и возможность отмены с освобождением кэша. Система не должна выдавать незавершённый ответ как полный: при достижении лимита фиксируйте причину прекращения. Для учебного моделирования используйте вымышленные запросы и заранее заданные времена прихода; никаких обращений к чужим инфраструктурам не требуется.\n\nПроверяйте планировщик на маленьком сценарии: один длинный и несколько коротких запросов, один отменённый и один достигший лимита. Запишите, какие состояния создаются и освобождаются, сколько слотов занято и как итоговые токены сопоставляются конкретным запросам. Отдельный тест времени и корректности предотвращает ошибку, когда высокое число токенов в секунду достигается ценой потери либо смешивания результатов.\n\nПроверяйте, что статистика завершённых ответов не исключает отменённые и ошибочные запросы без указания их количества: иначе агрегат скрывает проблемы обслуживания.",
+            "en": "A language model serving system allocates limited resources among requests of varying lengths and latency requirements. Unlike fixed training batches, inference requests arrive irregularly and finish at different times. Waiting for all sequences in a batch to finish leaves positions of shorter requests idle. Continuous batching allows new requests to enter when existing ones complete while preserving individual decoding states. This improves utilization but requires scheduling, correct memory management and predictable limits.\n\nImagine three requests with output lengths two, five and six tokens. If a fixed batch reserves three positions every step until the longest request completes, it reserves 3×6=18 conceptual slots. Actual output tokens total 2+5+6=13; five slots belong to already completed requests. Simplified utilization is 13/18≈72.2%. A scheduler admitting waiting requests after shorter ones complete can reduce idle time. However, prefill and decoding have different actual costs, so slot utilization is not a direct wall-clock estimate. Account for queue length, KV-cache memory and total concurrent-sequence constraints.\n\nPrefill for a long request may consume significant compute and delay decoding of others. Systems may process allowed prefill segments in chunks or use separate planning policies. The goal is not maximizing tokens per second at any cost: users may value predictable latency. For instance, two modes have equal average throughput but one causes very long waits for a subset. Compare time to first token, inter-token latency, total completion and high latency percentiles, alongside active request count. State load scenario and input/output lengths.\n\nSpeculative decoding uses a faster draft to propose several consecutive tokens. The target model checks proposed tokens, potentially processing several positions together. Correct acceptance and rejection algorithms can preserve the target model distribution, but merely replacing its answer with a draft suggestion does not establish that property. If a draft proposes four tokens and target verification accepts three before rejecting the fourth, continuation follows the algorithm's correction rule; the rejected token is not verified. At low acceptance rates, draft and verification overhead can exceed benefits. Measure actual accepted tokens per cycle, extra memory and real latency.\n\nResource-limited queues need overload policies such as input limits, admission rejection or bounded waiting. A single unlimited request must not monopolize memory needed by other requests; generation requires a maximum token budget and cancellation with cache release. Do not present incomplete output as complete: reaching a length limit should retain a termination reason. Use fictional requests and predefined arrival times for educational simulation without accessing external infrastructure.\n\nTest the scheduler with a small scenario: one long and several short requests, a canceled request and one reaching its limit. Record which states are created and released, slot allocations and how tokens map to individual requests. Separate correctness checks from timing prevents an apparently high token rate achieved at the cost of lost or mixed outputs."
+          }
+        },
+        {
           "id": "llm-inference-serving-lab",
           "type": "markdown",
           "text": {
@@ -1052,14 +1080,6 @@
           "title": {
             "en": "Further study: LLM Course",
             "ru": "Дополнительное изучение: LLM Course"
-          }
-        },
-        {
-          "id": "llm-inference-serving-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -1199,7 +1219,7 @@
     },
     {
       "id": "llm-inference-deployment",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "Runtime choices and benchmarking",
         "ru": "Выбор runtime и бенчмаркинг"
@@ -1257,6 +1277,18 @@
           }
         },
         {
+          "id": "llm-inference-deployment-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Выбор runtime для локального запуска модели зависит от архитектуры весов, формата, устройства, требований к задержке и возможности использовать доступные специализированные операции. Не существует единственного самого быстрого backend для всех моделей и платформ. Прежде чем сравнивать, проверьте совместимость формата весов, tokenizer, ограничения контекста и поддерживаемые типы данных. Некоторые runtime загружают квантованные веса непосредственно, другие сначала преобразуют часть данных. При одинаковом названии INT4 возможны различные схемы упаковки, поэтому файл не универсально совместим со всеми исполнителями.\n\nБенчмарк начинается с точного определения конфигурации. Запишите версию модели, tokenizer, dtype, число потоков CPU, устройство, объём памяти, batch size, размеры входа и лимит выхода. Выберите небольшую фиксированную группу синтетических запросов с разной длиной и заранее установленный способ декодирования. Если первый запуск включает чтение файла, построение графа либо компиляцию, отделите холодный запуск от прогретых измерений. Для прогретого режима выполните несколько повторов, сохраните индивидуальные времена и измеряйте асинхронную GPU работу после необходимой синхронизации. Среднее без распределения скрывает нестабильные задержки.\n\nРассмотрим два runtime на одном устройстве и одинаковых промптах. Вариант A выдал первый токен через 120 мс, следующие 19 токенов за 380 мс. Вариант B — первый токен через 200 мс, следующие 19 за 190 мс. В A средняя межтокенная задержка 380/19=20 мс, в B 190/19=10 мс. Полное время ответа A равно 500 мс, B 390 мс. B быстрее при длинном выводе, несмотря на более медленный первый токен. Если пользователь чаще запрашивает ответы из одного токена, A может ощущаться отзывчивее. Выбор runtime зависит от распределения реальных длин и целевого SLA, а не только от большого числа tokens/sec.\n\nПамять измеряют отдельно: загрузка весов, память KV-cache, временные активации, буферы, служебные структуры и дополнительные процессы. Если модель весит 2 ГБ и доступно 3 ГБ, нельзя гарантировать запуск с любым контекстом. При удлинении контекста увеличивается кэш, а разные runtime могут выделять страницы и временные буферы по-разному. Измерьте peak memory на нескольких размерах batch и context. Если устройство исчерпывает память, отметьте невозможность конфигурации вместо сравнения только успешных коротких запросов. Не расширяйте окно за пределы поддерживаемого диапазона без проверки и не принимайте успешный startup за доказательство корректной длинной генерации.\n\nКачество тоже входит в сравнение. Если B использует другую квантованную версию модели, скорость может измениться вместе с точностью. Используйте одинаковые веса, где возможно, либо явно сравнивайте целые комплекты конфигураций, не приписывая результат только runtime. Проверьте декодирование специальных маркеров, завершение EOS и совпадение вывода на простых эталонных запросах. Для логитов допускайте разумное отличие конечной точности, но проверяйте прикладную метрику, потому что даже небольшая разница может поменять выбор токена.\n\nМинимальный отчёт указывает холодное и прогретое время, TTFT, среднюю межтокенную задержку, p95 и число повторов, пропускную способность, пик памяти и случаи отказов. Вместо одного итогового рейтинга постройте таблицу компромиссов: какой вариант подходит для короткого интерактивного использования, какой для длинного вывода, какой вообще помещается в устройство. Сохраните методику и исходные измерения, чтобы обновление runtime можно было проверить в той же конфигурации.\n\nДля расчёта p95 отсортируйте измеренные задержки и заранее выберите соглашение о квантиле. На пяти наблюдениях этот показатель почти совпадает с максимумом и не даёт устойчивой оценки хвоста распределения. Для анализа редких задержек нужны больше повторов и разные сценарии нагрузки.",
+            "en": "Choosing a local model runtime depends on weight architecture, format, device, latency requirements and access to supported specialized operations. No single backend is fastest for every model and platform. Before comparing, check weight-format compatibility, tokenizer, context limits and supported data types. Some runtimes directly load quantized weights while others transform part of the data. The same INT4 label may cover different packing schemes, so a file is not universally compatible with every runtime.\n\nA benchmark begins by specifying configuration precisely. Record model version, tokenizer, dtype, CPU thread count, device, memory, batch size, input sizes and output limit. Select fixed synthetic queries with varied lengths and a predefined decoding method. If the first run includes reading files, graph building or compilation, separate cold startup from warmed measurements. Run multiple warm repetitions, retain individual timings and synchronize asynchronous GPU work where appropriate. An average without a distribution hides inconsistent latency.\n\nConsider two runtimes using the same device and prompts. A produces the first token after 120 ms and the next nineteen tokens in 380 ms. B produces the first after 200 ms and the next nineteen in 190 ms. Mean inter-token latency is 380/19=20 ms for A and 190/19=10 ms for B. Complete response time is 500 ms for A and 390 ms for B. B is faster for long output despite a slower first token. If users mostly request one-token answers, A may feel more responsive. Runtime choice depends on actual length distributions and service targets rather than a large tokens-per-second count alone.\n\nMeasure memory separately: weight loading, KV-cache, temporary activations, buffers, metadata and additional processes. A model file of two GB on a device with three GB free does not establish that every context fits. Longer context grows cache, and runtimes can allocate pages and workspaces differently. Measure peak memory across batch sizes and contexts. When a configuration runs out of memory, mark it infeasible rather than comparing successful short requests only. Do not extend context beyond supported limits without evaluation, and do not treat successful startup as proof of correct long generation.\n\nQuality also belongs in the comparison. If B uses different quantized weights, speed and accuracy may both change. Use equal weights where possible, or explicitly compare complete configurations without attributing every difference to runtime. Check special-token decoding, EOS termination and output on simple reference prompts. Small logit differences may be legitimate due to finite precision, but assess applied metrics because such changes can alter token choices.\n\nA minimum report lists cold and warm times, TTFT, mean inter-token latency, p95 and repeat count, throughput, peak memory and failures. Instead of a single ranking, build a trade-off table for short interactive use, long generation and configurations that actually fit memory limits. Preserve methodology and raw measurements so runtime updates can be evaluated under the same conditions."
+          }
+        },
+        {
           "id": "llm-inference-deployment-lab",
           "type": "markdown",
           "text": {
@@ -1271,14 +1303,6 @@
           "title": {
             "en": "Further study: CS336 Language Modeling from Scratch",
             "ru": "Дополнительное изучение: CS336 Language Modeling from Scratch"
-          }
-        },
-        {
-          "id": "llm-inference-deployment-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 40 minutes; then spend 60 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.\n\n**Extended local/Colab experiment:** Benchmark a licensed local tiny model using available llama.cpp/Ollama or Transformers offline. Fixed 5 invented prompts, same output length cap, 2 warmups + 10 measured repeats; report TTFT, tokens/s, p50/p95 and peak memory for two configurations plus answer-quality check. Do not expose an API or download during experiment; if no model, explicitly label estimate-only.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 40 минут; затем 60 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается.\n\n**Расширенный локальный/Colab эксперимент:** Измерьте лицензированную маленькую локальную модель через доступный llama.cpp/Ollama или Transformers офлайн. 5 вымышленных промптов, одинаковый лимит вывода, 2 прогрева + 10 замеров; укажите в отчёте TTFT, токены/с, p50/p95, пик памяти двух конфигураций и качество ответа. Не открывайте API/загрузку; без модели — явно только оценка."
           }
         },
         {
@@ -1422,6 +1446,188 @@
           }
         ]
       }
+    },
+    {
+      "id": "llm-inference-practicum",
+      "kind": "practicum",
+      "minutes": 130,
+      "title": {
+        "ru": "Практикум: локальный benchmark кэша на TinyStories",
+        "en": "Practicum: local cache benchmark on TinyStories"
+      },
+      "summary": {
+        "ru": "Независимый практикум: выполните расчёты, затем локальный эксперимент и оформите проверяемый результат.",
+        "en": "Independent practicum: complete calculations, run a local experiment, and deliver verifiable results."
+      },
+      "prerequisites": [
+        "llm-inference-deployment"
+      ],
+      "blocks": [
+        {
+          "id": "llm-inference-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Практическая работа: данные, эксперимент, отчёт",
+            "en": "Hands-on work: data, experiment, report"
+          },
+          "text": {
+            "ru": "Здесь вы проведёте измерение производительности настоящей небольшой предобученной модели, а не только оценку размеров кэша по формуле. Материал для промптов — TinyStories из карточки авторов ниже. Скачайте вручную validation parquet, назовите validation.parquet и положите рядом с ноутбуком. Дополнительная ссылка — карточка HuggingFaceTB/SmolLM2-135M с лицензией Apache 2.0. Скачайте модель с tokenizer вручную в локальную папку model. Для кода нужны pandas, pyarrow, PyTorch и Transformers; CPU достаточно для очень короткого пробного запуска, GPU в вашей среде Colab или на своём устройстве ускоряет серию. Платформа не исполняет модель на VPS. Никакие внешние вызовы или публикация данных не нужны.\n\nВернитесь к урокам «Prefill, декодинг и KV-cache» и «Выбор runtime и бенчмаркинг». Первые два задания проверяют расчёт доступного контекста и сравнение latency. Выберите 12 историй с seed=47, возьмите по 4 префикса длины 8, 16, 32 фактических токена. Сохраните ID строк и длины, не публикуя исходный текст. Два из каждой группы используйте как development для проверки корректности, остальные как final benchmark. Из одного и того же tokenizer сделайте greedy генерацию четырёх новых токенов в двух режимах: use_cache=False и use_cache=True. При измерении отключите dropout, сохраните одинаковые веса/dtype/device, отсутствие случайности, одинаковую политику остановки. Сравните ID выходных токенов. Если расходятся, проверьте маски, позиции и численный допуск; не называйте быстрый, но непройденный режим эквивалентным.\n\nДля каждой длины выполните два прогрева каждого режима, три замера на каждом final промпте. Синхронизируйте CUDA до и после таймера, фиксируйте длину реального ответа при EOS. Отдельный одиночный forward оценивает prefill и время до вычисления первого распределения, но не полную пользовательскую TTFT с очередью и сетью. Общий generate latency включает полный локальный вызов. Сравните расчётный KV-cache и весовую память; peak CUDA memory записывайте как измеренную, CPU при отсутствии профилировщика — «не измерено». Постройте таблицу задержек, tokens/s, совпадения output IDs и конкретные случаи расхождения. Отдельно сравните короткие и длинные промпты. Сдайте config, timings.csv, ID примеров и вывод о компромиссе скорости и памяти при сохранении корректности. Если ускорение отсутствует, это допустимый результат; объясните наблюдение, не придумывая отсутствующие замеры.",
+            "en": "Measure performance of a real small pretrained model rather than only calculating cache sizes. Prompt material is the authors' TinyStories dataset below. Manually obtain the validation parquet as validation.parquet beside your notebook. The additional link identifies HuggingFaceTB/SmolLM2-135M with Apache 2.0 licensing. Manually obtain model and tokenizer into local model directory. Code needs pandas, pyarrow, PyTorch and Transformers; CPU suffices for a short trial, while your GPU/Colab accelerates repetitions. The platform does not run the model on its VPS. No external calls or data publishing are needed.\n\nReturn to “Prefill, decoding and KV-cache” and “Choosing runtime and benchmarking”. The first two tasks test context-memory arithmetic and latency comparison. Choose twelve stories with seed 47, four prefixes of each length eight, sixteen and thirty-two actual tokens. Save row IDs and sizes without republishing text. Use two per length as development correctness checks, and others as final benchmark cases. Using the same tokenizer, greedily generate up to four new tokens with use_cache=False and use_cache=True. Disable dropout, keep same weights/dtype/device, deterministic selection and equivalent stopping rules. Compare output token IDs. If they differ, check masks, positions and numerical tolerance; do not call a fast but incorrect configuration equivalent.\n\nFor each context length warm up both modes twice and run three timed repetitions per final prompt. Synchronize CUDA before and after timing; record actual completion length on EOS. A separate single forward measures prefill and time to compute the first distribution, not full user-facing TTFT with network and queue delays. Generate latency includes the complete local call. Compare estimated cache size and weight memory; report CUDA peak memory as measured when available, CPU as “not measured” if profiling unavailable. Produce latency, tokens/s, output-ID agreement and concrete divergence cases, separating short versus long contexts. Submit config, timings.csv, example IDs and a speed/memory trade-off conclusion conditioned on correctness. Lack of speedup is a valid result; explain observations and never invent measurements."
+          }
+        },
+        {
+          "id": "llm-inference-practicum-dataset",
+          "type": "link",
+          "href": "https://huggingface.co/datasets/roneneldan/TinyStories",
+          "title": {
+            "ru": "TinyStories — промпты из корпуса авторов",
+            "en": "TinyStories — source prompt corpus"
+          }
+        },
+        {
+          "id": "llm-inference-practicum-local-demo",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import time, pandas as pd, torch\nfrom transformers import AutoTokenizer,AutoModelForCausalLM\ntorch.manual_seed(47)\nd=pd.read_parquet(\"validation.parquet\").sample(n=60,random_state=47)\ndevice=\"cuda\" if torch.cuda.is_available() else \"cpu\"\ntok=AutoTokenizer.from_pretrained(\"model\",local_files_only=True)\nm=AutoModelForCausalLM.from_pretrained(\"model\",local_files_only=True).to(device).eval()\ndef sync():\n    if device==\"cuda\":torch.cuda.synchronize()\ndef generation(ids,cache):\n    x=torch.tensor([ids],device=device)\n    with torch.no_grad():\n        return m.generate(x,max_new_tokens=4,do_sample=False,use_cache=cache,pad_token_id=tok.eos_token_id)[0,len(ids):].tolist()\nrows=[]\nfor length in (8,16,32):\n    candidates=[(i,s[:length]) for i,t in d.text.items() if len(s:=tok.encode(str(t),add_special_tokens=False))>=length][:4]\n    assert len(candidates)==4\n    for i,ids in candidates[:2]:\n        print(\"development agreement\",length,i,generation(ids,True)==generation(ids,False))\n    for cache in (False,True):\n        for _ in range(2):generation(candidates[2][1],cache)\n        for i,ids in candidates[2:]:\n            expected=generation(ids,False)\n            x=torch.tensor([ids],device=device)\n            for repeat in range(3):\n                if device==\"cuda\":torch.cuda.reset_peak_memory_stats()\n                sync();t=time.perf_counter()\n                with torch.no_grad():m(x,use_cache=cache)\n                sync();prefill=time.perf_counter()-t\n                sync();t=time.perf_counter();result=generation(ids,cache);sync()\n                elapsed=time.perf_counter()-t\n                peak=torch.cuda.max_memory_allocated() if device==\"cuda\" else None\n                rows.append(dict(id=i,length=length,cache=cache,repeat=repeat,prefill_ms=1000*prefill,generate_ms=1000*elapsed,tokens=len(result),tokens_per_s=len(result)/elapsed,matched=result==expected,peak_bytes=peak))\npd.DataFrame(rows).to_csv(\"timings.csv\",index=False)\nprint(pd.DataFrame(rows).groupby([\"length\",\"cache\"])[[\"prefill_ms\",\"generate_ms\",\"tokens_per_s\",\"matched\"]].mean())\n"
+        },
+        {
+          "id": "llm-inference-practicum-model-link",
+          "type": "link",
+          "href": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M",
+          "title": {
+            "ru": "SmolLM2-135M — исходная модель",
+            "en": "SmolLM2-135M — source model"
+          }
+        }
+      ],
+      "exercise": {
+        "id": "llm-inference-practicum-cache-bytes",
+        "title": {
+          "ru": "KV-cache и память",
+          "en": "KV-cache and memory"
+        },
+        "description": {
+          "ru": "Реализуйте cache_cost(layers,batch,length,kv_heads,dim,bytes_per_value) в байтах. Считайте K и V для всех слоёв. Все параметры — положительные целые.",
+          "en": "Implement cache_cost(layers,batch,length,kv_heads,dim,bytes_per_value) in bytes. Include both K and V for all layers. All arguments positive integers."
+        },
+        "starter": "def cache_cost(layers,batch,length,kv_heads,dim,bytes_per_value):\n    return 0",
+        "solution": "def cache_cost(layers,batch,length,kv_heads,dim,bytes_per_value):\n    return 2*layers*batch*length*kv_heads*dim*bytes_per_value",
+        "hint": {
+          "ru": "Не забывайте множитель 2 для K и V.",
+          "en": "Include factor 2 for K and V."
+        },
+        "explanation": {
+          "ru": "Размер кэша линейно растёт по длине.",
+          "en": "Cache size scales linearly with length."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Малый",
+              "en": "Small"
+            },
+            "expression": "cache_cost(2,1,4,2,8,2)==512"
+          },
+          {
+            "label": {
+              "ru": "Одна позиция",
+              "en": "One position"
+            },
+            "expression": "cache_cost(1,1,1,1,1,1)==2"
+          },
+          {
+            "label": {
+              "ru": "Батч",
+              "en": "Batch"
+            },
+            "expression": "cache_cost(2,3,4,1,8,2)==768"
+          },
+          {
+            "label": {
+              "ru": "Удвоение",
+              "en": "Doubling"
+            },
+            "expression": "cache_cost(2,3,8,1,8,2)==2*cache_cost(2,3,4,1,8,2)"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "llm-inference-practicum-latency",
+        "title": {
+          "ru": "Сводка задержек",
+          "en": "Latency summary"
+        },
+        "description": {
+          "ru": "Реализуйте summarize(samples): непустой список пар (tokens,time_ms), время>0, tokens>=0. Верните (среднее time_ms, total_tokens/total_seconds).",
+          "en": "Implement summarize(samples): nonempty list of (tokens,time_ms), time>0, tokens>=0. Return (mean time_ms,total_tokens/total_seconds)."
+        },
+        "starter": "def summarize(samples):\n    return 0,0",
+        "solution": "def summarize(samples):\n    duration=sum(t for _,t in samples)\n    return duration/len(samples),1000*sum(n for n,_ in samples)/duration",
+        "hint": {
+          "ru": "Пропускная способность — суммарное число токенов / суммарное время.",
+          "en": "Throughput uses total tokens divided by total time."
+        },
+        "explanation": {
+          "ru": "Среднее отдельных скоростей даёт другой результат.",
+          "en": "Averaging per-run speeds gives a different result."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Две",
+              "en": "Two"
+            },
+            "expression": "summarize([(10,100),(20,200)])==(150,100)"
+          },
+          {
+            "label": {
+              "ru": "Неравные",
+              "en": "Unequal"
+            },
+            "expression": "summarize([(2,10),(3,40)])==(25,100)"
+          },
+          {
+            "label": {
+              "ru": "Одна",
+              "en": "One"
+            },
+            "expression": "summarize([(4,80)])==(80,50)"
+          },
+          {
+            "label": {
+              "ru": "Без токенов",
+              "en": "Zero tokens"
+            },
+            "expression": "summarize([(0,12)])==(12,0)"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Когда сравнение скорости честно?",
+          "en": "When is speed comparison fair?"
+        },
+        "choices": [
+          {
+            "ru": "При одинаковых весах, вводе и проверенной корректности",
+            "en": "Same weights, input and verified correctness"
+          },
+          {
+            "ru": "Если быстрый режим всегда выдаёт меньше токенов",
+            "en": "If fast mode always generates fewer tokens"
+          },
+          {
+            "ru": "Если сравнивают холодный и прогретый запуск без пометки",
+            "en": "Comparing cold/warm runs without labeling"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Сравнивайте одинаковую задачу.",
+          "en": "Compare the same task."
+        }
+      }
     }
   ],
   "project": {
@@ -1436,16 +1642,36 @@
     },
     "steps": [
       {
-        "en": "Record hardware memory, prompt length and quantization format.",
-        "ru": "Запишите память устройства, длину промпта и формат квантования."
+        "ru": "Возьмите уже созданную мини-GPT из llm-foundations либо маленькую разрешённую локальную модель, которую действительно можно запустить. Зафиксируйте checkpoint/tokenizer, устройство, dtype, количество потоков и seed=42. Если модели нет, используйте собственную мини-GPT; не скачивайте автоматически незнакомые веса.",
+        "en": "Use the mini-GPT built in llm-foundations or a small permitted local model that can actually run. Record checkpoint/tokenizer, device, dtype, thread count and seed 42. If no available model, use the prior self-trained model; do not automatically download unfamiliar weights."
       },
       {
-        "en": "Measure first-token latency and decode tokens per second separately.",
-        "ru": "Измерьте задержку первого токена и токены/с декодирования отдельно."
+        "ru": "Подготовьте 10 фиксированных синтетических промптов для генерации вымышленных коротких строк: пять с 8 токенами, пять с 16 токенами после tokenizer. Используйте одинаковый контекстный лимит не менее 24, до 8 новых токенов. Запишите точные input_ids, 2 batch size (1 и 2), и фактически обработанные токены при EOS. Если получить ровную длину строк неудобно, составьте входные ID из обычных токенов словаря, затем декодируйте для фиксации исходного текста; не включайте PAD в заданную длину.",
+        "en": "Prepare 10 fixed synthetic prompts for fictional short-line generation: five with eight tokens and five with sixteen tokens after tokenization. Use a common context limit of at least 24, up to eight new tokens. Save exact input IDs, batch sizes 1 and 2, and actual generated lengths when EOS occurs. If exact text token lengths are difficult, compose input IDs from ordinary vocabulary tokens and decode them to record source text; exclude PAD from the specified length."
       },
       {
-        "en": "Compare answer quality and memory before choosing a configuration.",
-        "ru": "Сравните качество ответов и память перед выбором конфигурации."
+        "ru": "Выполните max_context checkpoint. Для конкретной конфигурации вручную вычислите память весов и KV-cache при двух длинах и batch size. Раздельно укажите расчётное пространство, наблюдаемую память или честное «не измерено» при отсутствии доступной метрики.",
+        "en": "Complete max_context checkpoint. Compute weight and KV-cache memory for actual model configuration at two lengths and both batch sizes. Separate estimates from observed memory, recording “not measured” when no measurement is available."
+      },
+      {
+        "ru": "Определите baseline: полное пересчитывание префикса на каждом шаге с greedy decode при отключённом dropout. Для той же mini-GPT реализуйте повторное использование K/V выбранного слоя либо всех слоёв; если runtime поддерживает cache, используйте его штатный механизм. Самостоятельная реализация должна сохранять порядок и позиции, не менять модель и словарь.",
+        "en": "Define baseline as full-prefix recomputation on each greedy decoding step with dropout disabled. For the same tiny GPT implement K/V reuse for one selected layer or all layers, or use the runtime’s built-in cache when available. Preserve order and positions with unchanged weights and tokenizer."
+      },
+      {
+        "ru": "Перед бенчмарком сравните для короткого префикса логиты нового токена cached/uncached при одинаковом dtype и маске; задайте допустимую абсолютную ошибку заранее (для float32 1e−4 как старт). Сравните greedy output IDs и статус EOS; отдельно проверяйте два префикса разной длины. Если полный кэш не реализован, измеряйте только проверенную операцию внимания, явно отдельно от end-to-end baseline.",
+        "en": "Before benchmarking compare cached and uncached next-token logits on a short prefix under the same dtype and mask; set error tolerance up front (1e−4 as a float32 starting point). Compare greedy IDs and EOS; test two prefix lengths. If full cache is unavailable, benchmark only the verified attention operation, clearly separate from full-model baseline."
+      },
+      {
+        "ru": "Для каждой конфигурации выполните 2 прогревочных и 5 измеряемых запусков на тех же промптах. Измерьте TTFT, inter-token latency, tokens/s, фактическое число сгенерированных токенов и peak memory (если доступна); GPU синхронизируйте при измерении. Холодную загрузку запишите отдельно.",
+        "en": "For each configuration run two warm-ups and five measured repetitions on identical prompts. Measure TTFT, inter-token latency, tokens/s, actual generated-token count and peak memory if available; synchronize GPU timing. Record cold startup separately."
+      },
+      {
+        "ru": "Если совместимое квантование доступно, добавьте отдельную конфигурацию с той же базовой моделью. Проверьте логиты/greedy ID и ошибки качества на десяти промптах; не смешивайте выгоду кэша и смену dtype. Если недоступно, отметьте причину и сравните только корректные cached/uncached результаты.",
+        "en": "If compatible quantization is available, add a separate configuration from the same base model. Check logits/greedy IDs and quality discrepancies on all ten prompts; keep caching and dtype changes separate. If unavailable, record why and compare verified cached/uncached results only."
+      },
+      {
+        "ru": "Сдайте prompts.csv, config.json, timings.csv, таблицу оценённой и измеренной памяти, отчёт максимум о пяти наиболее медленных/расходящихся примерах с объяснениями причин, и локальный benchmark runner с параметрами длины и batch size. Вывод о выборе runtime учитывает TTFT, скорость, память и совпадение результата; не объявляйте ускорение без измерения.",
+        "en": "Submit prompts.csv, config.json, timings.csv, estimated/measured memory table, report on up to five slowest or divergent cases with explanations, and local benchmark runner accepting length and batch size. Runtime choice considers TTFT, speed, memory and output agreement; no speedup claim without measurement."
       }
     ],
     "exercise": {
@@ -1494,16 +1720,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Возьмите одну небольшую модель с подходящей лицензией и фиксированный список 10 вымышленных промптов, 2 длины контекста, 2 batch size; одинаковая длина генерируемых токенов.",
-        "en": "Use one small appropriately licensed model, 10 fictional prompts, two context lengths and two batch sizes; fixed number of generated tokens."
+        "ru": "10 собственных коротких синтетических промптов (5×8 и 5×16 токенов), фиксированные input_ids, batch 1/2, максимум 8 новых токенов. Свой мини-GPT или уже доступная разрешённая модель.",
+        "en": "10 original short synthetic prompts (five×8 and five×16 tokens), fixed input IDs, batch 1/2, at most eight generated tokens. Your own mini-GPT or an already available permitted model."
       },
       "deliverables": {
-        "ru": "Расчёт памяти весов/KV-cache, таблица измеренных времени первого токена и tokens/s, конфигурация устройства и сравнение точности/выхода после оптимизации.",
-        "en": "Weights/KV-memory estimates, measured time-to-first-token/tokens/s table, device config and output/quality comparison after optimization."
+        "ru": "Расчёт памяти, baseline полного пересчёта, проверенный кэш или отдельная корректно помеченная операция, измерения TTFT/decode/throughput, таблица ошибок/совпадений, runner и отчёт о компромиссах.",
+        "en": "Memory calculations, full-recompute baseline, verified cache or clearly labeled isolated operation, TTFT/decode/throughput measurements, mismatch table, runner and trade-off report."
       },
       "criteria": {
-        "ru": "Память расчётная и наблюдаемая указаны отдельно; одинаковые условия и прогрев. Если квантизация недоступна, не подменяйте результат вымышленными числами.",
-        "en": "Separate estimated/measured memory, matched conditions and warmup; do not fabricate quantization data if unavailable."
+        "ru": "Сначала корректность, затем ускорение; одинаковые веса, входы, режимы и фактическая длина; прогрев и повторные замеры; расчётная память не выдаётся за измеренную. Квантизация необязательна при отсутствии совместимого локального инструмента.",
+        "en": "Correctness before speed; equal weights, inputs, modes and actual lengths; warmup and repetition; estimated memory never presented as measured. Quantization optional when compatible local tools are missing."
       },
       "lessons": [
         "llm-inference-deployment",
@@ -1525,6 +1751,16 @@
         "llm-inference-triton-kernels",
         "llm-inference-serving",
         "llm-inference-deployment"
+      ]
+    },
+    {
+      "id": "llm-inference-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "llm-inference-practicum"
       ]
     }
   ]

@@ -1,0 +1,316 @@
+{
+  "id": "data-scientist-ab-test",
+  "role": "data-scientist",
+  "level": "intermediate",
+  "title": {
+    "ru": "Эксперимент двух интерфейсов",
+    "en": "Two-variant experiment"
+  },
+  "brief": {
+    "ru": "По данным учебного A/B-теста сравните конверсии и оцените неопределённость. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare conversion and quantify uncertainty in a training A/B experiment. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "По данным учебного A/B-теста сравните конверсии и оцените неопределённость.\nCompare conversion and quantify uncertainty in a training A/B experiment.",
+      "localized": {
+        "ru": "По данным учебного A/B-теста сравните конверсии и оцените неопределённость. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare conversion and quantify uncertainty in a training A/B experiment. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: a_n",
+        "en": "Input: a_n"
+      },
+      "content": "a_n = 1000"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: a_success",
+        "en": "Input: a_success"
+      },
+      "content": "a_success = 80"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: b_n",
+        "en": "Input: b_n"
+      },
+      "content": "b_n = 1200"
+    },
+    {
+      "id": "A05",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: b_success",
+        "en": "Input: b_success"
+      },
+      "content": "b_success = 120"
+    },
+    {
+      "id": "A06",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Независимые группы, нормальное приближение; интервал для разницы pB−pA, SE по отдельным долям.\nIndependent groups, normal approximation; confidence interval of pB−pA with separate-proportion SE.",
+      "localized": {
+        "ru": "Независимые группы, нормальное приближение; интервал для разницы pB−pA, SE по отдельным долям.",
+        "en": "Independent groups, normal approximation; confidence interval of pB−pA with separate-proportion SE."
+      }
+    },
+    {
+      "id": "A07",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\na_rate: A conversion fraction?\nb_rate: B conversion fraction?\npp: Difference in percentage points?\nlift: Relative lift in percent?\nstd_error: SE of difference, 4 decimals?\nlow: Lower approximate 95% CI bound?\nhigh: Upper bound?\ndecision: Does interval include zero? INCLUDE or EXCLUDE.",
+      "localized": {
+        "ru": "Переменные результата:\na_rate: Конверсия A в долях?\nb_rate: Конверсия B в долях?\npp: Разница в процентных пунктах?\nlift: Относительный прирост в процентах?\nstd_error: Стандартная ошибка разницы, округлите до 4?\nlow: Нижняя граница приближённого 95% интервала?\nhigh: Верхняя граница?\ndecision: Включает ли интервал ноль? Введите INCLUDE или EXCLUDE.",
+        "en": "Result variables:\na_rate: A conversion fraction?\nb_rate: B conversion fraction?\npp: Difference in percentage points?\nlift: Relative lift in percent?\nstd_error: SE of difference, 4 decimals?\nlow: Lower approximate 95% CI bound?\nhigh: Upper bound?\ndecision: Does interval include zero? INCLUDE or EXCLUDE."
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "a-rate",
+          "kind": "number",
+          "prompt": {
+            "ru": "Конверсия A в долях?",
+            "en": "A conversion fraction?"
+          },
+          "expected": "0.08",
+          "feedback": {
+            "ru": "Проверьте вычисление a_rate: p_a. Для этих данных результат 0.08.",
+            "en": "Review a_rate: p_a. On these data the result is 0.08."
+          }
+        },
+        {
+          "id": "b-rate",
+          "kind": "number",
+          "prompt": {
+            "ru": "Конверсия B в долях?",
+            "en": "B conversion fraction?"
+          },
+          "expected": "0.1",
+          "feedback": {
+            "ru": "Проверьте вычисление b_rate: p_b. Для этих данных результат 0.1.",
+            "en": "Review b_rate: p_b. On these data the result is 0.1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "pp",
+          "kind": "number",
+          "prompt": {
+            "ru": "Разница в процентных пунктах?",
+            "en": "Difference in percentage points?"
+          },
+          "expected": "2.0",
+          "feedback": {
+            "ru": "Проверьте вычисление pp: round(100*diff,4). Для этих данных результат 2.0.",
+            "en": "Review pp: round(100*diff,4). On these data the result is 2.0."
+          }
+        },
+        {
+          "id": "lift",
+          "kind": "number",
+          "prompt": {
+            "ru": "Относительный прирост в процентах?",
+            "en": "Relative lift in percent?"
+          },
+          "expected": "25.0",
+          "feedback": {
+            "ru": "Проверьте вычисление lift: round(100*diff/p_a,4). Для этих данных результат 25.0.",
+            "en": "Review lift: round(100*diff/p_a,4). On these data the result is 25.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "std-error",
+          "kind": "number",
+          "prompt": {
+            "ru": "Стандартная ошибка разницы, округлите до 4?",
+            "en": "SE of difference, 4 decimals?"
+          },
+          "expected": "0.0122",
+          "feedback": {
+            "ru": "Проверьте вычисление std_error: round(se,4). Для этих данных результат 0.0122.",
+            "en": "Review std_error: round(se,4). On these data the result is 0.0122."
+          }
+        },
+        {
+          "id": "low",
+          "kind": "number",
+          "prompt": {
+            "ru": "Нижняя граница приближённого 95% интервала?",
+            "en": "Lower approximate 95% CI bound?"
+          },
+          "expected": "-0.0039",
+          "feedback": {
+            "ru": "Проверьте вычисление low: round(diff-1.96*se,4). Для этих данных результат -0.0039.",
+            "en": "Review low: round(diff-1.96*se,4). On these data the result is -0.0039."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "high",
+          "kind": "number",
+          "prompt": {
+            "ru": "Верхняя граница?",
+            "en": "Upper bound?"
+          },
+          "expected": "0.0439",
+          "feedback": {
+            "ru": "Проверьте вычисление high: round(diff+1.96*se,4). Для этих данных результат 0.0439.",
+            "en": "Review high: round(diff+1.96*se,4). On these data the result is 0.0439."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Включает ли интервал ноль? Введите INCLUDE или EXCLUDE.",
+            "en": "Does interval include zero? INCLUDE or EXCLUDE."
+          },
+          "expected": "INCLUDE",
+          "feedback": {
+            "ru": "Проверьте вычисление decision: \"INCLUDE\" if low<=0<=high else \"EXCLUDE\". Для этих данных результат INCLUDE.",
+            "en": "Review decision: \"INCLUDE\" if low<=0<=high else \"EXCLUDE\". On these data the result is INCLUDE."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Составьте записку о конверсиях, абсолютном эффекте, относительном приросте и интервале. Отдельно обсудите ограничения нормального приближения и критерий следующего эксперимента.",
+    "en": "Report conversions, absolute effect, relative lift, and confidence interval. Discuss limits of the normal approximation and criteria for a follow-up experiment."
+  },
+  "exercise": {
+    "id": "data-scientist-ab-test-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: a_rate, b_rate, pp, lift, std_error, low, high, decision. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: a_rate, b_rate, pp, lift, std_error, low, high, decision. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "a_n = 1000\na_success = 80\nb_n = 1200\nb_success = 120\n\n# TODO: implement the requested computations.\na_rate = None  # A conversion fraction?\nb_rate = None  # B conversion fraction?\npp = None  # Difference in percentage points?\nlift = None  # Relative lift in percent?\nstd_error = None  # SE of difference, 4 decimals?\nlow = None  # Lower approximate 95% CI bound?\nhigh = None  # Upper bound?\ndecision = None  # Does interval include zero? INCLUDE or EXCLUDE.\n",
+    "solution": "a_n = 1000\na_success = 80\nb_n = 1200\nb_success = 120\nimport math\np_a=a_success/a_n;p_b=b_success/b_n\ndiff=p_b-p_a;se=math.sqrt(p_a*(1-p_a)/a_n+p_b*(1-p_b)/b_n)\na_rate = p_a\nb_rate = p_b\npp = round(100*diff,4)\nlift = round(100*diff/p_a,4)\nstd_error = round(se,4)\nlow = round(diff-1.96*se,4)\nhigh = round(diff+1.96*se,4)\ndecision = \"INCLUDE\" if low<=0<=high else \"EXCLUDE\"\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Конверсия A в долях?",
+          "en": "A conversion fraction?"
+        },
+        "expression": "abs(a_rate - 0.08) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Конверсия B в долях?",
+          "en": "B conversion fraction?"
+        },
+        "expression": "abs(b_rate - 0.1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Разница в процентных пунктах?",
+          "en": "Difference in percentage points?"
+        },
+        "expression": "abs(pp - 2.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Относительный прирост в процентах?",
+          "en": "Relative lift in percent?"
+        },
+        "expression": "abs(lift - 25.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Стандартная ошибка разницы, округлите до 4?",
+          "en": "SE of difference, 4 decimals?"
+        },
+        "expression": "abs(std_error - 0.0122) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Нижняя граница приближённого 95% интервала?",
+          "en": "Lower approximate 95% CI bound?"
+        },
+        "expression": "abs(low - -0.0039) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Верхняя граница?",
+          "en": "Upper bound?"
+        },
+        "expression": "abs(high - 0.0439) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Включает ли интервал ноль? Введите INCLUDE или EXCLUDE.",
+          "en": "Does interval include zero? INCLUDE or EXCLUDE."
+        },
+        "expression": "decision == 'INCLUDE'"
+      }
+    ]
+  }
+}

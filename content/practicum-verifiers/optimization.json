@@ -1,0 +1,84 @@
+{
+  "lessonId": "optimization-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Сравнение траекторий 2D-оптимизаторов",
+    "en": "2D optimizer trajectory comparison"
+  },
+  "instructions": {
+    "ru": "Реализуйте valley_report(x,y,rates,n) для f=(x−2)²+10(y+1)², n≥0. Верните initial (x,y,loss), runs — список словарей eta, trace троек (x,y,loss) включая начальную и n шагов, factors=(1−2eta,1−20eta), stable (оба модуля строго <1), predicted_final — координаты из замкнутой формулы, newton — тройка после одного точного шага с диагональным гессианом. Все запуски начинают с одной точки.",
+    "en": "Implement valley_report(x,y,rates,n) for f=(x−2)²+10(y+1)², n≥0. Return initial (x,y,loss), runs list of dicts eta, trace of triples (x,y,loss) including initial and n steps, factors=(1−2eta,1−20eta), stable (both magnitudes strictly <1), predicted_final coordinates from closed form, newton triple after one exact diagonal-Hessian step. Every run starts from the same point."
+  },
+  "exercise": {
+    "id": "optimization-practicum-final",
+    "title": {
+      "ru": "Сравнение траекторий 2D-оптимизаторов",
+      "en": "2D optimizer trajectory comparison"
+    },
+    "description": {
+      "ru": "Реализуйте valley_report(x,y,rates,n) для f=(x−2)²+10(y+1)², n≥0. Верните initial (x,y,loss), runs — список словарей eta, trace троек (x,y,loss) включая начальную и n шагов, factors=(1−2eta,1−20eta), stable (оба модуля строго <1), predicted_final — координаты из замкнутой формулы, newton — тройка после одного точного шага с диагональным гессианом. Все запуски начинают с одной точки.",
+      "en": "Implement valley_report(x,y,rates,n) for f=(x−2)²+10(y+1)², n≥0. Return initial (x,y,loss), runs list of dicts eta, trace of triples (x,y,loss) including initial and n steps, factors=(1−2eta,1−20eta), stable (both magnitudes strictly <1), predicted_final coordinates from closed form, newton triple after one exact diagonal-Hessian step. Every run starts from the same point."
+    },
+    "starter": "def valley_report(x,y,rates,n):\n    return None",
+    "solution": "def valley_report(x,y,rates,n):\n    def point(a,b): return (a,b,(a-2)**2+10*(b+1)**2)\n    runs=[]\n    for eta in rates:\n        a,b=x,y; trace=[point(a,b)]\n        f1,f2=1-2*eta,1-20*eta\n        for _ in range(n):\n            a,b=a-eta*2*(a-2),b-eta*20*(b+1)\n            trace.append(point(a,b))\n        runs.append({\"eta\":eta,\"trace\":trace,\"factors\":(f1,f2),\n                     \"stable\":abs(f1)<1 and abs(f2)<1,\n                     \"predicted_final\":(2+(x-2)*f1**n,-1+(y+1)*f2**n)})\n    return {\"initial\":point(x,y),\"runs\":runs,\"newton\":point(x-2*(x-2)/2,y-20*(y+1)/20)}",
+    "hint": {
+      "ru": "Для каждого eta заново установите начальные координаты; используйте независимую формулу множителей.",
+      "en": "Reset coordinates for each eta; use independent multiplier formula."
+    },
+    "explanation": {
+      "ru": "В диагональной квадратичной долине ошибка координаты изменяется геометрически; Ньютон отменяет кривизну.",
+      "en": "In a diagonal quadratic valley coordinate error evolves geometrically; Newton cancels curvature."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Начало и Ньютон",
+          "en": "Initial and Newton"
+        },
+        "expression": "(lambda r:r[\"initial\"]==(0,0,14) and r[\"newton\"]==(2,-1,0))(valley_report(0,0,[.05,.15],2))"
+      },
+      {
+        "label": {
+          "ru": "Первый шаг",
+          "en": "First update"
+        },
+        "expression": "(lambda r:abs(r[\"runs\"][0][\"trace\"][1][2]-3.24)<1e-9 and abs(r[\"runs\"][1][\"trace\"][1][2]-41.96)<1e-9)(valley_report(0,0,[.05,.15],1))"
+      },
+      {
+        "label": {
+          "ru": "Устойчивость",
+          "en": "Stability"
+        },
+        "expression": "[v[\"stable\"] for v in valley_report(0,0,[.01,.05,.09,.1,.15],20)[\"runs\"]]==[True,True,True,False,False]"
+      },
+      {
+        "label": {
+          "ru": "Независимая формула",
+          "en": "Closed-form verification"
+        },
+        "expression": "all(all(abs(a-b)<1e-6 for a,b in zip(v[\"trace\"][-1][:2],v[\"predicted_final\"])) for v in valley_report(0,0,[.01,.05,.09,.15],20)[\"runs\"])"
+      },
+      {
+        "label": {
+          "ru": "Одинаковое начало",
+          "en": "Common initialization"
+        },
+        "expression": "all(v[\"trace\"][0]==(1,2,91) and len(v[\"trace\"])==3 for v in valley_report(1,2,[.01,.09],2)[\"runs\"])"
+      },
+      {
+        "label": {
+          "ru": "Нулевой шаг",
+          "en": "Zero iterations"
+        },
+        "expression": "valley_report(0,0,[.1],0)[\"runs\"][0][\"trace\"]==[(0,0,14)]"
+      },
+      {
+        "label": {
+          "ru": "Минимум",
+          "en": "Minimum fixed point"
+        },
+        "expression": "valley_report(2,-1,[.15],5)[\"runs\"][0][\"trace\"]==[(2,-1,0)]*6"
+      }
+    ]
+  }
+}

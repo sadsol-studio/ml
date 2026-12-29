@@ -19,9 +19,19 @@
         "ml-responsible-engineering-defensive",
         "ml-responsible-engineering-governance"
       ]
+    },
+    {
+      "id": "ml-responsible-engineering-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "ml-responsible-engineering-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Responsible ML engineering",
     "ru": "Ответственная инженерия ML"
@@ -98,7 +108,7 @@
         "en": "Data minimization and stewardship",
         "ru": "Минимизация данных и управление"
       },
-      "minutes": 50,
+      "minutes": 100,
       "prerequisites": [],
       "blocks": [
         {
@@ -168,6 +178,18 @@
           "text": {
             "en": "### Defensive practice: 30 minutes (theory 20; video separately)\n\n1. Declare a fictional energy model requiring only temperature_c and area_m2. Input {'temperature_c':8,'area_m2':60,'identifier':'toy','note':'toy'} should retain exactly two fields. 2. Implement select_fields as a reusable pure function; keep legacy row/clean for the old test. 3. Test missing fields: report a separate validation requirement, do not fabricate values. 4. Transfer to a new allowed set and a new unrelated field; verify output and that original record remains unchanged. Prepare a four-column field inventory (field, purpose, access owner, retention) using only fictitious records.",
             "ru": "### Защитная практика: 30 минут (теория 20; видео отдельно)\n\n1. Вымышленная модель энергии требует temperature_c,area_m2. Вход {'temperature_c':8,'area_m2':60,'identifier':'toy','note':'toy'} сохраняет ровно два. 2. Реализуйте reusable чистую select_fields и сохраните row/clean старого теста. 3. Пропуск поля — отдельная validation, не выдумывайте значение. 4. Перенос новый allowlist/новое лишнее поле; проверьте неизменность входа. Сделайте учебный инвентарь из четырёх колонок (поле, цель, ответственный за доступ, срок), только вымышленные данные."
+          }
+        },
+        {
+          "id": "ml-responsible-engineering-data-minimization-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Минимизация данных означает собирать и сохранять только информацию, необходимую для заявленной цели. Это не удаление случайных столбцов: сначала определяют задачу, роль поля и допустимый срок. Полезность оценивают на контролируемом наборе, а допуск к данным ограничивают ответственными ролями. Производные поля и журналы также могут содержать чувствительную информацию. Псевдонимы уменьшают прямую идентификацию, но не означают анонимность. Статистическая оценка и управление жизненным циклом должны рассматриваться отдельно.\n\n**Полнота обоснования полей.** Документированная цель должна относиться к фактическому использованию, а не общему описанию продукта. В учебном примере исходные наблюдения таковы: поля с документированной целью: 18; все поля: 20. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 90. Порог для данного примера установлен заранее: не менее 100. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Изменение качества после минимизации.** Малое изменение показывает результат выбранного теста, но не покрывает все группы. В учебном примере исходные наблюдения таковы: качество до, п.п.: 88; качество после, п.п.: 87.6. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 0.4. Порог для данного примера установлен заранее: не более 1. Следовательно, измерение удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Сокращение удерживаемых записей.** План сокращения не является подтверждением удаления копий, резервов и журналов. В учебном примере исходные наблюдения таковы: старый объём: 6000; новый объём: 4200. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 1800. Порог для данного примера установлен заранее: не менее 2500. Следовательно, измерение не удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Data minimization means collecting and retaining only information necessary for a stated purpose. It is not arbitrary column deletion: establish task, field role and retention needs first. Evaluate utility on controlled data and restrict access to responsible roles. Derived fields and logs can also carry sensitive information. Pseudonyms reduce direct identification but do not establish anonymity. Statistical assessment and lifecycle governance are separate concerns.\n\n**Field purpose coverage.** Documented purposes must reflect actual use rather than generic product descriptions. In a worked synthetic example, the observations are: fields with documented purpose: 18; all fields: 20. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 90. The predefined threshold for this illustration is at least 100. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Quality after minimization.** Small change describes the chosen test, not all groups. In a worked synthetic example, the observations are: quality before pp: 88; quality after pp: 87.6. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 0.4. The predefined threshold for this illustration is at most 1. Therefore the measurement satisfies this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Retention reduction.** A reduction plan is not proof of deletion from copies, backups or logs. In a worked synthetic example, the observations are: previous record count: 6000; new record count: 4200. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 1800. The predefined threshold for this illustration is at least 2500. Therefore the measurement does not satisfy this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
           }
         }
       ],
@@ -302,7 +324,7 @@
         "en": "Least privilege and artifact integrity",
         "ru": "Минимальные права и целостность артефактов"
       },
-      "minutes": 50,
+      "minutes": 100,
       "prerequisites": [
         "ml-responsible-engineering-data-minimization"
       ],
@@ -366,6 +388,18 @@
           "text": {
             "en": "### Defensive practice: 30 minutes (theory 20; video separately)\n\n1. Draw a 2×3 matrix: service read=yes/write=no/delete=no; trainer read=yes/write=yes/delete=no. 2. Implement permitted from the declared fixed policy; unknown roles/actions are denied. 3. Verify read/write combinations and empty/unknown role. 4. Transfer: propose a separate release-reviewer role on paper, justify needed action, review why it does not imply artifact deletion. Deliver matrix and denial cases, do not change actual permissions.",
             "ru": "### Защитная практика: 30 минут (теория 20; видео отдельно)\n\n1. Матрица 2×3: service read=да/write=нет/delete=нет; trainer read=да/write=да/delete=нет. 2. Реализуйте permitted по фиксированной политике, неизвестные role/action deny. 3. Проверьте read/write и пустую/неизвестную роль. 4. Перенос: на бумаге отдельная роль reviewer с обоснованным действием, почему не даёт удаления. Сдайте матрицу и denial cases, реальные разрешения не меняйте."
+          }
+        },
+        {
+          "id": "ml-responsible-engineering-access-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Минимальные права означают предоставление только необходимых операций в нужном окружении. Разделение ролей обучения, проверки и выпуска препятствует случайному изменению проверенного артефакта. Идентичность артефакта подтверждают устойчивым идентификатором и контролем происхождения; совпадение содержимого не заменяет проверку полномочий на утверждение. Списки доступов сравнивают с фактическими эффективными правами, учитывая группы и временные исключения. Обнаруженный излишний доступ ведёт к пересмотру и контролю исправления.\n\n**Покрытие ревью прав.** Сверка включает действующие назначения, а не только список названий ролей. В учебном примере исходные наблюдения таковы: сверенные роли: 12; роли в области: 15. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 80. Порог для данного примера установлен заранее: не менее 100. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Лишние права.** Разность годится для числа лишних уникальных разрешений, когда необходимое множество является подмножеством наблюдаемого. В учебном примере исходные наблюдения таковы: фактические разрешения: 18; необходимые из фактических: 15. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 3. Порог для данного примера установлен заранее: не более 0. Следовательно, измерение не удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Целостность проверки.** Проверенная сумма означает совпадение с выбранным эталоном, но происхождение эталона проверяют отдельно. В учебном примере исходные наблюдения таковы: артефакты с проверенным digest: 8; все артефакты: 8. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 100. Порог для данного примера установлен заранее: не менее 100. Следовательно, измерение удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Least privilege grants only needed operations in the required environment. Separating training, validation and release roles prevents accidental modification of checked artifacts. Artifact identity is established through stable identifiers and provenance; matching contents do not replace authorization to approve. Compare access policy to effective permissions including groups and time-limited exceptions. Excess access requires review and verified correction.\n\n**Access review coverage.** Review includes effective assignments, not role names alone. In a worked synthetic example, the observations are: reviewed roles: 12; in-scope roles: 15. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 80. The predefined threshold for this illustration is at least 100. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Excess permissions.** Difference counts excess unique permissions when required permissions are a subset of observed permissions. In a worked synthetic example, the observations are: observed permissions: 18; required observed permissions: 15. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 3. The predefined threshold for this illustration is at most 0. Therefore the measurement does not satisfy this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Artifact verification coverage.** A verified digest establishes match to an expected identifier; reference provenance is separate. In a worked synthetic example, the observations are: artifacts with verified digest: 8; all artifacts: 8. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 100. The predefined threshold for this illustration is at least 100. Therefore the measurement satisfies this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
           }
         }
       ],
@@ -500,7 +534,7 @@
         "en": "Fairness, reliability and human review",
         "ru": "Справедливость, надёжность и проверка человеком"
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [
         "ml-responsible-engineering-access"
       ],
@@ -587,6 +621,18 @@
           "text": {
             "en": "### Defensive practice: 45 minutes (theory 30; video separately)\n\n1. Slices X recall .85,n=40; Y .79,n=100; Z .95,n=20. With min score .8,min count 30, flag Y (score), Z (count). 2. Implement flag_slices and keep legacy flags. 3. Test exact thresholds: .8 and 30 pass; unknown/invalid counts should be handled by a separate input validator, not silently accepted. 4. Transfer to altered thresholds by passing arguments; write a human review note specifying what extra evidence is needed. Run existing local fairness example on synthetic aggregate groups and compare overall versus slice scores.",
             "ru": "### Защитная практика: 45 минут (теория 30; видео отдельно)\n\n1. X recall .85,n=40; Y .79,n=100; Z .95,n=20. Пороги .8,n≥30: Y score, Z count. 2. Реализуйте flag_slices, сохраните legacy flags. 3. На .8 и 30 проходит; unknown/invalid требует отдельной валидации, не скрывайте. 4. Перенос иных порогов аргументами; записка reviewer с нужными свидетельствами. Запустите локальный fairness пример синтетических агрегатов и сравните общий/срезовые scores."
+          }
+        },
+        {
+          "id": "ml-responsible-engineering-quality-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Общее качество модели может скрывать неравномерное поведение для разных групп. Для осмысленной оценки выбирают метрики, соответствующие задаче, и определяют группы без лишнего сбора чувствительных данных. Различие ошибок помогает выявлять необходимость исследования, но не доказывает причину или дискриминацию само по себе. Слишком маленькие подгруппы дают нестабильные оценки. Проверка человеком особенно важна при неопределённости, сложных случаях и значимых последствиях, но её качество также измеряют.\n\n**Разница ошибок двух групп.** В этих примерах B имеет большую частоту ошибок; в общем случае используют абсолютную разность для симметричного критерия. В учебном примере исходные наблюдения таковы: ошибки группы B, п.п.: 12; ошибки группы A, п.п.: 8. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 4. Порог для данного примера установлен заранее: не более 5. Следовательно, измерение удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Охват человеком.** Выполнение проверки не означает автоматически правильного решения, отдельно оценивают согласованность. В учебном примере исходные наблюдения таковы: проверено человеком: 88; случаи обязательной проверки: 90. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 97.78. Порог для данного примера установлен заранее: не менее 100. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Качество с учётом размеров групп.** Взвешенное среднее отражает состав выборки и может скрыть низкое качество меньшей группы. В учебном примере исходные наблюдения таковы: качество A: 0.9; число A: 80; качество B: 0.7; число B: 20. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: (a × b + c × d) / (b + d). Подстановка этих данных даёт 0.86. Порог для данного примера установлен заранее: не менее 0.85. Следовательно, измерение удовлетворяет этому количественному условию. Взвешенное среднее восстанавливает общий показатель, если a и c являются средними по группам, b и d — числа наблюдений, а группы не пересекаются. Сначала умножают каждое среднее на размер соответствующей группы, затем складывают суммы и делят на общий размер. Большая группа сильнее влияет на общий результат. Это свойство полезно для правильной агрегации, но способно скрыть проблемы меньшей группы. Поэтому сохраняют показатели обеих групп и проверяют их собственные ограничения. При нулевом общем размере показатель неопределён. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Aggregate performance may conceal uneven behavior across groups. Choose metrics appropriate to the task and define groups without unnecessary collection of sensitive data. Error differences identify a need to investigate but do not independently establish cause or discrimination. Small subgroups produce unstable estimates. Human review matters under uncertainty, complex situations and consequential outcomes, yet review quality itself requires assessment.\n\n**Subgroup error gap.** B has higher error in these examples; a symmetric general criterion uses the absolute difference. In a worked synthetic example, the observations are: group B error pp: 12; group A error pp: 8. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 4. The predefined threshold for this illustration is at most 5. Therefore the measurement satisfies this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Human review coverage.** Completing review does not establish correctness; assess agreement separately. In a worked synthetic example, the observations are: human-reviewed: 88; required review cases: 90. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 97.78. The predefined threshold for this illustration is at least 100. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Sample-weighted aggregate quality.** Weighted mean reflects sample composition and may conceal poor quality in a smaller group. In a worked synthetic example, the observations are: quality A: 0.9; count A: 80; quality B: 0.7; count B: 20. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is (a × b + c × d) / (b + d). Substitution gives 0.86. The predefined threshold for this illustration is at least 0.85. Therefore the measurement satisfies this quantitative criterion. A weighted mean reconstructs a pooled statistic when a and c are group means, b and d their respective observation counts, and groups are disjoint. Multiply each mean by corresponding group size, sum the totals and divide by pooled count. Larger groups influence the result more. This yields valid aggregation but can mask issues in small groups, so retain individual group measures and check their constraints. With zero total size the statistic is undefined. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
           }
         }
       ],
@@ -721,7 +767,7 @@
         "en": "Defensive model operations",
         "ru": "Защитная эксплуатация моделей"
       },
-      "minutes": 50,
+      "minutes": 100,
       "prerequisites": [
         "ml-responsible-engineering-quality"
       ],
@@ -785,6 +831,18 @@
           "text": {
             "en": "### Defensive practice: 30 minutes (theory 20; video separately)\n\n1. Allow only status and latency. Synthetic record {'status':503,'latency':90,'extra':'dummy'} should log only the first two. 2. Implement safe_log using positive allowlist; preserve the old example. 3. Test missing metric and unexpected field: keep only existing allowed fields, flag missing required metrics in separate monitoring. 4. Transfer: aggregate status counts manually from three sanitized records; compare observability with minimization. No live logging, network access or private records.",
             "ru": "### Защитная практика: 30 минут (теория 20; видео отдельно)\n\n1. Только status/latency. Запись {'status':503,'latency':90,'extra':'dummy'} логирует первые два. 2. Реализуйте safe_log через allowlist, сохранив старый пример. 3. Нет метрики/лишнее поле: сохраняйте лишь существующие разрешённые, пропуск обязательной — отдельный monitoring. 4. Перенос: вручную агрегируйте статусы трёх очищенных записей, сравните observability и минимизацию. Без live logging, сети и частных записей."
+          }
+        },
+        {
+          "id": "ml-responsible-engineering-defensive-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Защитная эксплуатация модели включает наблюдение за качеством, доступом, ресурсами и изменениями данных. Сервис должен валидировать контракты, ограничивать ресурсы и иметь безопасное поведение при недоступности обязательного компонента. Вместо продолжения с неизвестной версией можно временно направить запрос на проверенный fallback или на ручное рассмотрение в рамках установленной процедуры. Метрики отказов и неизвестные результаты не объединяют без объяснения. Учебные проверки выполняются на заранее предоставленных синтетических записях и без обращения к внешним целям.\n\n**Доля подтверждённых результатов.** Неизвестная проверка не считается успешным результатом. В учебном примере исходные наблюдения таковы: проверенные ответы: 140; ответы в выборке: 150. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 93.33. Порог для данного примера установлен заранее: не менее 95. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Доступность резервного режима.** Fallback требуется проверять до использования, включая соответствие контракту и корректность модели. В учебном примере исходные наблюдения таковы: успешные проверки: 6; обязательные проверки: 6. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 100. Порог для данного примера установлен заранее: не менее 100. Следовательно, измерение удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Нагрузка ручной проверки.** В примере целое деление; для неполных случаев доступную вместимость округляют вниз. В учебном примере исходные наблюдения таковы: доступные минуты: 120; минуты на запись: 6. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a / b. Подстановка этих данных даёт 20. Порог для данного примера установлен заранее: не менее 24. Следовательно, измерение не удовлетворяет этому количественному условию. Отношение позволяет нормировать значение на единицу ресурса. Оно может быть больше единицы и не обязано лежать между нулём и ста. Указывайте размерность: секунды на объект отличаются от объектов в секунду, а отношение двух времён безразмерно. При делении на ноль вычисление неопределено. Если нужны целые неделимые единицы вместимости, результат округляют вниз, а количество необходимых пакетов — вверх. Нельзя сравнивать значения с обращёнными местами числителя и знаменателя. Когда условия изменяются с размером задачи, расчёт по средней скорости является оценкой, а не универсальной зависимостью. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Defensive model operations monitor quality, access, resources and data changes. Services validate contracts, limit resource use and define safe behavior when required components are unavailable. Rather than continue using an unknown release, route to a verified fallback or human review under the declared plan. Do not combine failure and unknown results without explanation. Practice uses supplied synthetic records without contacting external targets.\n\n**Verified result fraction.** An unknown check is not a passing result. In a worked synthetic example, the observations are: verified responses: 140; sample responses: 150. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 93.33. The predefined threshold for this illustration is at least 95. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Fallback functional checks.** Verify fallback before use, including contract conformity and appropriate quality. In a worked synthetic example, the observations are: passing checks: 6; required checks: 6. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 100. The predefined threshold for this illustration is at least 100. Therefore the measurement satisfies this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Manual review capacity.** Inputs divide exactly here; round down if a partial case cannot be completed. In a worked synthetic example, the observations are: available minutes: 120; minutes per case: 6. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a / b. Substitution gives 20. The predefined threshold for this illustration is at least 24. Therefore the measurement does not satisfy this quantitative criterion. A ratio expresses a quantity per unit resource. It can exceed one and need not lie between zero and one hundred. State units: seconds per item and items per second differ, while a ratio of elapsed times is dimensionless. Division by zero is undefined. Round down when calculating indivisible capacity and up when calculating required batches. Do not compare results with numerator and denominator reversed. When conditions vary with task size, an estimate based on average throughput is not a universal scaling law. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
           }
         }
       ],
@@ -919,7 +977,7 @@
         "en": "Documentation and incident readiness",
         "ru": "Документация и готовность к инцидентам"
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [
         "ml-responsible-engineering-defensive"
       ],
@@ -1007,6 +1065,18 @@
           "language": "python",
           "runtime": "local",
           "code": "# Local/offline: synthetic aggregate review data only. No accounts or live systems.\nimport json\nfields={'temperature_c':3,'area_m2':80,'toy_reference':'not-required'}\npermitted_fields=['temperature_c','area_m2']\nclean={k:fields[k] for k in permitted_fields if k in fields}\naccess={'trainer':{'read','write'},'service':{'read'},'reviewer':{'review'}}\nslices=[{'name':'toy-group-a','correct':85,'n':100},\n        {'name':'toy-group-b','correct':18,'n':20}]\nfor row in slices:\n    row['score']=row['correct']/row['n']\nflagged=[s['name'] for s in slices if s['score']<.8 or s['n']<30]\ncard={'purpose':'synthetic building energy prediction','limitations':'toy data only',\n      'owner':'fictional review team','evaluation':'synthetic slices'}\nfailure=[]\nif not all(card.get(k) for k in ('purpose','limitations','owner','evaluation')):\n    failure.append('documentation')\nif access['service']!={'read'}:failure.append('service access')\nif flagged:failure.append('slice evidence')\nreport={'allowed_field_names':sorted(clean),'synthetic_slice_metrics':slices,\n        'card':card,'approval_required':True,'result':'hold' if failure else 'review',\n        'failed_gates':failure,'next':'review low-count synthetic slice and request owner decision'}\nprint(json.dumps(report,indent=2))\nassert report['result']=='hold' and flagged==['toy-group-b']"
+        },
+        {
+          "id": "ml-responsible-engineering-governance-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Управление моделью распределяет обязанности, критерии принятия и контроль изменений. Карточка модели описывает назначение, данные, оценку и ограничения, журнал решения связывает релиз с доказательствами. План инцидента определяет сигнал, владельца, безопасное ограничение воздействия, восстановление и коммуникацию. Необходимо сохранять исходные данные проверки и факты с временными метками, отделять гипотезы от подтверждённых наблюдений. После восстановления проводят ретроспективу и проверяют, что корректирующие меры действительно выполнены.\n\n**Полнота карточек.** Заполненный раздел требует предметного содержания, а не заглушки. В учебном примере исходные наблюдения таковы: заполненные обязательные разделы: 9; обязательные разделы: 10. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 90. Порог для данного примера установлен заранее: не менее 100. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Срок безопасного восстановления.** Время относится к последовательному сценарию учения, не прогнозу реального инцидента. В учебном примере исходные наблюдения таковы: диагностика минуты: 10; согласование минуты: 8; восстановление минуты: 20. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b + …. Подстановка этих данных даёт 38. Порог для данного примера установлен заранее: не более 45. Следовательно, измерение удовлетворяет этому количественному условию. Сумма имеет смысл, только когда слагаемые выражены в совместимых единицах и не пересекаются в отношении учитываемого ресурса. Времена последовательных стадий складываются, а для параллельных стадий требуется учитывать перекрытие. При сложении объёмов памяти важно, удерживаются ли буферы одновременно. Количество уникальных записей разных групп складывается без повторного счёта. Суммарный бюджет не гарантирует выполнение каждого отдельного ограничения; итоговое решение может требовать дополнительных критериев. Поэтому полезно сохранить вклад каждого слагаемого, чтобы увидеть, какая составляющая определяет итог. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Подтверждение корректирующих мер.** Статус закрытия требует свидетельства, а обещание исполнителя не считается проверкой. В учебном примере исходные наблюдения таковы: проверенные закрытия: 11; запланированные действия: 12. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 91.67. Порог для данного примера установлен заранее: не менее 100. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Model governance allocates responsibilities, acceptance criteria and change control. A model card records purpose, data, evaluation and limitations, and decision logs connect a release to evidence. An incident plan defines signal, owner, safe containment, restoration and communication. Preserve verification data and timestamped facts, separating hypotheses from confirmed observations. After restoration conduct a retrospective and verify corrective actions.\n\n**Model-card completeness.** A completed section requires substantive content, not a placeholder. In a worked synthetic example, the observations are: complete required sections: 9; required sections: 10. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 90. The predefined threshold for this illustration is at least 100. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Recovery time budget.** Timing belongs to a serial exercise scenario rather than a prediction of real incidents. In a worked synthetic example, the observations are: diagnosis minutes: 10; approval minutes: 8; recovery minutes: 20. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b + …. Substitution gives 38. The predefined threshold for this illustration is at most 45. Therefore the measurement satisfies this quantitative criterion. A sum is meaningful when terms have compatible units and are nonoverlapping in the resource being counted. Sequential durations add; parallel durations require overlap analysis. When adding memory buffers, determine whether they are live concurrently. Counts of distinct groups add without double counting. A total budget does not ensure every individual constraint holds; additional gates may apply. Preserve the contribution of every term to identify what drives the total. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Verified corrective action coverage.** Closure requires evidence; an owner promise does not count as verification. In a worked synthetic example, the observations are: verified closures: 11; planned actions: 12. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 91.67. The predefined threshold for this illustration is at least 100. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
+          }
         }
       ],
       "exercise": {
@@ -1129,6 +1199,159 @@
           }
         ]
       }
+    },
+    {
+      "id": "ml-responsible-engineering-practicum",
+      "kind": "practicum",
+      "title": {
+        "ru": "Контроль группового качества и минимизации данных",
+        "en": "Group quality and data-minimization review"
+      },
+      "summary": {
+        "ru": "Проверьте отчёт модели и состав локальной выгрузки.",
+        "en": "Review model outcomes and local export schema."
+      },
+      "minutes": 125,
+      "prerequisites": [
+        "ml-responsible-engineering-governance"
+      ],
+      "blocks": [
+        {
+          "id": "ml-responsible-engineering-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Задача, данные и рабочий процесс",
+            "en": "Scenario, data and workflow"
+          },
+          "text": {
+            "ru": "Синтетическая модель сортирует учебные заявки; никакие реальные персональные данные не используются. На контрольной выборке группы G1 и G2 определены как условия освещения виртуального сенсора, не как свойства людей. Каждая запись результата представляет (group,actual,predicted), actual и predicted равны 0 или 1. Для каждой группы рассчитайте accuracy как число совпавших предсказаний, делённое на число записей этой группы. Верните словарь group→accuracy. Важен знаменатель: объединённая accuracy зависит от состава выборки и не гарантирует качество меньшей группы. Например G1 [(1,1),(0,0),(1,0)] даёт 2/3, G2 [(1,1),(0,1)] даёт 1/2. Разница в таких малых группах не является доказательством причинности или несправедливого поведения; это сигнал для дальнейшего контролируемого теста. Не меняйте исходный набор ради улучшения метрики.\n\nВторая часть — проверка внешнего отчёта, сформированного из этих синтетических результатов. Контракт разрешает только поля group, count, correct_count и model_version; любые дополнительные поля требуют отдельного рассмотрения. Функция extra_fields(columns) возвращает отсортированный список уникальных имён полей, не входящих в разрешённое множество. Не нужно фильтровать реальные записи: используем только список названий полей, без содержимого. Например [group,count,session_key,model_version] содержит лишнее поле session_key. Выведите результаты и проверьте дубликаты. Затем решите три независимых кейса на точность, разницу в качестве и полноту схемы. В отчёте объясните ограничения каждой метрики, необходимость отдельного анализа ошибок, ограничения выборки и план исправления схемы. Укажите, какие дополнительные наблюдения понадобятся, прежде чем применять модель в чувствительной задаче. Высокая точность одной группы и корректный список полей не заменяют проверку остальных свойств.",
+            "en": "Synthetic model sorts fictional learning requests; no real personal data used. Evaluation groups G1 and G2 denote lighting conditions of virtual sensor, not personal characteristics. Each row is (group,actual,predicted), with binary actual and prediction. Compute accuracy per group as matching predictions divided by group rows; return mapping group→accuracy. Denominator matters: pooled accuracy depends on sample composition and does not guarantee quality of smaller group. For G1 [(1,1),(0,0),(1,0)] gives 2/3, G2 [(1,1),(0,1)] gives 1/2. Differences in tiny groups do not establish causation or unfair behavior; they indicate need for controlled evaluation. Do not alter original dataset to improve metric.\n\nSecond review fictional external summary from results. Contract permits only group,count,correct_count,model_version; all other fields require separate review. extra_fields(columns) returns sorted list of distinct names absent from allowed set. No actual records are filtered; use names only, not payloads. Example [group,count,session_key,model_version] has excess session_key. Report results and check duplicates. Complete three independent cases on quality, discrepancy and schema coverage. Explain metric limitations, need for error analysis, sample limitations and schema remediation. Specify additional observations needed before sensitive deployment. High accuracy of one group and valid field list do not replace other checks. Store exact group denominators and distinguish raw observed counts from derived proportions in the report."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "ml-responsible-engineering-practicum-exercise",
+        "title": {
+          "ru": "Точность по группам",
+          "en": "Accuracy by group"
+        },
+        "description": {
+          "ru": "rows содержит (group,actual,predicted); верните словарь точности групп, присутствующих в наборе.",
+          "en": "rows contains (group,actual,predicted); return accuracy dictionary for observed groups."
+        },
+        "starter": "def group_accuracy(rows):\n    return None",
+        "solution": "def group_accuracy(rows):\n    counts={}; correct={}\n    for g,y,p in rows:\n        counts[g]=counts.get(g,0)+1;correct[g]=correct.get(g,0)+int(y==p)\n    return {g:correct[g]/n for g,n in counts.items()}",
+        "hint": {
+          "ru": "Храните отдельно знаменатель каждой группы.",
+          "en": "Keep denominator per group."
+        },
+        "explanation": {
+          "ru": "Совпадения делятся на число строк группы.",
+          "en": "Matches divided by group count."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "group_accuracy([(\"G1\",1,1),(\"G1\",0,0),(\"G1\",1,0),(\"G2\",1,1),(\"G2\",0,1)])=={\"G1\":2/3,\"G2\":.5}"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "group_accuracy([])=={}"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "group_accuracy([(\"A\",0,1)])=={\"A\":0}"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "group_accuracy([(\"A\",0,0),(\"B\",1,1)])=={\"A\":1,\"B\":1}"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "ml-responsible-engineering-practicum-transfer",
+        "title": {
+          "ru": "Лишние столбцы отчёта",
+          "en": "Excess report fields"
+        },
+        "description": {
+          "ru": "columns — список имён полей. Верните отсортированные уникальные неразрешённые имена.",
+          "en": "columns is field-name list. Return sorted unique disallowed names."
+        },
+        "starter": "def extra_fields(columns):\n    return None",
+        "solution": "def extra_fields(columns):\n    allowed={\"group\",\"count\",\"correct_count\",\"model_version\"}\n    return sorted(set(columns)-allowed)",
+        "hint": {
+          "ru": "Разность множеств.",
+          "en": "Set difference."
+        },
+        "explanation": {
+          "ru": "Проверяем разрешённый состав, а не содержимое.",
+          "en": "Check permitted schema rather than contents."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "extra_fields([\"group\",\"count\",\"session_key\",\"model_version\"])==[\"session_key\"]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "extra_fields([\"group\",\"correct_count\"])==[]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "extra_fields([\"z\",\"a\",\"z\",\"count\"])==[\"a\",\"z\"]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "extra_fields([])==[]"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Группа A=90%, B=50%, объединённая accuracy=86%. Что делать?",
+          "en": "Group A=90%, B=50%, pooled accuracy=86%. What follows?"
+        },
+        "choices": [
+          {
+            "ru": "Проверить случаи B и протокол, не делать причинного вывода",
+            "en": "Review B cases and protocol, avoid causal conclusion"
+          },
+          {
+            "ru": "Считать модель одинаково качественной",
+            "en": "Treat model as equally reliable"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Сводная оценка скрывает различие групп.",
+          "en": "Aggregate hides group disparity."
+        }
+      }
     }
   ],
   "project": {
@@ -1157,6 +1380,26 @@
       {
         "ru": "Предложите измеримые условия мониторинга и остановки, оформите решение в виде карточки модели и отчёта.",
         "en": "Specify measurable monitoring and halt criteria and assemble a model card and report."
+      },
+      {
+        "ru": "До сравнения моделей определите задачу, возможные ошибки, допустимый предел основной метрики, отдельные метрики по группам и минимальный размер группы для вывода.",
+        "en": "Before comparing models define the task, possible errors, primary metric threshold, group-specific metrics, and minimum group size for conclusions."
+      },
+      {
+        "ru": "Вычислите таблицы ошибок для каждой группы, долю пропущенных результатов и среднюю метрику на всех строках; объясните различие micro и macro.",
+        "en": "Compute error tables by group, missing-output fraction, and overall metric. Explain micro versus macro aggregation."
+      },
+      {
+        "ru": "Для одной группы сравните два порога на фиксированной validation выборке и отразите компромисс между ложными и пропущенными решениями.",
+        "en": "Compare two thresholds on fixed validation data for one group and describe the false-positive/false-negative tradeoff."
+      },
+      {
+        "ru": "Составьте карточку модели с назначением, данными, ограничениями и запрещёнными применениями; для каждого вывода укажите доказательство.",
+        "en": "Create a model card with purpose, data, limitations and excluded uses; cite supporting evidence for each conclusion."
+      },
+      {
+        "ru": "Опишите контроль после выпуска: кто проверяет метрики, какие измеримые отклонения инициируют пересмотр, что делать при отсутствующих данных.",
+        "en": "Document post-release review: metric owner, measurable triggers, and missing-data handling."
       }
     ],
     "exercise": {
@@ -1212,16 +1455,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Составьте вымышленный отчёт релиза классификатора: качество на двух группах, политика доступа, перечень источников и условия остановки. Создайте зелёный и отклоняемый случаи.",
-        "en": "Create a fictional classifier release report: metrics for two groups, access policy, provenance and halt criteria. Prepare pass and reject cases."
+        "ru": "Составьте вымышленный отчёт релиза классификатора: качество на двух группах, политика доступа, перечень источников и условия остановки. Создайте зелёный и отклоняемый случаи.\n\nСоздайте вымышленные две карточки моделей и таблицу предсказаний для 40 наблюдений из групп A/B. Группы условные, не описывают реальные персональные или защищённые характеристики. Добавьте отсутствующий признак и отдельную категорию неизвестных данных.",
+        "en": "Create a fictional classifier release report: metrics for two groups, access policy, provenance and halt criteria. Prepare pass and reject cases.\n\nCreate two fictional model cards and predictions for 40 rows from groups A/B. The groups are synthetic, not real personal or protected attributes. Include a missing feature and a separate unknown category."
       },
       "deliverables": {
-        "ru": "Таблица обязательных требований, модельная карточка, решение по каждому случаю с доказательствами, план мониторинга и ответственные роли.",
-        "en": "Checklist, model card, evidence-backed decision for each case, monitoring plan and roles."
+        "ru": "Таблица обязательных требований, модельная карточка, решение по каждому случаю с доказательствами, план мониторинга и ответственные роли.\n\nТаблица предсказаний и метрик по группам, две карточки моделей, решение о выпуске с критериями и перечень ограничений.",
+        "en": "Checklist, model card, evidence-backed decision for each case, monitoring plan and roles.\n\nPrediction and group-metric table, two model cards, criteria-based release decision, and documented limitations."
       },
       "criteria": {
-        "ru": "Пустое или неясное обязательное поле не считается подтверждением. Решение объясняет, какие данные нужны для пересмотра; без фактических действий.",
-        "en": "Missing or unclear required entries do not count as approval. Explain evidence needed for review; no real actions."
+        "ru": "Пустое или неясное обязательное поле не считается подтверждением. Решение объясняет, какие данные нужны для пересмотра; без фактических действий.\n\nВычисления воспроизводимы; маленькие группы не интерпретируются как доказанный эффект; не делается вывод о реальных людях на вымышленных данных.",
+        "en": "Missing or unclear required entries do not count as approval. Explain evidence needed for review; no real actions.\n\nComputations are reproducible; tiny groups are not interpreted as proven differences; synthetic data does not support claims about real people."
       },
       "lessons": [
         "ml-responsible-engineering-quality",

@@ -44,9 +44,19 @@
         "scientific-python-tables-time",
         "scientific-python-real-csv"
       ]
+    },
+    {
+      "id": "scientific-python-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "scientific-python-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Scientific Python",
     "ru": "Научный Python"
@@ -135,7 +145,7 @@
   "lessons": [
     {
       "id": "scientific-python-arrays",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Arrays and shapes",
         "ru": "Массивы и формы"
@@ -209,8 +219,8 @@
           "id": "scientific-python-arrays-study-plan",
           "type": "markdown",
           "text": {
-            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Calculate shapes and cell positions on paper, then inspect a NumPy array locally and test whether a copy shares memory. Transfer changes the task to identifying row/column shape consistency. The external video is optional and not counted.",
-            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Посчитайте формы и позиции ячеек на бумаге, затем изучите NumPy-массив локально и проверьте общую память копии. Перенос меняет задачу на обнаружение согласованности строк. Внешнее видео дополнительно и не входит в расчёт."
+            "en": "**What to do:** Read the sections and trace the examples. Reproduce the example and try the suggested variation. Complete the main problem in stages and run all checks. Solve the independent transfer task and explain one mistake you corrected. Calculate shapes and cell positions on paper, then inspect a NumPy array locally and test whether a copy shares memory. Transfer changes the task to identifying row/column shape consistency.",
+            "ru": "**Что сделать:** Прочитайте разделы и проследите примеры. Воспроизведите пример и попробуйте предложенное изменение. Решите основное задание по этапам и запустите все проверки. Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку. Посчитайте формы и позиции ячеек на бумаге, затем изучите NumPy-массив локально и проверьте общую память копии. Перенос меняет задачу на обнаружение согласованности строк."
           }
         },
         {
@@ -240,6 +250,18 @@
           "author": "HarvardX / Using Python for Research",
           "language": "en",
           "source": "https://rafalab.dfci.harvard.edu/pages/harvardx.html"
+        },
+        {
+          "id": "scientific-python-arrays-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** NumPy хранит однородные массивы ndarray с формой, типом данных и шагами обхода памяти. Число осей ndim показывает размерность представления, shape — длину каждой оси, а size — общее число элементов. Длина первой оси в двумерном наборе наблюдений часто соответствует объектам, второй — признакам, но это соглашение, а не универсальная истина. Тип dtype определяет, как числовые значения представлены в памяти. Узкий целочисленный тип экономит память, но ограничивает диапазон. Массивы позволяют выполнять операции над несколькими значениями одним выражением. Перед вычислениями полезно проверить форму, порядок координат и исходные типы, особенно при чтении данных из таблиц.\n\n**Разбор 1. Иерархия осей.** Массив измерений содержит 2 устройства, каждое выдаёт 3 временных наблюдения, по 4 признака на наблюдение. Согласован порядок device,time,feature.\n\nСначала зафиксируем условия и сделаем расчёт. Форма (2,3,4), ndim=3, size=24. При обращении [1,2,3] выбирается четвёртый признак третьего наблюдения второго устройства.\n\nТеперь интерпретируем результат относительно поставленной задачи. При выборе массива [1] остаётся (3,4), устройство выбрано и соответствующая ось исчезает.\n\nВажно не переносить этот вывод без проверки: Если сохраняются значения axis, но меняется их смысл при транспонировании, формально допустимая операция может дать неверный результат.\n\n**Разбор 2. Размер памяти.** Массив формы (1000,20) содержит float64, каждый элемент 8 байт. Другой вариант float32, 4 байта.\n\nСначала зафиксируем условия и сделаем расчёт. Элементов 20 000. Размер данных 160000 байт или 80000 байт соответственно, без учёта служебных объектов и промежуточных копий.\n\nТеперь интерпретируем результат относительно поставленной задачи. Переход на float32 сокращает память, но также меняет точность хранения. Это важно в вычислениях с большими и малыми значениями.\n\nВажно не переносить этот вывод без проверки: Фактическая потребность программы может превышать raw размер нескольких массивов из-за временных операций.\n\n**Разбор 3. Строки и форма.** Матрица [[10,20],[30,40],[50,60]], ось строк — объекты, столбцы — признаки.\n\nСначала зафиксируем условия и сделаем расчёт. Shape(3,2), x[1,0]=30, x[:,1]=[20,40,60]. x.T имеет shape(2,3), но те же числа в другом порядке осей.\n\nТеперь интерпретируем результат относительно поставленной задачи. Если далее модель ожидает три строки и два признака, транспонированная матрица имеет другой смысл и может не соответствовать целям.\n\nВажно не переносить этот вывод без проверки: Проверяйте согласованность числа объектов с длиной целевого вектора и не исправляйте произвольную ошибку формы слепым reshape.\n\n**Как применить к самостоятельной работе.** В самостоятельных задачах подпишите смысл каждой оси, размеры, тип данных, число элементов и ожидаемый результат индексации. При оценке памяти считайте элементы × байты на элемент, отдельно отмечайте копии. Перед передачей матрицы другой функции проверьте соответствие её shape контракту данных.\n\nПри преобразовании списка с разной длиной вложенных строк не пытайтесь обращаться к нему как к обычной числовой матрице. Сначала выясните, почему строки имеют разный набор признаков, и согласуйте заполнение, отдельное хранение переменной длины или исключение с объяснением.\n\nВычислите также ожидаемый диапазон значений типа данных. Например, если требуется хранить число 300, беззнаковый восьмибитный тип с максимумом 255 не подходит. Выберите представление до создания массива и проверьте dtype результата операций.",
+            "en": "**Problem formulation and mechanism.** NumPy stores homogeneous ndarray arrays with a shape, data type and memory strides. ndim counts axes, shape lists axis lengths, and size counts elements. In a two-dimensional dataset, rows often represent samples and columns features, but that is a convention. dtype defines numerical memory representation; smaller integer types save memory but limit range. NumPy arrays operate on collections of values with single expressions. Inspect shape, coordinate order and types before calculations, especially when converting tabular data.\n\n**Worked example 1. Axis hierarchy.** Measurements contain two devices, three time steps per device, four features per step; axis order device,time,feature.\n\nFirst identify the conditions and calculate the result. Shape(2,3,4), ndim3,size24. Index[1,2,3] selects fourth feature, third step, second device.\n\nInterpret the result against the original task. Index [1] leaves shape(3,4); selecting device removes that axis.\n\nA limitation matters for transfer: Even valid operations may be semantically wrong if axis meaning changes after transpose.\n\n**Worked example 2. Memory size.** Array shape(1000,20) float64 uses 8 bytes each; float32 uses4.\n\nFirst identify the conditions and calculate the result. 20,000 elements, raw sizes160000 or80000 bytes excluding metadata and intermediates.\n\nInterpret the result against the original task. Float32 reduces memory but also precision, relevant to extreme magnitudes.\n\nA limitation matters for transfer: Process memory may be larger than raw array storage due to temporary allocations.\n\n**Worked example 3. Rows and shape.** Matrix [[10,20],[30,40],[50,60]], rows samples, columns features.\n\nFirst identify the conditions and calculate the result. Shape(3,2), x[1,0]=30, x[:,1]=[20,40,60]. Transpose shape(2,3), same values with swapped axes.\n\nInterpret the result against the original task. A model expecting three samples and two features will see wrong semantic shape after transpose.\n\nA limitation matters for transfer: Check row count matches targets; do not hide shape errors with blind reshape.\n\n**Applying the method independently.** Label axis semantics, dimensions, dtype, element count and indexing results in practice. Estimate storage as elements times bytes and flag extra copies separately. Check shape against function input contract before passing arrays.\n\nWhen nested lists have unequal row lengths, do not treat them as a rectangular numeric matrix. Investigate missing features and agree on padding, variable-length storage, or justified exclusion before converting.\n\nCheck the available representable range. An unsigned eight-bit integer with maximum255 cannot represent 300. Choose data representation before creating an array and inspect resulting dtype, particularly when combining several numeric inputs."
+          }
         }
       ],
       "exercise": {
@@ -354,7 +376,7 @@
     },
     {
       "id": "scientific-python-broadcast",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Broadcasting",
         "ru": "Broadcasting"
@@ -430,8 +452,8 @@
           "id": "scientific-python-broadcast-study-plan",
           "type": "markdown",
           "text": {
-            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Calculate both row and column broadcasting manually; run the local NumPy variant, then implement pure-list column offsets. The independent transfer applies a separate scalar per row rather than a vector to every row. The external video is optional and not counted.",
-            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Вычислите broadcasting строк и столбцов вручную; запустите NumPy-вариант, затем реализуйте смещения столбцов на списках. Независимый перенос прибавляет отдельный скаляр каждой строке вместо одного вектора всем. Внешнее видео дополнительно и не входит в расчёт."
+            "en": "**What to do:** Read the sections and trace the examples. Reproduce the example and try the suggested variation. Complete the main problem in stages and run all checks. Solve the independent transfer task and explain one mistake you corrected. Calculate both row and column broadcasting manually; run the local NumPy variant, then implement pure-list column offsets. The independent transfer applies a separate scalar per row rather than a vector to every row.",
+            "ru": "**Что сделать:** Прочитайте разделы и проследите примеры. Воспроизведите пример и попробуйте предложенное изменение. Решите основное задание по этапам и запустите все проверки. Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку. Вычислите broadcasting строк и столбцов вручную; запустите NumPy-вариант, затем реализуйте смещения столбцов на списках. Независимый перенос прибавляет отдельный скаляр каждой строке вместо одного вектора всем."
           }
         },
         {
@@ -461,6 +483,18 @@
           "author": "Juan Nunez-Iglesias / SciPy Japan / Enthought",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=cYugp9IN1-Q"
+        },
+        {
+          "id": "scientific-python-broadcast-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Broadcasting позволяет выполнять поэлементную операцию над массивами разных форм, если их размеры совместимы по правилам NumPy. Сопоставление начинается с последних осей. Размеры должны совпадать или одна из них равна единице; отсутствующая ведущая ось трактуется как 1. Концептуально значение расширяется по соответствующей оси без ручного повторения элементов. При вычислении результата может создаваться новый массив, поэтому broadcasting не означает отсутствие затрат памяти во всех операциях. Особенно внимательно проверяйте, к каким осям должны применяться поправки: одинаковое число строк и столбцов может сделать ошибочное выравнивание формально допустимым.\n\n**Разбор 1. Вычитание по столбцам.** X=[[2,10,4],[4,14,6]] с shape(2,3), средние столбцов [3,12,5] shape(3,).\n\nСначала зафиксируем условия и сделаем расчёт. X−means=[[-1,-2,-1],[1,2,1]], результат shape(2,3). Вектор применяется к каждой строке.\n\nТеперь интерпретируем результат относительно поставленной задачи. Среднее каждого столбца результата 0. Это полезный контроль вычисления центрирования для тех train-строк, по которым получены средние.\n\nВажно не переносить этот вывод без проверки: На новых test-данных центрированное среднее не обязательно 0. Scaler остаётся фиксированным.\n\n**Разбор 2. Поправка строк.** Матрица [[1,2,3],[4,5,6]], коэффициенты строк [[2],[10]] shape(2,1).\n\nСначала зафиксируем условия и сделаем расчёт. Умножение даёт [[2,4,6],[40,50,60]]. Если подать вектор shape(2,), он сравнивается с последней осью длины3 и несовместим.\n\nТеперь интерпретируем результат относительно поставленной задачи. Форма (2,1) выражает намерение применить отдельное значение к каждой строке.\n\nВажно не переносить этот вывод без проверки: При квадратной матрице неверная форма (2,) может не вызвать ошибку, но масштабировать столбцы вместо строк.\n\n**Разбор 3. Несколько осей.** Тензор имеет shape(2,4,3), а вектор признаков shape(3,). Второй тензор смещений shape(1,4,1).\n\nСначала зафиксируем условия и сделаем расчёт. Первый вектор совместим по последней оси, результат shape2,4,3. Второй тензор расширяет значения временной оси по устройствам и признакам. Оба преобразования сохраняют исходную форму.\n\nТеперь интерпретируем результат относительно поставленной задачи. Явные единичные оси помогают выразить семантику, особенно когда размерности имеют одинаковую длину.\n\nВажно не переносить этот вывод без проверки: Большой outer broadcast может создавать многомерный промежуточный результат, существенно больший обоих операндов. Проверьте shape до вычисления.\n\n**Как применить к самостоятельной работе.** Для практики выпишите две формы в строку, выровняв их справа, и сравните каждую пару размеров. Проверьте, какую ось вы собираетесь центрировать или масштабировать. Вручную вычислите хотя бы одну строку и один столбец результата, затем проверьте форму. При использовании редукции keepdims=True сохраняет размерность свёрнутой оси как 1.\n\nЕсли для центрирования по строкам средние равны [1,5], массив формы (2,) сам по себе не показывает, какая ось была свёрнута. Используйте reshape(-1,1) или keepdims=True после редукции. Читайте форму непосредственно перед операцией, а не предполагайте, что библиотека догадается о предметном назначении.\n\nРазберём отдельный случай broadcasting внешней суммы. Вектор уровней [1,2] записан как столбец (2,1), поправки [10,20,30] как строка (1,3). Результат суммы имеет форму (2,3): [[11,21,31],[12,22,32]]. Каждая входная матрица была меньше результата, поэтому число операций уже равно шести. Для больших внешних сумм или попарных разностей объём памяти растёт как произведение длин осей. В оценке вычислительных затрат важно различать отсутствие явного копирования аргументов и наличие нового большого результата.\n\nОбязательно проверяйте результат ручным примером.",
+            "en": "**Problem formulation and mechanism.** Broadcasting performs elementwise operations on compatible array shapes. Align dimensions from the right; dimensions must agree or one equal1, with absent leading axes treated as1. Values conceptually extend along the relevant axis without manual repetition. Result allocation can still consume memory, so broadcasting does not imply zero memory cost. Check which axis should receive a correction; equal row/column counts may make a wrong alignment syntactically valid.\n\n**Worked example 1. Column centering.** X=[[2,10,4],[4,14,6]] shape2,3; column means[3,12,5] shape3.\n\nFirst identify the conditions and calculate the result. X-means=[[-1,-2,-1],[1,2,1]], result2,3. Vector applied across rows.\n\nInterpret the result against the original task. Result column means zero; useful check for fitted training centering.\n\nA limitation matters for transfer: Test mean need not be zero; preserve training scaler.\n\n**Worked example 2. Row scaling.** Matrix [[1,2,3],[4,5,6]], row factors [[2],[10]], shape2,1.\n\nFirst identify the conditions and calculate the result. Result [[2,4,6],[40,50,60]]. A plain shape(2,) vector aligns with last axis3 and is incompatible.\n\nInterpret the result against the original task. Shape2,1 expresses one value per row.\n\nA limitation matters for transfer: For a square matrix, wrong shape(2,) may broadcast successfully but scale columns instead of rows.\n\n**Worked example 3. Multiple axes.** Tensor shape2,4,3; feature vector shape3; second offset tensor shape1,4,1.\n\nFirst identify the conditions and calculate the result. Feature vector broadcasts along last axis; result2,4,3. Offset tensor extends each time value across devices/features; shape unchanged.\n\nInterpret the result against the original task. Explicit singleton axes encode intent when dimensions might coincide.\n\nA limitation matters for transfer: Large outer broadcast can create intermediates far larger than inputs. Check output shape first.\n\n**Applying the method independently.** Right-align operand shapes and compare each pair of dimensions. Identify intended centering/scaling axis. Compute at least one row and column by hand, then check output shape. Reduction keepdims=True retains reduced axes at size1.\n\nFor row centering, means [1,5] of shape(2,) do not indicate which axis was reduced. Use reshape(-1,1) or keepdims=True when appropriate. Inspect shape immediately before arithmetic instead of assuming the library knows the intended axis.\n\nConsider an outer sum. Levels [1,2] are a column shape(2,1), offsets [10,20,30] a row shape(1,3). Their sum has shape(2,3), values [[11,21,31],[12,22,32]]. Both inputs are smaller than output, so six elements are calculated. For large outer sums or pairwise differences, output storage grows as the product of axis lengths. Distinguish broadcast views of operands from memory allocated for the result. Before applying this pattern to large data, estimate output size.\n\nCheck one manually computed cell at an interior coordinate to catch incorrect axis alignment."
+          }
         }
       ],
       "exercise": {
@@ -575,7 +609,7 @@
     },
     {
       "id": "scientific-python-reductions",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Vectorization and reductions",
         "ru": "Векторизация и редукции"
@@ -651,8 +685,8 @@
           "id": "scientific-python-reductions-study-plan",
           "type": "markdown",
           "text": {
-            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Compute totals and means by hand for a non-square fixture; compare with both NumPy axis reductions. Transfer computes per-row statistics, rather than per-column. The external video is optional and not counted.",
-            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Вручную посчитайте суммы и средние прямоугольной матрицы не квадратной формы, например 2×3; сравните с обеими редукциями NumPy. Перенос вычисляет статистики строк, а не столбцов. Внешнее видео дополнительно и не входит в расчёт."
+            "en": "**What to do:** Read the sections and trace the examples. Reproduce the example and try the suggested variation. Complete the main problem in stages and run all checks. Solve the independent transfer task and explain one mistake you corrected. Compute totals and means by hand for a non-square fixture; compare with both NumPy axis reductions. Transfer computes per-row statistics, rather than per-column.",
+            "ru": "**Что сделать:** Прочитайте разделы и проследите примеры. Воспроизведите пример и попробуйте предложенное изменение. Решите основное задание по этапам и запустите все проверки. Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку. Вручную посчитайте суммы и средние прямоугольной матрицы не квадратной формы, например 2×3; сравните с обеими редукциями NumPy. Перенос вычисляет статистики строк, а не столбцов."
           }
         },
         {
@@ -682,6 +716,18 @@
           "author": "Keith Galli / freeCodeCamp.org",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=QUT1VHiLmmI"
+        },
+        {
+          "id": "scientific-python-reductions-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Векторизация означает, что одна операция библиотеки работает сразу над целым массивом или набором поэлементных значений, избавляя пользователя от явного Python-цикла. Производительность часто растёт из-за скомпилированной реализации и непрерывного доступа к памяти, но зависит от размера, типа, временных массивов и операции. Редукция уменьшает число осей или размерность, объединяя значения по выбранному измерению. axis определяет свёрнутую ось, а не ось результата. Например, axis=0 у (n,d) удаляет размер n и оставляет d статистик. Чтобы поддержать последующую broadcasting-операцию, можно оставить сокращённую ось размером 1 через keepdims.\n\n**Разбор 1. Редукция матрицы.** Матрица [[2,4,6],[4,8,10]], строки — дни, столбцы — три показателя.\n\nСначала зафиксируем условия и сделаем расчёт. sum(axis=0)=[6,12,16], shape(3,); mean(axis=1)=[4,22/3], shape(2,). Сумма всех элементов 34.\n\nТеперь интерпретируем результат относительно поставленной задачи. Это три различных вопроса: общая сумма, дневные показатели и динамика отдельных наблюдений.\n\nВажно не переносить этот вывод без проверки: Если axis=0 выбран вместо1, результат может иметь допустимую форму, но неверное предметное значение.\n\n**Разбор 2. Несколько осей.** Тензор shape(2,3,4), порядок устройство, время, признаки. Нужна средняя по устройствам и временам для каждого признака.\n\nСначала зафиксируем условия и сделаем расчёт. mean(axis=(0,1)) удаляет первые две оси, shape(4,). При keepdims=True результат имеет (1,1,4), удобную форму для центрирования исходного тензора.\n\nТеперь интерпретируем результат относительно поставленной задачи. Для каждого признака объединяются шесть наблюдений, а не все 24 значения вместе.\n\nВажно не переносить этот вывод без проверки: Если часть наблюдений отсутствует, ordinary mean с NaN может дать NaN; задайте обоснованную политику исключения и количество известных значений.\n\n**Разбор 3. Составное выражение.** Масса [2,4,6] кг, расстояние [1,3,2] км. Нужно сумму произведений.\n\nСначала зафиксируем условия и сделаем расчёт. Поэлементно [2,12,12], сумма26. Product массива равен массиву из трёх значений; скаляр — результат последующей редукции.\n\nТеперь интерпретируем результат относительно поставленной задачи. Векторная формула позволяет выразить агрегат без отдельных Python шагов.\n\nВажно не переносить этот вывод без проверки: Операция * не равна матричному умножению @. Для обоих контракт формы различается.\n\n**Как применить к самостоятельной работе.** В практике определите смысл осей и ожидаемую shape после редукции. Вычислите несколько значений вручную, проверьте тип результата и политику пропусков. Для сравнения скорости запускайте одинаковое вычисление на одних числах и фиксируйте среду; не утверждайте ускорение без измерений.\n\nПри работе с целочисленными массивами результат промежуточных вычислений зависит от dtype. Произведение больших целых в фиксированной разрядности может переполниться до последующей суммы. Для важных агрегатов уточняйте диапазон, при необходимости выбирайте более широкий тип или преобразуйте до арифметики.\n\nВыбор редукции влияет и на пропуски. Для условного массива [1,NaN,5] обычное среднее может вернуть NaN, а nanmean вычисляет (1+5)/2=3. Число известных наблюдений равно двум, не трём. Если весь срез состоит из NaN, nanmean не создаёт достоверный показатель. В отчёте о редукциях сохраняйте count вместе с mean, особенно если сравниваются разные группы. Для проверки одной строки удобно сначала вычислить сумму известных значений, затем разделить на их количество.\n\nДля повторяемого расчёта сохраняйте форму.",
+            "en": "**Problem formulation and mechanism.** Vectorization expresses numerical work as operations over arrays rather than explicit Python loops. Compiled implementations and memory locality often improve speed, but size, dtype, temporary allocations and operation matter. A reduction combines values along selected dimensions. axis identifies the dimension removed, not the dimensions returned. For shape(n,d), axis0 removes n and leaves d statistics. keepdims retains reduced axes with length1 for later broadcasting.\n\n**Worked example 1. Matrix reduction.** Matrix [[2,4,6],[4,8,10]], rows days, columns three measurements.\n\nFirst identify the conditions and calculate the result. Column sums [6,12,16], shape3; row means [4,22/3], shape2; total34.\n\nInterpret the result against the original task. Different questions: total, day aggregates, individual feature statistics.\n\nA limitation matters for transfer: Incorrect axis may be syntactically acceptable yet semantically wrong.\n\n**Worked example 2. Multiple axes.** Tensor shape2,3,4, order device,time,feature. Need averages over devices and time per feature.\n\nFirst identify the conditions and calculate the result. mean(axis=(0,1)) returns shape4. With keepdims, shape(1,1,4), compatible for centering.\n\nInterpret the result against the original task. Each feature combines six observations, not all 24 entries.\n\nA limitation matters for transfer: Missing values may propagate NaN; define a missing policy and counts.\n\n**Worked example 3. Composed arithmetic.** Mass [2,4,6] kg, distance [1,3,2] km; need sum of products.\n\nFirst identify the conditions and calculate the result. Elementwise products [2,12,12], sum26. Products form an array, scalar comes from reduction.\n\nInterpret the result against the original task. Vectorized formula expresses aggregate without explicit Python iteration.\n\nA limitation matters for transfer: Elementwise * differs from matrix multiplication @; shape contracts differ.\n\n**Applying the method independently.** Record axis semantics and expected output shape after reduction. Compute several values by hand and verify dtype and missingness. For runtime comparison execute identical work on same data, record environment, and do not promise speedup without measurement.\n\nFor integer arrays, intermediate arithmetic depends on dtype. Products in fixed-width types can overflow before later summation. Check numeric range for important aggregates and choose a wider dtype or cast before arithmetic where necessary.\n\nReduction choice also changes missing-value handling. For [1,NaN,5], ordinary mean may return NaN, while nanmean gives (1+5)/2=3 using two observed values rather than three. For an all-NaN slice no reliable mean is obtained. Report counts with means, especially across groups. For a hand calculation sum only observed values and divide by their count, then compare against library behavior under the defined missingness convention.\n\nRecord reduction axis, input shape and keepdims argument in reusable calculations."
+          }
         }
       ],
       "exercise": {
@@ -796,7 +842,7 @@
     },
     {
       "id": "scientific-python-pandas",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "DataFrames and missing values",
         "ru": "DataFrame и пропуски"
@@ -872,8 +918,8 @@
           "id": "scientific-python-pandas-study-plan",
           "type": "markdown",
           "text": {
-            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Reproduce the group summary locally, include zero to prove it is retained, and inspect count. Transfer computes per-group count and maximum rather than mean. The external video is optional and not counted.",
-            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Воспроизведите групповую сводку локально, добавьте ноль для проверки сохранения и изучите count. Перенос вычисляет количество и максимум группы вместо среднего. Внешнее видео дополнительно и не входит в расчёт."
+            "en": "**What to do:** Read the sections and trace the examples. Reproduce the example and try the suggested variation. Complete the main problem in stages and run all checks. Solve the independent transfer task and explain one mistake you corrected. Reproduce the group summary locally, include zero to prove it is retained, and inspect count. Transfer computes per-group count and maximum rather than mean.",
+            "ru": "**Что сделать:** Прочитайте разделы и проследите примеры. Воспроизведите пример и попробуйте предложенное изменение. Решите основное задание по этапам и запустите все проверки. Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку. Воспроизведите групповую сводку локально, добавьте ноль для проверки сохранения и изучите count. Перенос вычисляет количество и максимум группы вместо среднего."
           }
         },
         {
@@ -915,6 +961,18 @@
           "author": "Aakash N S / freeCodeCamp.org",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=GPVsHOlRBBI"
+        },
+        {
+          "id": "scientific-python-pandas-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** DataFrame представляет таблицу с индексом строк и именованными колонками, каждый столбец может иметь собственный dtype. Series представляет одномерную последовательность с индексом. При сопоставлении двух Series операции часто выравниваются по меткам индекса, а не только по порядку позиций. Это полезно для данных с идентификаторами, но может привести к пропускам при несовпадающих ключах. Для выбора строк по меткам используют loc, по позициям — iloc. Проверка исходной схемы таблицы включает имена колонок, типы, размер, уникальность ключей и ненаблюдаемые значения. Пропуск не равен нулю; агрегаты часто исключают NaN по умолчанию.\n\n**Разбор 1. Выбор по меткам.** Таблица имеет индекс [a,c,b], столбец score [10,20,30].\n\nСначала зафиксируем условия и сделаем расчёт. loc[c,score] возвращает20; iloc первой позиции возвращает строку a и score10. После сортировки по индексу позиции изменятся, но связь c→20 останется.\n\nТеперь интерпретируем результат относительно поставленной задачи. Индекс может не совпадать с последовательными числами, особенно после фильтрации.\n\nВажно не переносить этот вывод без проверки: Если индекс не уникален, loc может вернуть несколько строк; проверьте is_unique, если предполагается одна.\n\n**Разбор 2. Выравнивание Series.** Series A: a=2,b=5; Series B: b=3,c=4. Выполняется A+B без fill_value.\n\nСначала зафиксируем условия и сделаем расчёт. Совпадающая метка b даёт 8. a отсутствует в B, c в A; их результаты NaN. Индекс объединён.\n\nТеперь интерпретируем результат относительно поставленной задачи. Это не поэлементное сложение [2,5]+[3,4] по позиции. Если требуется позиционная операция, сначала обоснуйте соответствие строк.\n\nВажно не переносить этот вывод без проверки: Не заполняйте пропуски нулём автоматически без определения, что отсутствие значения означает именно ноль.\n\n**Разбор 3. Агрегаты и пропуски.** Группа X значения [2,NaN,6], Y [0,4].\n\nСначала зафиксируем условия и сделаем расчёт. У X size3, count2, sum8, mean4. У Y size2,count2,sum4,mean2. Всего строк5, числовых наблюдений4.\n\nТеперь интерпретируем результат относительно поставленной задачи. Сумма и среднее известных значений отвечают на вопрос о полученных данных, не о полной популяции, если пропуски систематичны.\n\nВажно не переносить этот вывод без проверки: При сравнении групп показывайте count рядом со средним, чтобы малая группа не получила чрезмерную интерпретацию.\n\n**Как применить к самостоятельной работе.** В практической таблице укажите индекс, имена колонок и их типы. Перед агрегацией вычислите size, count и missing count. При объединении или арифметике проверяйте совпадение ID. Сохраняйте исходную таблицу и преобразованный вариант раздельно, чтобы объяснить изменения значений и числа строк.\n\nПри импортировании CSV числа могут быть разобраны как строки, если встречаются обозначения пропуска или необычного разделителя дроби. В таком случае суммирование строк не равно числовой сумме. Проверьте dtype, исходные значения и правила преобразования; зафиксируйте, какие записи не удалось преобразовать, вместо их молчаливой потери.\n\nДля аудита таблицы удобно использовать shape, info, isna().sum() и проверку duplicated по согласованному ключу. Полученный отчёт должен различать точное совпадение всех полей и повтор идентификатора, который может быть нормальным повторным измерением.",
+            "en": "**Problem formulation and mechanism.** A pandas DataFrame is a table with row index and named columns, each potentially retaining its own dtype. A Series is a one-dimensional indexed sequence. Arithmetic between Series often aligns index labels rather than row positions, which is useful for identifiers but can add missing values on mismatched keys. Use loc for labels and iloc for positional selection. Review column names, types, shape, key uniqueness and missingness. Missing differs from zero; aggregates often skip NaN by default.\n\n**Worked example 1. Label selection.** Table index [a,c,b], score [10,20,30].\n\nFirst identify the conditions and calculate the result. loc[c,score] returns20; iloc first position returns a,score10. Index sorting changes positions but keeps c→20.\n\nInterpret the result against the original task. Index may not be consecutive, especially after filtering.\n\nA limitation matters for transfer: Nonunique labels may return multiple rows; verify uniqueness when assuming one.\n\n**Worked example 2. Series alignment.** Series A a2,b5; Series B b3,c4. A+B without fill_value.\n\nFirst identify the conditions and calculate the result. Matching b gives8. a absent in B and c in A, results NaN; union index.\n\nInterpret the result against the original task. Not positional [2,5]+[3,4]. Positional pairing requires justified alignment.\n\nA limitation matters for transfer: Do not fill missing with zero unless domain meaning supports it.\n\n**Worked example 3. Aggregates and missingness.** Group X values [2,NaN,6], Y [0,4].\n\nFirst identify the conditions and calculate the result. X size3,count2,sum8,mean4. Y size2,count2,sum4,mean2. Total rows5, numeric observations4.\n\nInterpret the result against the original task. Observed sums and means describe received data, not full population under systematic missingness.\n\nA limitation matters for transfer: Show count alongside group mean to avoid overinterpretation of small groups.\n\n**Applying the method independently.** Record index, column names and types. Compute size, count and missing count before grouping. Check IDs before joins or arithmetic. Preserve original and transformed tables separately to explain changed values and row counts.\n\nCSV import may parse numbers as strings due to missing markers or decimal separators. String concatenation is not numerical addition. Inspect dtype, source values and conversion policy, recording failed conversions rather than silently discarding them.\n\nFor initial table review inspect shape, info, isna().sum(), and duplicates using an agreed key. Distinguish identical records from repeated identifiers that may represent legitimate repeated observations. Preserve row counts before and after any intended deduplication, with rationale."
+          }
         }
       ],
       "exercise": {
@@ -1029,7 +1087,7 @@
     },
     {
       "id": "scientific-python-polars",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Polars and lazy execution",
         "ru": "Polars и ленивое выполнение"
@@ -1105,8 +1163,8 @@
           "id": "scientific-python-polars-study-plan",
           "type": "markdown",
           "text": {
-            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Predict the transformed output, inspect the local lazy plan and result, then compare a variation that filters by an upper bound. Transfer combines both lower and upper bounds with another transformation. The external video is optional and not counted.",
-            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Предскажите преобразованный вывод, изучите lazy-план и результат, затем сравните вариант с верхней границей. Перенос сочетает обе границы с другим преобразованием. Внешнее видео дополнительно и не входит в расчёт."
+            "en": "**What to do:** Read the sections and trace the examples. Reproduce the example and try the suggested variation. Complete the main problem in stages and run all checks. Solve the independent transfer task and explain one mistake you corrected. Predict the transformed output, inspect the local lazy plan and result, then compare a variation that filters by an upper bound. Transfer combines both lower and upper bounds with another transformation.",
+            "ru": "**Что сделать:** Прочитайте разделы и проследите примеры. Воспроизведите пример и попробуйте предложенное изменение. Решите основное задание по этапам и запустите все проверки. Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку. Предскажите преобразованный вывод, изучите lazy-план и результат, затем сравните вариант с верхней границей. Перенос сочетает обе границы с другим преобразованием."
           }
         },
         {
@@ -1136,6 +1194,18 @@
           "author": "Emanuele Fabbiani / PyData",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=NjczVYbtfbg"
+        },
+        {
+          "id": "scientific-python-polars-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Polars выражает обработку таблицы через столбцовые выражения. Функции select, with_columns, filter и group_by строят структурированную последовательность преобразований. В eager-режиме результат операции материализуется сразу, а lazy-режим создаёт план, который вычисляется при collect. Оптимизатор может исключать ненужные столбцы, переносить фильтры на более ранние этапы и упрощать выражения, если сохраняется смысл запроса. Это помогает при чтении больших файлов, но не освобождает от проверки схемы, условий фильтра и затрат памяти итогового результата. В учебных задачах важно сначала понимать, какие строки и поля должны остаться, а не полагаться на свойства конкретной версии оптимизатора.\n\n**Разбор 1. Проекция и фильтр.** Таблица id=[A,B,C,D], value=[3,8,2,10], note=[n1,n2,n3,n4]. Нужно выбрать value≥5, вернуть id и doubled=2×value, без note.\n\nСначала зафиксируем условия и сделаем расчёт. Остаются B,D, doubled16,20. Форма результата 2×2. Для lazy scan возможна оптимизация загрузки только используемых столбцов.\n\nТеперь интерпретируем результат относительно поставленной задачи. Projection и фильтр определяют, какие столбцы и строки доступны каждому этапу. Если исключить value до фильтра, выражение может стать неверным.\n\nВажно не переносить этот вывод без проверки: Оптимизатор сам сохраняет зависимости; не переставляйте операции вручную, если меняется необходимый набор полей.\n\n**Разбор 2. Агрегирование.** Данные group,value: A2,A4,B1,B9. Сохраняются строки value>2, затем mean по группе.\n\nСначала зафиксируем условия и сделаем расчёт. Останутся A4,B9; средние 4 и9. Без предварительного фильтра средние были бы3 и5.\n\nТеперь интерпретируем результат относительно поставленной задачи. Последовательность действий изменяет вопрос: среднее крупных значений отличается от среднего всех значений.\n\nВажно не переносить этот вывод без проверки: При отсутствии группы после фильтра нельзя автоматически считать её mean=0. Она может отсутствовать в результате.\n\n**Разбор 3. Ленивость и память.** В учебном источнике 100000 строк и 10 колонок. Запрос возвращает 2 необходимых поля и 1000 строк после фильтра.\n\nСначала зафиксируем условия и сделаем расчёт. Итог содержит 2000 ячеек против миллион исходных. Уменьшение материала желательно, но точная величина чтения/памяти зависит от формата источника и плана.\n\nТеперь интерпретируем результат относительно поставленной задачи. Lazy planning помогает сократить ненужную работу, однако collect материализует вычисленный итог.\n\nВажно не переносить этот вывод без проверки: Нельзя гарантировать конкретный коэффициент ускорения только по размерам результата. Нужны измерения плана и времени.\n\n**Как применить к самостоятельной работе.** Для самостоятельного запроса напишите желаемый результат по строкам, затем последовательность фильтрации, вычисления и выбора колонок. Отдельно отмечайте этап materialization. Проверьте одинаковый результат eager и lazy на маленьком наборе перед измерением времени.\n\nПри вычислении нескольких выражений в select важно проверить имена выходов: alias создаёт понятное имя столбца, которое затем используется в следующем этапе. Если преобразование возвращает столбцы в другом порядке, сравнивайте результат по схеме и идентификаторам, а не только по позиции. При работе с пропусками явно определите, какие строки сохраняются.\n\nLazyFrame отличается от DataFrame тем, что содержит план, а не уже вычисленную таблицу. Допускается исследовать объяснение плана через предусмотренный API и сравнивать его с ожидаемыми операциями. В отчёте запишите исходную схему и фактическую shape итоговой таблицы.",
+            "en": "**Problem formulation and mechanism.** Polars uses column expressions to process tables. select, with_columns, filter and group_by form structured transformations. Eager operations materialize results immediately; lazy mode creates a plan evaluated at collect. Optimizers may remove unused columns, push filters earlier, and simplify expressions when semantics survive. This helps with large files but requires explicit schema, filters, and final memory awareness. Understand intended output rows and columns rather than assuming specific optimizer behavior.\n\n**Worked example 1. Projection and filter.** Table id A,B,C,D; values3,8,2,10; notes n1..n4. Keep value>=5 and return id,doubled=2*value, exclude note.\n\nFirst identify the conditions and calculate the result. Rows B,D, doubled16,20, output shape2x2. Lazy scan may avoid unused columns.\n\nInterpret the result against the original task. Project and filter determine columns/rows available at each stage. Dropping value before filter would be invalid.\n\nA limitation matters for transfer: Optimizer preserves dependencies; do not reorder blindly if required fields disappear.\n\n**Worked example 2. Aggregation.** Group,value rows A2,A4,B1,B9. Filter value>2 then mean by group.\n\nFirst identify the conditions and calculate the result. Remaining A4,B9; means4,9. Without filter means3 and5.\n\nInterpret the result against the original task. Operation order changes the question: mean of large values differs from all-value mean.\n\nA limitation matters for transfer: A group with no rows after filtering does not automatically have mean0; it may be absent.\n\n**Worked example 3. Laziness and memory.** Toy source100,000 rows,10 columns; query returns2 needed columns and1,000 filtered rows.\n\nFirst identify the conditions and calculate the result. Output2,000 cells versus one million source cells. Less material is desirable but actual I/O/memory depend on format and plan.\n\nInterpret the result against the original task. Lazy planning can avoid unnecessary work, but collect materializes output.\n\nA limitation matters for transfer: Output shape alone does not guarantee speedup; measure plan and runtime.\n\n**Applying the method independently.** Describe expected output rows first, then filter, calculation and projection sequence. Mark materialization. Verify eager and lazy produce equivalent results on small data before timing.\n\nWhen writing several select expressions, verify output names: alias defines a column name referenced by later steps. If operations change column order, compare schema and identifiers rather than position alone. Define retained rows when missing values occur.\n\nA LazyFrame stores a query plan, while DataFrame contains materialized data. Inspect the plan through supported APIs and compare its logical operations to your expected transformation. Record original schema and actual output shape. Avoid claiming exact performance from plan inspection alone."
+          }
         }
       ],
       "exercise": {
@@ -1250,7 +1320,7 @@
     },
     {
       "id": "scientific-python-scipy",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Optimization and statistics",
         "ru": "Оптимизация и статистика"
@@ -1326,8 +1396,8 @@
           "id": "scientific-python-scipy-study-plan",
           "type": "markdown",
           "text": {
-            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Evaluate three objective values by hand and inspect a local optimizer’s solution. Transfer chooses the minimum-cost parameter from candidate values using a different loss. The external video is optional and not counted.",
-            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Вручную вычислите три значения цели и изучите ответ локального оптимизатора. Перенос выбирает параметр минимальной стоимости среди кандидатов по другой потере. Внешнее видео дополнительно и не входит в расчёт."
+            "en": "**What to do:** Read the sections and trace the examples. Reproduce the example and try the suggested variation. Complete the main problem in stages and run all checks. Solve the independent transfer task and explain one mistake you corrected. Evaluate three objective values by hand and inspect a local optimizer’s solution. Transfer chooses the minimum-cost parameter from candidate values using a different loss.",
+            "ru": "**Что сделать:** Прочитайте разделы и проследите примеры. Воспроизведите пример и попробуйте предложенное изменение. Решите основное задание по этапам и запустите все проверки. Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку. Вручную вычислите три значения цели и изучите ответ локального оптимизатора. Перенос выбирает параметр минимальной стоимости среди кандидатов по другой потере."
           }
         },
         {
@@ -1357,6 +1427,18 @@
           "author": "Janos Gabler and Tim Mensinger / SciPy 2022 / Enthought",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=ftlw0rARrtI"
+        },
+        {
+          "id": "scientific-python-scipy-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** SciPy предоставляет численные алгоритмы оптимизации, статистические процедуры, методы линейной алгебры и другие инструменты научных вычислений. Здесь важно различать постановку и реализацию: функция цели задаёт минимизируемую величину, ограничения определяют допустимое множество, а алгоритм ищет приближённое решение до условия остановки. В статистическом анализе требуется явно описать предположение, модель случайности и выборку; p-value не является вероятностью истинности нулевой гипотезы. При работе с численным результатом проверяйте статус сходимости, значение цели, допустимость решения и масштабы остатка. Даже если функция вернула число, задача может быть плохо обусловлена, не иметь уникального решения или завершиться из-за лимита итераций.\n\n**Разбор 1. Квадратичная цель.** Минимизируем f(x)=(x−3)^2+2. Рассматриваем x=0,2,3,4.\n\nСначала зафиксируем условия и сделаем расчёт. f=[11,3,2,3], лучший x=3, минимум2. Производная 2(x−3) равна нулю при3, вторая производная2 положительна.\n\nТеперь интерпретируем результат относительно поставленной задачи. Для выпуклой квадратичной задачи известен аналитический минимум, с ним можно проверить численный solver.\n\nВажно не переносить этот вывод без проверки: При сложной невыпуклой цели нулевой градиент может соответствовать не глобальному минимуму; проверяйте начальные точки и условия.\n\n**Разбор 2. Ограничения.** Цель f(x)=(x−5)^2, допустимо 0≤x≤4.\n\nСначала зафиксируем условия и сделаем расчёт. Без ограничения минимум при5, но он недопустим. На допустимом отрезке минимум достигается в x=4, f=1.\n\nТеперь интерпретируем результат относительно поставленной задачи. Допустимость решения — отдельное условие, а не дополнительная приблизительная метрика.\n\nВажно не переносить этот вывод без проверки: Если программа вернула x=4.000001, проверяйте согласованный численный tolerance; не утверждайте точность без него.\n\n**Разбор 3. Сравнение статистик.** Группа A [2,4,6], B [4,6,8]. Требуется сначала описать данные до inferential test.\n\nСначала зафиксируем условия и сделаем расчёт. Средние A=4, B=6, разница2. Обе группы имеют отклонения −2,0,2; выборочная дисперсия=8/(3−1)=4.\n\nТеперь интерпретируем результат относительно поставленной задачи. Наблюдаемая разница не доказывает причинность или статистическую значимость; нужны предположения о выборке и подходящая процедура.\n\nВажно не переносить этот вывод без проверки: При трёх наблюдениях выводы особенно неопределённы. Не выдавайте малую демонстрацию за реальное крупное исследование.\n\n**Как применить к самостоятельной работе.** В каждом численном расчёте запишите цель, допустимую область, проверочный аналитический пример и tolerance. Для статистики выпишите группы, объём, единицы и выбранную статистику до вызова библиотеки. При использовании SciPy сохраните фактический статус и результат локального запуска, не выдумывая p-value.\n\nКогда библиотека возвращает результат оптимизации, полезно проверить его собственным вычислением функции цели и соблюдением ограничений. Сравните несколько начальных приближений для задач, где решение может быть неоднозначным. Не используйте статус успешной сходимости как доказательство качества модели на неизвестных данных: он характеризует алгоритм поиска для заданной задачи.\n\nРассмотрим критерий сходимости: если два последовательных значения цели отличаются на 0,00001, а согласованный tolerance равен 0,001, изменение мало относительно этого порога. Однако малое изменение функции не всегда означает, что градиент невелик или ограничения выполнены. Проверяйте отдельно критерий остановки, допустимость решения и число итераций. В выпуклой задаче это помогает удостовериться в ожидаемом результате; в более сложной задаче важно также сравнивать несколько начальных условий. Для статистической процедуры запишите название теста и проверяемую гипотезу, не делая вывода по одному p-value без направления и размера эффекта.\n\nХраните результат проверки.",
+            "en": "**Problem formulation and mechanism.** SciPy supplies numerical optimization, statistical procedures, linear algebra and related scientific tools. Distinguish problem from implementation: objective defines minimized quantity, constraints define feasible region, algorithm finds an approximation under stopping criteria. Statistical analysis needs explicit assumptions, sampling model and dataset; p-value is not probability that the null is true. Check convergence status, objective, feasibility and residual magnitude. A returned number may correspond to ill-conditioned data, nonunique solution, or iteration-limit termination.\n\n**Worked example 1. Quadratic objective.** Minimize f(x)=(x−3)^2+2 at x0,2,3,4.\n\nFirst identify the conditions and calculate the result. f=[11,3,2,3], best x3,min2; derivative zero and second derivative2.\n\nInterpret the result against the original task. Analytic minimum of convex quadratic gives a solver-check reference.\n\nA limitation matters for transfer: For nonconvex objectives stationary point need not be global minimum.\n\n**Worked example 2. Constraints.** Objective f(x)=(x−5)^2, constraint0≤x≤4.\n\nFirst identify the conditions and calculate the result. Unconstrained optimum5 infeasible; constrained optimum4,f1.\n\nInterpret the result against the original task. Feasibility is a separate requirement, not an optional approximate metric.\n\nA limitation matters for transfer: If solver returns4.000001 inspect agreed tolerance.\n\n**Worked example 3. Comparing statistics.** Group A[2,4,6], B[4,6,8]. Describe data before inferential test.\n\nFirst identify the conditions and calculate the result. Means4,6,difference2; both deviations[-2,0,2], sample variance4.\n\nInterpret the result against the original task. Observed difference alone does not establish causality or significance; need sampling assumptions and suitable procedure.\n\nA limitation matters for transfer: Three observations leave substantial uncertainty; do not present toy data as large research.\n\n**Applying the method independently.** For numerical exercises specify objective, feasibility, analytic sanity check and tolerance. For statistics record groups, sizes, units and chosen statistic before invoking SciPy. Retain actual local execution status; do not invent p-values.\n\nWhen an optimizer returns, recompute objective and constraint residuals. Compare several starts when multiple solutions are plausible. Successful convergence is not evidence of predictive quality on unseen data; it concerns the defined optimization problem.\n\nConsider convergence: if consecutive objectives differ by .00001 and tolerance is .001, objective change is within that threshold. But small objective change does not always imply small gradient or satisfied constraints. Separately inspect stopping criterion, feasibility and iteration count. For convex problems this helps confirm expected results; for more complex objectives compare starting conditions. For statistical tests, document test name and hypothesis. An isolated p-value is insufficient: report direction, effect size, sample counts, and assumptions. Where a test differs in assumptions, choose it before interpreting results.\n\nRecord actual result and solver metadata."
+          }
         }
       ],
       "exercise": {
@@ -1471,7 +1553,7 @@
     },
     {
       "id": "scientific-python-plot",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Visualization",
         "ru": "Визуализация"
@@ -1571,8 +1653,8 @@
           "id": "scientific-python-plot-study-plan",
           "type": "markdown",
           "text": {
-            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Run the interactive plots, alter measurements and inspect new chart points. Complete interval-count practice. Transfer generates actual pairs from a numerical transformation for a scatter plot; plot them separately to check. The external video is optional and not counted.",
-            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Запустите интерактивные графики, измените измерения и изучите новые точки. Выполните подсчёт интервалов. Перенос формирует пары численного преобразования для диаграммы рассеяния; постройте её отдельно для проверки. Внешнее видео дополнительно и не входит в расчёт."
+            "en": "**What to do:** Read the sections and trace the examples. Reproduce the example and try the suggested variation. Complete the main problem in stages and run all checks. Solve the independent transfer task and explain one mistake you corrected. Run the interactive plots, alter measurements and inspect new chart points. Complete interval-count practice. Transfer generates actual pairs from a numerical transformation for a scatter plot; plot them separately to check.",
+            "ru": "**Что сделать:** Прочитайте разделы и проследите примеры. Воспроизведите пример и попробуйте предложенное изменение. Решите основное задание по этапам и запустите все проверки. Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку. Запустите интерактивные графики, измените измерения и изучите новые точки. Выполните подсчёт интервалов. Перенос формирует пары численного преобразования для диаграммы рассеяния; постройте её отдельно для проверки."
           }
         },
         {
@@ -1602,6 +1684,18 @@
           "author": "HarvardX / Using Python for Research",
           "language": "en",
           "source": "https://rafalab.dfci.harvard.edu/pages/harvardx.html"
+        },
+        {
+          "id": "scientific-python-plot-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Визуализация представляет вопрос к данным в графической форме. Для временной последовательности подходит линия с правильно отсортированным временем, для зависимости двух числовых переменных — диаграмма рассеяния, для распределения — гистограмма или boxplot. График должен содержать читаемые подписи осей, единицы измерения, легенду для нескольких рядов и название, указывающее наблюдаемый период или выборку. Matplotlib Figure содержит одну или несколько областей Axes, каждая отвечает за координаты и графические элементы. Выбирайте вид графика не по внешнему впечатлению, а по вопросу. Пропуски и фильтры, изменившие представленный набор строк, нужно отражать в подписи или сопроводительной таблице.\n\n**Разбор 1. Сортировка времени.** Записи времени и температуры: (3,12),(1,10),(2,11). Нужно показать динамику.\n\nСначала зафиксируем условия и сделаем расчёт. Отсортируйте по времени: x=[1,2,3], y=[10,11,12]. Прирост 2 единицы от первого к последнему. Если соединить исходный порядок, линия сначала пойдёт назад по оси времени.\n\nТеперь интерпретируем результат относительно поставленной задачи. Линия связывает соседние отображаемые точки, поэтому порядок данных является частью семантики графика.\n\nВажно не переносить этот вывод без проверки: Пропущенный период не означает ноль; при интерполяции объясните, что она предполагается, а не наблюдалась.\n\n**Разбор 2. Гистограмма.** Измерения [1,2,4,5,9], интервалы [0,3),[3,6),[6,10]. Последний включает правую границу.\n\nСначала зафиксируем условия и сделаем расчёт. Численности 2,2,1. Если ширина интервалов разная, высоты с raw count нельзя трактовать как плотность вероятности без нормировки.\n\nТеперь интерпретируем результат относительно поставленной задачи. Другие границы могут визуально изменить форму распределения, поэтому сообщайте число или ширину bins.\n\nВажно не переносить этот вывод без проверки: Не делайте вывод о наличии нескольких популяций только по одной нестабильной гистограмме маленькой выборки.\n\n**Разбор 3. Связь двух величин.** Пары (2,4),(3,6),(4,8),(5,missing). Для scatter предусмотрены только полные пары.\n\nСначала зафиксируем условия и сделаем расчёт. На графике три точки, все лежат вдоль y=2x. Исходный набор четыре строки, охват графика 3/4=75%.\n\nТеперь интерпретируем результат относительно поставленной задачи. В подписи укажите n=3 из4, иначе читатель может предположить полную выборку.\n\nВажно не переносить этот вывод без проверки: Линейная связь трёх наблюдений не доказывает причинность; четвёртая отсутствующая цель может изменить вывод.\n\n**Как применить к самостоятельной работе.** Для практики сначала сформулируйте вопрос, определите x,y и единицы. Проверьте порядок временных меток, согласованность размеров массивов и число реально показанных объектов. Добавьте заголовок, легенду и описание исключённых строк. При сравнении графиков используйте одинаковые шкалы там, где это соответствует смыслу.\n\nПри сохранении изображения проверьте, что названия и легенда помещаются, а число точек соответствует исходной фильтрации. Для интерактивного и статического вывода используйте одинаковые расчёты, но не выводите реальные персональные измерения, если они не нужны для цели графика.\n\nПри сравнении двух распределений можно использовать одинаковые границы интервалов гистограммы и согласованный диапазон осей. Если в одной группе 20 наблюдений, а в другой 200, сырые количества не сравнимы по высоте без учёта объёма. Отдельно выберите количество или относительную долю. График должен отвечать на сформулированный вопрос, а не создавать случайный визуальный эффект.\n\nДля печати проверяйте размер текста.",
+            "en": "**Problem formulation and mechanism.** Visualization expresses a question about data. Time series suit lines with sorted timestamps, numerical relationships suit scatterplots, and distributions suit histograms or boxplots. Include axis labels, units, legend, and a title describing period or sample. Matplotlib Figure contains one or more Axes representing plotting regions and graphical elements. Select chart type based on question rather than appearance. Missing observations and filters that change the plotted sample should be documented in labels or a companion table.\n\n**Worked example 1. Time sorting.** Time-temperature records (3,12),(1,10),(2,11). Need trend chart.\n\nFirst identify the conditions and calculate the result. Sort x=[1,2,3],y=[10,11,12], total increase2. Original order would connect backward in time.\n\nInterpret the result against the original task. Line connects neighboring plotted points, so order matters.\n\nA limitation matters for transfer: Missing time is not zero; interpolation is an assumption rather than an observation.\n\n**Worked example 2. Histogram.** Values[1,2,4,5,9], bins [0,3),[3,6),[6,10] last includes right endpoint.\n\nFirst identify the conditions and calculate the result. Counts2,2,1. Unequal-width raw-count bars are not probability density without normalization.\n\nInterpret the result against the original task. Changing bins alters distribution appearance; report binning scheme.\n\nA limitation matters for transfer: Do not infer multiple populations from one unstable small-sample histogram.\n\n**Worked example 3. Two-variable relationship.** Pairs(2,4),(3,6),(4,8),(5,missing). Scatter requires complete pairs.\n\nFirst identify the conditions and calculate the result. Three points plotted along y=2x. Original four rows, plotting coverage75%.\n\nInterpret the result against the original task. Label n3 out of4 to avoid implying full data.\n\nA limitation matters for transfer: Three linearly aligned observations do not prove causality; missing fourth may change interpretation.\n\n**Applying the method independently.** State question, x/y axes and units. Check time order, array alignment, and plotted sample count. Add title, legend and excluded-row note. Use comparable scales where appropriate.\n\nBefore saving, confirm labels and legends fit and plotted count matches filtering. Use consistent calculations for interactive and static output without including unnecessary personal records.\n\nWhen comparing distributions, use compatible histogram bin boundaries and axis ranges. Groups of twenty and two hundred observations have different raw counts; normalize or report counts when appropriate. Decide whether frequencies, proportions or densities answer the question. Chart differences should not arise merely from incompatible axes or different inclusion rules. Include both group sizes in the caption.\n\nFor printed reports verify readable axis titles and legends at the intended page scale."
+          }
         }
       ],
       "exercise": {
@@ -1716,7 +1810,7 @@
     },
     {
       "id": "scientific-python-indexing-memory",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Indexing, masks, reshaping and memory",
         "ru": "Индексация, маски, reshape и память"
@@ -1792,8 +1886,8 @@
           "id": "scientific-python-indexing-memory-study-plan",
           "type": "markdown",
           "text": {
-            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Predict mask output and reshape output before local execution. Transfer uses a Boolean list mask to select rows; test every False and empty input. The external video is optional and not counted.",
-            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Предскажите результат маски и reshape до локального запуска. Перенос выбирает строки по списку булевой маски; проверьте все False и пустой список. Внешнее видео дополнительно и не входит в расчёт."
+            "en": "**What to do:** Read the sections and trace the examples. Reproduce the example and try the suggested variation. Complete the main problem in stages and run all checks. Solve the independent transfer task and explain one mistake you corrected. Predict mask output and reshape output before local execution. Transfer uses a Boolean list mask to select rows; test every False and empty input.",
+            "ru": "**Что сделать:** Прочитайте разделы и проследите примеры. Воспроизведите пример и попробуйте предложенное изменение. Решите основное задание по этапам и запустите все проверки. Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку. Предскажите результат маски и reshape до локального запуска. Перенос выбирает строки по списку булевой маски; проверьте все False и пустой список."
           }
         },
         {
@@ -1835,6 +1929,18 @@
           "author": "Keith Galli / freeCodeCamp.org",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=QUT1VHiLmmI"
+        },
+        {
+          "id": "scientific-python-indexing-memory-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Индексация выбирает данные массива по координатам, срезам, спискам индексов или булевым маскам. Срез обычного ndarray часто возвращает view, то есть представление существующего блока памяти с другой формой и шагами. Изменение view может менять исходник. Расширенная индексация целым массивом или булевой маской обычно возвращает отдельный результат. reshape изменяет форму при сохранении числа элементов и иногда может вернуть view, но преобразование не всегда возможно без копирования. Поведение зависит от памяти и непрерывности раскладки. Перед изменениями необходимо понимать, требуется ли независимая копия для преобразования или допустимо совместное хранение.\n\n**Разбор 1. Срез и view.** Исходный одномерный массив [1,2,3,4,5]. Срез a[1:4] выбирает три центральные позиции. Для данной задачи обычный срез — view.\n\nСначала зафиксируем условия и сделаем расчёт. Срез [2,3,4]. Если присвоить slice[0]=9, ожидаемый исходник [1,9,3,4,5]. Если перед изменением выполнить copy, оригинал останется прежним.\n\nТеперь интерпретируем результат относительно поставленной задачи. View избегает дублирования хранения и полезен для больших массивов. Копия нужна, если исходные данные нельзя менять.\n\nВажно не переносить этот вывод без проверки: Не переносите это правило на любую индексацию: bool mask имеет другое поведение.\n\n**Разбор 2. Булева маска.** Массив readings=[2,9,3,8]. Условие readings>5.\n\nСначала зафиксируем условия и сделаем расчёт. Mask=[False,True,False,True], результат [9,8]. Индексы выбранных элементов1 и3.\n\nТеперь интерпретируем результат относительно поставленной задачи. Булева фильтрация уменьшает число строк и возвращает отдельный массив значений. При соответствующих целях применяйте ту же маску к target.\n\nВажно не переносить этот вывод без проверки: Если цель отфильтрована по другому условию, объекты и метки могут потерять согласование.\n\n**Разбор 3. Форма и память.** Массив [1,2,3,4,5,6] переносим в матрицу 2×3 по обычному порядку C.\n\nСначала зафиксируем условия и сделаем расчёт. Матрица [[1,2,3],[4,5,6]]. Форма 3×2 также допустима и даёт [[1,2],[3,4],[5,6]]. Форма 4×2 невозможна, потому что требует8 элементов.\n\nТеперь интерпретируем результат относительно поставленной задачи. reshape сохраняет количество и порядок согласно соглашению; он не создаёт недостающие наблюдения.\n\nВажно не переносить этот вывод без проверки: При transpose память может стать непрерывной в другом порядке; reshape в такой ситуации иногда требует копии.\n\n**Как применить к самостоятельной работе.** Для каждого преобразования запишите ожидаемую shape, число элементов и правило совместного хранения. Вручную получите результат маски и индексы, затем примените тот же набор к связанным столбцам. При изменении части массива проверьте оригинал, чтобы не потерять исходные данные.\n\nДля проверки совместного хранения можно воспользоваться numpy.shares_memory в контролируемом примере. Даже одинаковое содержимое двух массивов не подтверждает, что их данные размещены в общей памяти. Отдельно проверяйте равенство значений и совместное хранение, поскольку они отвечают на разные вопросы.\n\nРассмотрим базовый срез матрицы X=[[1,2,3],[4,5,6]]: X[:,1:] выбирает [[2,3],[5,6]], shape(2,2). Если через представление изменить первую ячейку результата на 0, меняется X[0,1]. Булева маска для столбцов, напротив, обычно создаёт отдельный массив. Для проверки результата полезно сравнивать исходную таблицу до и после предполагаемого изменения. Когда вход служит референсом для нескольких экспериментов, сохраните независимую копию и документируйте in-place операции.\n\nСохраняйте позиции исходных объектов.",
+            "en": "**Problem formulation and mechanism.** Indexing selects elements by coordinates, slices, index arrays or Boolean masks. Basic ndarray slicing often returns a view of existing storage with different shape/strides; modifying it may change the original. Advanced integer-array or Boolean indexing generally creates a separate result. reshape preserves element count and may return a view, but cannot always avoid copying. Memory layout matters. Before modifying arrays, know whether an independent copy is required or shared storage is intended.\n\n**Worked example 1. Slice and view.** Original [1,2,3,4,5]. Slice a[1:4] selects three middle positions; a basic-slice view.\n\nFirst identify the conditions and calculate the result. Slice [2,3,4]. Assigning slice[0]=9 gives original [1,9,3,4,5]; copy before modification preserves original.\n\nInterpret the result against the original task. Views avoid extra storage; copies matter when input must remain unchanged.\n\nA limitation matters for transfer: Mask indexing behaves differently.\n\n**Worked example 2. Boolean mask.** Array readings=[2,9,3,8], condition readings>5.\n\nFirst identify the conditions and calculate the result. Mask false,true,false,true yields [9,8] at indices1,3.\n\nInterpret the result against the original task. Boolean filtering reduces row count and returns separate values. Apply same row mask to corresponding target.\n\nA limitation matters for transfer: Filtering targets differently can break feature-label alignment.\n\n**Worked example 3. Reshape and memory.** Array [1,2,3,4,5,6] reshaped 2×3 in standard C ordering.\n\nFirst identify the conditions and calculate the result. 2×3 yields [[1,2,3],[4,5,6]]. 3×2 allowed too; 4×2 impossible, needs8 entries.\n\nInterpret the result against the original task. Reshape preserves count/order by convention; cannot create missing observations.\n\nA limitation matters for transfer: Transpose can alter contiguity; reshape may then allocate a copy.\n\n**Applying the method independently.** Record expected shape, element count and sharing semantics. Manually derive mask selection and indices, then apply same mask to linked columns. After modifying an array subset check original to avoid unintended data changes.\n\nUse numpy.shares_memory in a controlled example to inspect shared storage. Equal array contents do not establish shared memory. Value equality and storage sharing answer different questions.\n\nConsider a basic slice of X=[[1,2,3],[4,5,6]]: X[:,1:] yields [[2,3],[5,6]], shape2x2. Changing the first cell through that view changes X[0,1]. Boolean column selection generally produces a separate array instead. Compare original values before and after anticipated mutation. When inputs are a reference for multiple experiments, preserve independent copies and document in-place operations. Distinguish the slice expression from subsequent assignment to a slice on the original array, which intentionally updates its selected elements.\n\nKeep original sample identifiers alongside arrays whenever filtering changes row order or count."
+          }
         }
       ],
       "exercise": {
@@ -1949,7 +2055,7 @@
     },
     {
       "id": "scientific-python-rng-linalg",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Random generators and linear systems",
         "ru": "Генераторы случайных чисел и линейные системы"
@@ -2025,8 +2131,8 @@
           "id": "scientific-python-rng-linalg-study-plan",
           "type": "markdown",
           "text": {
-            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Create two seeded generators locally and compare outputs, then solve the small system and verify manually. Transfer calculates matrix-transpose-vector product on rectangular data. The external video is optional and not counted.",
-            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Создайте два генератора с одинаковым seed и сравните, затем решите малую систему и проверьте вручную. Перенос вычисляет произведение транспонированной матрицы на вектор в прямоугольном случае. Внешнее видео дополнительно и не входит в расчёт."
+            "en": "**What to do:** Read the sections and trace the examples. Reproduce the example and try the suggested variation. Complete the main problem in stages and run all checks. Solve the independent transfer task and explain one mistake you corrected. Create two seeded generators locally and compare outputs, then solve the small system and verify manually. Transfer calculates matrix-transpose-vector product on rectangular data.",
+            "ru": "**Что сделать:** Прочитайте разделы и проследите примеры. Воспроизведите пример и попробуйте предложенное изменение. Решите основное задание по этапам и запустите все проверки. Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку. Создайте два генератора с одинаковым seed и сравните, затем решите малую систему и проверьте вручную. Перенос вычисляет произведение транспонированной матрицы на вектор в прямоугольном случае."
           }
         },
         {
@@ -2068,6 +2174,18 @@
           "author": "HarvardX / Python for Research",
           "language": "en",
           "source": "https://rafalab.dfci.harvard.edu/pages/harvardx.html"
+        },
+        {
+          "id": "scientific-python-rng-linalg-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Генератор псевдослучайных чисел вычисляет последовательность из внутреннего состояния. При одинаковом алгоритме и начальном seed повторное создание генератора позволяет воспроизвести последовательность вызовов, если их порядок и параметры также совпадают. Современный интерфейс NumPy default_rng создаёт независимый объект генератора; удобнее передавать его в функции, чем изменять общую глобальную случайность. Случайный seed помогает воспроизводить split, инициализацию и симуляции, но не доказывает устойчивость результата к другим seed. Линейная алгебра использует векторы и матрицы для преобразования данных. В задаче Ax=b ищут x с заданной матрицей коэффициентов; устойчивый solver обычно предпочтительнее самостоятельного обращения A.\n\n**Разбор 1. Согласованный seed.** Эксперимент A создаёт генератор seed42, делает два вызова random(3). B в том же окружении создаёт новый генератор seed42 и вызывает random(3) дважды в том же порядке.\n\nСначала зафиксируем условия и сделаем расчёт. Пары последовательностей A и B совпадают при тех же условиях. Если B сначала вызывает random(1), состояние сдвигается, следующие три числа не соответствуют первому вызову A.\n\nТеперь интерпретируем результат относительно поставленной задачи. Seed определяет начальное состояние, а не неизменную выдачу одного числа при каждом обращении.\n\nВажно не переносить этот вывод без проверки: Не выдумывайте конкретные случайные значения без фактического запуска и версии генератора.\n\n**Разбор 2. Линейная система.** A=[[2,1],[1,1]], b=[5,3]. Найдём x1,x2.\n\nСначала зафиксируем условия и сделаем расчёт. Уравнения 2x1+x2=5 и x1+x2=3. Вычитание даёт x1=2, затем x2=1. Проверка Ax=[5,3].\n\nТеперь интерпретируем результат относительно поставленной задачи. Проверка остатка Ax−b подтверждает соответствие заданным уравнениям. Для общего квадратного случая используйте solve.\n\nВажно не переносить этот вывод без проверки: При зависимых строках уникального решения может не существовать, даже если система согласована.\n\n**Разбор 3. Неоднозначность.** A=[[1,2],[2,4]], b=[3,6]. Вторая строка кратна первой.\n\nСначала зафиксируем условия и сделаем расчёт. Уравнение x1+2x2=3 даёт бесконечно много решений, например (3,0) и (1,1). Определитель равен0.\n\nТеперь интерпретируем результат относительно поставленной задачи. При таких зависимостях прямой solve для уникального решения не подходит. Для приближённой задачи рассмотрите least squares с указанием соглашения.\n\nВажно не переносить этот вывод без проверки: Минимальная норма решения является отдельным критерием, а не исходным требованием самой системы.\n\n**Как применить к самостоятельной работе.** Для упражнений с генератором ведите журнал seed, способа генерации, размера и порядка вызовов. Для линейной системы сначала запишите shape A,b и неизвестный x, затем проверьте решение умножением и остатком. Если матрица вырождена, объясните, почему возникает неоднозначность.\n\nЕсли результаты вычисляются с float, небольшие остатки отличные от нуля могут появляться из-за округления. Поэтому проверяйте приблизительное равенство с обоснованным допуском, а не всегда точное равенство битов. Для плохо обусловленной задачи малое изменение входа может сильно изменить решение, что требует отдельной оценки устойчивости.\n\nДругой пример проверки системы: если A единичная матрица, то Ax=b выполняется для x=b. Это полезный минимальный тест формы и численного вызова solver. Для случайно созданной симметричной матрицы нельзя предполагать обратимость лишь по симметрии. Для воспроизводимого теста сохраните генерируемую матрицу и известное решение, вычислите b через матричное произведение и проверьте возвращённый остаток.\n\nДля моделирования случайности указывайте распределение.",
+            "en": "**Problem formulation and mechanism.** A pseudorandom generator computes a sequence from internal state. Recreating it with the same algorithm and seed reproduces calls when order and arguments match. NumPy default_rng creates an independent generator object, convenient to pass into functions rather than altering global randomness. Seeds enable reproducing splits, initialization and experiments, not proving robustness to other seeds. Linear algebra uses vector/matrix transformations. A system Ax=b asks for x under given coefficients; a linear solver is generally preferable to explicitly computing the inverse.\n\n**Worked example 1. Consistent seed.** Experiment A creates generator seed42 and calls random(3) twice. B recreates seed42 in the same environment, repeats calls.\n\nFirst identify the conditions and calculate the result. A/B sequences match under same conditions. If B first calls random(1), state advances and subsequent triple differs from A first call.\n\nInterpret the result against the original task. Seed determines initial state, not a fixed output per call.\n\nA limitation matters for transfer: Do not invent concrete random output without actual execution and compatible generator version.\n\n**Worked example 2. Linear system.** A=[[2,1],[1,1]],b=[5,3], solve x1,x2.\n\nFirst identify the conditions and calculate the result. Subtract equations: x1=2,x2=1. Check Ax=[5,3].\n\nInterpret the result against the original task. Residual Ax-b validates equations; use solve for general square cases.\n\nA limitation matters for transfer: Dependent rows may yield no unique solution even if consistent.\n\n**Worked example 3. Nonunique solutions.** A=[[1,2],[2,4]],b=[3,6]. Second row multiple of first.\n\nFirst identify the conditions and calculate the result. Equation x1+2x2=3 has infinite solutions, e.g. (3,0),(1,1); determinant0.\n\nInterpret the result against the original task. Unique solve unsuitable; consider least squares where appropriate with documented convention.\n\nA limitation matters for transfer: Minimum-norm choice is extra criterion, not original equation requirement.\n\n**Applying the method independently.** For RNG record seed, generation method, calls and sizes. For linear systems state A,b,x shapes, verify Ax and residual. If singular, explain non-uniqueness.\n\nFloating-point computations can leave small residuals due to rounding. Use approximate equality with justified tolerance rather than demanding bitwise zero. Ill-conditioned systems can amplify small input perturbations; assess numerical stability separately.\n\nAnother solver check uses the identity matrix: Ax=b is solved by x=b. This is a minimal shape and numerical-call test. A randomly generated symmetric matrix is not necessarily invertible. For reproducible tests save generated matrix and known solution, form b via matrix multiplication, and verify returned residual. Keep generator state and the selected floating-point tolerance in your record.\n\nFor every random experiment specify intended distribution and sampling parameters, not only seed, since that defines the statistical model."
+          }
         }
       ],
       "exercise": {
@@ -2182,7 +2300,7 @@
     },
     {
       "id": "scientific-python-eda",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Exploratory data analysis",
         "ru": "Разведочный анализ данных"
@@ -2258,8 +2376,8 @@
           "id": "scientific-python-eda-study-plan",
           "type": "markdown",
           "text": {
-            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Write the quality counts by hand and compare with pandas. Plot a distribution, explain why a large reading is not automatically an error. Independent transfer produces per-field missing rates for a synthetic table. The external video is optional and not counted.",
-            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Посчитайте показатели качества вручную и сравните с pandas. Постройте распределение, объясните, почему большое показание не обязательно ошибка. Перенос вычисляет доли пропусков полей учебной таблицы. Внешнее видео дополнительно и не входит в расчёт."
+            "en": "**What to do:** Read the sections and trace the examples. Reproduce the example and try the suggested variation. Complete the main problem in stages and run all checks. Solve the independent transfer task and explain one mistake you corrected. Write the quality counts by hand and compare with pandas. Plot a distribution, explain why a large reading is not automatically an error. Independent transfer produces per-field missing rates for a synthetic table.",
+            "ru": "**Что сделать:** Прочитайте разделы и проследите примеры. Воспроизведите пример и попробуйте предложенное изменение. Решите основное задание по этапам и запустите все проверки. Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку. Посчитайте показатели качества вручную и сравните с pandas. Постройте распределение, объясните, почему большое показание не обязательно ошибка. Перенос вычисляет доли пропусков полей учебной таблицы."
           }
         },
         {
@@ -2289,6 +2407,18 @@
           "author": "Aakash N S / freeCodeCamp.org",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=GPVsHOlRBBI"
+        },
+        {
+          "id": "scientific-python-eda-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Разведочный анализ данных (EDA) систематически проверяет качество и структуру исходных наблюдений до формального обучения. Начинайте с вопроса, происхождения данных и единицы строки. Уточните, что означает ID, существует ли повторное измерение одного объекта, какие значения считаются пропусками и в каких единицах представлены столбцы. Первоначальный описательный анализ должен отличать наблюдение от исправления: сначала подсчитайте размер, диапазон, дубли, пропуски и групповые частоты исходной таблицы, затем отдельно обоснуйте преобразование. Обнаружение необычного значения по статистике не доказывает ошибку измерения. Его следует описать, сравнить с допустимыми границами и определить следующий вопрос владельцу данных.\n\n**Разбор 1. Среднее и хвост.** Измерения времени: [1,2,2,3,22]. Нужно сравнить обобщения.\n\nСначала зафиксируем условия и сделаем расчёт. Среднее 30/5=6, медиана 2, минимум1, максимум22. Разрыв среднего и медианы связан с крупным наблюдением.\n\nТеперь интерпретируем результат относительно поставленной задачи. Гистограмма или boxplot помогут показать хвост, а отдельный просмотр записи — проверить единицы и контекст измерения.\n\nВажно не переносить этот вывод без проверки: Не удаляйте 22 только из-за величины: возможно это реальная длительная операция, важная для модели.\n\n**Разбор 2. Повторные IDs.** Строки device,time,value: A,1,3; A,1,3; A,2,4; B,1,None.\n\nСначала зафиксируем условия и сделаем расчёт. Точно повторяется первая запись; две разных временных записи A не являются точными дублями. Всего4 строки, один missing, 3 уникальные полные комбинации полей.\n\nТеперь интерпретируем результат относительно поставленной задачи. Если одинаковая строка является повторной доставкой, можно согласовать дедупликацию по ключу. Если это независимое повторное измерение, удаление может терять полезные данные.\n\nВажно не переносить этот вывод без проверки: Сначала изучите смысл ключа device,time и источника. Не удаляйте все одинаковые device.\n\n**Разбор 3. Срезы качества.** Группа A 10 строк, missing2; B 5 строк, missing3.\n\nСначала зафиксируем условия и сделаем расчёт. Missing rate A=20%; B=60%; всего 5/15≈33,3%. Невзвешенное среднее двух долей равно40%.\n\nТеперь интерпретируем результат относительно поставленной задачи. Общий уровень скрывает более плохую полноту группы B. Это повод исследовать сбор, а не обвинять источник без наблюдений.\n\nВажно не переносить этот вывод без проверки: Малый размер группы делает оценку чувствительной к одной строке.\n\n**Как применить к самостоятельной работе.** Составьте EDA-отчёт с источником, периодом, единицами, shape, типами, пропусками, дублями и таблицей статистик. Для каждой аномалии отдельно обозначьте наблюдение, предположение и необходимую проверку. Если изменяете набор, сохраните исходный и очищенный размеры и правило преобразования, а обучаемую предобработку fit выполняйте после split.\n\nПри подготовке графиков EDA сообщайте количество строк, которые сохранились после фильтрации, и не смешивайте метрики разных наборов. Если новый признак или правило очистки выбирается по итоговому target, фиксируйте решение в train/validation, чтобы не оптимизировать модель по окончательному тесту.\n\nПри разведочном анализе сравните графики и сводные таблицы по времени. Смена числа строк или единиц измерения между периодами может объяснять изменение распределения без изменения самого явления. Укажите интервалы времени, источник и метод вычисления статистик. Для числовых колонок добавляйте квантили, для категориальных — количество неизвестных значений. Если найдены ошибки схемы, сформулируйте способ проверки преобразованного набора на независимых входах.\n\nСохраняйте источник.",
+            "en": "**Problem formulation and mechanism.** Exploratory data analysis examines raw observations before formal training. Begin with question, data origin and row unit. Clarify IDs, repeated measurements, missing markers and feature units. Initial description differs from cleaning: first count size, ranges, duplicates, missingness and group frequencies in raw table; separately justify changes. Unusual values do not automatically prove measurement errors. Describe them, compare with credible domain bounds, and identify the next evidence request.\n\n**Worked example 1. Mean and tail.** Time measurements [1,2,2,3,22]; compare summaries.\n\nFirst identify the conditions and calculate the result. Mean6, median2, minimum1, maximum22. Discrepancy reflects large observation.\n\nInterpret the result against the original task. Histogram or boxplot can reveal tail; record inspection checks units and measurement context.\n\nA limitation matters for transfer: Do not remove 22 merely for magnitude; it may be an important genuine event.\n\n**Worked example 2. Repeated IDs.** Rows device,time,value: A,1,3; A,1,3; A,2,4; B,1,None.\n\nFirst identify the conditions and calculate the result. First record duplicated; multiple different A timestamps are not exact duplicates. Four rows, one missing; three distinct row tuples.\n\nInterpret the result against the original task. Retransmission may justify deduplication; legitimate repeated measurement may not.\n\nA limitation matters for transfer: Check device,time key and source semantics; do not remove every repeated device.\n\n**Worked example 3. Quality slices.** A ten rows, two missing; B five rows, three missing.\n\nFirst identify the conditions and calculate the result. A missing20%,B60%; total33.3%; equal-group average40%.\n\nInterpret the result against the original task. Overall misses the poorer B completeness. Investigate collection rather than assuming source fault.\n\nA limitation matters for transfer: Small group is sensitive to one changed row.\n\n**Applying the method independently.** Create EDA record with source, scope, units, shape, types, missing values, duplicates and summary statistics. Separate observation, hypothesis and next check for each anomaly. Preserve before/after counts and cleaning rationale; fit learned preprocessing after split.\n\nFor EDA plots report retained row count; do not mix metrics from different samples. If feature or cleaning choices use target outcomes, select them within train/validation to avoid tuning on final test.\n\nDuring EDA compare plots and summary tables over time. Changing volume or measurement units between periods can explain distribution variation without a change in the underlying process. Specify time windows, source, and aggregation rule. Include quantiles for numeric columns and unknown-value counts for categorical columns. When schema errors appear, design checks of transformed data on independent inputs, documenting decisions rather than changing observations without explanation.\n\nRetain source and transformation history."
+          }
         }
       ],
       "exercise": {
@@ -2403,7 +2533,7 @@
     },
     {
       "id": "scientific-python-tables-time",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "GroupBy, merge, pivot and time",
         "ru": "GroupBy, merge, pivot и время"
@@ -2479,8 +2609,8 @@
           "id": "scientific-python-tables-time-study-plan",
           "type": "markdown",
           "text": {
-            "en": "**Study plan: 75 minutes.** Read the sections and trace the examples (30 min). Reproduce the example and try the suggested variation (15 min). Complete the main problem in stages and run all checks (15 min). Solve the independent transfer task and explain one mistake you corrected (15 min). Trace merge rows, grouped values, and pivot, then inspect resample output for Jan 2. Transfer groups device readings by date using a left-side default for missing metadata rather than dropping unknowns. The external video is optional and not counted.",
-            "ru": "**План занятия: 75 минут.** Прочитайте разделы и проследите примеры (30 мин). Воспроизведите пример и попробуйте предложенное изменение (15 мин). Решите основное задание по этапам и запустите все проверки (15 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (15 мин). Проследите строки merge, группировки и pivot, затем изучите resample для 2 января. Перенос группирует по дню с явным значением по умолчанию для неизвестных метаданных вместо их удаления. Внешнее видео дополнительно и не входит в расчёт."
+            "en": "**What to do:** Read the sections and trace the examples. Reproduce the example and try the suggested variation. Complete the main problem in stages and run all checks. Solve the independent transfer task and explain one mistake you corrected. Trace merge rows, grouped values, and pivot, then inspect resample output for Jan 2. Transfer groups device readings by date using a left-side default for missing metadata rather than dropping unknowns.",
+            "ru": "**Что сделать:** Прочитайте разделы и проследите примеры. Воспроизведите пример и попробуйте предложенное изменение. Решите основное задание по этапам и запустите все проверки. Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку. Проследите строки merge, группировки и pivot, затем изучите resample для 2 января. Перенос группирует по дню с явным значением по умолчанию для неизвестных метаданных вместо их удаления."
           }
         },
         {
@@ -2522,6 +2652,18 @@
           "author": "HarvardX / Python for Research",
           "language": "en",
           "source": "https://rafalab.dfci.harvard.edu/pages/harvardx.html"
+        },
+        {
+          "id": "scientific-python-tables-time-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** GroupBy агрегирует строки по одинаковым ключам; merge связывает таблицы по ключам; pivot превращает значения категорий в столбцы новой матрицы. Это различные операции с собственной кардинальностью. При join следует заранее установить ожидаемую связь один-к-одному, многие-к-одному или многие-ко-многим. Если ключ справочника дублируется, обычная связь многие-к-одному может неожиданно многократно увеличить количество строк. Для временных таблиц дополнительно важно определить способ разбора даты, часовой пояс, границы интервалов и допустимую агрегацию. Проверка ключей и числа строк после каждого шага помогает избежать ошибок, которые иначе попадут в расчёт признаков или итоговую метрику.\n\n**Разбор 1. Кардинальность join.** События A,A,B; справочник A→north,B→south. Inner join по key.\n\nСначала зафиксируем условия и сделаем расчёт. Три выходные строки: обе A имеют north, B south. Если справочник содержит две записи A, каждая из двух входных A соединится с обеими; результат станет 2×2+1=5 строк.\n\nТеперь интерпретируем результат относительно поставленной задачи. validate=many_to_one позволяет обнаружить нарушение ожидаемой уникальности правой таблицы.\n\nВажно не переносить этот вывод без проверки: Не убирайте полученные лишние строки без выяснения причины: сначала проверьте исходный ключ и версии справочника.\n\n**Разбор 2. Pivot и совпадение ключей.** Записи day=1,category=A,value=2; day1,A,4; day1,B,8; day2,A,3.\n\nСначала зафиксируем условия и сделаем расчёт. Обычный pivot для day1,A неоднозначен. При pivot_table aggfunc=sum получаем строку day1: A6,B8; day2:A3,B missing.\n\nТеперь интерпретируем результат относительно поставленной задачи. Отсутствующая комбинация отличается от наблюдаемого значения0. Выбор sum, mean или другого агрегатора зависит от смысла.\n\nВажно не переносить этот вывод без проверки: Если интервалы относятся к разному объёму наблюдений, укажите count рядом со средним.\n\n**Разбор 3. Временные окна.** Наблюдения 10:05 value2, 10:55 value3, 11:00 value4. Окна [10:00,11:00), [11:00,12:00).\n\nСначала зафиксируем условия и сделаем расчёт. Суммы 5 и4, count2 и1. Событие ровно в 11:00 относится ко второму окну.\n\nТеперь интерпретируем результат относительно поставленной задачи. Явные левые/правые границы помогают предотвратить двойной учёт.\n\nВажно не переносить этот вывод без проверки: Если данных за третье окно нет, это не доказывает, что сумма показаний была нулевой. Сначала подтвердите охват источника.\n\n**Как применить к самостоятельной работе.** Перед join выпишите ожидаемую кардинальность, число строк и уникальность ключей. При pivot установите агрегатор и значение отсутствующей комбинации. Для resampling зафиксируйте timezone, границы и происхождение меток времени. Сохраните промежуточные count и проверяйте, не изменились ли показатели вследствие дублирования.\n\nПри последовательном объединении таблиц сначала проверьте одну операцию и сохраните её результат, прежде чем присоединять следующую. Если агрегаты должны оставаться неизменными после добавления метаданных, сравните суммы или count до и после join, а также список исходных ID.\n\nЕсли временные метки снабжены разными часовыми поясами, сначала приведите их к согласованной системе времени и сохраните оригинальный контекст при необходимости. Переходы календаря способны изменять длительность локального дня. Для учебных задач UTC часто упрощает интервалы. Выберите агрегацию по смыслу: сумму событий, среднее измерение или последнее подтверждённое состояние.",
+            "en": "**Problem formulation and mechanism.** GroupBy aggregates rows by keys; merge relates tables by keys; pivot turns categories into columns. Each has distinct cardinality. Before joining define expected one-to-one, many-to-one or many-to-many relationships. Duplicate lookup keys can unexpectedly multiply rows in an intended many-to-one join. Temporal data also requires timestamp parsing, timezone, interval boundary and aggregation definitions. Verify keys and row counts at each stage to prevent corrupted features or metrics.\n\n**Worked example 1. Join cardinality.** Events A,A,B; lookup A→north,B→south. Inner join by key.\n\nFirst identify the conditions and calculate the result. Three output rows initially. With two lookup A records, each of two A input rows matches both; 2×2+1=5 rows.\n\nInterpret the result against the original task. A many_to_one validation detects duplicate lookup keys.\n\nA limitation matters for transfer: Do not drop extra joined rows without checking source key and lookup version.\n\n**Worked example 2. Pivot and duplicate cell.** Rows day1,A,2; day1,A,4; day1,B,8; day2,A,3.\n\nFirst identify the conditions and calculate the result. Ordinary pivot ambiguous for day1,A. pivot_table sum gives day1 A6,B8; day2 A3,B missing.\n\nInterpret the result against the original task. Absent cell differs from observed zero. Choose sum/mean based on data semantics.\n\nA limitation matters for transfer: If interval support varies, show count alongside means.\n\n**Worked example 3. Temporal windows.** Observations 10:05 value2,10:55 value3,11:00 value4. Windows [10:00,11:00),[11:00,12:00).\n\nFirst identify the conditions and calculate the result. Sums5,4, counts2,1. Event exactly11:00 belongs to second window.\n\nInterpret the result against the original task. Explicit boundaries prevent duplicate counting.\n\nA limitation matters for transfer: Missing third window does not establish zero measurement sum; verify coverage.\n\n**Applying the method independently.** Before merge record expected cardinality, row counts and key uniqueness. Set pivot aggregation and missing-cell policy. For resampling record timezone, intervals and timestamp provenance. Preserve intermediate counts and check whether duplicated rows changed aggregates.\n\nWhen chaining joins, inspect each result before the next merge. If aggregates should remain unchanged after adding metadata, compare sums or counts and original identifiers before and after join.\n\nWhen timestamps come from multiple time zones, normalize to an agreed time system and retain original context when needed. Calendar transitions can affect duration of local days. UTC simplifies introductory intervals. Choose aggregation by meaning: sum of events, mean measurement, or last verified state. These are different questions even with identical time bins. Record interval closure and labeling rules."
+          }
         }
       ],
       "exercise": {
@@ -2636,7 +2778,7 @@
     },
     {
       "id": "scientific-python-real-csv",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "Real CSV walkthrough: Palmer Penguins",
         "ru": "Реальный CSV: Palmer Penguins"
@@ -2733,8 +2875,8 @@
           "id": "scientific-python-real-csv-study-plan",
           "type": "markdown",
           "text": {
-            "en": "**Study plan: 100 minutes.** Read the sections and trace the examples (40 min). Reproduce the example and try the suggested variation (20 min). Complete the main problem in stages and run all checks (20 min). Solve the independent transfer task and explain one mistake you corrected (20 min). Download the linked official simplified file if local access is available; inspect shape, missingness, summaries, plot and write a brief report, leaving the original intact. Browser transfer reads synthetic CSV and reports count by species; it does not pretend to analyze the real dataset. The external video is optional and not counted.",
-            "ru": "**План занятия: 100 минут.** Прочитайте разделы и проследите примеры (40 мин). Воспроизведите пример и попробуйте предложенное изменение (20 мин). Решите основное задание по этапам и запустите все проверки (20 мин). Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку (20 мин). Скачайте официальный упрощённый файл при локальном доступе; изучите форму, пропуски, сводки, график и напишите короткий отчёт, сохраняя оригинал. Браузерный перенос читает учебный CSV и считает записи по видам; это не анализ реального датасета. Внешнее видео дополнительно и не входит в расчёт."
+            "en": "**What to do:** Read the sections and trace the examples. Reproduce the example and try the suggested variation. Complete the main problem in stages and run all checks. Solve the independent transfer task and explain one mistake you corrected. Download the linked official simplified file if local access is available; inspect shape, missingness, summaries, plot and write a brief report, leaving the original intact. Browser transfer reads synthetic CSV and reports count by species; it does not pretend to analyze the real dataset.",
+            "ru": "**Что сделать:** Прочитайте разделы и проследите примеры. Воспроизведите пример и попробуйте предложенное изменение. Решите основное задание по этапам и запустите все проверки. Решите самостоятельное задание на применение знаний и объясните одну исправленную ошибку. Скачайте официальный упрощённый файл при локальном доступе; изучите форму, пропуски, сводки, график и напишите короткий отчёт, сохраняя оригинал. Браузерный перенос читает учебный CSV и считает записи по видам; это не анализ реального датасета."
           }
         },
         {
@@ -2764,6 +2906,18 @@
           "author": "HarvardX / Python for Research",
           "language": "en",
           "source": "https://rafalab.dfci.harvard.edu/pages/harvardx.html"
+        },
+        {
+          "id": "scientific-python-real-csv-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Работа с реальным CSV начинается не с построения модели, а с фиксации источника и версии данных. Palmer Penguins — набор биологических наблюдений; каждая строка соответствует описанному исследовательскому объекту и может содержать пропуски в отдельных измерениях. Сопоставьте имена колонок с документацией, единицы — с описанием измерений, а количество наблюдений — с фактически прочитанным файлом. Не предполагайте заранее, что каждая строка пригодна для любой диаграммы. Например, для scatter двух числовых полей нужны обе координаты, тогда как частоты по видам можно считать иначе. Выбор поднабора влияет на интерпретацию. В отчёте сохраняют URL, дату загрузки, способ обработки пропусков и версии использованного ПО. Не следует выдавать демонстрационный расчёт на синтетических строках за статистику полного реального CSV.\n\n**Разбор 1. Полные пары.** Для учебной демонстрации придуманы три строки A flipper=180,mass=3500; B flipper=190,mass=missing; C flipper=210,mass=4400. Это не выборка из источника.\n\nСначала зафиксируем условия и сделаем расчёт. Scatter имеет две пары A,C; охват 2/3≈66,7%. Среднее массы известных равно (3500+4400)/2=3950 граммов.\n\nТеперь интерпретируем результат относительно поставленной задачи. Фильтрация только на необходимые два поля сохраняет более подходящий набор, чем удаление всех строк со всеми возможными пропусками.\n\nВажно не переносить этот вывод без проверки: Если B имеет неизвестную массу, нельзя делать вывод о его положении на scatter.\n\n**Разбор 2. Групповые статистики.** Условный набор: group X mass [3000,3400], group Y mass [4000,4200,missing]. Не реальные данные Penguins.\n\nСначала зафиксируем условия и сделаем расчёт. Средняя X=3200, Y=4100. Обе имеют count2; размер групп X2,Y3. Суммарно mean известных=(3000+3400+4000+4200)/4=3650.\n\nТеперь интерпретируем результат относительно поставленной задачи. Отчёт должен показывать число наблюдений для среднего, иначе неполная группа выглядит полноценно измеренной.\n\nВажно не переносить этот вывод без проверки: Разница средних не доказывает причинную связь с категорией, возможны различия других условий сбора.\n\n**Как применить к самостоятельной работе.** Загрузите файл из документированного источника, запишите URL и дату, shape, имена колонок, типы и пропуски. Сгруппируйте по указанному виду или категориальному полю, посчитайте count и среднее массы. Постройте scatter длины ласт и массы на полных парах с подписью единиц и объёма. Только фактически полученные результаты включайте в отчёт о реальном наборе; числа из учебных примеров используются лишь для проверки арифметики.\n\nДля локального выполнения фиксируйте, какие графики сохранены, и проверьте их подписи. Отчёт о пропусках можно воспроизвести даже при изменении версии набора, если сохранены команды чтения и правила фильтра. В сравнении групп сохраняйте одинаковую единицу измерения, а в тексте называйте результаты наблюдаемыми характеристиками конкретного полученного набора.",
+            "en": "**Problem formulation and mechanism.** Work with real CSV begins by recording source and data version, not immediately fitting a model. Palmer Penguins contains biological observations with possible missing measurements. Match column names and units to documentation and counts to the actually loaded file. Not every row is suitable for every plot. Scatter needs both coordinates, whereas species counts can use different subsets. Selection affects interpretation. A record includes source URL, retrieval date, missing policy and software versions. Never present a toy calculation as a measured full-dataset result.\n\n**Worked example 1. Complete pairs.** Toy rows A flipper180,mass3500; B flipper190,mass missing; C flipper210,mass4400. These are not source observations.\n\nFirst identify the conditions and calculate the result. Scatter has two pairs A,C, coverage66.7%. Observed mass mean3950g.\n\nInterpret the result against the original task. Filtering required two columns keeps more relevant rows than dropping rows with any missing field.\n\nA limitation matters for transfer: Missing mass prevents position in scatter.\n\n**Worked example 2. Group statistics.** Toy group X masses [3000,3400]; Y [4000,4200,missing], not actual Penguin records.\n\nFirst identify the conditions and calculate the result. X mean3200,Y4100; both count2, group sizes2 and3. Overall observed mean3650.\n\nInterpret the result against the original task. Report sample counts used by means, preventing incomplete groups from appearing fully observed.\n\nA limitation matters for transfer: Difference does not establish causal link with group; other collection conditions may differ.\n\n**Applying the method independently.** Load file from documented source, record URL/date, shape, columns, types, missingness. Group by species/category, count observed masses and compute means. Scatter flipper length versus mass on complete pairs with units and sample size. Include only actual measured results in the real dataset report; toy example numbers validate calculation methods only.\n\nFor local work record saved charts and verify labels. Missingness reports are reproducible across dataset versions if reading and filtering commands are preserved. Compare groups using matching units and describe results as observations from the particular retrieved dataset."
+          }
         }
       ],
       "exercise": {
@@ -2875,6 +3029,172 @@
           }
         ]
       }
+    },
+    {
+      "id": "scientific-python-practicum",
+      "kind": "practicum",
+      "title": {
+        "ru": "Практикум: исследование Iris и проверка данных",
+        "en": "Practicum: explore Iris and validate data"
+      },
+      "summary": {
+        "ru": "Постройте воспроизводимый разведочный анализ реального набора наблюдений.",
+        "en": "Perform reproducible exploratory data analysis on real observations."
+      },
+      "minutes": 150,
+      "prerequisites": [
+        "scientific-python-real-csv"
+      ],
+      "blocks": [
+        {
+          "id": "scientific-python-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Задание и рабочий план",
+            "en": "Assignment and workflow"
+          },
+          "text": {
+            "ru": "Цель практикума — подготовить набор данных к будущему обучению модели, не обучая её на этом этапе. Используйте встроенный датасет Iris из scikit-learn, где есть 150 измеренных растений, четыре числовых признака и принадлежность к одному из трёх видов. Установите NumPy, pandas, matplotlib и scikit-learn в своё учебное окружение или откройте Colab. Официальная документация приведена ниже; отдельная загрузка исходного CSV не требуется. В браузерных заданиях вы проверите небольшие числовые примеры, а полноценный notebook выполняется отдельно.\n\nЗагрузите таблицу с as_frame=True, выведите размеры, типы, число пустых значений, число объектов по виду и описание числовых столбцов. Зафиксируйте единицы из названий признаков. Не сохраняйте в качестве исходного набора изменённые строки: сделайте копию. Добавьте на копии специально созданные пропуски в двух числовых столбцах и дубликат одной строки. Подсчитайте, какие изменения появились. Сравните две стратегии: исключение строк с пропуском и заполнение медианой соответствующего столбца. Проанализируйте, меняются ли среднее, медиана и число строк; не делайте вывод, что заполнение обязательно лучше.\n\nПостройте гистограмму длины лепестка, диаграмму рассеяния длины и ширины, раскрасьте точки по виду. Подпишите оси и покажите легенду. Сгруппируйте таблицу по виду и проверьте одну групповую среднюю вручную на подмножестве. Сохраните исходный и очищенный фреймы отдельно, таблицу описаний и графики. Подготовьте заметку из трёх наблюдений и двух ограничений. Если видимо различаются группы, не приписывайте этому причинный смысл. Проверьте, что notebook выполняется сверху вниз в чистом сеансе и результаты не зависят от случайного порядка ячеек.",
+            "en": "Your task is preparing data for future model training without training a model yet. Use the built-in scikit-learn Iris dataset: 150 measured plants, four numeric features and one of three species labels. Install NumPy, pandas, matplotlib and scikit-learn in your learning environment or use Colab. The official documentation is linked below; no separate CSV download is necessary. The browser exercises verify small numerical fixtures, while the full notebook runs separately.\n\nLoad the table with as_frame=True. Inspect shape, types, missing-value counts, species counts and numerical summaries. Note units from feature names. Do not overwrite raw data: make a copy. On the copy deliberately insert missing values into two numerical columns and one duplicate row. Count changes. Compare two policies: dropping rows with missing values, and filling values with each column median. Analyze changes in mean, median and row counts; do not assume imputation is automatically better.\n\nPlot a petal-length histogram and a length-versus-width scatter plot colored by species, with axis labels and a legend. Group by species and manually verify one group mean on a subset. Save original and cleaned frames separately, descriptive table and plots. Write three observations and two limitations. Visible group differences do not establish causality. Check the notebook runs top-to-bottom from a clean session and results do not depend on random cell order. Submit the notebook with reproducible outputs and a short explanation of missingness policy. Retain input row counts so the result can be independently checked."
+          }
+        },
+        {
+          "id": "scientific-python-practicum-source",
+          "type": "link",
+          "href": "https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_iris.html",
+          "title": {
+            "ru": "Официальная документация load_iris",
+            "en": "Official load_iris documentation"
+          }
+        },
+        {
+          "id": "scientific-python-practicum-local-start",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "from sklearn.datasets import load_iris\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\nraw = load_iris(as_frame=True).frame\nprint(raw.shape, raw.isna().sum())\ndata = raw.copy()\n# TODO: inject stated missing values and compare policies\n# TODO: group by target and verify results\nplt.scatter(raw[\"petal length (cm)\"], raw[\"petal width (cm)\"], c=raw[\"target\"])\nplt.xlabel(\"Petal length (cm)\")\nplt.ylabel(\"Petal width (cm)\")\nplt.show()"
+        }
+      ],
+      "quiz": {
+        "question": {
+          "ru": "Зачем хранить исходную таблицу отдельно?",
+          "en": "Why preserve the raw table?"
+        },
+        "choices": [
+          {
+            "ru": "Для воспроизведения и проверки очистки",
+            "en": "To reproduce and verify data cleaning"
+          },
+          {
+            "ru": "Чтобы изменить исходные метки",
+            "en": "To alter original labels"
+          },
+          {
+            "ru": "Чтобы скрыть пропуски",
+            "en": "To hide missing values"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Источник должен оставаться неизменяемым.",
+          "en": "The source should remain immutable."
+        }
+      },
+      "exercise": {
+        "id": "scientific-python-practicum-checkpoint",
+        "title": {
+          "ru": "Статистика без пропусков",
+          "en": "Statistics excluding missing values"
+        },
+        "description": {
+          "ru": "Верните (число, среднее) по числовым значениям, исключая None; среднее пустого списка None.",
+          "en": "Return (count,mean) ignoring None; empty mean is None."
+        },
+        "starter": "def summary(values):\n    pass",
+        "solution": "def summary(values):\n    good=[x for x in values if x is not None]\n    return (len(good),sum(good)/len(good) if good else None)",
+        "hint": {
+          "ru": "Разбейте вычисление на шаги и проверьте каждый на малом примере.",
+          "en": "Break the computation into steps and verify each on a small example."
+        },
+        "explanation": {
+          "ru": "Эталонное решение выполняет вычисление из входных данных и отдельно обрабатывает граничные случаи. Сопоставьте его с собственной реализацией.",
+          "en": "The reference computes from the given inputs and handles boundaries separately. Compare it with your implementation."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "summary([1,None,3])==(2,2)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "summary([None])==(0,None)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "summary([1,2,6])==(3,3)"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "scientific-python-practicum-transfer",
+        "title": {
+          "ru": "Среднее по группе",
+          "en": "Group means"
+        },
+        "description": {
+          "ru": "rows содержит (класс,число); пропуски None не входят в расчёт. Верните средние по группам с измерениями.",
+          "en": "Rows contain (group,value); ignore None. Return means for nonempty groups."
+        },
+        "starter": "def grouped(rows):\n    pass",
+        "solution": "def grouped(rows):\n    totals={}\n    for group,v in rows:\n        if v is not None:\n            a,b=totals.get(group,(0,0));totals[group]=(a+v,b+1)\n    return {g:s/n for g,(s,n) in totals.items()}",
+        "hint": {
+          "ru": "Разбейте вычисление на шаги и проверьте каждый на малом примере.",
+          "en": "Break the computation into steps and verify each on a small example."
+        },
+        "explanation": {
+          "ru": "Эталонное решение выполняет вычисление из входных данных и отдельно обрабатывает граничные случаи. Сопоставьте его с собственной реализацией.",
+          "en": "The reference computes from the given inputs and handles boundaries separately. Compare it with your implementation."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "grouped([(\"A\",2),(\"B\",4),(\"A\",6)])=={\"A\":4,\"B\":4}"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "grouped([(\"A\",None)])=={}"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "grouped([])=={}"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "grouped([(\"A\",0),(\"A\",None)])=={\"A\":0}"
+          }
+        ]
+      }
     }
   ],
   "project": {
@@ -2899,6 +3219,26 @@
       {
         "en": "Plot distribution and time trend, label units and explain how missing values were treated.",
         "ru": "Постройте распределение и динамику, подпишите единицы и объясните обработку пропусков."
+      },
+      {
+        "ru": "Откройте CSV, проверьте типы, размер, пропуски, количество уникальных временных отметок и дубли по паре датчик/время.",
+        "en": "Load CSV; inspect types, size, missing values, unique timestamps and duplicates by sensor/time."
+      },
+      {
+        "ru": "Сохраните отдельную очищенную таблицу: объясните, какие строки исключили или оставили, объясните выбранную стратегию пропусков и отличие отсутствующего измерения от нуля.",
+        "en": "Save a separate cleaned table: explain excluded/retained rows, missing-value treatment, and why missing is not zero."
+      },
+      {
+        "ru": "Выполните одну группировку и одну агрегацию с помощью pandas; подтвердите результат на небольшом фрагменте вручную или NumPy.",
+        "en": "Run one groupby and aggregation in pandas; confirm the result on a small subset manually or in NumPy."
+      },
+      {
+        "ru": "Постройте временной график отдельно для каждого датчика, распределения и таблицу по группам. Проверьте подписи, единицы и заметность пропусков.",
+        "en": "Plot separate time series by sensor, distributions and grouped statistics. Check labels, units and visible gaps."
+      },
+      {
+        "ru": "Повторите расчёт, меняя правило обработки выброса. Сравните среднее и медиану и объясните, как вывод зависит от очистки.",
+        "en": "Repeat with a different outlier policy. Compare mean and median and explain how cleaning influences conclusions."
       }
     ],
     "exercise": {
@@ -2947,16 +3287,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Сгенерируйте 60 строк: 20 временных отметок для каждого датчика A,B,C. Возьмите seed=42, добавьте пропуски на шагах 3 и 11 каждого датчика.",
-        "en": "Generate 60 rows: 20 timestamps per sensor A,B,C. Use seed=42 and missing values at steps 3 and 11 for each sensor."
+        "ru": "Сгенерируйте 60 строк: 20 временных отметок для каждого датчика A,B,C. Возьмите seed=42, добавьте пропуски на шагах 3 и 11 каждого датчика.\n\nРасширьте таблицу датчиков до 90 отметок на каждом из трёх датчиков, добавьте пропуски, дубликат и одиночный выброс. Используйте seed=42 и сохраните CSV до обработки. Для тяжёлых операций используйте локальный notebook с установленными NumPy, pandas и Matplotlib.",
+        "en": "Generate 60 rows: 20 timestamps per sensor A,B,C. Use seed=42 and missing values at steps 3 and 11 for each sensor.\n\nExpand the sensor table to 90 observations on each of three sensors, with missing values, one duplicate and one outlier. Fix seed 42 and preserve the raw CSV. Use a local notebook with NumPy, pandas and Matplotlib for the extended work."
       },
       "deliverables": {
-        "ru": "Notebook с исходным DataFrame, групповой сводкой количества, среднего и дисперсии, графиком динамики и гистограммой, CSV результата.",
-        "en": "Notebook with original DataFrame, group counts/means/variance, trend chart, histogram and exported summary CSV."
+        "ru": "Notebook с исходным DataFrame, групповой сводкой количества, среднего и дисперсии, графиком динамики и гистограммой, CSV результата.\n\nИсходный и очищенный CSV, notebook с нумерованными этапами, минимум два графика, таблица результатов, три выводимых факта и объяснение одной неопределённости.",
+        "en": "Notebook with original DataFrame, group counts/means/variance, trend chart, histogram and exported summary CSV.\n\nRaw and cleaned CSV, notebook with ordered cells, at least two charts, a results table, three conclusions and one uncertainty."
       },
       "criteria": {
-        "ru": "Каждая группа содержит 18 действительных измерений; не подменяйте пропуски нулями. Результаты NumPy и pandas либо Polars совпадают с проверочной реализацией на списках.",
-        "en": "Each group has 18 valid observations; missing values are not treated as zeros. NumPy and pandas or Polars agree with the list-based reference."
+        "ru": "Каждая группа содержит 18 действительных измерений; не подменяйте пропуски нулями. Результаты NumPy и pandas либо Polars совпадают с проверочной реализацией на списках.\n\nСуммарное число строк до и после очистки согласовано с журналом решений. Notebook выполняется сверху вниз; значения на одном фрагменте независимо подтверждены.",
+        "en": "Each group has 18 valid observations; missing values are not treated as zeros. NumPy and pandas or Polars agree with the list-based reference.\n\nRow counts before and after cleaning agree with the decision log. The notebook runs top-to-bottom, with one subset independently checked."
       },
       "lessons": [
         "scientific-python-tables-time",

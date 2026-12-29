@@ -1,0 +1,102 @@
+{
+  "lessonId": "ml-feature-engineering-practicum",
+  "mode": "local",
+  "title": {
+    "ru": "Проверка полного эксперимента",
+    "en": "Full experiment verification"
+  },
+  "instructions": {
+    "ru": "Сохраните starter локально или в Colab. Заполните TODO, не меняя имена выходных переменных, порядок кандидатов, источник данных и seed. Сначала выполняйте вычисления на train/validation, затем один раз сформируйте итоговые прогнозы test. Присоедините код validator после своей реализации и запустите. Для CSV сохраните id исходной строки, actual и prediction на test в том же порядке. Не подставляйте готовые метрики вручную. Для House Prices используйте собственный train.csv; Linnerud допускается как офлайн-вариант с четырьмя test строками. Отбор выполняется вместе с baseline.",
+    "en": "Save starter locally or in Colab. Complete TODOs without changing output variable names, candidate order, data source or seed. Work on train/validation first, then produce final test predictions once. Append validator after your implementation and run. For CSV save original test row id, actual and prediction in matching order. Do not enter metrics manually. Use your own House Prices train.csv; Linnerud is an offline alternative with four test rows. Baseline participates in selection."
+  },
+  "starter": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.base import clone\nfrom sklearn.metrics import accuracy_score, f1_score, mean_squared_error\nimport pandas as pd\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import StandardScaler,OneHotEncoder\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.dummy import DummyClassifier\nD,y=load_breast_cancer(return_X_y=True,as_frame=True)\nX=D.iloc[:,:4].copy();cols=list(X.columns);rng=np.random.default_rng(32)\nX[\"source\"]=rng.choice([\"A\",\"B\"],len(X));X.loc[rng.choice(X.index,60,replace=False),cols[0]]=np.nan\n# Simulate category shift using only frozen test IDs.\n_tr,_o=train_test_split(np.arange(len(y)),test_size=.4,stratify=y,random_state=33)\n_va,_te=train_test_split(_o,test_size=.5,stratify=y.iloc[_o],random_state=33)\nX.loc[X.index[_te[:5]],\"source\"]=\"NEW\"\ndef build(include):\n    enc=[(\"num\",make_pipeline(SimpleImputer(strategy=\"median\",add_indicator=True),StandardScaler()),cols)]\n    if include:enc.append((\"source\",OneHotEncoder(handle_unknown=\"ignore\"),[\"source\"]))\n    return make_pipeline(ColumnTransformer(enc),LogisticRegression(max_iter=1000))\ncandidates={\"baseline\":DummyClassifier(strategy=\"most_frequent\"),\"numeric\":build(False),\"mixed\":build(True)}\n\n# Helper for NumPy arrays and pandas tables; use integer row positions, not labels.\ndef take(data,ids):\n    return data.iloc[ids] if hasattr(data,\"iloc\") else np.asarray(data)[ids]\n# TODO: create train_ids, val_ids, test_ids with seed=33, 60/20/20.\n# TODO: fit each candidate in candidates only on train_ids.\n# TODO: fill validation_scores by macro F1; choose maximum (first on ties).\n# TODO: selected must be a candidate name, not model object.\n# TODO: predict on test and compute report_metric with accuracy.\ntrain_ids=val_ids=test_ids=None\nvalidation_scores={}\nselected=None\ny_true=y_pred=None\nreport_metric=None\nfeature_width=None\nunknown_sum=None\n# TODO: use fitted mixed pipeline to report feature_width and sum of NEW one-hot block.\nraise NotImplementedError(\"Complete the experiment above, then remove this line\")\n# Optional CSV: pd.DataFrame(dict(id=test_ids,actual=y_true,prediction=y_pred)).to_csv(\"predictions.csv\",index=False)\n",
+  "validator": "\nimport numpy as np\nfrom sklearn.base import clone\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score,f1_score,mean_squared_error\ndef __take(a,ids):\n    return a.iloc[ids] if hasattr(a,\"iloc\") else np.asarray(a)[ids]\ndef __scalar(v):\n    return v.item() if hasattr(v,\"item\") else v\n__all=np.arange(len(y))\n__tr,other=train_test_split(__all,test_size=.4,random_state=33,stratify=y)\n__va,__te=train_test_split(other,test_size=.5,random_state=33,stratify=np.asarray(y)[other])\n__train=np.asarray(train_ids,dtype=int)\n__val=np.asarray(val_ids,dtype=int)\n__test=np.asarray(test_ids,dtype=int)\n__score=lambda a,p: f1_score(a,p,average=\"macro\")\n__models={n:clone(est).fit(__take(X,__tr),__take(y,__tr)) for n,est in candidates.items()}\n__vs={n:float(__score(__take(y,__va),m.predict(__take(X,__va)))) for n,m in __models.items()}\n__best=max(__vs,key=__vs.get)\n__pred=__models[__best].predict(__take(X,__test))\n__true=np.asarray(__take(y,__test))\n__same=lambda a,b: np.array_equal(np.asarray(a),np.asarray(b))\n__close=lambda a,b: np.allclose(np.asarray(a,dtype=float),np.asarray(b,dtype=float),rtol=1e-6,atol=1e-7)\nresults={\"split-exact\":bool(__same(__train,__tr) and __same(__val,__va) and __same(__test,__te)),\n\"validation-grid\":bool(set(validation_scores)==set(__vs) and all(__close(validation_scores[n],s) for n,s in __vs.items())),\n\"selected\":bool(selected==__best),\n\"test-evidence\":bool(__same(y_true,__true) and __same(y_pred,__pred)),\n\"metric\":float(report_metric)}\nevidence={\"train_ids\":[int(i) for i in __train],\"val_ids\":[int(i) for i in __val],\"test_ids\":[int(i) for i in __test],\n\"actual\":[__scalar(x) for x in np.asarray(y_true)],\"prediction\":[__scalar(x) for x in np.asarray(y_pred)],\n\"reference_validation\":__vs,\"reference_choice\":__best}\n\n__prep=__models[\"mixed\"][0]\n__width=__prep.transform(__take(X,__tr)).shape[1]\n__unknown=__prep.named_transformers_[\"source\"].transform(__take(X,__te[:5])[[\"source\"]]).sum()\nresults[\"test-evidence\"]=bool(results[\"test-evidence\"] and feature_width==__width and unknown_sum==float(__unknown) and __prep.transform(__take(X,__te)).shape[1]==__width)\nevidence[\"reference_width\"]=int(__width)\nevidence[\"reference_unknown_sum\"]=float(__unknown)\n",
+  "rules": [
+    {
+      "id": "train-val",
+      "label": {
+        "ru": "train_ids и val_ids не пересекаются",
+        "en": "train_ids and val_ids are disjoint"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "val_ids"
+    },
+    {
+      "id": "train-test",
+      "label": {
+        "ru": "train_ids и test_ids не пересекаются",
+        "en": "train_ids and test_ids are disjoint"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "val-test",
+      "label": {
+        "ru": "val_ids и test_ids не пересекаются",
+        "en": "val_ids and test_ids are disjoint"
+      },
+      "kind": "disjoint",
+      "left": "val_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "split-exact",
+      "label": {
+        "ru": "Индексы соответствуют согласованному split",
+        "en": "Indices match declared split"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "validation-grid",
+      "label": {
+        "ru": "Все оценки кандидатов пересчитаны на validation",
+        "en": "All candidate scores independently recomputed on validation"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "selected",
+      "label": {
+        "ru": "Победитель определён только по validation",
+        "en": "Winner selected on validation only"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "test-evidence",
+      "label": {
+        "ru": "Прогнозы, ширина признаков и блок NEW подтверждены",
+        "en": "Predictions, feature width and NEW block independently verified"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "metric",
+      "label": {
+        "ru": "Итоговая метрика по прогнозам",
+        "en": "Final metric computed from predictions"
+      },
+      "kind": "accuracy",
+      "actual": "actual",
+      "predicted": "prediction",
+      "metric": "metric",
+      "tolerance": 1e-06
+    }
+  ],
+  "csv": {
+    "idColumn": "id",
+    "actualColumn": "actual",
+    "predictedColumn": "prediction",
+    "metric": "accuracy",
+    "ruleId": "metric",
+    "minRows": 10
+  }
+}

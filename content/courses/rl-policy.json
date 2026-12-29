@@ -29,9 +29,19 @@
         "rl-policy-sac",
         "rl-policy-gae"
       ]
+    },
+    {
+      "id": "rl-policy-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "rl-policy-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Policy optimization",
     "ru": "Оптимизация стратегий"
@@ -100,7 +110,7 @@
   "lessons": [
     {
       "id": "rl-policy-reinforce",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "REINFORCE",
         "ru": "REINFORCE"
@@ -213,6 +223,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: At p=.25 compare gradients for action 0 and1 with return 2; subtract baseline 2 and recompute. Run local bandit lab with baseline and without, compare action probabilities across three seeds. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: При p=.25 сравните градиенты a=0/1 и return 2; вычтите baseline 2, повторите. Запустите локальный bandit lab с/без baseline, сравните вероятности по трём seed. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-policy-reinforce-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Градиент вероятности и независимый baseline",
+            "en": "Probability gradients and action-independent baselines"
+          },
+          "text": {
+            "ru": "**Оптимизация политики напрямую.** Табличный Q-learning сначала оценивает полезность действий, затем извлекает стратегию выбора. Policy gradient задаёт распределение действий с параметрами θ и вычисляет направление изменения ожидаемого возврата при изменении этих параметров. Например, бинарная политика имеет logit z, вероятность a=1 равна p=σ(z), а вероятность a=0 равна 1−p. Среда не должна быть дифференцируемой: используется производная логарифма вероятности выбранного действия, а наблюдаемый возврат выступает как числовой вес. Такое применение называют score-function estimator.\n\n**Вывод для бинарного решения.** Если действие a∈{0,1}, то log π(a)=a log p+(1−a)log(1−p). Производная p по z равна p(1−p). Подставляя её в производную log π, получаем a−p. В простейшей одношаговой задаче действие 1 приносит награду 4, действие 0 — награду 1. Ожидаемая награда J(z)=4p+1(1−p)=1+3p. При p=0,25 точный градиент J равен 3p(1−p)=0,5625. Если реализуется действие 1, одиночная оценка REINFORCE равна 4(1−0,25)=3. Если реализуется действие 0, оценка равна 1(0−0,25)=−0,25. Усредним по вероятностям: 0,25·3+0,75·(−0,25)=0,5625. Один сэмпл отличается от точного градиента, но среднее по распределению совпадает. Пример также показывает, почему нельзя просто делать logprob положительнее для каждого наблюдаемого действия: значение возврата и знак производной определяют направление обновления.\n\n**Базовая линия.** Если вычесть b, не зависящую от выбранного действия при фиксированном состоянии, математическое ожидание изменения градиента нулевое, так как сумма π(a|s)∇log π(a|s)=∇∑π(a|s)=0. В примере можно выбрать baseline 1,75 — ожидаемую награду. Для действия 1 вес 2,25, score 0,75, произведение 1,6875. Для действия 0 вес −0,75, score −0,25, результат 0,1875. Среднее 0,25·1,6875+0,75·0,1875=0,5625. Различные baseline могут давать разный разброс оценки; не любое вычитание гарантирует его снижение. Если baseline зависит от фактического действия, простое доказательство несмещённости уже не работает.\n\n**Несколько решений.** В траекториях используют возврат начиная с каждого момента: прошлые награды не являются последствиями текущего действия. Для цели J=E[G0] с дисконтированием соответствующие члены имеют множитель γ^t. При γ=1 он исчезает. Градиент оценивают суммой вкладов по шагам, затем усредняют по эпизодам. Не путайте сумму по решениям с усреднением по всем перемешанным шагам, если эпизоды имеют разную длину: веса эпизодов могут измениться.\n\n**Практическая реализация.** Для минимизирующего оптимизатора используйте отрицательный log probability, умноженный на фиксированный возврат или advantage. Сохраните реально выбранные действия, их log probabilities и границы эпизодов. Проверьте смысл знака на одношаговом примере с положительной и отрицательной наградой. Политика не должна получать градиент через выполненный дискретный sample; градиент идёт по логарифму его вероятности.\n\n**Проверка масштаба.** При одинаковых наблюдаемых возвратах общий градиент может быть близок к нулю, если противоположные score компенсируются. Например, при p=0,5 и одинаковой награде 2 математическое ожидание score·G равно нулю, хотя одиночные оценки равны +1 и −1. Увеличение числа эпизодов уменьшает шум усреднения. Если политика уже почти детерминирована, редкие альтернативы трудно сравнивать. Отслеживайте распределение выбранных действий вместе с средним возвратом, чтобы заметить потерю покрытия задолго до уверенного вывода о качестве альтернатив.",
+            "en": "**Direct policy optimization.** Tabular Q-learning learns action values before extracting a decision policy. A policy-gradient method parameterizes an action distribution and estimates how expected return changes with its parameters θ. A binary policy may have logit z with p=σ(z) for action one and 1−p for action zero. The environment need not be differentiable: the derivative of the selected action's log probability is weighted by its observed return. This is a score-function estimator.\n\n**Binary derivation.** For a∈{0,1}, log π(a)=a log p+(1−a)log(1−p). Since dp/dz=p(1−p), differentiation gives a−p. Consider a one-step problem in which action one rewards 4 and action zero rewards 1. Expected reward J=1+3p. At p=0.25 the exact derivative is 3p(1−p)=0.5625. If action one is sampled, the REINFORCE estimate is 4·0.75=3. For action zero, it is 1·(−0.25)=−0.25. Averaging gives 0.25·3+0.75·(−0.25)=0.5625. A single sample differs from the exact gradient, although the expected estimate agrees. Thus indiscriminately increasing every sampled action's log probability is not the intended update.\n\n**Baseline.** Subtracting b that is independent of the selected action conditional on state leaves the expected gradient unchanged because ∑π(a|s)∇logπ(a|s)=∇∑π(a|s)=0. In the example, use baseline 1.75, the expected reward. Action one has weight 2.25 and score 0.75, giving 1.6875. Action zero has weight −0.75 and score −0.25, giving 0.1875. Their weighted mean remains 0.5625. Different baselines can have different estimator variance; not every subtraction guarantees reduction. If the baseline depends on the sampled action itself, the foregoing unbiasedness argument no longer applies.\n\n**Multiple decisions.** Use return from each decision time; past rewards are not consequences of a later action. For discounted objective J=E[G0], score terms carry γ^t weights. At γ=1 these disappear. Sum contributions per trajectory, then average over episodes. Uniform averaging over mixed individual steps may weight longer episodes differently.\n\n**Implementation.** A minimizing optimizer uses negative log probability times fixed return or advantage. Retain actual sampled actions, log probabilities, and boundaries. Check sign using a one-step task with positive and negative rewards. Gradient flows through log probability of a discrete sample rather than directly through the sampled action.\n\n**Scale check.** Equal realized rewards can still yield a near-zero expected gradient because opposite scores cancel. At p=0.5 with equal reward 2, score-weighted samples are +1 and −1, while the mean is zero. More episodes reduce averaging noise. Track action frequencies alongside return, particularly when probabilities approach deterministic choices."
           }
         }
       ],
@@ -328,7 +350,7 @@
     },
     {
       "id": "rl-policy-advantage",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Actor-critic and advantage",
         "ru": "Actor-critic и advantage"
@@ -416,6 +438,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Evaluate three outcomes with V(s)=2, next V 4, gamma=.5 and rewards −1,0,1. Identify sign of advantage. For terminal transition with reward 1 calculate next value 0 and explain the policy update. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Для V(s)=2,next V=4,gamma=.5 и rewards −1,0,1 вычислите advantage и знак. Для terminal reward 1, next 0 объясните обновление стратегии. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-policy-advantage-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Почему преимущество является относительным сигналом",
+            "en": "Why advantage is relative feedback"
+          },
+          "text": {
+            "ru": "**Определение advantage.** В одной и той же политике π функция Q^π(s,a) оценивает ожидаемый возврат от фиксированного первого действия, а V^π(s) — среднее по выбору действия согласно политике. Advantage A^π(s,a)=Q^π(s,a)−V^π(s) измеряет отличие конкретного решения от типичного возврата в состоянии. Это не абсолютная ценность действия и не просто немедленная награда. Если во всех доступных действиях ожидаемые возвраты велики, преимущество некоторых действий может быть отрицательным: они относительно хуже других. В фиксированном состоянии математическое ожидание A по самой политике равно нулю, поскольку среднее Q равно V. Это свойство помогает понять, зачем вычитать baseline.\n\n**Пример нескольких действий.** В состоянии S политика выбирает X,Y,Z с вероятностями 0,2, 0,3 и 0,5. Их точные Q равны 2, 6, 10. V=0,2·2+0,3·6+0,5·10=7,2. Преимущества равны −5,2;−1,2;2,8. Проверка: 0,2·(−5,2)+0,3·(−1,2)+0,5·2,8=−1,04−0,36+1,4=0. Действие Y имеет положительную Q=6, но отрицательное advantage; награждая его как положительное лишь из-за абсолютной Q, мы бы не учли относительный выбор. Для score-function update знак преимущества определяет изменение log probability выбранного действия, а общая нормировка политики перераспределяет вероятности между действиями.\n\n**Критик и одношаговая оценка.** При точной V^π математическое ожидание δ=r+γV(s')−V(s) по исходам фиксированной пары s,a равно A^π(s,a). Если доступно лишь приближение критика, δ является выборочной оценкой с возможным смещением. Возьмём V(s)=4,V(s')=7,r=1,γ=0,5. TD target равен 4,5, δ=0,5. Для истинного терминала с той же наградой будущий вклад исчезает, target=1, δ=−3. Изменение признака завершения может изменить знак сигнала, поэтому его проверяют до обучения. Ошибка критика в V(s') влияет на целевую величину, а ошибка в V(s) — на baseline.\n\n**Обновления двух частей.** Actor задаёт π_θ; critic V_φ имеет собственные или частично общие параметры. При обычном actor update минимизируют −log π_θ(a|s)·A_est, причём A_est рассматривают как фиксированное число. Иначе градиент может протечь через расчёт цели и изменить оптимизируемую функцию. Критик обучается отдельно, например минимизацией квадрата разности V_φ(s) и выбранного целевого возврата. Если используется общая основа сети, оба loss могут влиять на её параметры через свои предусмотренные пути; это не означает, что целевой advantage должен быть дифференцируемым.\n\n**Интерпретация графиков.** Низкая ошибка критика на replay или rollout данных не обязательно означает хорошее действие актора. Когда политика изменяется, меняется распределение состояний и целевой возврат. Оцените истинные эпизодические возвраты отдельно от value loss. Положительные и отрицательные advantages могут быть велики в разных состояниях; нормирование по батчу иногда стабилизирует масштаб градиентов, но не заменяет правильную маску завершения. Если критик в начале случаен и его цели часто ошибочны, actor обновляется по шумному сигналу. Полезно сравнить короткий rollout расчёт с полным возвратом на небольшой известной среде, чтобы увидеть причину расхождения.\n\n**Сопоставление TD и полного возврата.** Для одной наблюдаемой последовательности рассмотрим два варианта построения цели. Пусть γ=0,5, награды [1,4], V(s0)=2,V(s1)=3, второй переход терминальный. Полный возврат первого шага равен 1+0,5·4=3, его преимущество относительно baseline 2 равно 1. Одношаговая цель равна 1+0,5·3=2,5, TD ошибка 0,5. Различие связано с тем, что критик предсказывает будущую награду 3, а фактически получено 4. Для второго шага TD ошибка равна 4−3=1; она содержит информацию о неточности предсказания. Это не означает, что полная выборочная оценка точнее в каждом случае: фактическая награда также может быть случайной. Использование TD или многошагового возврата балансирует зависимость от модели критика и шум наблюдений. На практике оценивать качество сигнала полезно по устойчивости обучения нескольких независимых запусков, не по одному знаку advantage. Указывайте исходную версию критика в протоколе оценки.",
+            "en": "**Definition.** Under one fixed policy π, Q^π(s,a) describes expected return after a particular first action, while V^π(s) averages over the policy's first-choice distribution. Advantage A^π(s,a)=Q^π(s,a)−V^π(s) measures how a decision compares with typical return from that state. It is not absolute action value or immediate reward. Even when all action returns are positive, some actions can have negative advantage because they are relatively worse than alternatives. Expected advantage over the policy in a state is zero by definition of V.\n\n**Multi-action example.** At S, policy chooses X,Y,Z with probabilities 0.2,0.3,0.5 and exact Q values 2,6,10. V=0.4+1.8+5=7.2. Advantages are −5.2,−1.2,2.8. Weighted checking gives −1.04−0.36+1.4=0. Y has positive absolute Q=6 but negative advantage. Rewarding its log probability only because Q is positive would miss its relative quality. The advantage's sign influences the selected action's log probability update, while normalization redistributes probability across actions.\n\n**Critic and TD approximation.** With exact V^π, the conditional expectation of δ=r+γV(s')−V(s) over outcomes of fixed s,a equals A^π(s,a). With an approximate critic, the sampled δ can be biased. Take V(s)=4,V(s')=7,r=1,γ=0.5. TD target=4.5 and δ=0.5. At true termination with the same reward, target=1 and δ=−3. Termination can change the sign of the feedback, so verify it before training. Critic error affects both estimated successor return and the baseline.\n\n**Two learning updates.** Actor defines π_θ; critic V_φ has separate or partly shared parameters. A usual actor objective minimizes −logπ_θ(a|s)·A_est, treating A_est as fixed. Otherwise gradient may flow through target construction and change the intended objective. Critic learns separately, for example by minimizing squared prediction error against a selected return target. Shared feature layers may receive both intended loss gradients without requiring gradients through the target advantage itself. Check optimizer parameter ownership if the architecture shares layers.\n\n**Interpreting diagnostics.** Small critic error on collected data does not necessarily prove good actor decisions. As policy changes, state distribution and target returns change. Evaluate actual episode returns separately from value loss. Advantages may have widely varying scales across states; normalization over a batch sometimes stabilizes gradient magnitude but cannot correct inappropriate terminal masks. Early inaccurate critics may provide noisy signals. In a small known environment, compare short-rollout estimates with full returns to understand discrepancies. Keep policy versions associated with evaluation runs rather than interpreting one training batch as a stationary sample.\n\n**TD versus complete returns.** Consider one trajectory with γ=0.5, rewards [1,4], V(s0)=2,V(s1)=3, and true termination after the second transition. Complete return at the first step is 1+0.5·4=3, giving advantage 1 relative to baseline 2. One-step target is 1+0.5·3=2.5 and TD residual 0.5. The critic predicted future reward 3 while the observed reward was 4. The second TD residual is 4−3=1, containing information about prediction error. This does not establish that the full sampled target is always more accurate: realized rewards may also be stochastic. Choosing one-step or multistep estimates trades critic dependence against observation noise. Evaluate the signal through independent learning runs rather than a single advantage's sign. Retain the critic version used to construct the target."
           }
         }
       ],
@@ -531,7 +565,7 @@
     },
     {
       "id": "rl-policy-a2c",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "A2C and parallel rollouts",
         "ru": "A2C и параллельные rollout"
@@ -635,6 +669,18 @@
           "language": "python",
           "runtime": "local",
           "code": "import torch\nfrom torch import nn\ntorch.manual_seed(11)\nlogit=nn.Parameter(torch.tensor(0.))\nvalue=nn.Parameter(torch.tensor(0.))\nopt=torch.optim.Adam([logit,value],lr=.03)\nfor step in range(250):\n    dist=torch.distributions.Bernoulli(logits=logit)\n    actions=dist.sample((32,))\n    probs=.2+.6*actions\n    rewards=torch.bernoulli(probs)\n    advantage=rewards-value.detach()\n    actor=-(dist.log_prob(actions)*advantage).mean()\n    critic=(value-rewards).square().mean()\n    loss=actor+.5*critic-.02*dist.entropy()\n    opt.zero_grad();loss.backward();opt.step()\nprint('P(best arm)',torch.sigmoid(logit).item(),'critic',value.item())\n"
+        },
+        {
+          "id": "rl-policy-a2c-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Параллельный сбор rollout и совместный loss",
+            "en": "Parallel rollout collection and joint loss"
+          },
+          "text": {
+            "ru": "**Размер и организация данных.** A2C собирает короткие rollout, используя текущую политику для нескольких независимых экземпляров среды. Обычно каждый экземпляр делает T шагов, после чего данные объединяются для синхронного обновления. Например, N=3 среды и T=4 шагов дают 12 переходов при условии, что каждый экземпляр продолжает сбор ещё после reset при достижении цели. Тензоры наград и масок удобно представлять формой (T,N), наблюдения имеют дополнительные измерения. Изменение осей при превращении массива в батч должно сохранять соответствие состояний, действий, log probabilities и целей критика.\n\n**Bootstrap короткого rollout.** Если после T шагов среда ещё продолжается, оценка последнего доступного состояния V(s_T) дополняет возвраты внутри сегмента. Пусть среда дала две награды 1 и 2, после второй ещё не завершилась, V(s_2)=6, γ=0,5. Цель перед вторым действием G1=2+0,5·6=5; перед первым G0=1+0,5·5=3,5. Если второй переход истинно терминальный, G1=2 и G0=2. Векторный сбор должен выполнять эту обратную рекурсию отдельно для каждого экземпляра среды. Если один эпизод закончился, а другой продолжается, общая маска для всей группы будет неправильной. При reset новое начальное наблюдение принадлежит новому эпизоду, а не будущему старого.\n\n**Составная функция потерь.** Представим два перехода с log probabilities −0,5 и −1, advantages 2 и −1. Actor loss =−среднее(logπ·A): −((-0,5)·2+(-1)·(-1))/2=0. Значение ноль не доказывает нулевой градиент: два слагаемых могут компенсировать друг друга численно при разных производных. Для critic сравнивают его прогнозы, например [3,2], с фиксированными целями [4,0]. Mean squared loss=(1²+2²)/2=2,5. Энтропия распределения вычисляется отдельно и обычно вычитается из минимизируемой общей функции, чтобы более высокая энтропия уменьшала текущую loss. Если коэффициенты critic=0,5, entropy=0,01, средняя энтропия 0,6, итоговая loss равна 0+0,5·2,5−0,01·0,6=1,244. Знак и масштаб каждого члена следует зафиксировать в документации.\n\n**Почему синхронизация важна.** В обычном A2C все экземпляры собирают отрезки одной версии политики, затем общий оптимизатор выполняет обновление. Это отличается от независимо работающих акторов, чьи данные могут относиться к разным версиям параметров. Если какой-то экземпляр слишком долго не отдаёт rollout, остальные могут ожидать его результатов. Синхронность облегчает контроль происхождения опыта, но пропускная способность зависит от среды и организации сбора.\n\n**Диагностика.** Проверьте маленький батч с одним терминальным и одним продолжающимся экземпляром. Вычислите цели обратным порядком отдельно, убедитесь в форме и знаках loss. Логируйте возвраты, value error, энтропию и количество переходов. Если энтропия быстро падает к нулю, стратегия становится почти детерминированной, но это может быть как нормальной сходимостью, так и преждевременной потерей исследования; вывод делают вместе с оценкой исходной задачи.\n\n**Общий слой и масштабы градиента.** При общей сети признаков critic loss может быть значительно больше actor loss и доминировать в обновлении общих параметров. Сравнивать только численные величины loss недостаточно, потому что производные имеют собственный масштаб. Измерение нормы градиента по общему слою помогает обнаружить перекос. Коэффициенты подбирают на валидационной среде при фиксированных бюджете и схеме расчёта. Изменение размера rollout одновременно влияет на качество bootstrap и число обновлений на собранный объём. При эксперименте менять лучше одну настройку и сохранять обе величины: число взаимодействий и число оптимизаций. Это помогает интерпретировать причину улучшения. Это важно для воспроизводимости экспериментов.",
+            "en": "**Data organization.** A2C collects short rollouts using the current policy in several independent environment instances. Typically each performs T steps, then data is combined for synchronized learning. With N=3 and T=4, there are twelve transitions assuming each instance resumes collection after resetting completed episodes. Reward and mask tensors may have shape (T,N), with observation dimensions appended. Flattening these axes must keep state, action, log probability and critic target aligned.\n\n**Rollout bootstrapping.** If collection ends after T steps while the environment could continue, V(s_T) supplements returns within the segment. Suppose rewards are 1 then 2, the second transition continues, V(s_2)=6 and γ=0.5. Target before the second action is G1=2+0.5·6=5; before the first, G0=1+0.5·5=3.5. If the second truly terminates, G1=2 and G0=2. Vectorized collection must perform backward recursion separately for each instance. If one episode ends while another continues, a single shared termination mask is wrong. A reset belongs to a new episode, not the old trajectory's future.\n\n**Combined loss.** Take log probabilities −0.5 and −1, and advantages 2 and −1. Actor loss=−mean(logπ·A)=0. A zero numerical value does not imply zero gradient, because terms can cancel in value while having different derivatives. For critic predictions [3,2] and fixed targets [4,0], mean squared loss=(1²+2²)/2=2.5. Entropy is computed separately and commonly subtracted in a minimizing objective to reward exploratory distributions. With critic coefficient 0.5, entropy coefficient 0.01 and mean entropy 0.6, combined loss is 0+0.5·2.5−0.01·0.6=1.244. Document each coefficient and sign.\n\n**Synchronization.** In standard A2C, instances collect segments from one policy version, then a shared optimizer updates parameters. This differs from independent workers producing data using divergent parameter versions. A slower worker can delay synchronous updates. Synchronization helps track policy provenance, but throughput depends on environment costs and collection design.\n\n**Diagnostics.** Test a toy batch with one terminating instance and one continuing instance. Compute backward targets separately and verify shape and loss signs. Log returns, critic error, entropy and collected transitions. Rapid entropy collapse can indicate either legitimate convergence or premature loss of exploration; assess it alongside actual task behavior. Compare experiments using the same definition of an environment step because parallelism changes wall-clock throughput without necessarily improving sample efficiency.\n\n**Shared layers and gradient scales.** A critic loss can dominate shared feature parameters. Comparing loss values alone is insufficient because their derivatives have different scales. Measure gradient norms on shared layers. Tune coefficients under fixed validation and budget rules. Changing rollout length also changes bootstrapping and updates per interaction; record both counts. The same step count may involve different optimizer costs."
+          }
         }
       ],
       "exercise": {
@@ -749,7 +795,7 @@
     },
     {
       "id": "rl-policy-ppo",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Proximal Policy Optimization",
         "ru": "Проксимальная оптимизация стратегии"
@@ -873,6 +919,18 @@
           "language": "python",
           "runtime": "local",
           "code": "import torch\nfrom torch import nn\ntorch.manual_seed(12)\nlogit=nn.Parameter(torch.tensor(0.))\nopt=torch.optim.Adam([logit],lr=.03)\nfor epoch in range(100):\n    with torch.no_grad():\n        old=torch.distributions.Bernoulli(logits=logit)\n        actions=old.sample((128,))\n        old_log=old.log_prob(actions)\n        rewards=torch.bernoulli(.2+.6*actions)\n        advantage=rewards-rewards.mean()\n    for _ in range(4):\n        current=torch.distributions.Bernoulli(logits=logit)\n        ratio=(current.log_prob(actions)-old_log).exp()\n        objective=torch.minimum(ratio*advantage,ratio.clamp(.8,1.2)*advantage).mean()\n        opt.zero_grad();(-objective).backward();opt.step()\nprint('P(best arm)',torch.sigmoid(logit).item())\n"
+        },
+        {
+          "id": "rl-policy-ppo-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Отношение вероятностей и смысл обрезанной цели",
+            "en": "Probability ratios and the clipped objective"
+          },
+          "text": {
+            "ru": "**Переиспользование rollout.** В обычном policy gradient обновление рассчитывается по данным текущей политики. PPO собирает батч со старой политикой π_old и может выполнить несколько проходов оптимизации по нему. Поскольку параметры новой политики изменяются, вероятность ранее выбранного действия может отличаться от той, с которой это действие было собрано. Отношение r=π_new(a|s)/π_old(a|s) показывает масштаб такого изменения. На практике сохраняют старый log probability и рассчитывают r=exp(logπ_new−logπ_old), что устойчивее непосредственного деления малых вероятностей. Старые величины остаются фиксированными на протяжении оптимизации батча.\n\n**Функция clipping.** Обрезанный суррогат для одного примера равен min(rA, clip(r,1−ε,1+ε)A), где A — оценка преимущества. Эту функцию максимизируют. Выбор минимума принципиален: в зависимости от знака A он ограничивает стимул увеличивать вероятность хорошего действия или чрезмерно уменьшать вероятность плохого. Clipping отношения ограничивает именно выбранный вклад в целевую функцию; он не устанавливает физические границы для всех вероятностей политики.\n\n**Разбор четырёх случаев.** Пусть ε=0,2, диапазон [0,8;1,2]. При A=3 и r=1,4 необрезанный член равен 4,2, обрезанный 3,6. Минимум 3,6: дальнейшее увеличение r не даёт улучшения по этому примеру. При A=3 и r=0,5 получаем 1,5 и 2,4; минимум 1,5. Слишком большое снижение вероятности положительного действия не защищается обрезкой. При A=−3 и r=0,5 обычный член −1,5, обрезанный −2,4; минимум −2,4. Сильное уменьшение вероятности отрицательного действия не получает дополнительного стимула. При A=−3 и r=1,4 обычный член −4,2, обрезанный −3,6; минимум −4,2. Увеличение вероятности плохого действия по-прежнему ухудшает цель. Эти четыре случая полезно проверить отдельными тестами, потому что ошибочный выбор максимума или неучтённый знак A изменяет алгоритм.\n\n**Численные детали.** Для дискретной политики с вероятностью выбранного действия в старом распределении 0,2 и новой 0,3 отношение равно 1,5. Если log probability сохранён от другого действия либо от новой версии параметров, вычисление становится бессмысленным: сравниваются разные события. Для непрерывных действий используют отношение плотностей, а не вероятностей отдельной точки. Суммирование log probabilities многомерного действия важно, если политика факторизована по координатам. Приведите ratio, advantage и surrogate к одной форме батча, иначе broadcasting создаст ложные попарные сравнения.\n\n**Контроль длины обновления.** PPO обычно объединяет actor loss, value loss и энтропийный бонус. Даже если некоторый пример обрезан, параметры сети меняются под влиянием остальных примеров и критика в случае общей основы. Поэтому после обновления фактическое ratio отдельной записи может выйти за диапазон. Дополнительно измеряют долю обрезанных отношений и оценку KL между старой и новой политикой; иногда при превышении заданного уровня досрочно останавливают оптимизационные эпохи. Это эвристика контроля, а не строгая гарантия улучшения.\n\n**Практическая оценка.** Сохраните rollout старой политики, затем выполните небольшое число обновлений с фиксированным epsilon и логируйте surrogate отдельно от возврата. Повторное использование батча не означает нового взаимодействия со средой. После завершения оптимизационного цикла соберите свежие данные с текущей политикой. Сравнивать PPO с другим алгоритмом стоит и по числу переходов, и по числу градиентных шагов; увеличивая эпохи, нельзя автоматически считать экономию времени доказанной.\n\nПри нормировании преимуществ важно не пересчитывать их по изменяющемуся critic в каждой эпохе одного rollout, если выбранная реализация фиксирует исходные цели. Малый батч с почти одинаковыми преимуществами также может иметь дисперсию, близкую к нулю; добавление численного стабилизатора в знаменатель предотвращает деление на ноль. Запишите соглашение о нормировании перед сравнением двух реализаций clipping. Это условие сохраняется во всех эпохах.",
+            "en": "**Reusing a rollout.** Standard policy gradients update from data sampled by the current policy. PPO collects a batch under π_old and can execute several optimization epochs on that data. As new parameters change, probabilities of previously sampled actions may differ from those under which collection occurred. Ratio r=π_new(a|s)/π_old(a|s) measures that change. Store old log probabilities and calculate r=exp(logπ_new−logπ_old) instead of dividing very small probabilities directly. Old values remain fixed throughout optimization of that rollout.\n\n**Clipping objective.** The clipped surrogate for one sample is min(rA, clip(r,1−ε,1+ε)A), maximized with respect to policy parameters. Taking the minimum is important: depending on advantage sign, it removes excessive incentive to raise a good action's probability or lower a bad action's probability. Clipping the surrogate contribution does not impose hard bounds on every probability of the policy.\n\n**Four cases.** Set ε=0.2, interval [0.8,1.2]. For A=3,r=1.4, ordinary term is 4.2 and clipped term 3.6; choose minimum 3.6. Further raising r yields no improvement for this sample. For A=3,r=0.5, terms are 1.5 and 2.4; choose 1.5. Excessive probability reduction of a positive action is not protected by clipping. For A=−3,r=0.5, ordinary term −1.5 and clipped term −2.4 give minimum −2.4, removing additional incentive for reducing a negative-advantage action. For A=−3,r=1.4, terms −4.2 and −3.6 give −4.2. Increasing a bad action's probability still worsens the objective. Test all four cases; replacing the minimum by maximum or ignoring advantage sign changes the algorithm fundamentally.\n\n**Numerical details.** An old discrete action probability 0.2 and new probability 0.3 produce ratio 1.5. A stored log probability from another action or parameter version invalidates the comparison. Continuous actions use density ratios instead of probabilities of individual points. Summing factorized multidimensional log probabilities is important when the policy assumes independent action coordinates. Align ratio, advantage and surrogate batch shapes to avoid unintended pairwise comparisons through broadcasting.\n\n**Controlling update magnitude.** PPO usually combines actor surrogate, value loss and entropy bonus. Other samples and a critic sharing features can change parameters even when a particular sample's surrogate is clipped. Actual ratios can consequently move outside the clipping interval. Monitor the fraction of clipped ratios and an estimated KL divergence between old and new policies; some implementations stop optimization epochs early above a selected threshold. Such monitoring is a heuristic, not a strict improvement guarantee.\n\n**Evaluation.** Keep the old-policy rollout and perform a small number of updates using fixed epsilon, logging surrogate separately from environment return. Reusing a batch creates no new environment interactions. Collect fresh data under the current policy after the update cycle. Compare PPO with alternatives by both environment transitions and gradient steps. Increasing optimization epochs may change computation cost independently of environment sample count.\n\nFix the rollout's advantages during its optimization if the chosen implementation assumes fixed targets. Near-constant advantages require numerical stabilization for normalization. Report the chosen normalization convention explicitly."
+          }
         }
       ],
       "exercise": {
@@ -987,7 +1045,7 @@
     },
     {
       "id": "rl-policy-sac",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Soft Actor-Critic",
         "ru": "Soft Actor-Critic"
@@ -1087,6 +1145,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Compare policies [.99,.01],[.5,.5],[1,0], compute entropy. For equal expected reward 1 and alpha=.2 compare objective reward+alpha*entropy. Explain which favors exploration and why a learned critic remains necessary. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Сравните [.99,.01],[.5,.5],[1,0], вычислите entropy. При одинаковом reward 1 и alpha=.2 сравните reward+alpha*entropy. Объясните выбор исследования и зачем нужен critic. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-policy-sac-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Мягкая ценность, температура и управление непрерывными действиями",
+            "en": "Soft value, temperature, and continuous actions"
+          },
+          "text": {
+            "ru": "**Энтропийная цель.** В стандартном RL цель максимизирует ожидаемый дисконтированный возврат наград. SAC добавляет стимул к энтропии распределения действий, то есть к разнообразию выбора. Для дискретного распределения H(π)=−∑p(a)log p(a), с соглашением 0log0=0. Равномерное распределение по k действиям имеет энтропию log k, а детерминированная политика энтропию ноль. Температура α управляет масштабом бонуса. Она не является ε-greedy вероятностью или коэффициентом обучения, а меняет само оптимизируемое выражение.\n\n**Численное сравнение политик.** Есть два действия с Q=[2,4]. Политика P выбирает вероятности [0,5;0,5], поэтому E[Q]=3 и H=ln2≈0,693. При α=1 мягкая ценность равна 3,693. Политика D выбирает второе действие с вероятностью один, её E[Q]=4,H=0, мягкая ценность 4. При α=2 политика P получает 3+2·0,693≈4,386, что уже выше 4. Это сравнение двух заданных кандидатов не устанавливает точное оптимальное распределение, но показывает роль температуры. В стандартной дискретной мягкой оптимизации фиксированных Q распределение, максимизирующее E[Q]+αH, пропорционально exp(Q/α). Большая α выравнивает вероятности, малая концентрирует их около максимумов.\n\n**Off-policy actor и critic.** Replay содержит наблюдавшиеся переходы из разных политик поведения. Критик обучается на цели с мягкой будущей ценностью нового состояния. В распространённом варианте используют два критика и минимум из их target прогнозов для выбранного будущего действия, чтобы противодействовать завышению. Актор обновляется по собственным выборкам действия для текущих состояний, оптимизируя ожидание αlogπ−Q. Не следует подставлять исключительно те действия, которые ранее случайно встретились в replay, как будто они сэмплы текущей политики. Состояния могут приходить из буфера, а действия для actor update получают от текущего распределения.\n\n**Непрерывные действия и плотность.** Для многомерного управления политика может предсказывать параметры нормального распределения, из которого выбирают промежуточный вектор u. Чтобы ограничить действие диапазоном (−1,1), применяют tanh: a=tanh(u). При вычислении log probability нужно учитывать преобразование плотности: вычесть сумму log(1−a_i²) из логарифма плотности u для независимых координат. Иначе энтропийный член относится к другому распределению. В практическом расчёте учитывают численную устойчивость около границ, где производная tanh становится малой. Простое обрезание sampled действия не эквивалентно этому гладкому преобразованию и меняет распределение.\n\n**Проверка температуры.** В некоторых реализациях α обучается для достижения заданного целевого уровня энтропии. При сравнении экспериментов важно указывать фиксирована ли она, её начальное значение и целевой уровень. Слишком низкая температура может привести к узкому распределению раньше, чем оценки действий стали надёжными; высокая температура может поддерживать случайные решения даже после освоения задачи. Измеряйте обычный возврат вне энтропийной добавки отдельно от тренировочной цели.\n\n**Одношаговая мягкая цель критика.** Пусть продолжающийся переход даёт награду 1, γ=0,5, следующее действие sampled с Q target critics 6 и 4, logπ(a|s')=−0,7, α=0,2. Используется меньшая Q=4, мягкое будущее значение 4−0,2·(−0,7)=4,14. Цель критика равна 1+0,5·4,14=3,07. При истинном терминале та же цель равна 1. Этот пример показывает, что энтропийный член относится к будущему выбору и тоже исчезает из bootstrap при терминальном завершении.",
+            "en": "**Entropy objective.** Standard RL maximizes expected discounted rewards. SAC adds an incentive for distribution entropy, encouraging diversity of actions. For discrete probabilities, H(π)=−∑p(a)log p(a), with 0log0=0. A uniform distribution over k actions has entropy log k, while a deterministic distribution has zero. Temperature α scales the bonus. It is neither epsilon-greedy probability nor learning rate: it changes the optimized objective.\n\n**Policy comparison.** Two actions have Q=[2,4]. Policy P selects both equally, so E[Q]=3 and H=ln2≈0.693. At α=1 its soft value is 3.693. Policy D deterministically selects the second action, with E[Q]=4,H=0 and soft value 4. At α=2, P gives 3+2·0.693≈4.386, above 4. Comparing two candidates does not establish the precise optimum, but illustrates temperature. For fixed discrete Q values, the distribution maximizing E[Q]+αH is proportional to exp(Q/α). High α smooths probabilities; low α concentrates them near maximizers.\n\n**Off-policy actor and critic.** Replay contains transitions generated under earlier behavior policies. Critic learns from a soft successor-state target. A common SAC variant uses the minimum prediction from two target critics for the sampled future action to counter overestimation. Actor learns from actions sampled under its own current policy for replay states, minimizing expectation of αlogπ−Q. Do not substitute replay's historical actions as if they were drawn from the current policy. States come from the buffer; actor-update actions come from its current distribution.\n\n**Continuous action density.** A policy may predict parameters of a normal distribution for intermediate vector u, transformed through a=tanh(u) to constrain actions to (−1,1). Its log density must account for change of variables: subtract the sum of log(1−a_i²) from the log density of u for independent coordinates. Otherwise the entropy term refers to a different distribution. Numerical stability near boundaries matters because tanh derivatives become small. Hard-clipping sampled actions is not equivalent to this smooth transformation and changes the action distribution.\n\n**Temperature evaluation.** Some implementations learn α to target a specified entropy level. Record whether it is fixed, its initial value, and the entropy target when comparing runs. Very low temperature may produce premature concentration while estimates remain unreliable; high temperature may sustain random choices after good actions are understood. Measure ordinary environment return separately from the entropy-augmented training objective.\n\nFor a continuing transition with reward 1, γ=0.5, sampled future Q values 6 and 4, logπ=−0.7 and α=0.2, soft future value is 4.14; target is 3.07. True termination removes both future terms."
           }
         }
       ],
@@ -1202,7 +1272,7 @@
     },
     {
       "id": "rl-policy-gae",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Generalized advantage estimation",
         "ru": "Обобщённая оценка advantage"
@@ -1290,6 +1360,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: For deltas [1,2,−1], gamma=.9 compare lambda 0,.5,1. Compute backwards by hand then verify function; concatenate two episodes separately and explain why unmasked concatenation is incorrect. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Для deltas [1,2,−1], gamma=.9 сравните lambda 0,.5,1. Посчитайте назад вручную и проверьте функцией; соедините два эпизода отдельно, объясните неверность немаскированной конкатенации. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-policy-gae-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Рекурсия преимущества и связь с многошаговыми целями",
+            "en": "Advantage recursion and its relation to multistep targets"
+          },
+          "text": {
+            "ru": "**От TD к сумме ошибок.** GAE строится из последовательности одношаговых временных разностей δ_t=R_{t+1}+γm_tV(s_{t+1})−V(s_t), где m_t равна нулю при настоящем терминальном переходе. Для отрезка без внутренних границ A_t=δ_t+γλδ_{t+1}+(γλ)²δ_{t+2}+… . Удобная обратная формула A_t=δ_t+γλA_{t+1} позволяет вычислить все величины за линейное число операций. Коэффициент λ∈[0,1] управляет весом дальних временных разностей и не заменяет γ. При λ=0 остаётся только непосредственная TD ошибка; при λ=1 сумма телескопически сокращается до многошагового возврата минус начальная ценность с возможным bootstrap на конце отрезка.\n\n**Пример обратной рекурсии.** Пусть три перехода имеют награды [1,0,3], значения до действий [2,4,1] и последний переход истинно терминальный. γ=0,5, λ=0,8. Сначала вычислим δ: для первого δ0=1+0,5·4−2=1; для второго δ1=0+0,5·1−4=−3,5; для третьего δ2=3−1=2. Множитель γλ=0,4. С конца A2=2; A1=−3,5+0,4·2=−2,7; A0=1+0,4·(−2,7)=−0,08. При λ=0 преимущество первого решения было бы 1, то есть более дальние ошибки меняют его знак. При λ=1 полный дисконтированный возврат первого шага равен 1+0,5·0+0,25·3=1,75, а разность с V(s0)=2 равна −0,25. Это совпадает с результатом рекурсии с множителем 0,5.\n\n**Использование цели критика.** Один распространённый способ получить регрессионную цель — прибавить estimated advantage к исходной оценке V: target_t=A_t+V_old(s_t). Для примера при λ=0,8 первый target равен 1,92. В actor update преимущество рассматривается как фиксированный вес при log probability; не следует пересчитывать его с градиентом во время каждой оптимизации новой политики, если алгоритм предполагает зафиксированные оценки из rollout. При нормировании преимуществ по батчу нужно заранее выделить используемую для критика ненормированную величину. Нормированное advantage имеет другой масштаб и не образует исходную цель критика простым сложением.\n\n**Границы сегментов и эпизодов.** Последняя временная разность на отрезке с внешним лимитом может включать V последнего наблюдения, если исходная задача продолжается. Однако рекурсия не должна переходить на следующий эпизод после reset. Это требует различать маску bootstrapping и маску продолжения последовательности при сборе нескольких эпизодов в одном массиве. Если в записанном массиве есть граница между двумя независимыми траекториями, последнее преимущество первой не включает TD ошибки второй, хотя для первой может использоваться оценка собственного следующего наблюдения при truncation.\n\n**Интерпретация λ и проверка.** Большая λ включает дальние случайные вознаграждения и уменьшает зависимость от непосредственного критика, но может повышать дисперсию. Малая λ сильнее опирается на текущие оценки V. Это компромисс, зависящий от качества критика и динамики среды. Проверяйте три случая: λ=0, λ=1 и одну промежуточную величину на одной маленькой траектории. Совпадение граничных формул служит полезной проверкой индексирования и масок.\n\n**Короткий отрезок с bootstrap.** Пусть один записанный переход имеет r=2, начальную V=1 и V следующего наблюдения=3, γ=0,5. Внешнее усечение оставляет δ=2+0,5·3−1=2,5. Если это настоящий терминал, то δ=2−1=1. В обоих случаях, если следующий элемент массива относится уже к другому эпизоду, рекурсия не включает его преимущество. Тест с двумя разными масками полезен особенно в параллельной сборке: иначе ошибка проявляется только при сбросах. Храните реальные финальные наблюдения отдельно от автоматически возвращаемых reset наблюдений. Тогда вычисление bootstrap не подменяется случайным стартом другого эпизода. Проверяйте вычисленные цели на каждом отрезке отдельно до объединения готовых батчей.",
+            "en": "**From TD errors to a weighted sum.** GAE combines one-step residuals δ_t=R_{t+1}+γm_tV(s_{t+1})−V(s_t), with m_t zero at true termination. In an uninterrupted segment, A_t=δ_t+γλδ_{t+1}+(γλ)²δ_{t+2}+…. Backward recursion A_t=δ_t+γλA_{t+1} computes all advantages in linear time. λ∈[0,1] controls the weights of distant TD residuals; it is distinct from γ. At λ=0 only immediate TD residual remains; at λ=1 the sum telescopes into multistep return minus initial value with possible bootstrap at the segment end.\n\n**Backward example.** Three transitions yield rewards [1,0,3], pre-action values [2,4,1], and final true termination. Let γ=0.5 and λ=0.8. Residuals: δ0=1+0.5·4−2=1; δ1=0+0.5·1−4=−3.5; δ2=3−1=2. Factor γλ=0.4. From the end, A2=2; A1=−3.5+0.4·2=−2.7; A0=1+0.4·(−2.7)=−0.08. With λ=0, A0 would be 1: distant errors change its sign in this example. With λ=1, full discounted return before first action is 1+0.5·0+0.25·3=1.75. Subtract V(s0)=2 to obtain −0.25, agreeing with the recursion at factor 0.5.\n\n**Critic targets.** A common regression target is estimated advantage plus old value: target_t=A_t+V_old(s_t). At λ=0.8, the first target is 1.92 in the example. Actor update treats advantage as a fixed weight multiplying log probability. Do not recompute its gradient during each policy optimization step when the method assumes fixed rollout estimates. If advantages are normalized for actor training, retain unnormalized values for critic targets. Normalized advantage has a different scale and cannot be directly added back to old value for the original regression target.\n\n**Segment and episode boundaries.** The final TD residual at external truncation may include V of its own last observation if the task would continue. Recursion must not include residuals from a reset episode. Distinguish bootstrap masks from sequence-continuation masks when several episodes occupy one tensor. A boundary between independent trajectories can permit bootstrap on the prior segment's own successor while forbidding propagation of GAE from the following trajectory.\n\n**Interpreting λ.** Larger λ includes more distant stochastic rewards and reduces reliance on the immediate critic, often increasing variance. Smaller λ relies more on current value approximations. This tradeoff depends on critic quality and environment dynamics. Test λ=0, λ=1 and an intermediate value on the same small trajectory. Agreement with boundary formulas is a useful check of indexing and masks.\n\n**Short segment with bootstrap.** One recorded transition has reward 2, initial V=1, successor V=3, γ=0.5. External truncation permits δ=2+0.5·3−1=2.5. True termination yields δ=2−1=1. In both cases, when the next array record belongs to a different episode, its advantage must not enter the recursion. Testing both masks is particularly useful in parallel collectors because errors otherwise appear only at resets. Retain actual final observations separately from automatically returned reset observations for correct bootstrap. This ensures a later episode's start never substitutes for the preceding segment's final state. Check each segment before flattening the batch."
           }
         }
       ],
@@ -1402,6 +1484,170 @@
           }
         ]
       }
+    },
+    {
+      "id": "rl-policy-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: градиент и PPO",
+        "en": "Practicum: gradient and PPO"
+      },
+      "summary": {
+        "ru": "Проверьте знак обновлений и обрезанную целевую функцию.",
+        "en": "Check update signs and clipped objective."
+      },
+      "prerequisites": [
+        "rl-policy-gae"
+      ],
+      "blocks": [
+        {
+          "id": "rl-policy-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "План практической работы",
+            "en": "Practicum workflow"
+          },
+          "text": {
+            "ru": "Практикум объединяет две вычислительные проверки policy optimization. Первая — одношаговый Bernoulli-бандит, вероятность действия один равна sigmoid(logit). REINFORCE обновляет logit на eta·(reward−baseline)·(action−p). Baseline заранее известен и фиксирован для данного перехода, поэтому не зависит от выбранного действия. Оцените направление для положительного и отрицательного преимущества; например, положительный сигнал действия ноль должен уменьшать logit, увеличивая вероятность нуля. Обратитесь к урокам reinforce и advantage. Вторая проверка — PPO surrogate, а не полноценный тренировочный цикл.\n\nНа бумаге вычислите score для p=0,5 при a=0 и a=1. Затем напишите числовую функцию, возвращающую новое значение logit и probability до обновления. Используйте обычную сигмоиду для небольших чисел из теста. Проверьте нулевой advantage и learning rate 0. Для PPO передаются уже имеющиеся отношения π_new/π_old и advantages, независимо от наград среды. Для каждого элемента вычислите rA и clip(r)A, выберите минимум, затем усредните. Проверьте все четыре комбинации знака advantage и выхода ratio за допустимый интервал.\n\nВ локальном блокноте симулируйте два рычага с вероятностями награды 0,3 и 0,7; 200 действий на три seed, одинаковая схема генерации данных и uniform baseline. Сохраните историю logit, ожидаемую награду и средний наблюдаемый возврат отдельно. Сравните фиксированный baseline 0,5 с отсутствием baseline. При оценке после обучения заморозьте параметры. В отчёте поясните разницу estimator variance, policy objective и reward. Расчёт clipped surrogate по готовому набору не является полноценным PPO: у него нет обновления сети или последовательного rollout. Запишите вывод о проверенных свойствах и ограничениях эксперимента.",
+            "en": "This practicum combines two policy-optimization checks. First, a one-step Bernoulli bandit has probability of action one equal to sigmoid(logit). REINFORCE updates logit by eta·(reward−baseline)·(action−p). Baseline is supplied and fixed independently of the selected action. Check positive and negative advantage signs; for instance a positive signal for action zero should decrease logit and raise zero probability. Review reinforce and advantage. The second check concerns the PPO surrogate, not a full learning loop.\n\nManually compute scores at p=0.5 for a=0 and a=1. Implement a numerical function returning updated logit and pre-update probability. Ordinary sigmoid is adequate for the modest test inputs. Test zero advantage and zero learning rate. PPO receives already supplied probability ratios and advantages, distinct from environment rewards. Compute rA and clip(r)A for each sample, take the minimum and average. Check four combinations of ratio leaving the interval and advantage sign.\n\nIn a local notebook simulate two arms with reward probabilities 0.3 and 0.7; use two hundred actions for each of three seeds, matched data-generation rules and a uniform baseline. Save logit history, analytic expected reward and observed mean return separately. Compare a fixed baseline of 0.5 with no baseline. Freeze parameters during subsequent evaluation. Explain estimator variability, policy objective and reward separately in the report. Computing clipped surrogate on supplied data is not full PPO training: no sequential rollout or network optimization is conducted in that check. Document verified properties and experimental limits."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "rl-policy-practicum-exercise",
+        "title": {
+          "ru": "Обновление logit",
+          "en": "Logit update"
+        },
+        "description": {
+          "ru": "update(z,a,r,b,eta) возвращает (новый logit, исходная probability) до 4 знаков, a=0/1, умеренное z.",
+          "en": "update(z,a,r,b,eta) returns (new logit, old probability) to 4 decimals, a=0/1, moderate z."
+        },
+        "starter": "def update(z,a,r,b,eta):\n    pass\n",
+        "solution": "def update(z,a,r,b,eta):\n    import math\n    p=1/(1+math.exp(-z))\n    return round(z+eta*(r-b)*(a-p),4),round(p,4)\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "update(0,1,2,0,.1)==(.1,.5)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "update(0,0,2,0,.1)==(-.1,.5)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "update(0,1,1,1,.5)==(0,.5)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "update(0,0,0,1,.2)==(.1,.5)"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "rl-policy-practicum-transfer",
+        "title": {
+          "ru": "Обрезанная цель",
+          "en": "Clipped objective"
+        },
+        "description": {
+          "ru": "surrogate(ratios,advantages,eps) возвращает среднее min(rA,clip(r)A) до 4 знаков, непустые списки совпадающих длин.",
+          "en": "surrogate(ratios,advantages,eps) returns mean min(rA,clip(r)A), rounded to 4 decimals; matching nonempty lists."
+        },
+        "starter": "def surrogate(ratios,advantages,eps):\n    pass\n",
+        "solution": "def surrogate(ratios,advantages,eps):\n    x=[min(r*a,max(1-eps,min(1+eps,r))*a) for r,a in zip(ratios,advantages)]\n    return round(sum(x)/len(x),4)\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "surrogate([1.5],[2],.2)==2.4"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "surrogate([.5],[-2],.2)==-1.6"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "surrogate([.5],[2],.2)==1"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "surrogate([1.5],[-2],.2)==-3"
+          },
+          {
+            "label": {
+              "ru": "Проверка 5",
+              "en": "Check 5"
+            },
+            "expression": "surrogate([1.5,.5],[2,-2],.2)==.4"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Почему PPO берёт минимум двух произведений?",
+          "en": "Why does PPO take the minimum of two terms?"
+        },
+        "choices": [
+          {
+            "ru": "Чтобы ограничить стимул чрезмерного изменения для обоих знаков advantage",
+            "en": "To limit incentive for excessive change for both advantage signs"
+          },
+          {
+            "ru": "Чтобы обнулить все отрицательные преимущества",
+            "en": "To discard negative advantages"
+          },
+          {
+            "ru": "Чтобы пересчитать reward среды",
+            "en": "To recompute environment rewards"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Знак advantage определяет полезность изменения ratio.",
+          "en": "Advantage sign determines which ratio change is beneficial."
+        }
+      }
     }
   ],
   "project": {
@@ -1416,24 +1662,36 @@
     },
     "steps": [
       {
-        "en": "Create seeded rewards with probabilities 0.2 and 0.8.",
-        "ru": "Создайте награды с вероятностями 0.2 и 0.8 и фиксированным seed."
+        "ru": "Реализуйте два независимых генератора Bernoulli для A/B и uniform baseline; проверьте известные ожидания 0,2 и 0,8 на большой отдельной диагностической выборке.",
+        "en": "Implement two Bernoulli generators for A/B and uniform baseline; verify known means 0.2,0.8 on a separate diagnostic sample."
       },
       {
-        "en": "Train a scalar logit with REINFORCE, compare with a running reward baseline.",
-        "ru": "Обучите скалярный logit методом REINFORCE, сравните с running baseline."
+        "ru": "Реализуйте p(B)=sigmoid(z), z0=0. Вычислите score=a−p и результат ascent на двух ручных примерах, включая отрицательный advantage. Сверьте знак с встроенным reinforce.",
+        "en": "Implement p(B)=sigmoid(z), z0=0. Compute score=a−p and ascent on two manual examples including negative advantage. Compare sign with embedded reinforce."
       },
       {
-        "en": "Plot action probability and average return over seeds; explain exploration failures.",
-        "ru": "Постройте вероятности действий и средний возврат по seed; объясните неудачное исследование."
+        "ru": "Обучите вариант без baseline и вариант с running mean предыдущих наград при learning rate 0,05. Обновляйте среднее после вычисления текущего градиента, не используйте текущую награду для baseline той же оценки.",
+        "en": "Train REINFORCE without baseline and with running mean of past rewards at learning rate 0.05. Update running mean after the current gradient calculation; do not use its reward in the same baseline."
       },
       {
-        "en": "Implement a stochastic Bernoulli policy with a scalar logit; use exact expected reward p*0.8+(1-p)*0.2 as an additional diagnostic after each update. Compare REINFORCE with and without a running baseline under identical reward-generation seeds.",
-        "ru": "Реализуйте стохастическую Bernoulli-стратегию со скалярным logit; точное ожидаемое вознаграждение p*0.8+(1-p)*0.2 используйте как диагностику после обновления. Сравните REINFORCE с/без running baseline при одинаковых seed генерации наград."
+        "ru": "Согласуйте seed и бюджеты 500 действий; логируйте a,r,p до действия, baseline, z, expected reward=0,2(1−p)+0,8p и накопленный pseudo-regret.",
+        "en": "Use matched seeds and budget of 500 actions; log action, reward, pre-action p, baseline, logit, expected reward=0.2(1−p)+0.8p and cumulative pseudo-regret."
       },
       {
-        "en": "Compare to random expected reward .5 and the best arm .8. Optional extension: use the same sampled action/log probability to compute a PPO clipped update for positive and negative advantages; explain why this toy case is not a full sequential PPO or SAC experiment.",
-        "ru": "Сравните со случайным ожиданием .5 и лучшим вариантом .8. Дополнительно: по выбранному действию/log probability вычислите PPO clipped update для положительного и отрицательного advantage; объясните, почему это не полноценный последовательный PPO/SAC эксперимент."
+        "ru": "Оцените замороженные политики по 200 новых действий и аналитическому ожидаемому возврату, сравните uniform и optimal-arm baseline. Покажите среднее и разброс между пятью seed.",
+        "en": "Evaluate frozen policies over 200 new actions and analytic expected reward; compare uniform and optimal-arm baselines. Show mean and variability over five seeds."
+      },
+      {
+        "ru": "Измените вероятности на (0,7;0,3). Сначала измерьте frozen политику без обновлений; затем отдельным запуском дайте 500 новых действий для адаптации. Отчитайте оба результата, не смешивая их.",
+        "en": "Change probabilities to (0.7,0.3). First evaluate frozen policy; then run a separate 500-step adaptation. Report separately rather than conflating them."
+      },
+      {
+        "ru": "По сохранённому действию и старому logp вычислите PPO ratio и clipped surrogate на четырёх комбинациях знаков advantage и выходов ratio за диапазон ε=0,2. Не называйте это полноценным PPO или SAC обучением.",
+        "en": "Using stored action and old logp, compute PPO ratio and clipped surrogate in four cases of advantage sign and ratio outside ε=0.2. Do not describe as full PPO/SAC training."
+      },
+      {
+        "ru": "Сохраните воспроизводимый ноутбук, CSV и графики; поясните разброс score, эффект baseline и ограничения бандита. Для последовательного PPO/SAC следующий шаг — отдельная разрешённая учебная среда с эпизодами.",
+        "en": "Save reproducible notebook, CSV and plots; explain score variability, baseline effects and bandit limitations. Sequential PPO/SAC is a later separate experiment in a benign episodic environment."
       }
     ],
     "exercise": {
@@ -1482,21 +1740,21 @@
     },
     "brief": {
       "data": {
-        "ru": "Синтетический двухрукий бандит: вероятности награды 0.25 и 0.75; 500 действий на seed, минимум 3 seed; отдельно задача с изменёнными вероятностями.",
-        "en": "Two-armed synthetic bandit with reward probs 0.25,0.75; 500 actions per seed, at least three seeds; separate changed-probability task."
+        "ru": "Двухрукий учебный Bernoulli-бандит A: p_reward=0,2; B: 0,8. 500 действий на метод и seed 1,2,3,4,5; отдельная проверка на смене вероятностей A=0,7,B=0,3. Ожидаемая случайная награда 0,5; действие B лучше в исходной задаче.",
+        "en": "Toy two-armed Bernoulli bandit A:p_reward=0.2; B:0.8. 500 actions per method and seed 1,2,3,4,5; separate changed-probability check A=0.7,B=0.3. Expected uniform reward 0.5; B is best initially."
       },
       "deliverables": {
-        "ru": "Случайный baseline, REINFORCE с отдельным baseline, история вероятности лучшего действия, средняя reward и regret; дополнительный вариант из A2C/PPO лилираторной.",
-        "en": "Random baseline, REINFORCE with baseline, best-action probability history, mean reward/regret, optional A2C/PPO lab extension."
+        "ru": "Локальная реализация REINFORCE с/без baseline, ручные тесты score, графики вероятности B и expected reward, CSV regret/returns по seed, оценка frozen и повторного обучения после смены условий; мини-тест clipped PPO без заявления полноценного PPO обучения.",
+        "en": "Local REINFORCE with/without baseline, score tests, B probability and expected-return curves, seed-wise regret/return CSV, frozen evaluation and relearning after changed probabilities; small clipped-PPO calculation without claiming full PPO training."
       },
       "criteria": {
-        "ru": "Градиент проверяется на одном переходе, оценка не использует будущую награду, одинаковый бюджет и seed для сравнения.",
-        "en": "Test gradient on one transition, no future reward leakage, matched budgets and seeds."
+        "ru": "Score=a−p, baseline строится по предыдущим наградам и не зависит от текущего действия, одинаковый budget/seed. Regret определяется как сумма (лучшее истинное среднее−среднее выбранного действия), а не случайная разница наград. Отдельно frozen оценка на новых условиях; ≥200 испытаний в каждом режиме.",
+        "en": "Score=a−p, baseline uses past rewards independent of current action, matched budgets/seeds. Regret is sum of best true mean minus selected-action true mean, not noisy reward differences. Separate frozen evaluation under changed conditions; ≥200 trials per setting."
       },
       "lessons": [
         "rl-policy-reinforce",
-        "rl-policy-ppo",
-        "rl-policy-a2c"
+        "rl-policy-advantage",
+        "rl-policy-ppo"
       ]
     }
   }

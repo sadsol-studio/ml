@@ -1,0 +1,307 @@
+{
+  "id": "rl-engineer-tabular-policy",
+  "role": "rl-engineer",
+  "level": "intermediate",
+  "title": {
+    "ru": "Табличная оценка политики",
+    "en": "Tabular policy evaluation"
+  },
+  "brief": {
+    "ru": "Сравните два действия в маленькой MDP по вероятностям переходов и заданным ценностям следующего состояния. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare two actions in a tiny MDP using transition probabilities and supplied next-state values. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Сравните два действия в маленькой MDP по вероятностям переходов и заданным ценностям следующего состояния.\nCompare two actions in a tiny MDP using transition probabilities and supplied next-state values.",
+      "localized": {
+        "ru": "Сравните два действия в маленькой MDP по вероятностям переходов и заданным ценностям следующего состояния. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare two actions in a tiny MDP using transition probabilities and supplied next-state values. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: gamma",
+        "en": "Input: gamma"
+      },
+      "content": "gamma = 0.9"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: state_values",
+        "en": "Input: state_values"
+      },
+      "content": "state_values = {'X': 5, 'Y': 2, 'terminal': 0}"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: actions",
+        "en": "Input: actions"
+      },
+      "content": "actions = {'A': [(0.8, 1, 'X'), (0.2, 0, 'Y')], 'B': [(0.5, 3, 'terminal'), (0.5, 1, 'Y')]}"
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Q=Σ p(r+γV); терминальное состояние V=0. Это расчёт по готовой MDP.\nQ=Σ p(r+γV); terminal V=0. This is evaluation on supplied MDP.",
+      "localized": {
+        "ru": "Q=Σ p(r+γV); терминальное состояние V=0. Это расчёт по готовой MDP.",
+        "en": "Q=Σ p(r+γV); terminal V=0. This is evaluation on supplied MDP."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nnumber_actions: Action count?\na_prob: A probability sum?\na_immediate: Immediate reward A?\nb_immediate: Immediate reward B?\nqa: Q(A)?\nqb: Q(B)?\nbest_action: Action with larger Q, A/B?\na_nonterminal: Expected next value of A before discount?",
+      "localized": {
+        "ru": "Переменные результата:\nnumber_actions: Число действий?\na_prob: Сумма вероятностей A?\na_immediate: Ожидаемая мгновенная награда A?\nb_immediate: Ожидаемая мгновенная награда B?\nqa: Q(A)?\nqb: Q(B)?\nbest_action: Действие с большим Q, A/B?\na_nonterminal: Ожидаемая следующая ценность A без gamma?",
+        "en": "Result variables:\nnumber_actions: Action count?\na_prob: A probability sum?\na_immediate: Immediate reward A?\nb_immediate: Immediate reward B?\nqa: Q(A)?\nqb: Q(B)?\nbest_action: Action with larger Q, A/B?\na_nonterminal: Expected next value of A before discount?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "number-actions",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число действий?",
+            "en": "Action count?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление number_actions: len(actions). Для этих данных результат 2.",
+            "en": "Review number_actions: len(actions). On these data the result is 2."
+          }
+        },
+        {
+          "id": "a-prob",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма вероятностей A?",
+            "en": "A probability sum?"
+          },
+          "expected": "1.0",
+          "feedback": {
+            "ru": "Проверьте вычисление a_prob: sum(p for p,r,s in actions[\"A\"]). Для этих данных результат 1.0.",
+            "en": "Review a_prob: sum(p for p,r,s in actions[\"A\"]). On these data the result is 1.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "a-immediate",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ожидаемая мгновенная награда A?",
+            "en": "Immediate reward A?"
+          },
+          "expected": "0.8",
+          "feedback": {
+            "ru": "Проверьте вычисление a_immediate: immediate(\"A\"). Для этих данных результат 0.8.",
+            "en": "Review a_immediate: immediate(\"A\"). On these data the result is 0.8."
+          }
+        },
+        {
+          "id": "b-immediate",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ожидаемая мгновенная награда B?",
+            "en": "Immediate reward B?"
+          },
+          "expected": "2.0",
+          "feedback": {
+            "ru": "Проверьте вычисление b_immediate: immediate(\"B\"). Для этих данных результат 2.0.",
+            "en": "Review b_immediate: immediate(\"B\"). On these data the result is 2.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "qa",
+          "kind": "number",
+          "prompt": {
+            "ru": "Q(A)?",
+            "en": "Q(A)?"
+          },
+          "expected": "4.76",
+          "feedback": {
+            "ru": "Проверьте вычисление qa: round(q(\"A\"),4). Для этих данных результат 4.76.",
+            "en": "Review qa: round(q(\"A\"),4). On these data the result is 4.76."
+          }
+        },
+        {
+          "id": "qb",
+          "kind": "number",
+          "prompt": {
+            "ru": "Q(B)?",
+            "en": "Q(B)?"
+          },
+          "expected": "2.9",
+          "feedback": {
+            "ru": "Проверьте вычисление qb: round(q(\"B\"),4). Для этих данных результат 2.9.",
+            "en": "Review qb: round(q(\"B\"),4). On these data the result is 2.9."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "best-action",
+          "kind": "text",
+          "prompt": {
+            "ru": "Действие с большим Q, A/B?",
+            "en": "Action with larger Q, A/B?"
+          },
+          "expected": "A",
+          "feedback": {
+            "ru": "Проверьте вычисление best_action: max(actions,key=q). Для этих данных результат A.",
+            "en": "Review best_action: max(actions,key=q). On these data the result is A."
+          }
+        },
+        {
+          "id": "a-nonterminal",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ожидаемая следующая ценность A без gamma?",
+            "en": "Expected next value of A before discount?"
+          },
+          "expected": "4.4",
+          "feedback": {
+            "ru": "Проверьте вычисление a_nonterminal: round(sum(p*state_values[s] for p,r,s in actions[\"A\"]),4). Для этих данных результат 4.4.",
+            "en": "Review a_nonterminal: round(sum(p*state_values[s] for p,r,s in actions[\"A\"]),4). On these data the result is 4.4."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Покажите вероятности переходов и ожидаемые награды/следующие ценности, обоснуйте выбранное действие. Отдельно поясните терминальный переход.",
+    "en": "Show transition probabilities, expected rewards and next values, justify action choice. Explain terminal transitions separately."
+  },
+  "exercise": {
+    "id": "rl-engineer-tabular-policy-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: number_actions, a_prob, a_immediate, b_immediate, qa, qb, best_action, a_nonterminal. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: number_actions, a_prob, a_immediate, b_immediate, qa, qb, best_action, a_nonterminal. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "gamma = 0.9\nstate_values = {'X': 5, 'Y': 2, 'terminal': 0}\nactions = {'A': [(0.8, 1, 'X'), (0.2, 0, 'Y')], 'B': [(0.5, 3, 'terminal'), (0.5, 1, 'Y')]}\n\n# TODO: implement the requested computations.\nnumber_actions = None  # Action count?\na_prob = None  # A probability sum?\na_immediate = None  # Immediate reward A?\nb_immediate = None  # Immediate reward B?\nqa = None  # Q(A)?\nqb = None  # Q(B)?\nbest_action = None  # Action with larger Q, A/B?\na_nonterminal = None  # Expected next value of A before discount?\n",
+    "solution": "gamma = 0.9\nstate_values = {'X': 5, 'Y': 2, 'terminal': 0}\nactions = {'A': [(0.8, 1, 'X'), (0.2, 0, 'Y')], 'B': [(0.5, 3, 'terminal'), (0.5, 1, 'Y')]}\ndef q(action):\n return sum(p*(r+gamma*state_values[s]) for p,r,s in actions[action])\ndef immediate(action):return sum(p*r for p,r,s in actions[action])\nnumber_actions = len(actions)\na_prob = sum(p for p,r,s in actions[\"A\"])\na_immediate = immediate(\"A\")\nb_immediate = immediate(\"B\")\nqa = round(q(\"A\"),4)\nqb = round(q(\"B\"),4)\nbest_action = max(actions,key=q)\na_nonterminal = round(sum(p*state_values[s] for p,r,s in actions[\"A\"]),4)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Число действий?",
+          "en": "Action count?"
+        },
+        "expression": "abs(number_actions - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сумма вероятностей A?",
+          "en": "A probability sum?"
+        },
+        "expression": "abs(a_prob - 1.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Ожидаемая мгновенная награда A?",
+          "en": "Immediate reward A?"
+        },
+        "expression": "abs(a_immediate - 0.8) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Ожидаемая мгновенная награда B?",
+          "en": "Immediate reward B?"
+        },
+        "expression": "abs(b_immediate - 2.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Q(A)?",
+          "en": "Q(A)?"
+        },
+        "expression": "abs(qa - 4.76) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Q(B)?",
+          "en": "Q(B)?"
+        },
+        "expression": "abs(qb - 2.9) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Действие с большим Q, A/B?",
+          "en": "Action with larger Q, A/B?"
+        },
+        "expression": "best_action == 'A'"
+      },
+      {
+        "label": {
+          "ru": "Ожидаемая следующая ценность A без gamma?",
+          "en": "Expected next value of A before discount?"
+        },
+        "expression": "abs(a_nonterminal - 4.4) < 0.0001"
+      }
+    ]
+  }
+}

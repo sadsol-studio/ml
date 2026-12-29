@@ -1,0 +1,734 @@
+{
+  "recommendation-production-pipeline": [
+    {
+      "id": "recommendation-production-pipeline-applied-1",
+      "title": {
+        "ru": "Объединение источников",
+        "en": "Candidate union"
+      },
+      "brief": {
+        "ru": "Поиск A вернул [11, 12, 15, 20], B — [12, 18, 20, 21]. Релевантны доступные 12, 18, 28.",
+        "en": "Source A returns [11,12,15,20], B [12,18,20,21]. Eligible relevant items are 12,18,28."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число уникальных кандидатов?",
+            "en": "Unique candidate count?"
+          },
+          "expected": "6",
+          "explanation": {
+            "ru": "Объединение содержит 6 ID.",
+            "en": "The union contains six IDs."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Recall до ранжирования (4 знака)?",
+            "en": "Recall before ranking (4 decimals)?"
+          },
+          "expected": "0.6667",
+          "explanation": {
+            "ru": "Найдены 12 и 18 из трёх.",
+            "en": "Two of three relevant items are found."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recommendation-production-pipeline-applied-2",
+      "title": {
+        "ru": "Проверка наличия",
+        "en": "Availability check"
+      },
+      "brief": {
+        "ru": "Кандидаты P,Q,R,S имеют оценки 0,9; 0,8; 0,7; 0,6 соответственно. P и R отсутствуют в наличии.",
+        "en": "Items P,Q,R,S have scores .9,.8,.7,.6 respectively. P and R are unavailable."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Первый доступный ID?",
+            "en": "First eligible ID?"
+          },
+          "expected": "Q",
+          "explanation": {
+            "ru": "P исключён несмотря на score.",
+            "en": "P is excluded despite its score."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размер допустимого списка?",
+            "en": "Eligible list size?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "Допустимы Q и S.",
+            "en": "Q and S are eligible."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recommendation-production-pipeline-applied-3",
+      "title": {
+        "ru": "Бюджет задержки",
+        "en": "Latency budget"
+      },
+      "brief": {
+        "ru": "Поиск 22 мс, две параллельные ветви признаков 14 и 31 мс, ranker 19 мс, сериализация 4 мс. Других затрат нет. Бюджет 80 мс.",
+        "en": "Retrieval 22 ms, parallel feature branches 14 and 31 ms, ranker 19 ms, serialization 4 ms. No other overhead. Budget 80 ms."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Полное время, мс?",
+            "en": "Total time, ms?"
+          },
+          "expected": "76",
+          "explanation": {
+            "ru": "22+max(14,31)+19+4=76.",
+            "en": "22+max(14,31)+19+4=76."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Запас, мс?",
+            "en": "Remaining budget, ms?"
+          },
+          "expected": "4",
+          "explanation": {
+            "ru": "80−76=4.",
+            "en": "80−76=4."
+          }
+        }
+      ]
+    }
+  ],
+  "recommendation-production-objectives": [
+    {
+      "id": "recommendation-production-objectives-applied-1",
+      "title": {
+        "ru": "Условная вероятность",
+        "en": "Conditional probability"
+      },
+      "brief": {
+        "ru": "У A P(click)=0,7 и P(success|click)=0,4; у B 0,5 и 0,7. Успех без клика невозможен.",
+        "en": "A has P(click)=.7 and P(success|click)=.4; B has .5 and .7. Success requires a click."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Безусловный успех A?",
+            "en": "Unconditional success A?"
+          },
+          "expected": "0.28",
+          "explanation": {
+            "ru": "0,7×0,4.",
+            "en": "0.7×0.4."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Кого выбрать по успеху?",
+            "en": "Which item maximizes success?"
+          },
+          "expected": "B",
+          "explanation": {
+            "ru": "B даёт 0,35 против 0,28.",
+            "en": "B has .35 versus .28."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recommendation-production-objectives-applied-2",
+      "title": {
+        "ru": "Сравнение прибыли",
+        "en": "Expected utility"
+      },
+      "brief": {
+        "ru": "A: вероятность 0,2, польза 12, стоимость 1. B: вероятность 0,4, польза 5, стоимость 0,3.",
+        "en": "A probability .2, utility 12, cost 1. B probability .4, utility 5, cost .3."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Чистая ожидаемая польза A?",
+            "en": "Expected net utility A?"
+          },
+          "expected": "1.4",
+          "explanation": {
+            "ru": "0,2×12−1.",
+            "en": ".2×12−1."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какой объект предпочтителен?",
+            "en": "Preferred option?"
+          },
+          "expected": "B",
+          "explanation": {
+            "ru": "2−0,3=1,7 больше 1,4.",
+            "en": "2−.3=1.7 exceeds 1.4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recommendation-production-objectives-applied-3",
+      "title": {
+        "ru": "Граница компромисса",
+        "en": "Tradeoff frontier"
+      },
+      "brief": {
+        "ru": "A: Recall 0,74, разнообразие 0,5. B: 0,74 и 0,6. C: 0,8 и 0,4. Оба показателя максимизируются.",
+        "en": "A recall .74, diversity .5. B .74,.6. C .8,.4. Maximize both."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какой вариант доминируется?",
+            "en": "Which option is dominated?"
+          },
+          "expected": "A",
+          "explanation": {
+            "ru": "B не хуже по полноте и лучше по разнообразию.",
+            "en": "B matches recall and improves diversity."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько недоминируемых вариантов?",
+            "en": "Number of nondominated options?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "B и C имеют разные компромиссы.",
+            "en": "B and C trade off different objectives."
+          }
+        }
+      ]
+    }
+  ],
+  "recommendation-production-diversity": [
+    {
+      "id": "recommendation-production-diversity-applied-1",
+      "title": {
+        "ru": "Ограничение категории",
+        "en": "Category cap"
+      },
+      "brief": {
+        "ru": "Рейтинг A1,A2,A3,B1,B2,C1. Нужно четыре результата, максимум 2 на категорию.",
+        "en": "Ranking A1,A2,A3,B1,B2,C1. Select four, max two per category."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Третий объект после ограничения?",
+            "en": "Third item after constraint?"
+          },
+          "expected": "B1",
+          "explanation": {
+            "ru": "A3 пропускается после первых двух A.",
+            "en": "A3 is skipped after first two A items."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число разных категорий?",
+            "en": "Unique categories?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "A и B.",
+            "en": "A and B."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recommendation-production-diversity-applied-2",
+      "title": {
+        "ru": "Следующая позиция MMR",
+        "en": "MMR selection"
+      },
+      "brief": {
+        "ru": "Уже выбран A. B rel=.7 sim=.8; C rel=.6 sim=.1. λ=.5.",
+        "en": "A selected. B rel=.7 sim=.8; C rel=.6 sim=.1. λ=.5."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Оценка B?",
+            "en": "B score?"
+          },
+          "expected": "-0.05",
+          "explanation": {
+            "ru": "0,5×0,7−0,5×0,8.",
+            "en": ".5×.7−.5×.8."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Выбираемый ID?",
+            "en": "Selected ID?"
+          },
+          "expected": "C",
+          "explanation": {
+            "ru": "C получает 0,25.",
+            "en": "C scores .25."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recommendation-production-diversity-applied-3",
+      "title": {
+        "ru": "Охват каталога",
+        "en": "Catalog coverage"
+      },
+      "brief": {
+        "ru": "Каталог: 8 ID. Ответы трём пользователям: [1,2,3], [1,3,4], [3,4,5].",
+        "en": "Catalog: 8 IDs. Lists: [1,2,3], [1,3,4], [3,4,5]."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Уникальных рекомендованных ID?",
+            "en": "Unique recommended IDs?"
+          },
+          "expected": "5",
+          "explanation": {
+            "ru": "Объединение равно {1,2,3,4,5}.",
+            "en": "Union is {1,2,3,4,5}."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Доля каталога?",
+            "en": "Catalog coverage?"
+          },
+          "expected": "0.625",
+          "explanation": {
+            "ru": "5/8.",
+            "en": "5/8."
+          }
+        }
+      ]
+    }
+  ],
+  "recommendation-production-online-experiment": [
+    {
+      "id": "recommendation-production-online-experiment-applied-1",
+      "title": {
+        "ru": "Абсолютный эффект",
+        "en": "Absolute effect"
+      },
+      "brief": {
+        "ru": "A: 45 успехов из 300 пользователей; B: 60 из 300.",
+        "en": "A 45 successes / 300 users; B 60 / 300."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Абсолютная разница в процентных пунктах?",
+            "en": "Absolute difference in percentage points?"
+          },
+          "expected": "5",
+          "explanation": {
+            "ru": "20%−15%=5 п.п.",
+            "en": "20%−15%=5 pp."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Относительный прирост в процентах (4 знака)?",
+            "en": "Relative lift in percent (4 decimals)?"
+          },
+          "expected": "33.3333",
+          "explanation": {
+            "ru": "5/15×100.",
+            "en": "5/15×100."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recommendation-production-online-experiment-applied-2",
+      "title": {
+        "ru": "Единица анализа",
+        "en": "Analysis unit"
+      },
+      "brief": {
+        "ru": "Группа: 100 аккаунтов, 12 совершили хотя бы одно действие, всего 30 действий.",
+        "en": "Group: 100 accounts, 12 perform at least one action, 30 total actions."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Конверсия пользователей в процентах?",
+            "en": "User conversion percent?"
+          },
+          "expected": "12",
+          "explanation": {
+            "ru": "12/100, повторные действия не добавляют пользователей.",
+            "en": "12/100, repeated actions do not add users."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее число действий на аккаунт?",
+            "en": "Mean actions per account?"
+          },
+          "expected": "0.3",
+          "explanation": {
+            "ru": "30/100.",
+            "en": "30/100."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recommendation-production-online-experiment-applied-3",
+      "title": {
+        "ru": "Защитная метрика",
+        "en": "Guardrail decision"
+      },
+      "brief": {
+        "ru": "Вариант A: конверсия 16%, ошибки 0,3%. B: конверсия 19%, ошибки 1,4%. Допустимо не более 1% ошибок.",
+        "en": "A conversion 16%, errors .3%. B conversion 19%, errors 1.4%. Error cap 1%."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Допустимый вариант? A/B",
+            "en": "Eligible variant? A/B"
+          },
+          "expected": "A",
+          "explanation": {
+            "ru": "B нарушает ограничение ошибок.",
+            "en": "B violates the error cap."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "number",
+          "prompt": {
+            "ru": "На сколько п.п. B превышает предел?",
+            "en": "B exceeds cap by how many pp?"
+          },
+          "expected": "0.4",
+          "explanation": {
+            "ru": "1,4−1=0,4.",
+            "en": "1.4−1=.4."
+          }
+        }
+      ]
+    }
+  ],
+  "recommendation-production-serving": [
+    {
+      "id": "recommendation-production-serving-applied-1",
+      "title": {
+        "ru": "Проверка свежести",
+        "en": "Freshness check"
+      },
+      "brief": {
+        "ru": "now=240 с, отметки A=220, B=130, C=242; максимальный возраст 60 с. Будущие метки отклоняются.",
+        "en": "now=240 s; A=220, B=130, C=242; max age 60 s; reject future timestamps."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Возраст A, с?",
+            "en": "A age, seconds?"
+          },
+          "expected": "20",
+          "explanation": {
+            "ru": "240−220.",
+            "en": "240−220."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько валидных свежих записей?",
+            "en": "Valid fresh records?"
+          },
+          "expected": "1",
+          "explanation": {
+            "ru": "Только A: B просрочена, C из будущего.",
+            "en": "A only: B is stale, C is future."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recommendation-production-serving-applied-2",
+      "title": {
+        "ru": "Согласованность версий",
+        "en": "Artifact compatibility"
+      },
+      "brief": {
+        "ru": "Комплект v3 использует индекс I3, энкодеры E3 и ranker R3. При откате к v2 доступны I2,E2,R2.",
+        "en": "v3 bundle uses I3,E3,R3. v2 fallback has I2,E2,R2."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какой индекс нужен при работе E2?",
+            "en": "Which index is needed with E2?"
+          },
+          "expected": "I2",
+          "explanation": {
+            "ru": "Индекс и энкодер должны быть из согласованного пространства.",
+            "en": "Index and encoder must share the compatible space."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какой ranker берём для полного отката к v2?",
+            "en": "Which ranker for full rollback to v2?"
+          },
+          "expected": "R2",
+          "explanation": {
+            "ru": "Восстанавливаем комплект целиком.",
+            "en": "Restore the entire bundle."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recommendation-production-serving-applied-3",
+      "title": {
+        "ru": "Мониторинг запаса",
+        "en": "Fallback monitoring"
+      },
+      "brief": {
+        "ru": "Из 2000 запросов 80 обслужены fallback, 16 завершились ошибкой. Порог fallback 3%.",
+        "en": "Out of 2000 requests, 80 use fallback, 16 fail. Fallback cap 3%."
+      },
+      "minutes": 12,
+      "fields": [
+        {
+          "id": "1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Fallback в процентах?",
+            "en": "Fallback percent?"
+          },
+          "expected": "4",
+          "explanation": {
+            "ru": "80/2000×100.",
+            "en": "80/2000×100."
+          }
+        },
+        {
+          "id": "2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Доля ошибок в процентах?",
+            "en": "Error percent?"
+          },
+          "expected": "0.8",
+          "explanation": {
+            "ru": "16/2000×100.",
+            "en": "16/2000×100."
+          }
+        }
+      ]
+    }
+  ],
+  "recommendation-production-practicum": [
+    {
+      "id": "recommendation-production-practicum-applied-1",
+      "title": {
+        "ru": "Категорийный cap",
+        "en": "Category cap"
+      },
+      "brief": {
+        "ru": "A:x,score5; B:x,4; C:y,3. Все доступны, k=3,cap=1.",
+        "en": "A:x,score5; B:x,4; C:y,3. All eligible, k=3,cap=1."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число выданных?",
+            "en": "Output count?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "A и C.",
+            "en": "A and C."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "ID второго?",
+            "en": "Second ID?"
+          },
+          "expected": "C",
+          "explanation": {
+            "ru": "B отсекается по cap.",
+            "en": "B excluded by cap."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recommendation-production-practicum-applied-2",
+      "title": {
+        "ru": "Метрики запроса",
+        "en": "Query metrics"
+      },
+      "brief": {
+        "ru": "2 выдачи: [A,B] и []; эталоны [B,C] и [D].",
+        "en": "2 outputs: [A,B] and []; references [B,C] and [D]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Macro recall?",
+            "en": "Macro recall?"
+          },
+          "expected": "0.25",
+          "explanation": {
+            "ru": "(0,5+0)/2.",
+            "en": "(0.5+0)/2."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Empty rate?",
+            "en": "Empty rate?"
+          },
+          "expected": "0.5",
+          "explanation": {
+            "ru": "1/2.",
+            "en": "1/2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recommendation-production-practicum-applied-3",
+      "title": {
+        "ru": "Верхняя граница",
+        "en": "Upper bound"
+      },
+      "brief": {
+        "ru": "Eligible эталон 8 ID; retrieval содержит 6, фильтр оставляет 4 релевантных.",
+        "en": "Eligible reference 8 IDs; retrieval contains 6, filter retains 4 relevant."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Recall retrieval?",
+            "en": "Retrieval recall?"
+          },
+          "expected": "0.75",
+          "explanation": {
+            "ru": "6/8.",
+            "en": "6/8."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Максимальный recall после фильтра?",
+            "en": "Maximum post-filter recall?"
+          },
+          "expected": "0.5",
+          "explanation": {
+            "ru": "4/8.",
+            "en": "4/8."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,321 @@
+{
+  "id": "nlp-engineer-embedding-neighbors",
+  "role": "nlp-engineer",
+  "level": "intermediate",
+  "title": {
+    "ru": "Близость эмбеддингов",
+    "en": "Embedding similarity"
+  },
+  "brief": {
+    "ru": "Сравните векторы слов по косинусу; определите ближайшего соседа без обучения новой модели. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare word vectors using cosine similarity; identify closest neighbors without training a new model. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Сравните векторы слов по косинусу; определите ближайшего соседа без обучения новой модели.\nCompare word vectors using cosine similarity; identify closest neighbors without training a new model.",
+      "localized": {
+        "ru": "Сравните векторы слов по косинусу; определите ближайшего соседа без обучения новой модели. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare word vectors using cosine similarity; identify closest neighbors without training a new model. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: query",
+        "en": "Input: query"
+      },
+      "content": "query = [2, 1]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: vectors",
+        "en": "Input: vectors"
+      },
+      "content": "vectors = {'A': [1, 2], 'B': [4, 2], 'C': [-1, 0]}"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: distance_target",
+        "en": "Input: distance_target"
+      },
+      "content": "distance_target = [0, 2]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Все векторы ненулевые. Косинус в диапазоне [-1,1], не смешивать с евклидовым расстоянием.\nAll vectors are nonzero. Cosine lies in [-1,1], distinct from Euclidean distance.",
+      "localized": {
+        "ru": "Все векторы ненулевые. Косинус в диапазоне [-1,1], не смешивать с евклидовым расстоянием.",
+        "en": "All vectors are nonzero. Cosine lies in [-1,1], distinct from Euclidean distance."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\ndim: Embedding dimension?\ndot_A: Dot(query,A)?\ncos_A: Cosine query,A?\ncos_B: Cosine query,B?\ncos_C: Cosine query,C?\nnearest: Closest A/B/C by cosine?\nsq_distance: Squared Euclidean distance to distance_target?\nnorm_query: Query norm?",
+      "localized": {
+        "ru": "Переменные результата:\ndim: Размерность эмбеддинга?\ndot_A: Скалярное произведение query и A?\ncos_A: Косинус query,A?\ncos_B: Косинус query,B?\ncos_C: Косинус query,C?\nnearest: Ближайший A/B/C по косинусу?\nsq_distance: Квадрат евклидова расстояния до distance_target?\nnorm_query: Норма query?",
+        "en": "Result variables:\ndim: Embedding dimension?\ndot_A: Dot(query,A)?\ncos_A: Cosine query,A?\ncos_B: Cosine query,B?\ncos_C: Cosine query,C?\nnearest: Closest A/B/C by cosine?\nsq_distance: Squared Euclidean distance to distance_target?\nnorm_query: Query norm?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "dim",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размерность эмбеддинга?",
+            "en": "Embedding dimension?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление dim: len(query). Для этих данных результат 2.",
+            "en": "Review dim: len(query). On these data the result is 2."
+          }
+        },
+        {
+          "id": "dot-A",
+          "kind": "number",
+          "prompt": {
+            "ru": "Скалярное произведение query и A?",
+            "en": "Dot(query,A)?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление dot_A: dot(query,vectors[\"A\"]). Для этих данных результат 4.",
+            "en": "Review dot_A: dot(query,vectors[\"A\"]). On these data the result is 4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "cos-A",
+          "kind": "number",
+          "prompt": {
+            "ru": "Косинус query,A?",
+            "en": "Cosine query,A?"
+          },
+          "expected": "0.8",
+          "feedback": {
+            "ru": "Проверьте вычисление cos_A: round(cos(query,vectors[\"A\"]),4). Для этих данных результат 0.8.",
+            "en": "Review cos_A: round(cos(query,vectors[\"A\"]),4). On these data the result is 0.8."
+          }
+        },
+        {
+          "id": "cos-B",
+          "kind": "number",
+          "prompt": {
+            "ru": "Косинус query,B?",
+            "en": "Cosine query,B?"
+          },
+          "expected": "1.0",
+          "feedback": {
+            "ru": "Проверьте вычисление cos_B: round(cos(query,vectors[\"B\"]),4). Для этих данных результат 1.0.",
+            "en": "Review cos_B: round(cos(query,vectors[\"B\"]),4). On these data the result is 1.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "cos-C",
+          "kind": "number",
+          "prompt": {
+            "ru": "Косинус query,C?",
+            "en": "Cosine query,C?"
+          },
+          "expected": "-0.8944",
+          "feedback": {
+            "ru": "Проверьте вычисление cos_C: round(cos(query,vectors[\"C\"]),4). Для этих данных результат -0.8944.",
+            "en": "Review cos_C: round(cos(query,vectors[\"C\"]),4). On these data the result is -0.8944."
+          }
+        },
+        {
+          "id": "nearest",
+          "kind": "text",
+          "prompt": {
+            "ru": "Ближайший A/B/C по косинусу?",
+            "en": "Closest A/B/C by cosine?"
+          },
+          "expected": "B",
+          "feedback": {
+            "ru": "Проверьте вычисление nearest: max(vectors,key=lambda k:cos(query,vectors[k])). Для этих данных результат B.",
+            "en": "Review nearest: max(vectors,key=lambda k:cos(query,vectors[k])). On these data the result is B."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "sq-distance",
+          "kind": "number",
+          "prompt": {
+            "ru": "Квадрат евклидова расстояния до distance_target?",
+            "en": "Squared Euclidean distance to distance_target?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление sq_distance: sum((a-b)**2 for a,b in zip(query,distance_target)). Для этих данных результат 5.",
+            "en": "Review sq_distance: sum((a-b)**2 for a,b in zip(query,distance_target)). On these data the result is 5."
+          }
+        },
+        {
+          "id": "norm-query",
+          "kind": "number",
+          "prompt": {
+            "ru": "Норма query?",
+            "en": "Query norm?"
+          },
+          "expected": "2.2361",
+          "feedback": {
+            "ru": "Проверьте вычисление norm_query: round(norm(query),4). Для этих данных результат 2.2361.",
+            "en": "Review norm_query: round(norm(query),4). On these data the result is 2.2361."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Покажите нормы и скалярные произведения, сравните порядок косинусной и евклидовой близости. Укажите проблему нулевого вектора и проверку масштабирования.",
+    "en": "Show norms and dot products; compare cosine and Euclidean similarity. Discuss the zero-vector issue and a scaling check."
+  },
+  "exercise": {
+    "id": "nlp-engineer-embedding-neighbors-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: dim, dot_A, cos_A, cos_B, cos_C, nearest, sq_distance, norm_query. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: dim, dot_A, cos_A, cos_B, cos_C, nearest, sq_distance, norm_query. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "query = [2, 1]\nvectors = {'A': [1, 2], 'B': [4, 2], 'C': [-1, 0]}\ndistance_target = [0, 2]\n\n# TODO: implement the requested computations.\ndim = None  # Embedding dimension?\ndot_A = None  # Dot(query,A)?\ncos_A = None  # Cosine query,A?\ncos_B = None  # Cosine query,B?\ncos_C = None  # Cosine query,C?\nnearest = None  # Closest A/B/C by cosine?\nsq_distance = None  # Squared Euclidean distance to distance_target?\nnorm_query = None  # Query norm?\n",
+    "solution": "query = [2, 1]\nvectors = {'A': [1, 2], 'B': [4, 2], 'C': [-1, 0]}\ndistance_target = [0, 2]\nimport math\ndef dot(x,y):return sum(a*b for a,b in zip(x,y))\ndef norm(x):return math.sqrt(dot(x,x))\ndef cos(x,y):return dot(x,y)/(norm(x)*norm(y))\ndim = len(query)\ndot_A = dot(query,vectors[\"A\"])\ncos_A = round(cos(query,vectors[\"A\"]),4)\ncos_B = round(cos(query,vectors[\"B\"]),4)\ncos_C = round(cos(query,vectors[\"C\"]),4)\nnearest = max(vectors,key=lambda k:cos(query,vectors[k]))\nsq_distance = sum((a-b)**2 for a,b in zip(query,distance_target))\nnorm_query = round(norm(query),4)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Размерность эмбеддинга?",
+          "en": "Embedding dimension?"
+        },
+        "expression": "abs(dim - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Скалярное произведение query и A?",
+          "en": "Dot(query,A)?"
+        },
+        "expression": "abs(dot_A - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Косинус query,A?",
+          "en": "Cosine query,A?"
+        },
+        "expression": "abs(cos_A - 0.8) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Косинус query,B?",
+          "en": "Cosine query,B?"
+        },
+        "expression": "abs(cos_B - 1.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Косинус query,C?",
+          "en": "Cosine query,C?"
+        },
+        "expression": "abs(cos_C - -0.8944) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Ближайший A/B/C по косинусу?",
+          "en": "Closest A/B/C by cosine?"
+        },
+        "expression": "nearest == 'B'"
+      },
+      {
+        "label": {
+          "ru": "Квадрат евклидова расстояния до distance_target?",
+          "en": "Squared Euclidean distance to distance_target?"
+        },
+        "expression": "abs(sq_distance - 5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Норма query?",
+          "en": "Query norm?"
+        },
+        "expression": "abs(norm_query - 2.2361) < 0.0001"
+      }
+    ]
+  }
+}

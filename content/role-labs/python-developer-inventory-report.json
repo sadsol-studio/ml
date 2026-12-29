@@ -1,0 +1,289 @@
+{
+  "id": "python-developer-inventory-report",
+  "role": "python-developer",
+  "level": "foundation",
+  "title": {
+    "ru": "Отчёт по данным экспериментов",
+    "en": "Experiment inventory report"
+  },
+  "brief": {
+    "ru": "Подготовьте маленький численный отчёт по синтетическим строкам, обработав пропуски. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Prepare a numerical report from synthetic rows with missing values. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Подготовьте маленький численный отчёт по синтетическим строкам, обработав пропуски.\nPrepare a numerical report from synthetic rows with missing values.",
+      "localized": {
+        "ru": "Подготовьте маленький численный отчёт по синтетическим строкам, обработав пропуски. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Prepare a numerical report from synthetic rows with missing values. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: rows",
+        "en": "Input: rows"
+      },
+      "content": "rows = [('A', 3), ('B', 0), ('A', 7), ('C', None), ('B', 5)]"
+    },
+    {
+      "id": "A03",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Используйте только предоставленные входы, округляйте итоговые дроби до 4 знаков после запятой.\nUse supplied inputs only; round final decimals to four places.",
+      "localized": {
+        "ru": "Используйте только предоставленные входы, округляйте итоговые дроби до 4 знаков после запятой.",
+        "en": "Use supplied inputs only; round final decimals to four places."
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nrows_count: Rows?\nvalid_count: Valid values?\nmissing_count: Missing?\nsum_a: A sum?\nsum_b: B sum?\nmean_a: A mean?\nmean_b: B mean?\ngroups_with_values: Groups with values?",
+      "localized": {
+        "ru": "Переменные результата:\nrows_count: Строк?\nvalid_count: Валидных значений?\nmissing_count: Пропусков?\nsum_a: Сумма A?\nsum_b: Сумма B?\nmean_a: Среднее A?\nmean_b: Среднее B?\ngroups_with_values: Групп с валидными данными?",
+        "en": "Result variables:\nrows_count: Rows?\nvalid_count: Valid values?\nmissing_count: Missing?\nsum_a: A sum?\nsum_b: B sum?\nmean_a: A mean?\nmean_b: B mean?\ngroups_with_values: Groups with values?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "rows-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Строк?",
+            "en": "Rows?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление rows_count: len(rows). Для этих данных результат 5.",
+            "en": "Review rows_count: len(rows). On these data the result is 5."
+          }
+        },
+        {
+          "id": "valid-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Валидных значений?",
+            "en": "Valid values?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление valid_count: sum(v is not None for k,v in rows). Для этих данных результат 4.",
+            "en": "Review valid_count: sum(v is not None for k,v in rows). On these data the result is 4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "missing-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Пропусков?",
+            "en": "Missing?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление missing_count: sum(v is None for k,v in rows). Для этих данных результат 1.",
+            "en": "Review missing_count: sum(v is None for k,v in rows). On these data the result is 1."
+          }
+        },
+        {
+          "id": "sum-a",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма A?",
+            "en": "A sum?"
+          },
+          "expected": "10",
+          "feedback": {
+            "ru": "Проверьте вычисление sum_a: sum(by[\"A\"]). Для этих данных результат 10.",
+            "en": "Review sum_a: sum(by[\"A\"]). On these data the result is 10."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "sum-b",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма B?",
+            "en": "B sum?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление sum_b: sum(by[\"B\"]). Для этих данных результат 5.",
+            "en": "Review sum_b: sum(by[\"B\"]). On these data the result is 5."
+          }
+        },
+        {
+          "id": "mean-a",
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее A?",
+            "en": "A mean?"
+          },
+          "expected": "5.0",
+          "feedback": {
+            "ru": "Проверьте вычисление mean_a: sum(by[\"A\"])/len(by[\"A\"]). Для этих данных результат 5.0.",
+            "en": "Review mean_a: sum(by[\"A\"])/len(by[\"A\"]). On these data the result is 5.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "mean-b",
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее B?",
+            "en": "B mean?"
+          },
+          "expected": "2.5",
+          "feedback": {
+            "ru": "Проверьте вычисление mean_b: sum(by[\"B\"])/len(by[\"B\"]). Для этих данных результат 2.5.",
+            "en": "Review mean_b: sum(by[\"B\"])/len(by[\"B\"]). On these data the result is 2.5."
+          }
+        },
+        {
+          "id": "groups-with-values",
+          "kind": "number",
+          "prompt": {
+            "ru": "Групп с валидными данными?",
+            "en": "Groups with values?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление groups_with_values: len(by). Для этих данных результат 2.",
+            "en": "Review groups_with_values: len(by). On these data the result is 2."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Подготовьте групповой отчёт с количеством, суммами и средним. Объясните обработку пропусков, проверьте пустую группу, предложите тест на повторную загрузку.",
+    "en": "Prepare grouped counts, totals and averages. Explain missing-value handling, check empty group and propose reloading test."
+  },
+  "exercise": {
+    "id": "python-developer-inventory-report-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: rows_count, valid_count, missing_count, sum_a, sum_b, mean_a, mean_b, groups_with_values. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: rows_count, valid_count, missing_count, sum_a, sum_b, mean_a, mean_b, groups_with_values. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "rows = [('A', 3), ('B', 0), ('A', 7), ('C', None), ('B', 5)]\n\n# TODO: implement the requested computations.\nrows_count = None  # Rows?\nvalid_count = None  # Valid values?\nmissing_count = None  # Missing?\nsum_a = None  # A sum?\nsum_b = None  # B sum?\nmean_a = None  # A mean?\nmean_b = None  # B mean?\ngroups_with_values = None  # Groups with values?\n",
+    "solution": "rows = [('A', 3), ('B', 0), ('A', 7), ('C', None), ('B', 5)]\nfrom collections import defaultdict\nby=defaultdict(list)\nfor k,v in rows:\n if v is not None:by[k].append(v)\nrows_count = len(rows)\nvalid_count = sum(v is not None for k,v in rows)\nmissing_count = sum(v is None for k,v in rows)\nsum_a = sum(by[\"A\"])\nsum_b = sum(by[\"B\"])\nmean_a = sum(by[\"A\"])/len(by[\"A\"])\nmean_b = sum(by[\"B\"])/len(by[\"B\"])\ngroups_with_values = len(by)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Строк?",
+          "en": "Rows?"
+        },
+        "expression": "abs(rows_count - 5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Валидных значений?",
+          "en": "Valid values?"
+        },
+        "expression": "abs(valid_count - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Пропусков?",
+          "en": "Missing?"
+        },
+        "expression": "abs(missing_count - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сумма A?",
+          "en": "A sum?"
+        },
+        "expression": "abs(sum_a - 10) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сумма B?",
+          "en": "B sum?"
+        },
+        "expression": "abs(sum_b - 5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Среднее A?",
+          "en": "A mean?"
+        },
+        "expression": "abs(mean_a - 5.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Среднее B?",
+          "en": "B mean?"
+        },
+        "expression": "abs(mean_b - 2.5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Групп с валидными данными?",
+          "en": "Groups with values?"
+        },
+        "expression": "abs(groups_with_values - 2) < 0.0001"
+      }
+    ]
+  }
+}

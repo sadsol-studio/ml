@@ -4,9 +4,9 @@ import {hasTerminalPractice} from "../app/practice/terminal-model";
 test("every lesson has substantive bilingual instruction, sufficient planned time and both forms of practice",()=>{
  for(const course of catalog)for(const lesson of course.lessons){
    const blocks=lesson.blocks.filter(b=>b.type==="theory"||b.type==="markdown");
-   expect(blocks.length,lesson.id).toBeGreaterThanOrEqual(2);
+   expect(blocks.length,lesson.id).toBeGreaterThanOrEqual(lesson.kind==="practicum"?1:2);
    for(const locale of ["ru","en"] as const)expect(blocks.reduce((sum,b)=>sum+b.text[locale].length,0),lesson.id+" "+locale).toBeGreaterThanOrEqual(1100);
-   expect(lesson.minutes,lesson.id).toBeGreaterThanOrEqual(50);
+   expect(lesson.minutes,lesson.id).toBeGreaterThanOrEqual(lesson.kind==="practicum"?120:50);
    expect(lesson.minutes%5,lesson.id).toBe(0);
    if(lesson.sqlPractice){
      expect(lesson.sqlPractice.length,lesson.id).toBeGreaterThanOrEqual(2);
@@ -35,7 +35,9 @@ test("mobile lesson shows the actual 40/60 plan and respects reduced motion",asy
  await page.setViewportSize({width:390,height:844});
  await page.emulateMedia({reducedMotion:"reduce"});
  await page.goto("/ru/courses/python-foundations/python-variables");
- await expect(page.getByRole("img",{name:"Теория 20 минут, практика 30 минут"})).toBeVisible();
+ const minutes=catalog.find(c=>c.id==="python-foundations")!.lessons[0].minutes;
+ const theory=Math.round(minutes*.4);
+ await expect(page.getByRole("img",{name:`Теория ${theory} минут, практика ${minutes-theory} минут`})).toBeVisible();
  await expect(page.getByRole("navigation",{name:"Этапы занятия"})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
  const fill=page.locator(".lesson-time-split").first();
@@ -48,8 +50,8 @@ test("mobile lesson shows the actual 40/60 plan and respects reduced motion",asy
 test("each lesson includes a sourced video, matching bilingual studies and a practice task",()=>{
  for (const c of catalog)for(const l of c.lessons){
   const vids=l.blocks.filter(b=>b.type==="youtube-lecture");
-  expect(vids.length,l.id).toBeGreaterThanOrEqual(1);
+  if(l.kind!=="practicum") expect(vids.length,l.id).toBeGreaterThanOrEqual(1);
   for(const v of vids){expect(v.videoId,l.id).toMatch(/^[A-Za-z0-9_-]{11}$/);expect(v.source,l.id).toMatch(/^https:\/\//);}
-  expect(Boolean(l.exercise&&l.transfer)||Boolean(l.sqlPractice?.length),l.id).toBe(true);
+  expect(Boolean(l.exercise&&l.transfer)||Boolean(l.sqlPractice?.length)||hasTerminalPractice(l.id),l.id).toBe(true);
  }
 });

@@ -20,9 +20,19 @@
         "recommendation-neural-sequence",
         "recommendation-neural-retrieval-evaluation"
       ]
+    },
+    {
+      "id": "recommendation-neural-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "recommendation-neural-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Neural recommendation and retrieval",
     "ru": "Нейронные рекомендации и retrieval"
@@ -61,7 +71,7 @@
   "lessons": [
     {
       "id": "recommendation-neural-factorization",
-      "minutes": 65,
+      "minutes": 115,
       "title": {
         "en": "Matrix factorization",
         "ru": "Матричная факторизация"
@@ -161,6 +171,18 @@
           "author": "TensorFlow",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=_uhU7s9kOEM"
+        },
+        {
+          "id": "recommendation-neural-factorization-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Латентное пространство, регуляризация и разреженность матрицы",
+            "en": "Latent space, regularization, and sparse matrices"
+          },
+          "text": {
+            "ru": "**Почему модель не хранит все оценки.** Пусть сервис книг содержит U пользователей и I книг. Полная матрица R имеет U×I ячеек, хотя большая их часть не наблюдалась. При U=10000,I=5000 получается 50 миллионов потенциальных пар. Если для каждого пользователя и каждой книги хранить вектор размерности d=16, потребуется (U+I)d=240000 чисел, не считая смещений. Это значительно экономнее полной матрицы и позволяет оценить новые комбинации уже известных пользователей и объектов. Однако низкий ранг ограничивает множество зависимостей, представимых произведением факторов. Большие d повышают гибкость и объём параметров, поэтому одновременно увеличивают риск переобучения при малом числе взаимодействий.\n\n**Числовая оценка и смещения.** Используем модель R̂_ui=μ+b_u+b_i+p_u·q_i. Пусть средняя оценка μ=3, смещение пользователя b_u=0,5, смещение объекта b_i=−0,2, p=(1,2),q=(0,5;1). Скалярное произведение 0,5+2=2,5, прогноз равен 3+0,5−0,2+2,5=5,8. Если исходная шкала рейтингов ограничивается 1–5, линейная модель сама по себе не гарантирует соблюдения границ. Для показа числовой оценки можно определить обрезание или ограниченную выходную функцию, но это решение влияет на оценивание модели. Для ранжирования по относительному порядку шкала может иметь иное значение. Смещения дополнительно учитывают общую склонность определённого пользователя выставлять высокие оценки и типичную популярность книги.\n\n**Градиенты и регуляризация.** Минимизировать можно сумму по наблюдаемому набору Ω: ∑_{(u,i)∈Ω}(R̂_ui−R_ui)²/2 + λ(∑||p_u||²+∑||q_i||²)/2, иногда включая регуляризацию bias отдельно. Для конкретной пары с ошибкой e производная по p равна e q+λp, по q — e p+λq при выбранной локальной формулировке регуляризации. Например, p=(1,0),q=(2,1), целевой рейтинг 1; прогноз без bias=2,e=1,λ=0,2. Градиент p=(2,2;1), q=(1,4;0,2). При шаге 0,1 получаем p'=(0,78;−0,1), q'=(1,86;0,98). Оба градиента вычисляют из старых факторов. Если обновить p, а затем использовать новый p для градиента q, это уже другое последовательное обновление. Регуляризация уменьшает стремление факторов расти без необходимости, но чрезмерная λ может сгладить ценные индивидуальные различия.\n\n**Разреженные данные.** Для объекта с одной оценкой латентный вектор определяется с большей неопределённостью, чем для объектов с сотнями разнообразных взаимодействий. Отсутствие оценки не означает нулевое предпочтение: пользователь мог не знать о книге или не получить её в выдаче. Для cold start возможно использовать популярность, метаданные и другие признаки вместо случайных факторов. Векторы факторизации также не имеют уникальной ориентации: согласованное ортогональное преобразование обоих наборов сохраняет dot products. Поэтому отдельным координатам нельзя автоматически приписывать смысл жанров. При выборе размерности d и λ используйте validation набор по времени, отдельно оценивая пользователей с короткой историей и новые объекты. Сравните модель с простым средним и популярностью, чтобы подтвердить практический смысл дополнительной сложности.\n\n**Проверка по отдельным парам.** На обучении одна пара меняет только факторы соответствующих пользователя и объекта, однако затем их новые значения меняют прогнозы других пар, в которых они участвуют. Для проверки построим небольшой набор с двумя пользователями и двумя книгами. После обновления первой пары следует пересчитать оценки первой книги обоими пользователями и обеих книг первым пользователем. Пара второго пользователя со второй книгой останется прежней, если глобальные параметры и смещения не изменялись. Такая проверка помогает обнаружить неправильную индексацию факторов. Общая среднеквадратичная ошибка не всегда показывает источник изменения.",
+            "en": "**Why not store every rating?** A catalog with U users and I books has U×I potential rating entries, mostly unobserved. With U=10000 and I=5000, there are fifty million possible pairs. Dimension d=16 gives (U+I)d=240,000 factor values excluding biases. This is smaller than a full dense table and allows estimates for new combinations of already known entities. Low rank limits representable dependencies, while larger d increases flexibility, storage and overfitting risk under sparse observations.\n\n**Score and biases.** Use R̂_ui=μ+b_u+b_i+p_u·q_i. Suppose μ=3, user bias 0.5, item bias −0.2, p=(1,2),q=(0.5,1). Dot product=2.5, prediction=5.8. On a one-to-five rating scale, a linear formula does not inherently respect bounds. Display clipping or a constrained output may be defined, but changes evaluation. Ranking by order has different requirements. Bias terms capture a user's general rating tendency and an item's average reception independently of interaction factors.\n\n**Gradients and regularization.** One objective over observed entries Ω is squared error divided by two plus λ/2 times sums of squared factor norms. Under per-example regularization, with error e, gradients are e q+λp and e p+λq. Let p=(1,0),q=(2,1), target=1, no bias: prediction=2,e=1,λ=0.2. Gradients are (2.2,1) and (1.4,0.2). Learning rate 0.1 yields p'=(0.78,−0.1),q'=(1.86,0.98). Both gradients use old factors. Updating p first and calculating the q gradient from updated p would perform a different sequential update. Regularization discourages unnecessary factor magnitude, but excessive λ can erase useful individual differences.\n\n**Sparse evidence.** An item with one rating supports a less certain latent representation than one with hundreds of diverse interactions. Missing rating does not imply zero preference: the user may never have seen the book. Cold-start options include popularity or metadata features instead of random factors. Latent orientation is also not unique: applying the same orthogonal transformation to both vector sets preserves dot products. Do not assign genres to individual coordinates without independent analysis. Select d and λ using chronological validation; examine new items and short-history users separately. Compare against average-rating and popularity baselines to establish whether model complexity adds practical value.\n\n**Pair-level checking.** Updating one user-item pair directly changes its associated factors but consequently affects other pairs sharing them. For two users and two books, recompute predictions for the updated user's other book and the updated book's other user. A pair sharing neither factor remains unchanged if global parameters and biases are fixed. This detects indexing mistakes that aggregate error alone may hide."
+          }
         }
       ],
       "exercise": {
@@ -272,7 +294,7 @@
     },
     {
       "id": "recommendation-neural-losses",
-      "minutes": 65,
+      "minutes": 115,
       "title": {
         "en": "Implicit feedback and pairwise loss",
         "ru": "Неявная обратная связь и попарная функция потерь"
@@ -366,6 +388,18 @@
           "author": "TensorFlow",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=_uhU7s9kOEM"
+        },
+        {
+          "id": "recommendation-neural-losses-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Положительные события, отрицательные выборки и смещение цели",
+            "en": "Positive interactions, sampled negatives, and objective bias"
+          },
+          "text": {
+            "ru": "**Что означает implicit feedback.** Неявная обратная связь возникает, когда система наблюдает взаимодействия, например открытие карточки или сохранение книги, но не получает числовую оценку каждого объекта. Событие может выражать интерес, однако его смысл зависит от контекста. Открытие карточки не обязательно означает, что книга понравилась, а отсутствие открытия не доказывает неприязнь. Кроме того, пользователь мог не видеть объект в своей выдаче. При формировании обучающей выборки различайте положительное наблюдаемое событие, явный отрицательный сигнал (если он действительно есть) и отсутствие сведений. Это различие определяет допустимую интерпретацию вероятностных прогнозов модели.\n\n**Pointwise и pairwise.** В pointwise BCE модель может присваивать каждой обучающей паре бинарную метку и оптимизировать логарифмическую вероятность выбранной метки. Но если ненаблюдаемые пары искусственно сэмплируются, доля отрицательных примеров в батче зависит от схемы выборки. Выход нельзя автоматически считать калиброванной вероятностью пользовательского действия в полном каталоге. Pairwise цель сравнивает две оценки для одного контекста. BPR задаёт margin d=s_pos−s_neg и loss=softplus(−d)=−logσ(d). Она заинтересована в порядке, а не в абсолютном уровне обеих оценок. При одинаковом сдвиге s_pos и s_neg разность не меняется.\n\n**Разбор градиента.** Пусть положительный объект имеет s_pos=1, отрицательная альтернатива s_neg=3. Тогда d=−2, вероятность σ(d)≈0,119, loss≈2,127. Производная loss по d равна −σ(−d), здесь ≈−0,881. Производная по s_pos совпадает с производной по d, а по s_neg имеет противоположный знак, поскольку d вычитает отрицательную оценку. Следовательно, gradient descent повышает s_pos и снижает s_neg. При d=2 итоговая loss≈0,127, производная ≈−0,119: хорошо упорядоченная пара получает меньший обновляющий сигнал. Это объясняет интерес к сложным отрицательным альтернативам, однако использование только сложных примеров может сдвинуть распределение задачи.\n\n**Как выбрать кандидатов.** Для учебного пользователя доступны пять книг A,B,C,D,E, из которых A и B имеют наблюдаемые положительные события до времени обучения. Для пары с A негатив выбирают из C,D,E. B исключают, чтобы не превращать другое известное положительное событие в отрицательное. Если D была недоступна в каталоге на момент события, её также исключают. Тогда остаются C,E. Популярностный sampling может чаще подбирать объекты с высокой вероятностью появления в выдаче, равномерный даёт одинаковый вес доступным альтернативам. In-batch negatives берут объекты из других положительных пар, но те могут быть положительными и для текущего пользователя. Поэтому нужна проверка известных положительных ID в соответствующем контексте. Не открывайте test события ради устранения будущих «ложных негативов» из обучающего набора: это утечка будущей информации.\n\n**Проверка моделей.** Число негативов, способ выборки и каталог должны быть частью конфигурации эксперимента. Модель, обученная отличать положительные события от равномерных случайных объектов, может хорошо решать такую задачу, но плохо различать похожие и одновременно доступные объекты. Для итогового сравнения используйте одинаковый candidate set или полный доступный каталог. Отдельно показывайте качество на популярных и редких объектах, не принимая неявную активность за точное числовое выражение долгосрочной удовлетворённости.\n\n**Сравнение количества негативов.** Если каждому положительному примеру назначать пять альтернатив, то тысяча событий образует пять тысяч обучающих сравнений. Увеличение этого числа до десяти удваивает вклад сравнений при суммировании loss, но при усреднении не обязано удвоить величину обновления. Для корректного сравнения записывайте способ редукции, число исходных событий и число созданных пар. Повторная выборка одного и того же объекта не создаёт нового положительного наблюдения. Различайте вычислительную стоимость и объём пользовательских данных, а при анализе повторяющихся негативов учитывайте их веса в действительной функции потерь.",
+            "en": "**Meaning of implicit feedback.** Implicit signals include opening a listing or saving a book without rating every item numerically. An observed event may indicate interest but interpretation depends on context. Opening a page does not guarantee liking its book; absence of an event does not establish dislike. The user may never have encountered the item. Distinguish observed positive signals, genuinely explicit negative feedback if available, and missing information. This distinction determines how model predictions may be interpreted.\n\n**Pointwise and pairwise.** Pointwise binary cross entropy treats each labeled training pair separately. When unobserved pairs are sampled artificially, their fraction depends on the sampler. Output probabilities cannot automatically be read as calibrated probabilities of interaction across the full catalog. Pairwise loss compares two scores in one context. BPR margin d=s_pos−s_neg gives softplus(−d)=−logσ(d). It favors ordering rather than absolute levels. Adding the same constant to both scores leaves d unchanged.\n\n**Gradient example.** Suppose positive score=1 and negative alternative score=3. Margin −2 gives σ(−2)≈0.119 and loss≈2.127. Its derivative with respect to d is −σ(−d)≈−0.881. The positive-score derivative has this sign and negative-score derivative has opposite sign because d subtracts that score. Gradient descent therefore increases positive score and decreases negative score. At margin 2, loss≈0.127 and derivative≈−0.119; an already well-ordered pair gets less update signal. This motivates difficult alternatives, but training solely on hard negatives can shift the objective distribution.\n\n**Candidate selection.** A fictional user has five eligible books A,B,C,D,E, with observed positives A and B before training time. For A, sample negatives from C,D,E. Exclude B because it is another known positive. If D was unavailable at the event date, exclude it also, leaving C and E. Popularity sampling can emphasize frequently exposed items; uniform sampling weights eligible alternatives equally. In-batch negatives reuse objects from other positive pairs, but these may also be positives for the current user. Check known positive IDs in the corresponding context. Do not inspect test interactions to remove future false negatives from training, because that leaks future information.\n\n**Evaluation.** Record negative count, sampling method and eligibility universe. A model trained to distinguish positives from random catalog entries may rank similar eligible items poorly. Use a shared candidate set or full eligible catalog for final comparison. Report performance for popular and rare items separately, without equating implicit activity with a precise numerical measure of long-term satisfaction. The observed event definition is part of the objective and should remain consistent across experiments.\n\n**Negative counts.** Five alternatives per positive event turn a thousand positives into five thousand comparisons. Ten alternatives double the summed comparison count but need not double an averaged loss or gradient. Report reduction method, original observed event count and number of constructed pairs. Repeated alternatives do not create new positive evidence. Distinguish data coverage from computational cost."
+          }
         }
       ],
       "exercise": {
@@ -491,7 +525,7 @@
     },
     {
       "id": "recommendation-neural-two-tower",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Two-tower embeddings",
         "ru": "Двухбашенные эмбеддинги"
@@ -585,6 +619,18 @@
           "author": "TensorFlow",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=jz0-satrmrA"
+        },
+        {
+          "id": "recommendation-neural-two-tower-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Индекс эмбеддингов, метрики сходства и обновление каталога",
+            "en": "Embedding indexes, similarity metrics, and catalog updates"
+          },
+          "text": {
+            "ru": "**От совместного скоринга к разделению вычислений.** Модель, одновременно принимающая признаки пользователя и каждого объекта, может изучать богатые перекрёстные взаимодействия, однако требует оценить все рассматриваемые пары. Если каталог содержит миллион книг, полный запуск тяжёлого cross-encoder для каждой книги на один запрос чрезвычайно дорог. Two-tower подход отделяет пользовательскую функцию f(u) от функции объекта g(i). В момент запроса вычисляют только f(u), а g(i) рассчитывают заранее и сохраняют в индекс. После поиска небольшой группы близких векторов можно применить более сложный ranker, чтобы уточнить порядок. Такое разделение не гарантирует равноценности полному скорингу: некоторые важные предметные взаимодействия теряются на ранней стадии.\n\n**Dot product и cosine.** Скалярное произведение f·g зависит от направления и длины векторов. Cosine similarity делит произведение на произведение норм. Пусть пользователь u=(1,0), объект A=(3,4), объект B=(2,0). Dot scores: A=3,B=2, то есть A выше. Нормы равны 5 и 2, cosine A=3/5=0,6, B=2/2=1, поэтому B выше. Метрики дают разный порядок, если длины объектов различаются. После L2 нормирования всех ненулевых векторов dot product совпадает с cosine. Нулевой вектор требует отдельной обработки, потому что его норма равна нулю; он может быть следствием отсутствия признаков или ошибки кодирования. Метрика обучения и поиска должна совпадать или выбранное различие нужно проверять экспериментально.\n\n**Обучение по батчам.** Пусть три пользователя и три соответствующих положительных объекта образуют батч. При матричном умножении U·V^T формы U=(3,d), V=(3,d), результат — матрица оценок 3×3. Диагональ соответствует согласованным парам. Вне диагонали оценки могут выступать как альтернативы при in-batch contrastive loss. Однако если один и тот же объект положителен для разных пользователей, считать его заведомым отрицательным для другого неверно; маскируйте соответствующие пары, используя только известные обучающие сведения. При температурном softmax loss оценки часто делят на положительную температуру T перед нормированием. Малая T усиливает различия и концентрирует распределение, большая сглаживает его. Это влияет на градиенты и качество эмбеддингов.\n\n**Версии индекса и память.** Даже небольшое изменение параметров item tower может повернуть или изменить масштаб пространства. Старый индекс и новые пользовательские эмбеддинги перестанут быть согласованными. Записывайте версии обеих башен, preprocessing и дату каталога. Для миллиона векторов размерности 64 в float32 одни исходные векторы занимают 1e6·64·4=256 миллионов байт без структур индекса, ID и служебной памяти. Приближённый поиск обменивает часть полноты на производительность. Оценка должна отдельно включать качество retrieval, долю актуальных доступных объектов и задержку запроса. Сравните точный поиск на небольшом каталоге с приблизительным, затем проверьте полный pipeline retrieval→ranker. Если нужная книга отсутствует среди кандидатов, последующее ранжирование не может её восстановить.\n\nЕсли каталог меняется между обновлениями индекса, отдельные книги могут исчезать или появляться. Для нового объекта сначала сформируйте его эмбеддинг совместимой item tower, затем включите в индекс согласно политике доступности. Проверка количества актуальных индексированных объектов помогает отличить низкое качество поиска от отсутствия новой записи в индексе.",
+            "en": "**From joint scoring to separate computation.** A model taking user and item features jointly can represent rich cross-interactions, but must score every considered pair. With a million books, running a heavy cross-encoder for each request-item combination is expensive. Two-tower models separate user function f(u) from item function g(i). At request time, compute f(u), while item vectors are precomputed and indexed. A more expensive ranker can refine a small retrieval set. This factorization does not guarantee equivalence to full joint scoring; some interactions are lost at the early stage.\n\n**Dot versus cosine.** Dot product depends on both direction and magnitude. Cosine divides dot product by the product of norms. Let user u=(1,0), A=(3,4), B=(2,0). Dot scores are 3 and 2, ranking A first. Norms are five and two; cosine scores 0.6 and one rank B first. If nonzero vectors are L2-normalized, dot product equals cosine. Zero vectors need separate handling because division by their norm is undefined; missing features or encoding failures may cause them. Match training and retrieval similarity conventions or validate the intended difference experimentally.\n\n**Batch learning.** Three users and their corresponding positive items form matrices U=(3,d), V=(3,d). Product U·V^T produces scores of shape 3×3. Diagonal entries correspond to given pairs. Off-diagonal items can be alternatives in contrastive in-batch objectives. However, one item may be a known positive for several users, so treating it as a verified negative for another is inappropriate. Mask such pairs using available training-time information. Temperature-scaled softmax often divides scores by positive T. Smaller T sharpens relative differences; larger T smooths them, affecting gradients and learned representations.\n\n**Versioning and memory.** A changed item tower can rotate the space or alter its scale. An old index may become incompatible with new user embeddings. Retain versions of both towers, preprocessing settings and catalog dates. A million float32 vectors of dimension sixty-four use 256 million bytes for vector values alone, excluding IDs, index structures and service overhead. Approximate retrieval trades some completeness for efficiency. Evaluate retrieval quality, eligible item coverage and request latency separately. Compare exact retrieval against approximate search on a small catalog before evaluating the complete retrieval-to-ranker pipeline. Ranking cannot recover an object absent from its candidate set. Version consistency and recall therefore matter independently from ranking accuracy.\n\nA changing catalog requires compatible embeddings for newly eligible objects and deletion or filtering of retired IDs. Track index freshness separately from search accuracy."
+          }
         }
       ],
       "exercise": {
@@ -692,7 +738,7 @@
     },
     {
       "id": "recommendation-neural-sequence",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Sequential recommendation",
         "ru": "Последовательные рекомендации"
@@ -790,6 +836,18 @@
           "author": "TensorFlow",
           "language": "en",
           "source": "https://www.youtube.com/watch?v=ZBaKzw938oM"
+        },
+        {
+          "id": "recommendation-neural-sequence-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Порядок событий, причинная маска и временное разделение",
+            "en": "Event order, causal masking, and temporal splits"
+          },
+          "text": {
+            "ru": "**История как контекст.** Обычная матричная факторизация сопоставляет пользователя одному вектору, усваивая относительно устойчивые предпочтения. Последовательная модель позволяет изменять представление пользователя в зависимости от последней серии взаимодействий. При этом важны порядок, временные интервалы и доступность объектов на момент прогнозирования. В учебной книжной коллекции просмотр A, затем B может иметь другой смысл, чем B, затем A, хотя множество объектов одинаково. Простая модель bag-of-items не различает эти ситуации; последовательный encoder может использовать позиционную информацию.\n\n**Создание примеров.** Пусть полная учебная история содержит события [(A,день1),(B,день2),(C,день5),(B,день8),(D,день9)]. Максимальный lookback три. Чтобы сформировать пример для B дня 2, используем историю [A]. Для C дня 5 — [A,B]. Для B дня 8 — [A,B,C]. Для D дня 9 — [B,C,B]. Если тест начинается с дня 8, то последние два целевых события не используют как тренировочные labels. При оценке события дня 9 разрешено включить B дня 8 в историю только если протокол предполагает обновление контекста по уже произошедшим событиям между запросами. При статическом протоколе с прогнозом из момента начала теста такого доступа нет. Разные протоколы должны быть явно обозначены, иначе оценка станет несопоставимой.\n\n**Padding и маски.** Для батча из историй длин 1,3,2 при максимальной длине три понадобится девять позиций, из которых шесть соответствуют событиям. При левом padding первая история [PAD,PAD,A], при правом [A,PAD,PAD]. В обоих случаях заполнители исключают из meaningful attention и pooling. Последнюю реальную позицию выбирают по mask, а не всегда по крайнему индексу массива. В Transformer причинная маска ограничивает доступ токена к будущим позициям, если одна последовательность используется для предсказания на каждом времени. Padding mask отдельно исключает фиктивные позиции; эти две маски выполняют разные задачи. Если внутри одной сессии есть несколько независимых сегментов, нельзя случайно переносить историю через запрещённую по протоколу границу.\n\n**Простой baseline и память о давности.** Markov baseline использует только последнее событие. Например, в обучающих последовательностях после A наблюдались B четыре раза, C один раз, D ни разу. Эмпирические вероятности 4/5=0,8 и 1/5=0,2; рекомендация B первой — разумный простой ответ. Сложная нейронная модель может использовать более длительный контекст, но должна показать улучшение именно на будущих событиях. Ещё один baseline — взвешенная популярность последних объектов с коэффициентом временного затухания: старым кликам назначается меньший вес. При выборе модели не предполагайте автоматически, что большая история лучше. Слишком длинная последовательность может вносить устаревшие интересы и увеличивать стоимость attention.\n\n**Оценка и ограничения.** Разделяйте пользователей по длине доступной истории, а также по времени последнего взаимодействия. Сравнивайте один и тот же eligible каталог на момент каждого события. Если цель повторяет уже просмотренный объект, политика исключения истории должна соответствовать реальной задаче: повторная рекомендация может быть допустима для некоторых сервисов, а для других — нежелательна. Отдельно фиксируйте это правило. Результат, рассчитанный с использованием будущих событий в текущем контексте, не является честной оценкой онлайн-предсказания. Проверьте вручную короткую историю, границу split и правильность построения mask, прежде чем обучать модель на всём наборе.",
+            "en": "**History as context.** Matrix factorization usually associates each user with a stable vector summarizing long-run patterns. Sequential models can vary user representations with recent events, preserving order, time intervals, and catalog eligibility at prediction time. Viewing fictional books A then B may mean something different from B then A even though both sets contain the same objects. A bag-of-items baseline cannot distinguish them; sequential encoders can include positions.\n\n**Constructing examples.** A fictional history is [(A,day1),(B,day2),(C,day5),(B,day8),(D,day9)] with maximum lookback three. The day-two B target has history [A]. Day-five C uses [A,B]. Day-eight B uses [A,B,C], and day-nine D uses [B,C,B]. If testing begins day eight, the last two targets must not enter training. Evaluating day-nine may include day-eight B only under a protocol allowing context updates from already observed events between requests. A static test from the start of the evaluation interval cannot use that later event. Disclose this distinction to preserve comparability.\n\n**Padding and masks.** Histories of lengths one, three, and two padded to length three give nine slots with six real events. Left-padded first history is [PAD,PAD,A], right-padded [A,PAD,PAD]. Exclude placeholders from meaningful attention and pooling; find last real position using the mask, not an assumed array endpoint. A causal Transformer mask prevents predictions from accessing future positions when training every prefix in one sequence. Padding mask excludes artificial slots, a different purpose. Do not accidentally bridge independent sessions across a forbidden split boundary.\n\n**Baselines and recency.** A Markov baseline depends only on the last event. Suppose after A, training observations contain B four times, C once and D never. Empirical probabilities are 0.8 and 0.2; B is a sensible simple recommendation. Neural sequence models can use longer context but must demonstrate improvements on future events. Another baseline weighs recent events more heavily using time decay. Longer history is not inherently better: outdated interests may add noise and increase attention cost.\n\n**Evaluation boundaries.** Split analysis by available history length and time since last event. Use eligible catalog at each prediction timestamp. If a target repeats a previously consumed item, history-exclusion rules must reflect the actual recommendation task: repeated recommendations may be appropriate in one service and undesirable in another. Declare the rule. Evaluation that includes future events in current context is not an honest online prediction test. Verify short histories, time cutoffs, and masks manually before training on an entire log."
+          }
         }
       ],
       "exercise": {
@@ -897,7 +955,7 @@
     },
     {
       "id": "recommendation-neural-retrieval-evaluation",
-      "minutes": 65,
+      "minutes": 115,
       "title": {
         "en": "Retrieval evaluation and negative sampling",
         "ru": "Оценка retrieval и сэмплирование отрицательных примеров"
@@ -1010,6 +1068,18 @@
           "runtime": "local",
           "language": "python",
           "code": "import numpy as np\nfrom collections import Counter\nrng=np.random.default_rng(4);hist=[]\nfor u in range(40):\n    preferred=np.arange(u%4*15,(u%4+1)*15);other=np.setdiff1d(np.arange(60),preferred)\n    seq=np.r_[rng.choice(preferred,8,replace=False),rng.choice(other,2,replace=False)];rng.shuffle(seq);hist.append(seq.tolist())\ntrain=[h[:6] for h in hist];val=[h[6:8] for h in hist];test=[h[8:] for h in hist];pop=Counter(i for h in train for i in h)\ndef fit(epochs):\n    rng=np.random.default_rng(8);U=rng.normal(0,.1,(40,8));V=rng.normal(0,.1,(60,8))\n    for _ in range(epochs):\n        for u in rng.permutation(40):\n            negs=sorted(set(range(60))-set(train[u]))\n            for pos in train[u]:\n                neg=rng.choice(negs);a=U[u].copy();b=V[pos].copy();c=V[neg].copy()\n                g=1/(1+np.exp(np.clip(a@(b-c),-50,50)))\n                U[u]+=.04*(g*(b-c)-.01*a);V[pos]+=.04*(g*a-.01*b);V[neg]+=.04*(-g*a-.01*c)\n    return U@V.T\ndef recall(scores,targets):\n    values=[]\n    for u,target in enumerate(targets):\n        rank=sorted(set(range(60))-set(train[u]),key=lambda i:(-scores[u,i],i))[:5]\n        values.append(len(set(target).intersection(rank))/len(set(target)))\n    return float(np.mean(values))\nbase=np.array([[pop[i] for i in range(60)]]*40)\nscores={e:recall(fit(e),val) for e in [10,30,60]};best=max(scores,key=scores.get)\nprint(\"validation\",scores,\"epochs\",best)\nprint(\"test trained\",recall(fit(best),test),\"test popularity\",recall(base,test))\n"
+        },
+        {
+          "id": "recommendation-neural-retrieval-evaluation-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Два вида Recall, приблизительные соседи и знаменатель релевантности",
+            "en": "Two recall definitions, approximate neighbors, and relevance denominator"
+          },
+          "text": {
+            "ru": "**Качество поиска и качество рекомендаций.** Retrieval может использовать приблизительный алгоритм для ускоренного нахождения ближайших эмбеддингов. Его точность сравнивают с эталонным точным top-K для той же метрики сходства и того же каталога. Это не то же самое, что релевантность полученных объектов пользователю. Ближайшие по модели векторы могут не отражать фактический интерес. Поэтому измеряют, например, recall относительно точных соседей и recall относительно отложенных релевантных объектов. Первый показывает потери индекса, второй — качество совокупного процесса отбора кандидатов с учётом модели.\n\n**Численный пример.** Для одного запроса точный top4 модели содержит [A,B,C,D], приблизительный top4=[A,C,E,F]. Пересечение {A,C} имеет размер два, поэтому recall индекса при K=4 равен 2/4=0,5. Пусть по отложенному протоколу релевантны {B,E}. Точный поиск нашёл B, его релевантный recall 1/2=0,5. Приблизительный нашёл E, его релевантный recall также 1/2, хотя относительно точных соседей он потерял две позиции. Следовательно, одинаковый recall релевантности не доказывает одинаковый результат индекса. Оба показателя заслуживают отдельного анализа. Если из четырёх кандидатов только два передаются ranker на итоговый экран, итоговый recall может быть ниже кандидатного.\n\n**Актуальность каталога.** Знаменатель релевантного recall должен соответствовать задаче. Если положительная книга была недоступна в момент запроса, исключение её из eligible релевантного набора может быть оправдано, но правило должно быть определено до вычисления показателя. Нельзя исключать пропущенные элементы только потому, что индекс не нашёл их. Если модель выдаёт повтор одного ID, дубликат не увеличивает количество уникальных попаданий. Указывайте фактический размер candidate set после фильтрации, особенно если фильтрация выполняется после ближайшего поиска. При retrieval=100 и последующем удалении 80 недоступных книг ranker фактически получает лишь 20, если дополнительный поиск не предусмотрен.\n\n**Сэмплирование и сложность.** Оценка «один правильный объект плюс 99 выбранных альтернатив» измеряет положение цели среди сотни объектов, а не среди всего каталога. Рассмотрим цель, истинная позиция которой в полном списке 12. При выборе 9 негативов из каталога без наиболее сходных конкурентов цель может стать первой в маленьком наборе, несмотря на позицию 12 в полном списке. Величина ошибки зависит от распределения альтернатив, числа их выборок и наличия сложных конкурентов. Сэмплированная метрика удобна для быстрых внутренних экспериментов, но при сравнении моделей используйте одинаковые ID альтернатив и правила генерации. Не сравнивайте показатель с опубликованной full-catalog метрикой без объяснения различий.\n\n**Отчёт по системе.** Для точного маломасштабного теста отсортируйте все доступные объекты по согласованной similarity, затем сравните возвращаемые индексы приблизительного поиска, фиксируя latency и память. Проверьте несколько значений K и параметры индекса, регулирующие полноту. Кроме среднего по пользователям полезно описать качество для короткой истории, новых объектов и разных размерных групп каталога. Для релевантного recall укажите, как обрабатываются запросы без ни одного eligible положительного объекта; знаменатель ноль требует отдельного правила. Итоговая оценка должна позволять отличить ошибку эмбеддингов, потерю приблизительного индекса, фильтрацию доступности и перестановку ranker, а не сводить их в одну неясную цифру.\n\n Сохраняйте также правило разрешения равных scores.",
+            "en": "**Search quality versus recommendation quality.** Approximate retrieval finds nearby embeddings efficiently. Compare its output against exact top-K under the same similarity and catalog to measure index recall. This differs from finding actually relevant items: nearest vectors according to a model may not represent user interests. Report relative-to-exact recall and relevance recall separately. The former measures search approximation loss; the latter concerns candidate quality under the learned model and relevance protocol.\n\n**Worked example.** Exact model top4 is [A,B,C,D]; approximate top4=[A,C,E,F]. Intersection {A,C} has size two, giving index recall 2/4=0.5. Suppose held-out eligible relevant items are {B,E}. Exact finds B, relevance recall 1/2=0.5. Approximate finds E, also 1/2, despite losing two exact neighbors. Equal relevance recall does not imply identical search output. If the ranker presents only two of four candidates, final relevance recall may decrease further.\n\n**Catalog eligibility.** The relevance denominator must reflect the task. If a positive book was unavailable at request time, excluding it from eligible relevance may be appropriate, but define eligibility before evaluating retrieval. Do not exclude missed items merely because the index failed to find them. Duplicate IDs never increase unique hit counts. Record actual candidate count after filters, especially when filtering after nearest-neighbor search. Requesting one hundred items and removing eighty unavailable entries sends only twenty to ranking unless retrieval backfills them.\n\n**Sampling and difficulty.** Evaluation with one positive plus ninety-nine sampled alternatives measures rank among those hundred items, not the full catalog. An item's full-catalog position may be twelve. When nine negatives are sampled without the highest-scoring competitors, it may become first in that sample despite being twelfth in exact full ranking. The distortion depends on alternative distribution, sample count and hard-competitor coverage. Sampled metrics support fast internal comparisons but use shared alternative IDs and generation rules. Do not compare against a published full-catalog metric without explaining protocol differences.\n\n**System report.** For a small exact test, sort all eligible items by specified similarity, compare approximate returned IDs, and record latency and memory. Test several K values and index parameters controlling completeness. Alongside macro averages, show results for short histories, new items and catalog-size groups. For relevance recall, explicitly state how users with no eligible positives are handled; a zero denominator requires a separate rule. Final evaluation should distinguish embedding-model errors, approximate index losses, availability filters and ranker reorderings rather than compressing them into one ambiguous number. Retain retrieval configuration and catalog timestamp so metrics can be reproduced after index changes.\n\n Declare tie-breaking for equal scores."
+          }
         }
       ],
       "exercise": {
@@ -1114,6 +1184,170 @@
           }
         ]
       }
+    },
+    {
+      "id": "recommendation-neural-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: BPR и векторный retrieval",
+        "en": "Practicum: BPR and vector retrieval"
+      },
+      "summary": {
+        "ru": "Вычислите scores, попарную loss и фильтрацию кандидатов.",
+        "en": "Compute scores, pairwise loss and candidate filtering."
+      },
+      "prerequisites": [
+        "recommendation-neural-retrieval-evaluation"
+      ],
+      "blocks": [
+        {
+          "id": "recommendation-neural-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "План практической работы",
+            "en": "Practicum workflow"
+          },
+          "text": {
+            "ru": "В первой задаче представлены готовые user и item фактор-векторы. Score равен скалярному произведению. Из полного списка отбираются только доступные предметы, которых пользователь ещё не видел. Равные score разрешаются по идентификатору объекта. Выход содержит пары ID и score в убывающем порядке до k элементов. Это точный retrieval, который можно использовать для проверки приближённого поиска. Нет необходимости выполнять нейронную модель для каждой пары: признаки уже подготовлены в общей размерности. Обратитесь к урокам factorization, two-tower и retrieval evaluation.\n\nВторое задание численно проверяет BPR на готовых positive и negative scores, одинаковых длинах списков и непустом батче. Margin равен positive−negative. Loss для каждой пары выражается softplus(−margin), среднее берётся по всем сравнениям. При больших разностях используйте устойчивую формулу через максимум и log1p, чтобы не вычислять огромную экспоненту. Проверьте равенство scores, положительный margin и поменянный порядок. Не принимайте ненаблюдавшийся объект за доказанно отрицательное предпочтение; такая метка является выбранной альтернативой.\n\nВ локальном блокноте создайте 20 вымышленных книг и 10 пользователей с небольшими тематическими векторами и хронологическими событиями. Сначала отложите последние события по времени, затем сформируйте отрицательные альтернативы из доступных объектов без известных прошлых positives. Сравните popularity baseline с dot-product retrieval. Если выполняете дополнительное обучение BPR, зафиксируйте seed, число эпох, регуляризацию и размерность. Сохраните точные top-K результаты, Recall@K, coverage и случаи cold-start. Для нового пользователя с отсутствующим фактором определите fallback отдельно, не приписывая случайному вектору достоверность. Покажите три пропущенных релевантных ID и какие стадии могли их исключить. В итоговом отчёте отделите расчёт loss от качества рекомендаций.",
+            "en": "The first exercise supplies ready user and item factor vectors. Score equals their dot product. Only available unseen items qualify for retrieval. Break equal scores by item ID. Return up to k ID-score pairs in descending score order. This is an exact retrieval reference useful for testing approximate search. No neural forward pass per pair is needed because vectors already share a feature space. Review factorization, two-tower, and retrieval evaluation lessons.\n\nThe second exercise checks BPR numerically with supplied positive and negative scores and equal nonempty batch lengths. Margin is positive minus negative; pair loss is softplus(−margin), averaged over comparisons. Use a stable form involving max and log1p rather than exponentiating very large values. Test equal scores, positive margin and reversed preference order. Missing interaction is not verified negative preference; a sampled negative is an assumed alternative.\n\nIn a local notebook construct twenty fictional tagged books and ten readers with small thematic vectors and dated events. Hold out later events first, then construct negative samples from eligible items without known past positive interactions. Compare popularity with exact dot-product retrieval. If additionally training BPR, record seed, epochs, regularization and dimension. Save exact top-K results, Recall@K, catalog coverage and cold-start cases. For a new user lacking a factor, define an explicit fallback rather than treating a random vector as reliable. Show three missed relevant IDs and stages that could have removed them. The final report should distinguish pairwise training-loss arithmetic from actual recommendation quality."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "recommendation-neural-practicum-exercise",
+        "title": {
+          "ru": "Точный retrieval",
+          "en": "Exact retrieval"
+        },
+        "description": {
+          "ru": "retrieve(user,items,available,seen,k) возвращает до k пар (ID,score); items=id→vector, available/seen — ID списки; ties по ID. Векторы одной размерности.",
+          "en": "retrieve(user,items,available,seen,k) returns up to k (ID,score) pairs; items=id→vector, available/seen ID lists; ties by ID. Matched dimensions."
+        },
+        "starter": "def retrieve(user,items,available,seen,k):\n    pass\n",
+        "solution": "def retrieve(user,items,available,seen,k):\n    rows=[(i,sum(a*b for a,b in zip(user,q))) for i,q in items.items() if i in available and i not in seen]\n    return sorted(rows,key=lambda r:(-r[1],r[0]))[:k]\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "retrieve([1,2],{\"A\":[1,2],\"B\":[3,0]},[\"A\",\"B\"],[],2)==[(\"A\",5),(\"B\",3)]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "retrieve([1],{\"B\":[2],\"A\":[2]},[\"A\",\"B\"],[],1)==[(\"A\",2)]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "retrieve([1],{\"A\":[4],\"B\":[3]},[\"A\",\"B\"],[\"A\"],2)==[(\"B\",3)]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "retrieve([1],{\"A\":[1]},[],[],5)==[]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "recommendation-neural-practicum-transfer",
+        "title": {
+          "ru": "Устойчивая BPR loss",
+          "en": "Stable BPR loss"
+        },
+        "description": {
+          "ru": "bpr(pos,neg) возвращает среднее softplus(neg−pos) до 4 знаков; совпадающие непустые списки.",
+          "en": "bpr(pos,neg) returns mean softplus(neg−pos) to 4 decimals; matched nonempty lists."
+        },
+        "starter": "def bpr(pos,neg):\n    pass\n",
+        "solution": "def bpr(pos,neg):\n    import math\n    vals=[]\n    for p,n in zip(pos,neg):\n        x=n-p\n        vals.append(max(x,0)+math.log1p(math.exp(-abs(x))))\n    return round(sum(vals)/len(vals),4)\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "bpr([2],[2])==.6931"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "bpr([2],[1])==.3133"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "bpr([1],[2])==1.3133"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "bpr([0],[1000])==1000"
+          },
+          {
+            "label": {
+              "ru": "Проверка 5",
+              "en": "Check 5"
+            },
+            "expression": "bpr([1000],[0])==0"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Что означает низкая BPR loss?",
+          "en": "What does low BPR loss indicate?"
+        },
+        "choices": [
+          {
+            "ru": "Наблюдаемые позитивы обычно выше выбранных альтернатив",
+            "en": "Observed positives usually rank above sampled alternatives"
+          },
+          {
+            "ru": "Все неизвестные книги неинтересны",
+            "en": "All unseen books are disliked"
+          },
+          {
+            "ru": "Recall по полному каталогу гарантирован",
+            "en": "Full catalog recall is guaranteed"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Относительный порядок на обучающих парах не доказывает полный recall.",
+          "en": "Pair ordering does not prove full recall."
+        }
+      }
     }
   ],
   "project": {
@@ -1128,20 +1362,36 @@
     },
     "steps": [
       {
-        "en": "Generate fictional item categories and temporally ordered user histories.",
-        "ru": "Создайте вымышленные категории объектов и хронологические истории."
+        "ru": "Сгенерируйте каталог и лог с фиксированными seed; явно задайте вероятности тематических групп для пользователей, долю редких объектов и available_from. Проверьте даты. Сначала сохраните данные, затем выполните split.",
+        "en": "Generate catalog and logs with fixed seeds; explicitly define thematic-group probabilities, rare-item proportion and available_from. Validate dates. Save data before creating splits."
       },
       {
-        "en": "Train user and item embeddings locally on past positive and sampled alternative pairs.",
-        "ru": "Локально обучите эмбеддинги пользователей и объектов по прошлым положительным и альтернативным парам."
+        "ru": "По train построите словари ID и popularity baseline; подготовьте простой content cosine либо last-item baseline. На запросе используйте историю до timestamp, exclude seen согласно заранее принятому правилу; отдельно cold users/items.",
+        "en": "Build train ID vocabularies and popularity baseline; prepare simple content cosine or last-item baseline. At query time use history before timestamp, exclude seen under fixed rule; separate cold users/items."
       },
       {
-        "en": "Measure exact top-5 recall and compare against the popularity baseline on later interactions; document sampling and cold start.",
-        "ru": "Измерьте точный top-5 recall и сравните с популярностью на будущих взаимодействиях; опишите сэмплирование и холодный старт."
+        "ru": "Напишите sampler для каждой положительной train-пары: 4 альтернативы из доступных и не положительных до timestamp. Проверьте тестом отсутствие утечки future, ID и unavailable; сохраните seed, числа пар и исключений.",
+        "en": "Write sampler for each positive training pair: four eligible alternatives not known positive before timestamp. Test for future leakage, known IDs and unavailable items; record seed, pair counts and exclusions."
       },
       {
-        "en": "Run actual BPR training in the final lesson; report test Recall@5 and the popularity baseline, whether or not it improves.",
-        "ru": "Выполните реальное обучение BPR в последнем уроке; отчитайте тестовую Recall@5 и baseline популярности независимо от наличия улучшения."
+        "ru": "Локально обучите BPR user/item embeddings, d∈{8,16}, lr∈{0,01;0,05}, λ=0,001, 20 epochs; loss stable softplus(s_neg−s_pos), проверка градиента на одной числовой паре. Выбор d,lr только на validation.",
+        "en": "Train local BPR user/item embeddings, d∈{8,16}, lr∈{0.01,0.05}, λ=0.001, 20 epochs; stable softplus(s_neg−s_pos), hand-check one pair gradient. Select d/lr only on validation."
+      },
+      {
+        "ru": "Заморозьте параметры каждого выбранного seed, вычислите точные dot scores для eligible каталога и top-5; при отсутствующем векторе пользователя используйте popularity, при отсутствии item vector — зафиксированный content/fallback, а не случайное значение.",
+        "en": "Freeze selected parameters by seed; compute exact dot scores for eligible catalog and top-5; missing user vector uses popularity, missing item vector defined content/fallback rather than random estimate."
+      },
+      {
+        "ru": "Выполните встроенный retrieve_and_recall на маленьком примере. Затем сравните learned и baseline на будущих запросах: Recall@5 и NDCG@5, coverage, число запросов без eligible positive и долю fallback.",
+        "en": "Complete embedded retrieve_and_recall on tiny example. Compare learned and baseline on future requests: Recall@5, NDCG@5, coverage, queries without eligible positives, fallback rate."
+      },
+      {
+        "ru": "Сравните результаты по seed, warm/cold, коротким историям и редким книгам. Разберите 3 фактических пропуска релевантных ID и возможную роль sampling/coverage, не выводите предпочтения из неизвестных взаимодействий.",
+        "en": "Compare seed results, warm/cold, short histories and rare books. Analyze three actual missed relevant IDs and possible sampling/coverage causes without inferring dislikes from missing interactions."
+      },
+      {
+        "ru": "Сохраните версию факторов, параметры обучения, CSV top-5, метрики и notebook. Дополнительное усложнение — two-tower по признакам книг или sequential last-item; обязательно сопоставьте его с тем же baseline и отдельным test.",
+        "en": "Save factor version, configuration, top-5 CSV, metrics and notebook. Optional extension: metadata two-tower or sequential last-item; compare against matched baseline and separate held-out test."
       }
     ],
     "exercise": {
@@ -1190,16 +1440,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Используйте 30 пользователей и 50 синтетических объектов с тремя латентными группами. Сохраните хронологические взаимодействия и отдельные validation/test; не обучайте на будущих positives.",
-        "en": "Use 30 users and 50 synthetic items from three latent groups. Keep chronological interactions and separate validation/test; do not train on future positives."
+        "ru": "30 вымышленных пользователей, 50 книг с тремя тематическими группами и датой появления; не менее 12 хронологических событий на пользователя в пределах доступности. Две глобальные границы времени train/validation/test, seed 1,2,3. Группа интересов используется только для генерации данных, а не в качестве будущей test-метки.",
+        "en": "30 fictional users, 50 books in three thematic groups with availability dates; at least 12 chronological events per user within eligibility. Two global time cutoffs train/validation/test, seeds 1,2,3. Latent interests generate data only, not future test labels."
       },
       "deliverables": {
-        "ru": "Обученные эмбеддинги BPR или two-tower, sampling negatives, baseline популярности, Recall@K/NDCG@K, таблица покрытия и ошибки поиска.",
-        "en": "Trained BPR or two-tower embeddings, negative sampling, popularity baseline, Recall@K/NDCG@K, coverage and retrieval errors."
+        "ru": "BPR factors, генератор негативов, popularity и content/last-item baselines, точный top-K retrieval, Recall@5/NDCG@5/coverage, loss и counts по seed, cold fallback; воспроизводимый notebook и выводы о слабых случаях.",
+        "en": "BPR factors, negative sampler, popularity and content/last-item baselines, exact top-K retrieval, Recall@5/NDCG@5/coverage, loss and support counts by seed, cold fallback; reproducible notebook and failure analysis."
       },
       "criteria": {
-        "ru": "Отрицательные примеры не берутся из известных train-положительных; одинаковыекандидаты и фильтр; тестовая релевантность не участвует в тренировании.",
-        "en": "Negatives exclude known train positives; use matched candidates/filter; test relevance not used for training."
+        "ru": "Train-негативы только из доступного на timestamp каталога без известных на тот момент positives; future test не просматривается; val выбирает d/lr, test один раз. Сравнение на одинаковых запросах/фильтрах, tie по ID, ≥3 seed; cold entities имеют fallback, отсутствие улучшения не скрывается.",
+        "en": "Train negatives only from catalog eligible at the timestamp and excluding known positives at that time; no future test inspection; val selects d/lr, test once. Matched requests/filters with ID ties, ≥3 seeds; cold entities get fallback; negative results retained."
       },
       "lessons": [
         "recommendation-neural-retrieval-evaluation",

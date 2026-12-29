@@ -5,7 +5,7 @@
     "nlp-transformers"
   ],
   "module": "llm-foundations-module",
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "LLM foundations and tokenizers",
     "ru": "Основы LLM и токенизаторы"
@@ -64,7 +64,7 @@
   "lessons": [
     {
       "id": "llm-foundations-bpe",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Byte pair encoding and vocabulary",
         "ru": "BPE и словарь"
@@ -128,6 +128,18 @@
           }
         },
         {
+          "id": "llm-foundations-bpe-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "В процессе обучения Byte Pair Encoding исходные слова либо последовательности байтов представляются атомарными символами. Для всех последовательностей подсчитываются частоты соседних пар с учётом числа повторений этих последовательностей в обучающем корпусе. На каждом шаге выбирается наиболее частая пара, создаётся новый составной символ, затем все соответствующие вхождения заменяются с сохранением границ. Пара, получившая новый символ, больше не существует в том же разбиении, поэтому после объединения частоты необходимо обновить. Обычно последовательность правил сохраняют в порядке обучения, а при токенизации новых текстов используют уже зафиксированные правила, а не обучают их заново.\n\nПокажем два шага на условных словах с границей, которую нельзя пересекать. Есть три копии последовательности [a,b,a] и одна [a,b,c]. Частота пары (a,b) равна четырём, (b,a) равна трём, (b,c) единице. Объединим a,b в символ AB. Новые последовательности: три [AB,a] и одна [AB,c]. Теперь (AB,a) имеет частоту три, (AB,c) — один. Второе правило объединяет AB,a в ABA. В результате три слова aba получают один символ ABA, а abc разбивается на AB,c. Начальный словарь [a,b,c] имел три токена, после двух объединений он имеет пять: первоначальные символы нужны для новых слов, даже если некоторые перестали появляться отдельно в учебном корпусе. Перекрывающиеся пары требуют специальной обработки: в [a,a,a] пара (a,a) встречается дважды, но при проходе слева направо неперекрывающееся объединение выполнится один раз, а останется a.\n\nОбучение BPE не равно жадному выбору самого длинного известного фрагмента при каждом применении. В классической реализации токенизатор должен учитывать ранги слияний. Если одновременно возможны пары AB и BC, порядок их рангов может определить итоговое разбиение. Воспроизводимость требует фиксированного правила разрешения равных частот, например стабильного порядка по символам. Если обучение происходило на уже предварительно разбитых словах, нельзя объединять пары через границу слов без явного изменения алгоритма. Современные токенизаторы по-разному кодируют пробелы и границы, поэтому проверяют весь pipeline, включающий нормализацию, pre-tokenization, модель слияний и декодирование.\n\nByte-level BPE начинает с байтов, поэтому потенциально может представить любой корректно закодированный текст из известных базовых байтов, даже если новые символы отсутствуют в корпусе. В UTF-8 одна кириллическая буква обычно представляется двумя байтами, а многие emoji четырьмя. Если соответствующие байты не были объединены обучением, один символ превращается в несколько токенов. Размер словаря и частота токенов образуют компромисс: слишком маленький словарь увеличивает длину последовательностей, слишком большой содержит множество редких единиц и увеличивает таблицы эмбеддингов и выходных весов. Сравнивать эффективность полезно по числу токенов на символ, на слово или на байт, ясно указывая единицу.\n\nПри проверке round-trip декодирование закодированной строки должно восстанавливать ожидаемую форму текста, с учётом явно выбранной нормализации. Если нормализация меняет регистр, точное восстановление исходного регистра не ожидается. Соберите примеры кириллицы, латиницы, чисел, знаков препинания и незнакомых последовательностей. Проверьте, что обученный словарь больше не меняется между train и test, а границы специальных маркеров не попадают в обычные правила слияния. Это позволит отделить ошибку токенизатора от ошибки модели.",
+            "en": "During Byte Pair Encoding training, initial words or byte sequences are represented as atomic symbols. Count adjacent-pair frequencies across sequences, weighting counts by the number of repetitions in the training corpus. Each step selects the most frequent pair, creates a new composite symbol and replaces matching occurrences while preserving boundaries. After a merge, that pair no longer exists in the same segmentation, so pair frequencies must be refreshed. Merge rules are usually saved in their training order, and encoding new text uses fixed rules instead of training again.\n\nWork through two steps using toy words with boundaries that cannot be crossed. There are three copies of [a,b,a] and one [a,b,c]. Pair (a,b) occurs four times, (b,a) three times and (b,c) once. Merge a,b into symbol AB. The new sequences are three [AB,a] and one [AB,c]. Now (AB,a) has frequency three and (AB,c) one. The second rule merges AB,a into ABA. Three words aba now have one symbol ABA while abc splits into AB,c. Initial vocabulary [a,b,c] had three tokens; after two merges it has five, because original symbols remain necessary for new words even if some no longer occur separately in training. Overlapping pairs require careful treatment: in [a,a,a], pair (a,a) appears twice, but a left-to-right non-overlapping replacement performs one merge and leaves a.\n\nBPE training does not equal a greedy longest-known-fragment choice at encoding time. A classical implementation considers merge ranks. If AB and BC are both possible pairs, rank order may determine final segmentation. Reproducibility needs a fixed tie-breaking policy, such as stable symbol ordering. If training starts from pretokenized words, merging across word boundaries would change the algorithm. Modern tokenizers encode whitespace and boundaries differently, so test the complete pipeline including normalization, pre-tokenization, merge model and decoding.\n\nByte-level BPE starts from bytes, so any correctly encoded text can potentially be represented using known base bytes even if new characters were absent from training. In UTF-8 a Cyrillic character generally occupies two bytes and many emoji four. If training never merged the corresponding bytes, one character becomes several tokens. Vocabulary size and token frequency involve trade-offs: small vocabularies increase sequence lengths, while very large vocabularies include rare units and increase embedding tables and output weights. Compare efficiency via tokens per character, word or byte, clearly specifying the unit.\n\nFor round-trip tests, decoding encoded strings should recover the intended normalized representation. If normalization changes case, original casing is not necessarily recoverable. Include Cyrillic, Latin text, numbers, punctuation and unfamiliar sequences in test cases. Check that the fitted vocabulary remains unchanged between training and evaluation and that boundaries of special markers do not become ordinary merge rules. This separates tokenizer bugs from language model defects."
+          }
+        },
+        {
           "id": "llm-foundations-bpe-worked-example",
           "type": "markdown",
           "text": {
@@ -171,14 +183,6 @@
           "author": "Andrej Karpathy",
           "language": "en",
           "source": "https://karpathy.ai/zero-to-hero.html"
-        },
-        {
-          "id": "llm-foundations-bpe-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
-          }
         }
       ],
       "quiz": {
@@ -297,7 +301,7 @@
     },
     {
       "id": "llm-foundations-tokenizers-lab",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "Hands-on Tokenizers and vocabulary audit",
         "ru": "Практика Tokenizers и аудит словаря"
@@ -355,6 +359,18 @@
           }
         },
         {
+          "id": "llm-foundations-tokenizers-lab-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Аудит токенизатора предполагает проверку всего пути преобразования строки, а не только количества идентификаторов. Нормализатор может привести эквивалентные Unicode-представления к одному виду, изменить регистр либо исключить определённые символы. Pre-tokenizer формирует предварительные границы, модель словаря или merges создаёт токены внутри этих границ, post-processor добавляет специальные элементы. Decoder сопоставляет последовательность ID обратно строке. Если хотя бы один этап использует другую версию правил между обучением и inference, язык входов модели меняется без изменения её весов.\n\nПусть игрушечный словарь содержит 0=PAD, 1=BOS, 2=EOS, 3=UNK, 4=свет, 5=ит. Строка «светит» разбивается на [свет,ит], а post-processor добавляет BOS и EOS. Итоговые ID [1,4,5,2] занимают четыре позиции. Содержательных токенов два, специальные границы занимают ещё две позиции. Если лимит модели равен трём, нельзя просто сказать, что текст содержит два токена и помещается: дополнительная обработка увеличивает длину. Различайте длину необработанного текста, длину содержательной токенизации и фактическую длину тензора после добавления специальных элементов. Для неизвестного слова [abc] в условной word-level схеме может появиться UNK, и decode восстановит только маркер неизвестности, а не точное исходное слово.\n\nТокенизатор полезно оценивать статистически по нескольким языкам и жанрам. Предположим, корпус A содержит 600 Unicode-кодовых точек и 200 содержательных токенов, корпус B 600 кодовых точек и 300 токенов. Первое отношение tokens/character равно 1/3, второе 1/2; при одинаковом количестве символов B требует в полтора раза больше токенов. Это не прямое измерение качества перевода или понимания: длины влияют на вычислительный бюджет и представление, но модель может быть хорошо обучена на более мелкой сегментации. Для сравнения важно пользоваться одной единицей: кодовые точки, байты либо слова. В языках с различными системами письма эти единицы дают разные оценки.\n\nДля аудита out-of-vocabulary считайте долю специальных UNK среди содержательных позиций и отдельно измеряйте долю текстов, в которых UNK возникает хотя бы раз. Например, в наборе из десяти документов и ста токенов обнаружено четыре UNK, все в одном документе. Частота токенов UNK 4%, доля затронутых документов 10%. Простое среднее по документам может дать другой результат в зависимости от длины. Для byte-level моделей UNK обычно не требуется для обычных UTF-8 строк при полном базовом байтовом покрытии, но качество всё равно может страдать из-за чрезмерно длинного разбиения редких форм.\n\nПрактическая воспроизводимость требует сохранения tokenizer.json либо согласованного комплекта vocab, merge rules и конфигурации специальных токенов. При загрузке проверьте размер словаря, ID каждого специального маркера, параметры нормализации и несколько эталонных примеров. Не обучайте токенизатор на всём датасете, если затем хотите заявить независимость тестовой части. При настройке downstream задачи новый специальный токен меняет размер словаря, поэтому таблицы модели должны быть согласованы с новым размером, а новый эмбеддинг может нуждаться в обучении. Простое переназначение старого ID меняет смысл уже выученных весов.\n\nВ локальном эксперименте создайте небольшую таблицу с исходным текстом, полученными токенами, ID, длиной с маркерами, длиной после усечения и декодированием. Отдельно проверяйте строки на границе лимита и пустой документ. Если используется mapping offsets, тестируйте Unicode и нормализацию. Успешный round-trip на одном английском слове не подтверждает правильное восстановление всех языков и специальных символов.",
+            "en": "A tokenizer audit checks the entire string transformation pipeline, not just token ID counts. A normalizer may unify equivalent Unicode representations, change case or remove selected characters. A pre-tokenizer establishes initial boundaries, while a vocabulary or merge model generates tokens within those boundaries. A post-processor adds special elements. A decoder maps ID sequences back to text. Using a different rule version at any stage between training and inference changes the language presented to the model without changing its weights.\n\nSuppose a teaching vocabulary has 0=PAD, 1=BOS, 2=EOS, 3=UNK, 4=light, 5=ing. The string “lighting” splits as [light,ing], and the post-processor adds BOS and EOS. Final IDs [1,4,5,2] occupy four positions. There are two content tokens and two added boundary tokens. If the model limit is three, saying the text contains two tokens and therefore fits is incorrect: post-processing increases its length. Distinguish raw text length, content tokenization length and actual tensor length after adding special elements. An unfamiliar word [abc] in a toy word-level scheme may become UNK, and decoding can recover only the unknown marker, not the exact original word.\n\nEvaluate tokenizer statistics across languages and domains. Suppose corpus A has 600 Unicode code points and 200 content tokens, while corpus B has 600 code points and 300 tokens. Tokens per character equals 1/3 for A and 1/2 for B; with equal character count B needs 1.5 times as many tokens. This does not directly measure translation or understanding quality: length affects compute budgets and representation, but a model may learn fine-grained segmentation well. Compare using one explicit unit: code points, bytes or words. Different writing systems give different ratios in these units.\n\nFor out-of-vocabulary audits, count the fraction of special UNK among content positions and separately measure the fraction of texts containing any UNK. For example, a corpus of ten documents and one hundred tokens contains four UNK, all in a single document. The UNK token rate is 4%; affected document rate is 10%. A simple average across documents may differ depending on lengths. Byte-level models usually do not require UNK for ordinary UTF-8 strings given complete base-byte coverage, but representation efficiency can still suffer from excessive segmentation of rare terms.\n\nReproducibility requires saving tokenizer.json or a consistent vocabulary, merge rules and special token configuration. On loading, verify vocabulary size, special IDs, normalization parameters and reference examples. Avoid fitting a tokenizer on an entire dataset if the test partition will be described as independent. Adding a special token for a downstream task changes vocabulary size, so model tables must be resized accordingly and the new embedding may require training. Reassigning an old ID changes the meaning of already learned weights.\n\nFor a local experiment, create a table containing input text, resulting tokens, IDs, length including boundaries, truncated length and decoding. Test strings at the length limit and empty input separately. If offset mappings are used, test Unicode and normalization. A successful round-trip for one English word does not establish correct recovery across languages and special markers."
+          }
+        },
+        {
           "id": "llm-foundations-tokenizers-lab-formula",
           "type": "math",
           "latex": "\\rho=\\frac{\\#\\text{tokens}}{\\#\\text{Unicode characters}}"
@@ -381,14 +397,6 @@
           "title": {
             "en": "Hugging Face Tokenizers",
             "ru": "Hugging Face Tokenizers"
-          }
-        },
-        {
-          "id": "llm-foundations-tokenizers-lab-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 40 minutes; then spend 60 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.\n\n**Extended local/Colab experiment:** Run installed Tokenizers example with two vocab sizes on a train-only invented bilingual corpus. Freeze both tokenizers, evaluate at least six unseen sentences including rare Unicode; report vocabulary size, tokens/character by language, unknown fraction, decode behavior and tradeoff.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 40 минут; затем 60 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается.\n\n**Расширенный локальный/Colab эксперимент:** Выполните пример Tokenizers с двумя размерами словаря на искусственном двуязычном train. Заморозьте оба, оцените минимум шесть новых фраз включая редкий Unicode; укажите в отчёте размер словаря, токены/символ по языкам, долю unknown, декодирование и компромисс."
           }
         },
         {
@@ -528,7 +536,7 @@
     },
     {
       "id": "llm-foundations-objectives",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Next-token objective and perplexity",
         "ru": "Предсказание токена и перплексия"
@@ -583,6 +591,18 @@
           "text": {
             "en": "Average over valid tokens, not batches if lengths vary. Zero probability implies infinite loss mathematically; avoid taking log(0) by using stable log-softmax in trained model. Evaluate on never-trained documents.",
             "ru": "Усредняйте по валидным токенам, не батчам разной длины. Нулевая вероятность математически даёт бесконечный loss; используйте устойчивый log-softmax в обученной модели. Оценивайте на отложенных документах."
+          }
+        },
+        {
+          "id": "llm-foundations-objectives-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Функция потерь языковой модели измеряет, какую вероятность модель назначает наблюдавшемуся следующему токену. Для каждого реального целевого токена y модель выдаёт логиты z по словарю. Softmax переводит их в распределение p, а cross-entropy при одной истинной метке равна −ln p(y). Чем ближе вероятность правильного токена к единице, тем меньше потеря. Вероятность ноль даёт бесконечную математическую потерю, однако устойчивые реализации вычисляют log-softmax напрямую из логитов и избегают непосредственного округления малых вероятностей до нуля. Логарифм с другой базой меняет единицу измерения, поэтому в отчёте полезно указать натуральный логарифм либо биты.\n\nРазберём последовательность из трёх целевых токенов. Модель назначила истинным токенам вероятности 1/2, 1/4 и 1/2. Суммарная отрицательная логарифмическая правдоподобность равна ln2+ln4+ln2=4ln2. Средняя потеря на токен составит 4ln2/3≈0,924. Перплексия вычисляется как exp средней потери, значит PPL=2^(4/3)≈2,52. Это экспонента среднего логарифмического проигрыша, а не среднее арифметическое обратных вероятностей. При каждом истинном токене с вероятностью 1/5 перплексия равна пяти. Интерпретация «эффективное число вариантов» интуитивна, но PPL не означает, что модель всегда выбирает из стольких равновероятных слов.\n\nВ задаче next-token prediction выравнивание исходной последовательности и целей часто выполняется внутри выбранной функции модели, а иногда вызывающий код должен сдвинуть их сам. Двойной сдвиг создаёт совсем другую задачу: предсказание уже не следующего, а более далёкого токена. На простой последовательности [BOS,A,B,C,EOS] должно быть четыре позиции обучения, если не исключаются дополнительные маркеры. При пакетном обучении PAD-цели игнорируются. Предположим, первый документ имеет одну действительную потерю 0,2, второй три действительные потери по 0,8. Среднее по токенам равно (0,2+2,4)/4=0,65. Среднее по документам равно (0,2+0,8)/2=0,5. Оба осмысленны, но измеряют разные способы взвешивания; для обычной перплексии по корпусу используют суммарную NLL, делённую на общее число целевых токенов.\n\nПерплексия зависит от единицы токенизации. Два словаря могут распределять одно и то же содержание между разным числом токенов, поэтому нельзя сравнивать их показатели так, словно это одинаковый знаменатель. При необходимости сравнения используют общую кодировку, общую меру по байтам или символам и заранее описанный способ нормировки. Также контекстное окно влияет на вероятность: модель, которая видит меньше предшествующей информации, может получать более высокую потерю на том же тексте. Оценку длинного корпуса проводят с фиксированной стратегией скользящего окна или сегментации, чтобы один токен не был случайно учтён несколько раз, а пропуски границ были явно определены.\n\nНизкая перплексия не гарантирует правильность фактов или качество решения пользовательской задачи. Модель может эффективно предсказывать частые обороты и одновременно ошибаться в вычислениях или смешивать смысл редких терминов. Поэтому рядом с этим числом полезно измерять прикладную метрику на независимом наборе задач. При диагностике выводите число действительных токенов, сумму NLL, среднюю потерю и PPL. Если PPL меньше единицы при обычной cross-entropy, проверьте знак потери, нормировку и экспоненту. Такая проверка обнаруживает ошибки расчёта значительно раньше, чем полное обучение.",
+            "en": "Language model loss measures the probability assigned to the observed next token. For every valid target y the model produces vocabulary logits z. Softmax converts them to distribution p, and cross-entropy with a single true label is −ln p(y). As correct-token probability approaches one, loss decreases. A probability of zero gives infinite mathematical loss, but stable implementations compute log-softmax directly from logits and avoid first rounding tiny probabilities to zero. A different logarithm base changes the measurement unit, so state whether natural logarithms or bits are used.\n\nConsider three target tokens whose model-assigned correct probabilities are 1/2, 1/4 and 1/2. Total negative log-likelihood is ln2+ln4+ln2=4ln2. Mean token loss is 4ln2/3≈0.924. Perplexity is exp mean loss, so PPL=2^(4/3)≈2.52. This is the exponential of mean logarithmic loss, not the arithmetic average of reciprocal probabilities. If every true token has probability 1/5, perplexity equals five. “Effective number of choices” is an intuitive interpretation, but PPL does not mean the model literally selects between that many equally likely words.\n\nNext-token input and target shifting may be handled internally by the model function, or the calling code may need to shift explicitly. Shifting twice creates a different task: predicting a farther token rather than the next one. For [BOS,A,B,C,EOS], there should be four training positions if no additional tokens are excluded. PAD targets are ignored during batching. Suppose one document has one valid loss of 0.2 and another three valid losses of 0.8 each. Token average is (0.2+2.4)/4=0.65. Document average is (0.2+0.8)/2=0.5. Both are meaningful but weight examples differently; corpus perplexity generally uses total NLL divided by total valid target tokens.\n\nPerplexity depends on tokenization. Two vocabularies may represent the same content using different token counts, so their perplexities cannot be interpreted as having identical denominators. Comparison may require a common encoding, a common per-byte or per-character measure, and explicit normalization. Context window length matters too: a model with less preceding information may receive higher loss on the same text. Evaluate long corpora with a fixed sliding-window or segmentation strategy so that tokens are not accidentally counted repeatedly and omitted boundary cases are documented.\n\nLow perplexity does not guarantee factual correctness or utility for a user task. A model may predict common phrasing efficiently while making arithmetic mistakes or confusing rare terms. Report this number alongside an applied metric on independent tasks. For diagnostics, print valid-token count, NLL sum, mean loss and PPL. If PPL is below one for ordinary cross-entropy, verify the sign of the loss, normalization and exponentiation. Such checks reveal calculation errors well before full training."
           }
         },
         {
@@ -646,14 +666,6 @@
           "author": "Stanford Online",
           "language": "en",
           "source": "https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1194/"
-        },
-        {
-          "id": "llm-foundations-objectives-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
-          }
         }
       ],
       "quiz": {
@@ -772,7 +784,7 @@
     },
     {
       "id": "llm-foundations-gpt",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "Decoder architecture and parameter counts",
         "ru": "Архитектура декодера и параметры"
@@ -830,6 +842,18 @@
           }
         },
         {
+          "id": "llm-foundations-gpt-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Decoder-only архитектура GPT превращает последовательность токенов в вероятности продолжения через последовательность одинаково организованных блоков. Сначала токены преобразуются в эмбеддинги размерности d_model и получают позиционную информацию. Затем каждый блок содержит masked multi-head attention, MLP, нормализации и residual-связи. Causal маска гарантирует, что при обучении на длинной последовательности распределение следующего токена для каждого шага использует лишь допустимый префикс. На выходе hidden-представление переводится линейной проекцией в логиты для каждого элемента словаря.\n\nПараметры модели распределяются по нескольким компонентам. Возьмём учебную конфигурацию: словарь V=100, ширина d=16, внутренний MLP размер 32, число блоков 2. Игнорируем все bias и параметры нормализации ради упрощённого подсчёта. Таблица токенов включает 100×16=1600 параметров. Если используются нераздельные проекции Q,K,V,O размером 16×16, суммарно attention на блок содержит 4×256=1024 веса. MLP с двумя матрицами 16×32 и 32×16 имеет 1024 веса. Каждый блок содержит приблизительно 2048 весов, два блока — 4096. Вместе с токеновыми эмбеддингами получаем 5696. Если выходная проекция не связана с таблицей токенов, она добавляет ещё 16×100=1600. При weight tying выход использует транспонированную таблицу эмбеддингов, уменьшая число отдельных параметров. Реальная модель может содержать смещения, gated MLP и другие компоненты, поэтому подсчёт нужно строить по её точной конфигурации.\n\nПараметры не следует путать с активациями. Параметры сохраняются после обучения и используются на всех запросах. Активации возникают при обработке конкретной последовательности и зависят от длины, batch size и выбранного способа вычисления. В обучении многие активации сохраняются для backward. Во время генерации градиенты не нужны, но система может хранить кэш ключей и значений для уже вычисленных позиций. Поэтому размер весов модели не определяет всю требуемую память. Даже маленькая модель с большим контекстом может столкнуться с ограничением ёмкости устройства.\n\nПри обучении вход и цели сдвинуты на один токен. За один проход можно вычислить распределения всех допустимых следующих токенов, хотя генерация идёт по шагам. Это различие влияет на производительность: при prefill обрабатывается имеющийся префикс; последующее декодирование выдаёт токены последовательно. Если модель обучалась на длине 256, простое увеличение настройки до 4096 не доказывает, что она корректно обработает такие тексты: требуется совместимый позиционный механизм, выделение ресурсов и оценка качества на больших длинах.\n\nВыходная проекция задаёт вектор логитов по словарю, например [ln2,0,ln3] для трёх токенов. Softmax даёт веса 2/6,1/6,3/6. На этапе обучения эта вероятность используется для сравнения с правильным токеном, а при генерации выбор зависит от стратегии декодирования. Модель не потребляет текст непосредственно, поэтому одинаковые внешние слова могут содержать разные последовательности ID при разных токенизаторах. При изменении V необходимо согласовать входную и выходную таблицы, иначе возникают ошибки форм или неверные соответствия.\n\nПроверку собственной учебной GPT стоит начинать с маленькой конфигурации и предсказуемого корпуса, где можно проследить формы каждого тензора. Улучшение training loss само по себе не означает полезность модели: она может запомнить небольшой корпус. Отдельно измеряйте val loss, влияние длины контекста и результаты независимых прикладных задач.",
+            "en": "A GPT decoder-only architecture converts token sequences into continuation probabilities using a series of similarly structured blocks. First, tokens become embeddings of dimension d_model with positional information. Then each block contains masked multi-head attention, an MLP, normalization and residual connections. A causal mask ensures that in a long training sequence every next-token distribution only observes its permitted prefix. At the output, hidden representations project linearly to vocabulary logits.\n\nParameter count is distributed across components. Take a teaching configuration with vocabulary V=100, width d=16, MLP inner width 32 and two blocks. Ignore all biases and normalization parameters for a simplified count. The token table contains 100×16=1600 parameters. Four Q,K,V,O projections of size 16×16 give 4×256=1024 attention weights per block. An MLP with matrices 16×32 and 32×16 also has 1024 weights. Each block contains approximately 2048 weights and two blocks 4096. Adding token embeddings gives 5696. If output projection is separate from the token table, it adds another 16×100=1600. With weight tying, output uses the transposed embedding table, reducing separate parameter count. Real models may include biases, gated MLPs and other components, so dimensions must be counted according to the exact configuration.\n\nDo not confuse parameters with activations. Parameters persist after training and are used for every request. Activations arise when processing particular sequences and depend on length, batch size and computation method. Training saves many activations for backward computation. During generation gradients are unnecessary, but a system may store cached keys and values for processed positions. Model weight size therefore does not determine total memory needs. Even a small model with a large context can exceed device capacity.\n\nTraining inputs and targets shift by one token. A single training pass can produce all allowed next-token distributions, even though generation proceeds step by step. This difference affects performance: prefill processes the existing prefix, while decoding produces tokens sequentially. If a model was trained at length 256, merely raising a setting to 4096 does not establish reliable behavior for such inputs: compatible positional machinery, resources and long-input evaluation are required.\n\nThe output projection creates vocabulary logits, for example [ln2,0,ln3] for three tokens. Softmax yields weights 2/6,1/6,3/6. During training this probability is compared with the actual target, and during generation selection depends on a decoding strategy. Models do not directly consume text, so visually identical words may have different ID sequences across tokenizers. Changing V requires synchronized input and output tables, otherwise dimensions or token correspondences break.\n\nTo verify a teaching GPT implementation, start with a small configuration and predictable corpus where every tensor shape can be followed. Improving training loss alone does not establish model utility: a model can memorize a small corpus. Separately measure validation loss, the influence of context length and independent applied-task results."
+          }
+        },
+        {
           "id": "llm-foundations-gpt-math",
           "type": "math",
           "latex": "P=d_{in}d_{out}+d_{out}\\mathbf 1_{bias}"
@@ -878,14 +902,6 @@
           "author": "Andrej Karpathy",
           "language": "en",
           "source": "https://karpathy.ai/zero-to-hero.html"
-        },
-        {
-          "id": "llm-foundations-gpt-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 40 minutes; then spend 60 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.\n\n**Extended local/Colab experiment:** Use a local tiny randomly initialized GPT2Config (installed torch/transformers) with vocab≤64, two layers, d≤32 and a fixed invented token sequence. Measure shape, compute count from parameters, tie vs untie embeddings; train a few CPU steps on synthetic train and record held-out loss. Random models illustrate mechanics, not practical language generation.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 40 минут; затем 60 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается.\n\n**Расширенный локальный/Colab эксперимент:** Локально используйте маленький случайный GPT2Config (torch/transformers установлены) с vocab≤64, 2 слоями, d≤32 и вымышленной последовательностью. Измерьте форму/число параметров, tied/untied; несколько CPU-шагов на train и test-loss. Это механика, не практичная генерация языка."
-          }
         },
         {
           "id": "llm-foundations-gpt-local-lab-code",
@@ -1011,7 +1027,7 @@
     },
     {
       "id": "llm-foundations-sampling",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Temperature, top-k and top-p",
         "ru": "Температура, top-k и top-p"
@@ -1069,6 +1085,18 @@
           }
         },
         {
+          "id": "llm-foundations-sampling-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "После получения логитов следующего токена языковая модель ещё не определила конкретный результат. Стратегия декодирования превращает распределение по словарю в выбранный ID. Greedy выбирает наибольший логит и при фиксированном контексте детерминированен, если правило разрешения равенства задано. Sampling выбирает случайный токен согласно распределению. Это позволяет получить разные продолжения из одного префикса, но не превращает модель в надёжный источник новых фактов. Температура, top-k и top-p изменяют вероятность выбора токенов, а не веса обученной модели.\n\nТемпература T применяется к логитам перед softmax: p_i∝exp(z_i/T), T>0. Рассмотрим два токена с логитами ln4 и 0. При T=1 экспоненты 4 и 1, вероятности 0,8 и 0,2. При T=2 получаем exp(ln4/2)=2 и 1, вероятности 2/3 и 1/3. При T=0,5 экспоненты 16 и 1, вероятности 16/17 и 1/17. Низкая температура усиливает различия, высокая выравнивает распределение. При T→0 происходит приближение к выбору наиболее вероятного элемента при единственном максимуме; при точном T=0 делить нельзя, поэтому greedy реализуют отдельным режимом. При равных логитах изменение температуры не ломает равенство.\n\nTop-k оставляет k наиболее вероятных токенов, отбрасывает остальные и нормирует оставшиеся заново. Для распределения [0,5;0,3;0,15;0,05], k=2 оставляет первые два с суммой 0,8. Новые вероятности 0,625 и 0,375. Они больше прежних вероятностей, поскольку вся масса распределяется между оставшимися элементами. Если k не меньше размера словаря, отсечение не влияет на результат. Если k=1, выбирается единственный наиболее вероятный токен при заданном tie-break.\n\nTop-p, или nucleus sampling, оставляет наименьший префикс отсортированных по вероятности токенов, суммарная масса которого достигает p, после чего нормирует его. Для того же распределения при p=0,7 первый токен даёт 0,5, с добавлением второго сумма становится 0,8, поэтому остаются два. При p=0,9 первых двух недостаточно; с третьим сумма становится 0,95, остаются три. В отличие от top-k, число элементов может изменяться на каждом шаге даже при неизменном p. Граничный токен, который доводит массу до порога либо превышает его, обычно включается. Уточняйте соглашение библиотеки о равенстве порогу и минимальном количестве оставляемых элементов.\n\nПорядок операций имеет значение. В одной распространённой схеме сначала применяют температуру, затем ограничения top-k/top-p и повторную нормировку. Если top-p вычислить до температуры, допускаемый набор может стать другим, потому что накопленная масса зависит от распределения. Маски недопустимых токенов также следует применять до итогового softmax, чтобы их вероятность была нулевой. Нельзя менять вероятности произвольным вычитанием без контроля знаков и суммы. При слишком агрессивном отсечении модель может повторяться либо лишиться необходимого редкого термина; ослабление ограничений иногда увеличивает разнообразие, но может ухудшить связность.\n\nЭксперимент по декодированию должен фиксировать модель, токенизатор, входной префикс, лимиты длины и случайный seed. Сравните несколько независимых генераций для одинаковой конфигурации и несколько конфигураций на одинаковом наборе задач. Измеряйте не только разнообразие строк, но и долю завершённых ответов, соответствие формату и прикладную правильность. Не делайте вывод о лучшей температуре по одному красивому продолжению. Для проверки собственной реализации начните с короткого заранее заданного вектора вероятностей и убедитесь, что оставшаяся сумма равна единице.\n\nДля проверки воспроизводимости сохраните и сами случайные выборы либо журнал начальных условий. На разных устройствах порядок операций или округление могут различаться, поэтому одинаковый seed не всегда гарантирует буквально идентичный текст. Сравните распределения результатов на нескольких запусках. Сохраняйте также число отфильтрованных кандидатов на каждом шаге, чтобы сопоставлять видимую вариативность с выбранными ограничениями.",
+            "en": "After obtaining next-token logits, a language model has not yet selected a concrete result. Decoding converts a vocabulary distribution into a selected ID. Greedy selects the largest logit and is deterministic for a fixed context if tie-breaking is defined. Sampling draws a random token from a distribution. This permits multiple continuations for one prefix but does not make the model a reliable source of new facts. Temperature, top-k and top-p change token selection probabilities rather than learned model weights.\n\nTemperature T applies to logits before softmax: p_i∝exp(z_i/T), T>0. Consider two tokens with logits ln4 and zero. At T=1 the exponentials are four and one, yielding probabilities 0.8 and 0.2. At T=2, exp(ln4/2)=2 and one gives 2/3 and 1/3. At T=0.5 the exponentials are 16 and one, so probabilities are 16/17 and 1/17. Low temperatures sharpen differences while high temperatures flatten distributions. As T approaches zero, a unique maximum dominates; exact T=0 is invalid for division, so greedy is implemented separately. Equal logits remain tied regardless of temperature.\n\nTop-k retains the k most probable tokens, removes others and renormalizes the survivors. For distribution [0.5,0.3,0.15,0.05], k=2 retains the first two with total mass 0.8. Their new probabilities are 0.625 and 0.375. Both exceed their old probabilities because all mass is reassigned to surviving elements. If k is at least vocabulary size, filtering has no effect. If k=1, only the maximum token is selected under the stated tie-breaking rule.\n\nTop-p or nucleus sampling retains the shortest probability-sorted prefix whose cumulative mass reaches p and renormalizes it. With that distribution and p=0.7, the first token gives 0.5; including the second brings the total to 0.8, so two remain. At p=0.9, two are insufficient; including the third reaches 0.95, so three remain. Unlike top-k, candidate counts can change at every step even when p stays fixed. The boundary token that reaches or exceeds the threshold is typically included. Check library conventions on exact equality and minimum retained candidate count.\n\nOperation order matters. One common pipeline applies temperature first, then top-k/top-p and renormalization. Computing top-p before temperature may produce a different retained set because accumulated mass depends on the probability distribution. Masks for invalid tokens must also precede the final softmax so their probability is zero. Arbitrarily subtracting probabilities is unsafe unless nonnegativity and normalization are preserved. Excessively aggressive truncation may promote repetition or remove a needed rare term; relaxed constraints can diversify text but may reduce coherence.\n\nA decoding experiment should fix model, tokenizer, starting prefix, output length limits and random seed. Compare multiple independent generations for each configuration and several configurations on the same tasks. Measure not just diversity but completion rate, formatting validity and applied correctness. Do not conclude that one temperature is best based on a single impressive continuation. To verify your implementation, start from a small predefined probability vector and check that retained probabilities sum to one."
+          }
+        },
+        {
           "id": "llm-foundations-sampling-lab",
           "type": "markdown",
           "text": {
@@ -1091,14 +1119,6 @@
           "title": {
             "en": "Further study: Neural Networks: Zero to Hero",
             "ru": "Дополнительное изучение: Neural Networks: Zero to Hero"
-          }
-        },
-        {
-          "id": "llm-foundations-sampling-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -1238,7 +1258,7 @@
     },
     {
       "id": "llm-foundations-context",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Context length and sequence batching",
         "ru": "Контекст и батчи последовательностей"
@@ -1296,6 +1316,18 @@
           }
         },
         {
+          "id": "llm-foundations-context-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Контекстное окно определяет число позиций, которые могут участвовать в одном запросе к модели. Сюда часто входят системные или служебные маркеры, входные токены пользователя и уже сгенерированные выходные токены. Прежде чем начать генерацию, нужно выделить место под предполагаемое продолжение. Если максимальный размер последовательности равен 512, промпт вместе со специальными элементами занимает 380 позиций, а запланированный предел ответа 160, общий бюджет будет 540. Он превышает контекст на 28 позиций. При такой конфигурации можно сократить вход, уменьшить предел генерации до 132 или выбрать модель с подходящим большим контекстом. Автоматическое усечение без проверки может убрать определение задачи или часть необходимых данных.\n\nТренировочный батч часто объединяет несколько последовательностей в прямоугольный тензор. Например, длины трёх входов равны 5, 8 и 4; padding до 8 даёт 3×8=24 позиции. Реальных токенов 17, дополненных 7, коэффициент использования 17/24≈70,8%. Даже если loss исключает PAD, некоторые вычисления и память всё ещё зависят от общей формы тензора. Группировка близких длин в батчи, называемая bucketing, позволяет уменьшить лишнее дополнение. При этом не всегда желательно полностью отсортировать весь набор: соседние длины могут коррелировать с тематикой, поэтому перемешивание и стабильный seed остаются частью дизайна эксперимента.\n\nДругой подход, packing, помещает короткие независимые тексты в одну последовательность. Представим два документа длиной три: [A,B,EOS] и [C,D,EOS]. Их можно объединить в [A,B,EOS,C,D,EOS]. Если обычная causal mask разрешает токенам второго документа читать первый, модель фактически обучается на продолжении через границу документов. Это может быть допустимо для явно выбранной задачи непрерывного корпусного моделирования, но при необходимости независимости документов нужны маски сегментов и правильные целевые границы. Следующий токен C после EOS первого документа не является естественным продолжением этого независимого текста. Необходимо определить, учитывается ли такая переходная позиция в loss. Простое объединение без явной политики приводит к неверной интерпретации эффективности обучения.\n\nДля длинного документа, который не помещается в контекст, можно разделить его на окна. При длине окна 8 и шаге 4 соседние окна перекрываются четырьмя позициями. Для последовательности из 12 токенов окна [0,8) и [4,12) покрывают весь текст. Если каждый токен оценивать во всех окнах, токены 4–7 получат двойной вес. При вычислении корпусной перплексии надо выбрать для каждого целевого индекса ровно одну подходящую позицию оценки и учитывать достаточный левый контекст. Применение накопленного KV-cache при декодировании также требует согласованного отслеживания абсолютных позиций; оно не отменяет ограничения длины и не означает бесконечный доступ к прошлому.\n\nУ запроса из нескольких сообщений сокращение контекста должно следовать цели задачи. Если источник состоит из абзацев, полезно сохранить границы абзацев, заголовки и идентификаторы, чтобы сокращённый материал оставался интерпретируемым. Нельзя сравнивать две модели на разных фактических входах и приписывать различие только их весам. Для контроля запишите число входных и максимально возможных выходных токенов, применённую политику truncation, отсутствие или наличие PAD и список усечённых примеров.\n\nПри отладке измеряйте количество реальных токенов, а не только batch size. Одинаковое число документов может иметь различную суммарную длину. Два батча по четыре коротких и четыре длинных документа дают разный расход вычислений. Малые тесты с точно известными длинами позволяют проверить корректность масок, padding и расчёта знаменателя loss до запуска дорогостоящего обучения.\n\nДля каждого сегмента отдельно подсчитайте количество допустимых целей, поскольку первый токен независимого окна может не иметь предшествующего контекста. Учитывайте это при сравнении сегментаций. Нельзя просто взять все входные позиции за знаменатель, если часть позиций используется только для контекста.",
+            "en": "The context window establishes how many positions can participate in one model request. This often includes system or special markers, user input tokens and already generated output tokens. Reserve space for the intended continuation before generation. If sequence limit is 512, the prompt including markers occupies 380 and planned response limit is 160, combined budget is 540. It exceeds context by 28 positions. The options are to shorten input, reduce maximum generation to 132, or choose a model with a compatible larger window. Automatic truncation without verification may remove the task definition or required information.\n\nTraining batches frequently combine multiple sequences into rectangular tensors. For three input lengths 5, 8 and 4, padding to eight gives 3×8=24 positions. Seventeen are real and seven padding, so utilization is 17/24≈70.8%. Even when loss excludes PAD, some computation and memory still depend on tensor shape. Grouping similar lengths into batches, called bucketing, reduces unnecessary padding. Fully sorting the dataset is not always desirable: length may correlate with topic, so shuffling and a fixed random seed remain part of experiment design.\n\nPacking combines shorter independent texts within one sequence. Imagine two documents of length three: [A,B,EOS] and [C,D,EOS]. They can be concatenated as [A,B,EOS,C,D,EOS]. If an ordinary causal mask allows the second document to read the first, the model effectively learns continuation across document boundaries. That may be valid for an explicitly chosen continuous-corpus training task, but independent documents require segment masks and correct target boundaries. The token C after the first EOS is not a natural continuation of that independent text. Determine whether this transition position contributes to loss. Concatenating without an explicit policy leads to incorrect interpretation of training efficiency.\n\nA long document that cannot fit into context may be divided into windows. With window length eight and stride four, adjacent windows overlap by four positions. For a sequence of twelve tokens, windows [0,8) and [4,12) cover all text. If every token is evaluated in every window, positions four through seven receive double weight. For corpus perplexity, select exactly one appropriate evaluation occurrence for each target index while accounting for available left context. Using KV-cache during decoding also requires tracking absolute positions consistently; it does not remove length limits or provide infinite access to the past.\n\nFor multi-message requests, context shortening should follow the task. When a source consists of paragraphs, preserving paragraph boundaries, headings and identifiers can keep shortened material interpretable. Comparing models on different actual inputs and attributing differences only to learned weights is unsound. Log input token counts, maximum output budgets, truncation policies, padding and the affected sample IDs.\n\nDuring debugging, measure real tokens, not just batch size. Equal document counts may have different total lengths. Two batches with four short and four long documents consume different compute. Small examples with known lengths can validate masks, padding and loss denominators before expensive training begins.\n\nCount valid target positions separately for each segment, since the first token in an independent window might have no preceding context. Account for that when comparing segmentations. The denominator cannot simply include all input positions if some are context-only."
+          }
+        },
+        {
           "id": "llm-foundations-context-lab",
           "type": "markdown",
           "text": {
@@ -1326,14 +1358,6 @@
           "language": "python",
           "runtime": "browser",
           "code": "import math, random\nfrom collections import Counter,defaultdict\ntrain=[\"aba\",\"abc\",\"abb\"]\ntest=[\"aca\",\"bab\"]\nvocab=sorted({ch for text in train for ch in text})\npairs=defaultdict(Counter)\nfor text in train:\n    for a,b in zip(text,text[1:]): pairs[a][b]+=1\ndef probability(a,b):\n    return (pairs[a][b]+1)/(sum(pairs[a].values())+len(vocab))\nterms=[math.log(probability(a,b)) for text in test for a,b in zip(text,text[1:])]\nprint(\"held-out perplexity\",round(math.exp(-sum(terms)/len(terms)),3))\nrng=random.Random(7); current=\"a\"; output=current\nfor _ in range(8):\n    current=rng.choices(vocab,weights=[probability(current,b) for b in vocab])[0]\n    output+=current\nprint(output)\n"
-        },
-        {
-          "id": "llm-foundations-context-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
-          }
         },
         {
           "id": "llm-foundations-context-video-guide",
@@ -1469,6 +1493,179 @@
           }
         ]
       }
+    },
+    {
+      "id": "llm-foundations-practicum",
+      "kind": "practicum",
+      "minutes": 130,
+      "title": {
+        "ru": "Практикум: токены и мини-GPT на TinyStories",
+        "en": "Practicum: tokens and tiny GPT on TinyStories"
+      },
+      "summary": {
+        "ru": "Независимый практикум: выполните расчёты, затем локальный эксперимент и оформите проверяемый результат.",
+        "en": "Independent practicum: complete calculations, run a local experiment, and deliver verifiable results."
+      },
+      "prerequisites": [
+        "llm-foundations-context"
+      ],
+      "blocks": [
+        {
+          "id": "llm-foundations-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Практическая работа: данные, эксперимент, отчёт",
+            "en": "Hands-on work: data, experiment, report"
+          },
+          "text": {
+            "ru": "Здесь вы построите собственный токенизатор BPE и небольшой decoder-only Transformer на авторском корпусе TinyStories, а не на самостоятельно придуманных шаблонах предыдущего проекта. Карточка авторов ниже содержит данные синтетических рассказов и отдельные разделы. Скачайте вручную один train parquet и файл validation, соблюдая условия использования; переименуйте train.parquet, validation.parquet в своём локальном каталоге. В отчёте сохраните источник и номера записей, не публикуя исходные рассказы. Для локальной части нужны pandas, pyarrow, tokenizers и PyTorch. Малый пример обучается на CPU или Colab, не на сервере сайта.\n\nСначала решите два checkpoint: неперекрывающиеся слияния и корректное выравнивание next-token целей. В реальном эксперименте возьмите seed=44, 120 строк из train, 30 из validation, обрежьте исходные истории до 600 символов после нормализации пробелов и удалите совпадающие фрагменты. Первые сто уникальных train строк используются для обучения BPE и модели, остальные — development. Из официальной validation уберите дубли. Зафиксируйте фактические размеры. Обучите byte-level BPE только на train, фиксированный максимум 384 токена словаря, включая базовые байты и спецмаркеры BOS/EOS/PAD/UNK. Проверьте encode/decode на собственных строках с кириллицей и пробелами; сравните число токенов исходного byte-level представления и после слияния.\n\nВ локальном примере окна имеют длину до 24 целей и не пересекают границы документов. BPE заморожен; биграммный baseline со сглаживанием и мини-decoder получают одинаковые target ID. Модель использует два слоя attention с causal маской, ширину 16, две головы, dropout=0; обучайте три короткие эпохи, выбирайте минимум development NLL. PAD исключается из функции потерь. В test посчитайте NLL и PPL обеих моделей, контролируя одинаковое количество действительных токенов. Сравните несколько собственных префиксов при greedy и sampling с температурой 0.7 и top-k=5; фиксируйте seed и лимит. В сравнении разбирайте ошибку порога EOS, повторы и неизвестные токены. При невозможности локального запуска сделайте первые две задачи и не придумывайте результаты. Сохраните tokenizer.json, конфигурацию, веса, таблицу токенов и ошибок, лог train/dev, test PPL и примеры собственной генерации. Это минимальная рабочая языковая модель, а не универсальный ассистент.",
+            "en": "Build a BPE tokenizer and a tiny decoder-only Transformer on the authors' TinyStories corpus rather than the custom templates from the prior project. The linked card includes synthetic stories and separate splits. Manually obtain a train parquet shard and validation file under source terms, naming them train.parquet and validation.parquet. Record source and row IDs without republishing stories. Local requirements are pandas, pyarrow, tokenizers and PyTorch. The small example runs on your CPU or Colab, not the hosting server.\n\nFirst complete two checkpoints: nonoverlapping merges and correct next-token alignment. For the experiment use seed 44, sample 120 train rows and thirty validation rows, truncate source stories to 600 characters after whitespace normalization and remove duplicate excerpts. First one hundred unique train rows fit BPE and model, remainder are development. Remove overlapping excerpts from official validation. Record actual sizes. Train byte-level BPE only on train, maximum vocabulary 384 including base bytes and BOS/EOS/PAD/UNK. Verify encode/decode on your own Cyrillic and whitespace examples; compare token counts before and after merges.\n\nThe local example forms windows of at most 24 targets without crossing document boundaries. BPE is frozen; smoothed bigram baseline and tiny decoder use identical target IDs. Model has two attention layers, causal mask, width 16, two heads and no dropout; train three short epochs, select minimum development NLL. PAD never contributes to loss. On test compute NLL and PPL for both models with identical valid-token counts. Compare original prefixes under greedy and temperature 0.7/top-k 5 sampling; fix seed and limit. Inspect EOS errors, repetitions and unknown tokens. If local training is unavailable, complete the checkpoints and do not fabricate measurements. Save tokenizer.json, config, weights, token/error table, train/dev log, test PPL and original generations. This is a minimal working language model, not a general assistant."
+          }
+        },
+        {
+          "id": "llm-foundations-practicum-dataset",
+          "type": "link",
+          "href": "https://huggingface.co/datasets/roneneldan/TinyStories",
+          "title": {
+            "ru": "TinyStories — исходный корпус авторов",
+            "en": "TinyStories — authors’ source corpus"
+          }
+        },
+        {
+          "id": "llm-foundations-practicum-local-demo",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import copy, math, pandas as pd, torch\nfrom collections import Counter\nfrom tokenizers import Tokenizer,models,trainers,pre_tokenizers,decoders\nfrom torch import nn\ntorch.manual_seed(44)\ndef sample(path,n):\n    return [(i,\" \".join(str(t).split())[:600]) for i,t in pd.read_parquet(path).sample(n=n,random_state=44).text.items()]\nseen=set()\ndef unique(rows):\n    out=[]\n    for i,t in rows:\n        if t and t not in seen:out.append((i,t));seen.add(t)\n    return out\nrows=unique(sample(\"train.parquet\",120));tr,dev=rows[:100],rows[100:]\nte=unique(sample(\"validation.parquet\",30));assert tr and dev and te\ntok=Tokenizer(models.BPE(unk_token=\"[UNK]\"))\ntok.pre_tokenizer=pre_tokenizers.ByteLevel(add_prefix_space=False);tok.decoder=decoders.ByteLevel()\ntok.train_from_iterator((t for _,t in tr),trainer=trainers.BpeTrainer(vocab_size=384,special_tokens=[\"[PAD]\",\"[BOS]\",\"[EOS]\",\"[UNK]\"],initial_alphabet=pre_tokenizers.ByteLevel.alphabet()))\ntok.save(\"tiny-tokenizer.json\")\nV=tok.get_vocab_size(); pad,bos,eos=[tok.token_to_id(x) for x in [\"[PAD]\",\"[BOS]\",\"[EOS]\"]]\ndef seq(t):return [bos]+tok.encode(t,add_special_tokens=False).ids+[eos]\ndef windows(rows):\n    for _,t in rows:\n        s=seq(t)\n        for i in range(0,len(s)-1,24):\n            x=s[i:i+24];y=s[i+1:i+25];x=x[:len(y)]\n            yield torch.tensor(x)[None],torch.tensor(y)\ncounts=Counter((a,b) for _,t in tr for a,b in zip(seq(t),seq(t)[1:]))\ntotals=Counter()\nfor (a,b),c in counts.items():totals[a]+=c\ndef bigram(rows):\n    loss=n=0\n    for x,y in windows(rows):\n        for a,b in zip(x[0].tolist(),y.tolist()):\n            loss-=math.log((counts[a,b]+1)/(totals[a]+V));n+=1\n    return loss/n\nclass Tiny(nn.Module):\n    def __init__(self):\n        super().__init__();self.emb=nn.Embedding(V,16);self.pos=nn.Embedding(24,16)\n        self.blocks=nn.TransformerEncoder(nn.TransformerEncoderLayer(16,2,32,dropout=0,batch_first=True),2)\n        self.out=nn.Linear(16,V)\n    def forward(self,x):\n        L=x.size(1);h=self.emb(x)+self.pos(torch.arange(L))\n        mask=torch.triu(torch.ones(L,L,dtype=torch.bool),1)\n        return self.out(self.blocks(h,mask=mask))\nm=Tiny();opt=torch.optim.Adam(m.parameters(),lr=.003)\ndef run(rows,train=False):\n    m.train(train);loss=n=0\n    with torch.set_grad_enabled(train):\n        for x,y in windows(rows):\n            v=nn.functional.cross_entropy(m(x)[0],y,reduction=\"sum\")\n            if train:opt.zero_grad();(v/len(y)).backward();opt.step()\n            loss+=v.item();n+=len(y)\n    return loss/n\nbest=None\nfor ep in range(3):\n    train_loss=run(tr,True);val=run(dev)\n    if best is None or val<best[0]:best=(val,copy.deepcopy(m.state_dict()))\n    print(ep,train_loss,val)\nm.load_state_dict(best[1]);m.eval()\nprint(\"test PPL\",math.exp(bigram(te)),math.exp(run(te)))\ntorch.save(m.state_dict(),\"tiny-gpt-practicum.pt\")\n"
+        }
+      ],
+      "exercise": {
+        "id": "llm-foundations-practicum-merge",
+        "title": {
+          "ru": "Неперекрывающиеся слияния",
+          "en": "Nonoverlapping merges"
+        },
+        "description": {
+          "ru": "Реализуйте merge(tokens,pair,new_id): замените неперекрывающиеся вхождения pair слева направо. Не меняйте вход.",
+          "en": "Implement merge(tokens,pair,new_id): replace nonoverlapping pair occurrences left to right without mutating input."
+        },
+        "starter": "def merge(tokens,pair,new_id):\n    return []",
+        "solution": "def merge(tokens,pair,new_id):\n    out=[];i=0\n    while i<len(tokens):\n        if i+1<len(tokens) and (tokens[i],tokens[i+1])==pair:\n            out.append(new_id);i+=2\n        else:\n            out.append(tokens[i]);i+=1\n    return out",
+        "hint": {
+          "ru": "После слияния продвиньте индекс на два.",
+          "en": "Advance by two after merge."
+        },
+        "explanation": {
+          "ru": "Перекрывающиеся пары не сливаются одновременно.",
+          "en": "Overlapping pairs cannot be merged simultaneously."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Перекрытие",
+              "en": "Overlap"
+            },
+            "expression": "merge([1,1,1],(1,1),3)==[3,1]"
+          },
+          {
+            "label": {
+              "ru": "Две пары",
+              "en": "Two pairs"
+            },
+            "expression": "merge([1,2,1,2],(1,2),4)==[4,4]"
+          },
+          {
+            "label": {
+              "ru": "Нет пары",
+              "en": "No pair"
+            },
+            "expression": "merge([2,1],(1,2),3)==[2,1]"
+          },
+          {
+            "label": {
+              "ru": "Пусто",
+              "en": "Empty"
+            },
+            "expression": "merge([],(1,2),3)==[]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "llm-foundations-practicum-windows",
+        "title": {
+          "ru": "Цели без двойного счёта",
+          "en": "Targets without duplicate counting"
+        },
+        "description": {
+          "ru": "Реализуйте windows(ids,size), size>0: неперекрывающиеся по целям пары (input,target) длиной не больше size, предсказывающие следующий токен. Для [] или одного ID верните [].",
+          "en": "Implement windows(ids,size), size>0: nonoverlapping target chunks (input,target) no longer than size, predicting next token. Empty/single ID returns []."
+        },
+        "starter": "def windows(ids,size):\n    return []",
+        "solution": "def windows(ids,size):\n    return [(ids[i:min(i+size,len(ids)-1)],ids[i+1:i+size+1]) for i in range(0,len(ids)-1,size)]",
+        "hint": {
+          "ru": "Проходите i от 0 до len(ids)-1 шагом size.",
+          "en": "Advance i up to len(ids)-1 by size."
+        },
+        "explanation": {
+          "ru": "Каждая следующая цель встречается один раз.",
+          "en": "Each next-token target occurs once."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Окно",
+              "en": "Window"
+            },
+            "expression": "windows([0,1,2,3,4],2)==[([0,1],[1,2]),([2,3],[3,4])]"
+          },
+          {
+            "label": {
+              "ru": "Хвост",
+              "en": "Tail"
+            },
+            "expression": "windows([0,1,2,3],2)==[([0,1],[1,2]),([2],[3])]"
+          },
+          {
+            "label": {
+              "ru": "Один",
+              "en": "Single"
+            },
+            "expression": "windows([0],3)==[]"
+          },
+          {
+            "label": {
+              "ru": "Крупное",
+              "en": "Large"
+            },
+            "expression": "windows([0,1],10)==[([0],[1])]"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "На каком разделе обучают BPE?",
+          "en": "Which split fits BPE?"
+        },
+        "choices": [
+          {
+            "ru": "Только train",
+            "en": "Train only"
+          },
+          {
+            "ru": "Весь корпус",
+            "en": "Entire corpus"
+          },
+          {
+            "ru": "Только test",
+            "en": "Test only"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Замороженный словарь нужен для независимой оценки.",
+          "en": "Frozen vocabulary preserves independence."
+        }
+      }
     }
   ],
   "project": {
@@ -1483,16 +1680,36 @@
     },
     "steps": [
       {
-        "en": "Train a tiny BPE vocabulary on original synthetic texts.",
-        "ru": "Обучите маленький BPE-словарь на синтетических текстах."
+        "ru": "Создайте 200 уникальных коротких синтетических строк по десяти шаблонам, по 20 вариаций на шаблон. Названия, числа и события вымышленные. С seed=42 разделите полные группы шаблонов 8/1/1 (160/20/20), сохраните corpus.csv и manifest.csv.",
+        "en": "Create 200 distinct synthetic short lines across ten templates with 20 variants each. All names, numbers and events are fictional. With seed 42 split whole templates 8/1/1 (160/20/20), save corpus.csv and manifest.csv."
       },
       {
-        "en": "Construct sliding token sequences and next-token targets.",
-        "ru": "Постройте окна токенов и следующие целевые токены."
+        "ru": "Выполните bpe_step. Постройте byte-level BPE с базой из 256 байтов и двадцатью слияниями, обученными только по train; разрешайте совпадения частот лексикографически по паре токенов, при отсутствии пар завершите обучение раньше. Запретите слияния между документами и маркерами BOS/EOS/PAD. Храните базовые байты как отдельные ID 0–255; для каждого слияния выдавайте новый ID и сохраняйте соответствие (левый,правый) → новый ID, чтобы последовательность байтов восстанавливалась без коллизий.",
+        "en": "Complete bpe_step. Build byte-level BPE with 256 base bytes and twenty merges fitted on train only; break count ties lexicographically by token pair, stop early if no pairs remain. Prevent merges across document boundaries and BOS/EOS/PAD. Store base bytes as IDs 0–255; allocate a new ID per merge and retain (left,right) → new ID mapping to avoid collisions and allow recovery of byte sequence."
       },
       {
-        "en": "Evaluate loss on held-out text and compare sampling settings.",
-        "ru": "Оцените loss на отложенном тексте и сравните семплирование."
+        "ru": "Сохраните словарь и ранги слияний. Реализуйте encode/decode с фиксированной последовательностью правил, проверьте round-trip на кириллице, латинице, числе, пустой строке и новом слове. Сравните длину токенизации до и после слияний в train/validation, не меняя tokenizer по test.",
+        "en": "Save vocabulary and merge ranks. Implement encode/decode using the frozen rule order; test round-trip on Cyrillic, Latin, numbers, empty text and an unseen word. Compare tokenization lengths before/after merges on train/validation without adapting tokenizer to test."
+      },
+      {
+        "ru": "Токенизируйте строки с BOS/EOS; сформируйте next-token пары и окна длиной не более 32. Не переносите контекст между строками. При padding исключите PAD из целей. Сохраните пример таблицы input_ids, position, target и loss mask.",
+        "en": "Tokenize lines with BOS/EOS, build next-token pairs and windows of at most 32. Never carry context across lines. Exclude PAD targets. Save one example table with input_ids, position, target and loss mask."
+      },
+      {
+        "ru": "Обучите биграммный baseline с alpha=1 на тех же token IDs. Затем на локальном PyTorch или Colab подготовьте decoder-only мини-GPT: d_model=16, две головы, два блока, MLP 32, causal attention; Adam lr=0.003, batch 8, максимум 15 эпох, seed 42. Сохраните конфигурацию и checkpoint с минимальной validation NLL.",
+        "en": "Fit a bigram baseline with alpha=1 on the same token IDs. Then use local PyTorch or Colab for a decoder-only tiny GPT: d_model=16, two heads, two blocks, MLP 32, causal attention; Adam lr=0.003, batch 8, up to 15 epochs, seed 42. Save configuration and minimum-validation-NLL checkpoint."
+      },
+      {
+        "ru": "На test вычислите сумму NLL, число действительных целей и perplexity обеих моделей при одном и том же разбиении окон. Проверьте, что каждая цель учтена ровно один раз, токенизатор заморожен, test не влияет на выбор checkpoint.",
+        "en": "Evaluate total NLL, valid target count and perplexity on test for both models with identical window handling. Ensure each target is counted once, tokenizer frozen and test excluded from checkpoint selection."
+      },
+      {
+        "ru": "Для трёх фиксированных вымышленных префиксов сравните greedy, temperature=0.7 с top-k=5 и temperature=1.0 с top-p=0.9 при seed 7,13,42; до 24 новых токенов или EOS. Сохраните output.csv, число завершённых последовательностей, факты повторения/битого декодирования и разберите минимум три конкретных ошибки либо все при меньшем числе.",
+        "en": "For three fixed fictional prefixes compare greedy, temperature 0.7/top-k 5 and temperature 1.0/top-p 0.9 with seeds 7,13,42, up to 24 new tokens or EOS. Save output.csv, completion counts, repetitions/invalid decoding, and analyze at least three actual failures or all if fewer."
+      },
+      {
+        "ru": "Сдайте tokenizer.json или эквивалентные vocab/merges, код генератора и обученный маленький checkpoint, predictions/metrics CSV, график потерь и README с примером локального запуска. Демонстратор принимает короткий префикс и параметры sampling, показывает выбранные ID и результат декодирования.",
+        "en": "Submit tokenizer.json or equivalent vocab/merges, generator code and trained tiny checkpoint, predictions/metrics CSV, loss chart and README with local run example. Demo accepts short prefix and sampling settings showing selected IDs and decoded text."
       }
     ],
     "exercise": {
@@ -1541,16 +1758,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Используйте вымышленный текстовый корпус из 200 строк, разделённых по шаблону. Обучите BPE только на 160 строках, оставьте 20 для validation и 20 для test.",
-        "en": "Use a fictional 200-line text corpus split by template. Fit BPE only to 160 lines, hold 20 validation and 20 test."
+        "ru": "200 собственных вымышленных строк (10 шаблонов × 20 вариантов); группы 160/20/20. Базовые байты, до 20 слияний BPE только train, фиксированный словарь после обучения.",
+        "en": "200 fictional original lines (10 templates × 20 variants); group split 160/20/20. Base byte vocabulary, up to 20 BPE merges fitted only on train and then frozen."
       },
       "deliverables": {
-        "ru": "Токенизатор encode/decode, таблица BPE-слияний, bigram baseline и маленькая языковая модель из лилираторной GPT, график NLL и контролируемые генерации.",
-        "en": "Tokenizer encode/decode, merge table, bigram baseline and tiny language model from GPT lab, NLL plot and controlled generations."
+        "ru": "Корпус и split ID, BPE vocab/merges, round-trip тесты, next-token таблица, биграммная и мини-GPT модели, checkpoint, loss график, PPL, генератор с управляемым sampling и отчёт об ошибках.",
+        "en": "Corpus and split IDs, BPE vocab/merges, round-trip tests, next-token table, bigram and tiny GPT models, checkpoint, loss plot, PPL, controlled sampling demo and failure report."
       },
       "criteria": {
-        "ru": "Проверки принадлежности токенов, воспроизводимый tie-break BPE, отсутствующие пересечения и test-loss с замороженным токенизатором; не выдавайте модель за пригодный ИИ-помощник.",
-        "en": "Test token mapping and deterministic BPE ties, split separation and heldout loss with frozen tokenizer; do not market the tiny model as an assistant."
+        "ru": "Нет слияний между документами/маркерами; контракты encode/decode, loss mask и уникальные цели проверены; сравнение NLL/PPL на одинаковых token IDs. Синтетический генератор не выдаётся за полноценного помощника, показатели не придумываются.",
+        "en": "No cross-document/special-token merges; verify encode/decode, loss masks and unique targets; NLL/PPL comparison on identical token IDs. Do not present the synthetic generator as a full assistant or fabricate performance."
       },
       "lessons": [
         "llm-foundations-tokenizers-lab",
@@ -1573,6 +1790,16 @@
         "llm-foundations-gpt",
         "llm-foundations-sampling",
         "llm-foundations-context"
+      ]
+    },
+    {
+      "id": "llm-foundations-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "llm-foundations-practicum"
       ]
     }
   ]

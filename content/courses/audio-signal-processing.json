@@ -29,9 +29,19 @@
         "audio-signal-processing-mel",
         "audio-signal-processing-snr"
       ]
+    },
+    {
+      "id": "audio-signal-processing-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "audio-signal-processing-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Digital audio and time-frequency representations",
     "ru": "Цифровое аудио и частотно-временные представления"
@@ -70,7 +80,7 @@
   "lessons": [
     {
       "id": "audio-signal-processing-sampling",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Samples, rate and aliasing",
         "ru": "Отсчёты, частота и алиасинг"
@@ -161,8 +171,20 @@
           "id": "audio-signal-processing-sampling-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. A mono 8000-sample clip at 8kHz lasts 1s; 4000 samples at 16kHz lasts .25s. 2. Implement duration and inspect invalid sample rate. 3. Transfer: same samples at twice fs halves duration. 4. Locally generate a nonmusical 1kHz tone (amplitude .1), decimate by 2 and compare naive versus scipy resample_poly for a frequency above new Nyquist. Plot spectrum; predict alias before computing.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Mono 8000 при 8 кГц — 1 с, 4000 при 16 кГц — .25 с. 2. Реализуйте duration, недопустимый sample rate. 3. Перенос: те же отсчёты при удвоении fs дают половину длительности. 4. Синтетический немузыкальный тон 1 кГц (.1), decimation ×2; сравните с scipy resample_poly для частоты выше нового Nyquist, спектр и ожидаемый alias."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. A mono 8000-sample clip at 8kHz lasts 1s; 4000 samples at 16kHz lasts .25s. 2. Implement duration and inspect invalid sample rate. 3. Transfer: same samples at twice fs halves duration. 4. Locally generate a nonmusical 1kHz tone (amplitude .1), decimate by 2 and compare naive versus scipy resample_poly for a frequency above new Nyquist. Plot spectrum; predict alias before computing.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Mono 8000 при 8 кГц — 1 с, 4000 при 16 кГц — .25 с. 2. Реализуйте duration, недопустимый sample rate. 3. Перенос: те же отсчёты при удвоении fs дают половину длительности. 4. Синтетический немузыкальный тон 1 кГц (.1), decimation ×2; сравните с scipy resample_poly для частоты выше нового Nyquist, спектр и ожидаемый alias."
+          }
+        },
+        {
+          "id": "audio-signal-processing-sampling-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Временная сетка, дискретизация амплитуды и изменение частоты отсчётов",
+            "en": "Time grid, amplitude quantization, and resampling"
+          },
+          "text": {
+            "ru": "**От времени к индексу.** Дискретный сигнал — последовательность чисел x[n], где каждому индексу соответствует момент t=n/f_s. При частоте отсчётов 16000 Гц интервал равен 1/16000 секунды, то есть 62,5 микросекунды. Запись длительностью 1,5 секунды содержит 24000 отсчётов на каждый канал. Если файл двухканальный, всего хранится 48000 амплитудных значений, но длительность остаётся прежней. Каналы описывают измерения в одни и те же моменты времени и не являются дополнительными временными интервалами. При чтении массива уточняйте порядок осей: библиотека может возвращать форму (channels,time) или (time,channels). Неправильный выбор оси приводит к неверной длительности и ошибкам предварительной обработки.\n\n**Амплитуда и разрядность.** АЦП сопоставляет непрерывное измерение одному из конечного числа уровней. В упрощённой модели с диапазоном от −1 до +1 и 8 равными интервалами шаг квантования равен 2/8=0,25. Значение 0,13 округляется к ближайшему уровню 0,25 при подходящей сетке уровней, ошибка составляет 0,12. В цифровых форматах точный набор значений определяется соглашением представления: например, 16-битное знаковое целое имеет диапазон от −32768 до 32767. При переводе в float часто делят на 32768; верхняя точка немного меньше +1. Нельзя забывать про разрядность при расчёте мощности или нормировании. Квантование и частота отсчётов влияют на разные оси: первое на точность амплитуды, второе на шаг времени. Удвоение частоты не удваивает количество уровней.\n\n**Предел Найквиста и неоднозначность.** При идеальной дискретизации сигналов с ограниченной полосой частоты выше половины f_s отображаются в другие частоты дискретного представления. Рассмотрим математический сигнал cos(2πfn/f_s). Для частот f=1000 и f=f_s−1000 при f_s=8000 дискретные значения одинаковы: cos(2πn−2π1000n/f_s)=cos(2π1000n/f_s). Поэтому измерения не различают соответствующие компоненты 1000 и 7000 Гц. Значение 7000 лежит выше 4000 — предела полосы при 8000 отсчётах в секунду. Это пример числовой неоднозначности, а не способ воспроизведения звука. Перед дискретизацией и перед понижением частоты применяют фильтрацию, ограничивающую полосу.\n\n**Resampling.** Если исходная речевая запись имеет f_s=48000, а модель ожидает 16000, нельзя просто изменить метаданные частоты. При этом длительность станет втрое больше в интерпретации, а временная структура исказится. Нужно пересчитать значения на новой временной сетке с учётом фильтрации высоких частот. При понижении в три раза число отсчётов на секунду уменьшается втрое, но длительность сохраняется. При повышении частоты интерполяция создаёт более плотную сетку, но не восстанавливает информацию, потерянную при исходных измерениях. Например, преобразование записанного при 8 кГц массива к 16 кГц не создаёт достоверных деталей выше исходной полосы.\n\n**Память и проверка.** Для несжатого PCM приблизительный объём данных равен длительность·f_s·число каналов·байт на значение. Две секунды mono при 16000 и 16 бит требуют 64000 байт без заголовка. Проверяйте f_s, форму массива, длительность, диапазон чисел и единицы измерения перед извлечением признаков. Эти параметры нужны особенно при использовании готовой речевой модели: одинаковая форма тензора не означает одинаковой временной и амплитудной интерпретации данных.\n\n**Данные и метаданные.** Если массив из 32000 отсчётов обозначен как 16000 Гц, длительность составляет 2 секунды. Если фактическая частота была 8000, длительность 4 секунды. Без надёжных метаданных один массив чисел не позволяет однозначно восстановить физическое время измерений. Сохраняйте информацию об источнике и параметрах записи вместе с массивом; это особенно важно при объединении коллекций речевых данных из разных устройств.",
+            "en": "**Time and index.** A discrete signal is a sequence x[n] with observation time t=n/f_s. At 16 kHz the interval is 62.5 microseconds. A recording of 1.5 seconds contains twenty-four thousand samples per channel. Stereo stores forty-eight thousand amplitude values, with unchanged duration. Channels are synchronized measurements, not additional time intervals. Array layout may be channels-first or time-first depending on a library. Selecting the wrong axis creates incorrect duration and preprocessing.\n\n**Amplitude and bit depth.** An analog-to-digital converter maps continuous measurements to finitely many levels. A simplified quantizer spanning −1 to 1 with eight equal-width intervals has width 0.25. For an appropriate level grid, 0.13 rounds to 0.25, producing error 0.12. Actual formats define specific representations: signed 16-bit integers range from −32768 to 32767. Converting to floating point often divides by 32768, so the positive endpoint is slightly below one. Account for bit depth when calculating power or normalization. Quantization concerns amplitude precision; sample rate concerns temporal spacing. Doubling sample rate does not double amplitude levels.\n\n**Nyquist ambiguity.** Under ideal sampling of band-limited signals, components above half the sample rate correspond to other discrete frequencies. Examine the mathematical expression cos(2πfn/f_s). With f_s=8000, f=1000 and f=7000 give identical numerical samples because cos(2πn−2π1000n/f_s)=cos(2π1000n/f_s). Frequency 7000 is above the 4000 Hz band limit of that sampling rate. This is a mathematical illustration of ambiguous measurements, not sound reproduction. Antialias filtering limits the signal band before sampling or reducing sample rate.\n\n**Resampling.** If speech data was sampled at 48 kHz and a model expects 16 kHz, changing metadata alone is insufficient. It would reinterpret its duration as three times longer and distort timing. Recalculate values on the new time grid while accounting for high-frequency filtering. Downsampling by three reduces samples per second threefold while preserving duration. Upsampling interpolates a denser grid but cannot recreate information lost in original measurements. Converting an 8 kHz sequence to 16 kHz does not produce reliable new detail beyond the original band.\n\n**Memory and validation.** Uncompressed PCM storage is approximately duration·sample rate·channels·bytes per value. Two seconds of mono at 16 kHz and sixteen bits consumes sixty-four thousand bytes excluding container overhead. Check sample rate, channel shape, duration, numerical range and units before feature extraction. These checks are particularly important for pretrained speech models: matching tensor shapes do not establish matching temporal or amplitude semantics. Preserve preprocessing configuration across training and evaluation.\n\nA numerical array alone does not fix physical time. Thirty-two thousand samples at 16 kHz last two seconds; at 8 kHz they last four. Preserve source metadata alongside arrays, especially when merging data from different recording devices. A metadata inconsistency must be investigated before treating signal duration as an established fact."
           }
         }
       ],
@@ -282,7 +304,7 @@
     },
     {
       "id": "audio-signal-processing-windows",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Framing and windows",
         "ru": "Кадрирование и окна"
@@ -370,8 +392,20 @@
           "id": "audio-signal-processing-windows-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Samples 0..9, size=4,hop=3: starts 0,3,6, frames [0..3],[3..6],[6..9]. 2. Implement frames with no padding, test exact length and short input. 3. Transfer hop=5 yields starts 0,5; last sample 9 missed on purpose. 4. Local torch/scipy frame a chirp with two hops, keep FFT fixed; record shape and time spacing.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. 0..9,size=4,hop=3: начала 0,3,6, кадры [0..3],[3..6],[6..9]. 2. Реализуйте frames без padding, точная/короткая длина. 3. Перенос hop=5: 0,5; 9 намеренно пропущен. 4. Локально torch/scipy кадрируйте chirp двумя hop при том же FFT, запишите shape и временной шаг."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Samples 0..9, size=4,hop=3: starts 0,3,6, frames [0..3],[3..6],[6..9]. 2. Implement frames with no padding, test exact length and short input. 3. Transfer hop=5 yields starts 0,5; last sample 9 missed on purpose. 4. Local torch/scipy frame a chirp with two hops, keep FFT fixed; record shape and time spacing.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. 0..9,size=4,hop=3: начала 0,3,6, кадры [0..3],[3..6],[6..9]. 2. Реализуйте frames без padding, точная/короткая длина. 3. Перенос hop=5: 0,5; 9 намеренно пропущен. 4. Локально torch/scipy кадрируйте chirp двумя hop при том же FFT, запишите shape и временной шаг."
+          }
+        },
+        {
+          "id": "audio-signal-processing-windows-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Расчёт кадра, перекрытия и амплитудной поправки",
+            "en": "Frame length, overlap, and amplitude correction"
+          },
+          "text": {
+            "ru": "**От сигнала к локальным характеристикам.** Чтобы описать свойства сигнала во времени, длинную последовательность делят на небольшие отрезки — кадры. Длина кадра L в отсчётах задаёт длительность L/f_s, а шаг H определяет расстояние между началами соседних кадров. При L=400,H=160,f_s=16000 получаем окно 25 миллисекунд и шаг 10 миллисекунд. Соседние кадры перекрываются на L−H=240 отсчётов, то есть 15 миллисекунд. Это не добавляет новые измерения: некоторые значения используются в нескольких кадрах. Перекрытие позволяет строить признаки с более плотной временной сеткой без обязательного уменьшения длины локального анализа.\n\n**Число кадров и политика краёв.** Для массива N отсчётов, полных кадров без padding и начальных позиций 0,H,2H,…, допустимый индекс начала должен выполнять start+L≤N. При N≥L число кадров равно 1+floor((N−L)/H); при N<L полных кадров нет. Пусть N=1000,L=400,H=160. Получаем 1+floor(600/160)=4. Начала: 0,160,320,480; последний кадр охватывает индексы 480…879. Отсчёты 880…999 остаются вне полного кадра. Если библиотека использует дополнение нулями до следующего положения начала, число кадров может увеличиться. Center padding дополнительно меняет временную интерпретацию: позиция кадра может относиться к его центру, а не началу. Поэтому число кадров и временные метки не следует проверять без указания соглашения о краях.\n\n**Зачем умножать на окно.** Выделение конечного фрагмента соответствует умножению исходной последовательности на функцию, которая вне фрагмента равна нулю. При прямоугольном окне коэффициенты внутри равны единице; если на краях значения отличаются, периодическое представление конечного фрагмента для DFT испытывает резкий переход. Это распределяет спектральную энергию по соседним частотным коэффициентам. Плавное окно уменьшает этот эффект, но изменяет веса внутренних отсчётов. Например, возьмём абстрактный кадр x=[2,2,2,2]. Прямоугольное окно сохраняет сумму 8. Симметричное Hann длины четыре имеет веса [0;0,75;0,75;0]. После умножения получаем [0;1,5;1,5;0], сумма 3. Поэтому нельзя напрямую сравнивать суммы или амплитуды после разных окон без поправки. Для постоянного сигнала коэффициент усиления по среднему равен среднему весов окна — здесь 0,375.\n\n**Влияние длины.** Увеличение кадра позволяет использовать более длинную временную информацию при оценке спектра, но может сгладить быстрые изменения. Укорочение кадра лучше выделяет момент перехода, зато частотное различение ухудшается. В речи существенно, чтобы локальные признаки сохраняли изменение произношения во времени, поэтому обычно выбирают компромисс и тестируют его на конкретной задаче. Для готового checkpoint параметры кадрирования уже могут быть определены протоколом обучения.\n\n**Диагностика.** Проверяйте форму матрицы кадров и правильность первого и последнего фрагментов на короткой числовой последовательности. Отдельно тестируйте длину массива, равную L, меньше L и не кратную H. Запишите название окна, вариант симметрии, шаг, padding и правило временных меток. Это позволяет воспроизводить спектральные признаки без необходимости слушать какие-либо сигналы.\n\n**Восстановление с перекрытием.** При обратной сборке оконных кадров соседние окна часто складывают в общий массив. Без нормировки сумма весов может меняться по времени. Например, кадр длины четыре с прямоугольными весами и hop=2 покрывает центральные отсчёты дважды, а крайние один раз. Складывая два исходных кадра, центральная область получит удвоенную амплитуду. Для восстановления применяют соответствующую нормировку или выбирают согласованное окно анализа и синтеза с подходящим условием перекрытия. Это отдельная задача по сравнению с извлечением признаков для классификации: модель может работать с перекрывающимися кадрами без необходимости восстанавливать исходную волну. Не смешивайте число кадров с числом уникальных измерений. Сохраняйте это соглашение при сравнении разных вариантов предварительной обработки сигнала.",
+            "en": "**Local signal properties.** Split long sequences into frames to describe how their properties change over time. Frame length L samples corresponds to L/f_s seconds; hop H specifies distance between starts. At L=400,H=160,f_s=16000, length is 25 ms and hop is 10 ms. Consecutive frames overlap by 240 samples or fifteen milliseconds. Overlap creates no new observations: samples participate in multiple frames. It allows denser feature timestamps without necessarily shortening each local analysis interval.\n\n**Frame counts and edges.** For N samples, complete unpadded frames begin at 0,H,2H,… such that start+L≤N. With N≥L, frame count is 1+floor((N−L)/H); with N<L it is zero. At N=1000,L=400,H=160, count equals four. Starts are 0,160,320,480, and the last frame covers 480 through 879. Values 880 through 999 remain outside complete frames. Zero padding to the next start may increase frame count. Center padding also changes time interpretation: a timestamp may refer to frame center instead of start. Do not assert frame counts or timing without specifying edge conventions.\n\n**Window multiplication.** Extracting a finite segment is equivalent to multiplying by a function that vanishes outside it. Rectangular window coefficients equal one inside. If edge values differ, periodic interpretation for DFT creates a discontinuity, spreading spectral energy across coefficients. A tapered window reduces this effect but reweights inside samples. Consider numerical frame x=[2,2,2,2]. A rectangular window preserves sum 8. Symmetric length-four Hann weights are [0,0.75,0.75,0]. Multiplication gives [0,1.5,1.5,0] with sum 3. Magnitudes computed under different windows therefore require care. For a constant input, mean window gain here equals 0.375.\n\n**Length tradeoff.** Longer frames use more temporal data for spectral estimation but can blur rapid changes. Shorter frames localize changes better at the expense of frequency discrimination. Speech features should preserve time-varying pronunciation, so choose a compromise and evaluate it for the intended task. A pretrained checkpoint may specify this configuration already.\n\n**Diagnostics.** Check frame matrix shape, and manually verify the first and last frame from a small numerical sequence. Test input lengths equal to L, less than L, and not aligned to hop. Record window family, symmetric versus periodic convention, hop, padding mode and timestamp rule. These settings permit reproducing spectral features without playing any sound. Separate overlap from padding when comparing the number of frames in different implementations.\n\n**Overlap-add reconstruction.** Reassembling frames often sums overlapping regions. Without normalization, total weights vary over time. A rectangular frame of length four with hop two covers central samples twice but edges once. Direct addition doubles central amplitudes. Reconstruction requires suitable normalization or compatible analysis and synthesis windows. Classification features do not necessarily require reconstruction. Distinguish frame-local observations from unique input samples; their counts are not interchangeable in data-size calculations. Record the overlap convention in every comparison of preprocessing configurations."
           }
         }
       ],
@@ -491,7 +525,7 @@
     },
     {
       "id": "audio-signal-processing-spectrum",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "DFT, STFT and frequency bins",
         "ru": "DFT, STFT и частотные бины"
@@ -584,8 +618,20 @@
           "id": "audio-signal-processing-spectrum-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compute DFT bin 0 for [1,2,3,4]: sum 10. Bin 2: 1−2+3−4=−2. 2. Implement dft_bin; inspect complex and magnitude. 3. Transfer check both distinct bins and known DC. 4. Locally generate chirp with known starting/ending frequency, compute scipy STFT and visualize ridge; compare increasing N with fixed fs and shorter window to separate actual resolution from zero padding.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. DFT bin0 у [1,2,3,4] — сумма 10; bin2=1−2+3−4=−2. 2. Реализуйте dft_bin, комплекс/модуль. 3. Перенос: оба бина, известный DC. 4. Синтетический chirp с известными границами частоты, scipy STFT, гребень; сравните N при fs фиксированном и короткое окно, отделяя resolution от padding."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compute DFT bin 0 for [1,2,3,4]: sum 10. Bin 2: 1−2+3−4=−2. 2. Implement dft_bin; inspect complex and magnitude. 3. Transfer check both distinct bins and known DC. 4. Locally generate chirp with known starting/ending frequency, compute scipy STFT and visualize ridge; compare increasing N with fixed fs and shorter window to separate actual resolution from zero padding.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. DFT bin0 у [1,2,3,4] — сумма 10; bin2=1−2+3−4=−2. 2. Реализуйте dft_bin, комплекс/модуль. 3. Перенос: оба бина, известный DC. 4. Синтетический chirp с известными границами частоты, scipy STFT, гребень; сравните N при fs фиксированном и короткое окно, отделяя resolution от padding."
+          }
+        },
+        {
+          "id": "audio-signal-processing-spectrum-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Преобразование DFT, комплексные коэффициенты и разрешение STFT",
+            "en": "DFT coefficients, complex representation, and STFT resolution"
+          },
+          "text": {
+            "ru": "**Зачем вводить комплексные числа.** DFT выражает конечную последовательность длины N как набор коэффициентов X[k]=∑_{n=0}^{N−1}x[n]exp(−j2πkn/N). Комплексное число содержит действительную и мнимую части; модуль показывает величину, аргумент — фазу данного коэффициента. Обратное преобразование с множителем 1/N восстанавливает исходные числа из всех коэффициентов при согласованной нормировке. Если оставить лишь модули, фазовая информация теряется. Два разных сигнала могут иметь одинаковый модуль спектра. Например, циклический сдвиг числового массива меняет фазу коэффициентов, но не их модули, поскольку каждому коэффициенту соответствует умножение на комплексный множитель единичного модуля.\n\n**Численный DFT.** Пусть N=4 и x=[1,0,−1,0]. Для k=0 коэффициент равен сумме 0. Для k=1 множители [1,−j,−1,j], поэтому X[1]=1+0+1+0=2. Для k=2 множители [1,−1,1,−1], результат X[2]=0. Для k=3 коэффициент X[3]=2 — комплексно-сопряжённый к X[1]. Для такого короткого вещественного массива можно хранить три коэффициента k=0,1,2, восстанавливая последний по симметрии. Число элементов одностороннего спектра для чётной длины N равно N/2+1; для нечётной — floor(N/2)+1. Во втором случае последняя положительная частота меньше f_s/2, так как нет отдельного бина ровно Найквиста.\n\n**Шкала частот и zero padding.** При f_s=16000,N=400 шаг сетки частот составляет 40 Гц. Бин k=10 соответствует 400 Гц. Если взять тот же кадр из 400 отсчётов и дополнить нулями до N_fft=800, шаг бинов станет 20 Гц. Однако длительность фактически измеренного кадра остаётся 25 мс, и независимые близкие компоненты не становятся автоматически различимыми вдвое лучше. Более плотная сетка интерполирует спектральное представление конечного фрагмента. Частотное разрешение зависит от наблюдаемой длительности и формы окна; шаг DFT и разрешающая способность — связанные, но различные величины.\n\n**Спектрограммы.** STFT вычисляет DFT каждого оконного кадра. Например, 100 кадров с N_fft=512 дают матрицу комплексных коэффициентов размеров 257×100 для одностороннего спектра вещественного сигнала. Некоторые реализации возвращают противоположный порядок осей. Матрица модулей имеет тот же размер, матрица мощностей содержит квадраты модулей с выбранными коэффициентами нормировки. Если строить логарифмические признаки, положительный floor необходим, поскольку log(0) не определён. При сравнении мощности разных кадров учитывайте длину FFT и оконную нормировку.\n\n**Проверка относительных измерений.** В простом тесте массив из одинаковых чисел имеет ненулевой коэффициент DC и нули у остальных коэффициентов при прямоугольном окне. Чередование значений [1,−1,1,−1] сосредоточено в бине k=2 при N=4. Эти примеры проверяют индексы, знак показателя экспоненты, симметрию и нормировку. Не используйте произвольные звуковые файлы для проверки базовой арифметики: короткие инертные числовые последовательности полностью достаточны.\n\n**Разные нормировки преобразования.** В формуле выше прямой DFT не делится на N, обратный содержит 1/N. Если обе стороны используют множитель 1/√N, преобразование называется унитарным; при таком соглашении сумма квадратов модулей коэффициентов равна сумме квадратов исходных отсчётов. Для ненормированного прямого DFT равенство Парсеваля принимает вид ∑|x[n]|²=(1/N)∑|X[k]|². На примере x=[1,0,−1,0] сумма квадратов отсчётов равна 2; спектральная сумма равна 4+4=8; деление на N=4 даёт 2. Если хранится только положительная половина спектра, энергия внутренних бинов должна учитывать второй сопряжённый коэффициент. DC и отдельный бин Найквиста при чётном N не имеют второго положительного вклада. Знание этого соглашения необходимо при сравнении энергетических характеристик, особенно после изменения длины FFT. Не смешивайте амплитудный спектр, квадрат модуля и плотность спектральной мощности без определения масштаба. При переходе к одностороннему представлению проверяйте вычисленную сумму энергии отдельно для чётного и нечётного N на искусственном массиве.",
+            "en": "**Why complex numbers arise.** DFT expresses N samples as coefficients X[k]=∑x[n]exp(−j2πkn/N). A complex number has real and imaginary parts; magnitude describes coefficient size and argument describes phase. The inverse transform with factor 1/N reconstructs the sequence from all coefficients under consistent normalization. Magnitudes alone discard phase. Different sequences can have identical magnitude spectra. For example, cyclically shifting a numerical array multiplies each coefficient by a unit-magnitude complex factor, changing its phase but not magnitude.\n\n**Numerical DFT.** Let N=4, x=[1,0,−1,0]. At k=0 the sum is zero. For k=1 the factors are [1,−j,−1,j], so X[1]=2. At k=2 the factors are [1,−1,1,−1], giving X[2]=0. X[3]=2, the conjugate of X[1]. For real numbers retain k=0,1,2 and recover the remaining coefficient through conjugate symmetry. The one-sided count for even N is N/2+1; for odd N it is floor(N/2)+1. Odd N has no separate coefficient exactly at Nyquist.\n\n**Frequency scale and padding.** With f_s=16000,N=400, bin spacing is 40 Hz. Bin ten corresponds to 400 Hz. Padding the same 400 samples to N_fft=800 changes spacing to 20 Hz. But measured duration remains 25 ms. Two close components do not automatically become twice as distinguishable. Dense bins interpolate the spectral representation of the finite segment. Actual discriminating resolution depends on observed duration and window shape; DFT grid spacing and resolution are related but distinct quantities.\n\n**Spectrograms.** STFT computes a DFT for each windowed frame. A hundred frames with N_fft=512 yield a one-sided complex matrix of size 257×100 for real input. Some implementations transpose axes. Magnitudes have the same shape; powers are squared magnitudes with chosen normalization factors. Log features require a positive floor because log(0) is undefined. When comparing frame powers, account for FFT length and window normalization.\n\n**Relative measurement checks.** A constant array has nonzero DC and zero other coefficients under rectangular window. Alternating [1,−1,1,−1] concentrates in bin two at N=4. These simple examples verify indices, exponent signs, symmetry, and normalization. Small inert numerical sequences suffice to test basic arithmetic without arbitrary recordings. Compare inverse-transform error when retaining complex coefficients, then explain why discarding phase does not allow an equivalent exact reconstruction test. No listening is required for these checks.\n\n**Transform normalization.** The convention above uses unnormalized forward DFT and inverse factor 1/N. Applying 1/√N to both gives a unitary transform with equal sums of squared magnitudes in time and frequency. Under unnormalized forward DFT, Parseval's equality is ∑|x[n]|²=(1/N)∑|X[k]|². For x=[1,0,−1,0], time-domain squared sum equals two; spectral sum is eight; divide by four to obtain two. In a one-sided spectrum account for second conjugate coefficients at interior bins. DC and even-length Nyquist have no separate conjugate partner to count. This matters when comparing spectral energy across FFT lengths. Distinguish magnitude, squared magnitude and power spectral density using their normalization definitions. Verify energy accounting for both even and odd transform lengths."
           }
         }
       ],
@@ -712,7 +758,7 @@
     },
     {
       "id": "audio-signal-processing-mel",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Mel filterbanks and MFCC",
         "ru": "Mel-фильтробанки и MFCC"
@@ -816,8 +862,20 @@
           "id": "audio-signal-processing-mel-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (45 min; theory 30 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compute HTK mel for 0,700,1400 Hz (0,≈781,≈1238). 2. Implement hz_to_mel and check monotonicity. 3. Transfer: verify Hz doubling changes mel by nonconstant factor. 4. Run provided local librosa plot of waveform, STFT, log-mel; vary n_mels 16/32 and hop 64/128, record shapes and ridge position. Keep sr fixed and report convention.",
-            "ru": "### Осознанная практика (45 мин; теория 30 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. HTK mel для 0,700,1400 Гц (0,≈781,≈1238). 2. Реализуйте hz_to_mel, monotonicity. 3. Перенос: удвоение Hz не удваивает mel. 4. Готовый локальный librosa waveform/STFT/log-mel, n_mels 16/32 и hop 64/128, размеры и гребень, sr неизменен, convention указан."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compute HTK mel for 0,700,1400 Hz (0,≈781,≈1238). 2. Implement hz_to_mel and check monotonicity. 3. Transfer: verify Hz doubling changes mel by nonconstant factor. 4. Run provided local librosa plot of waveform, STFT, log-mel; vary n_mels 16/32 and hop 64/128, record shapes and ridge position. Keep sr fixed and report convention.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. HTK mel для 0,700,1400 Гц (0,≈781,≈1238). 2. Реализуйте hz_to_mel, monotonicity. 3. Перенос: удвоение Hz не удваивает mel. 4. Готовый локальный librosa waveform/STFT/log-mel, n_mels 16/32 и hop 64/128, размеры и гребень, sr неизменен, convention указан."
+          }
+        },
+        {
+          "id": "audio-signal-processing-mel-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "От спектральной мощности к признакам речевой модели",
+            "en": "From spectral power to speech-model features"
+          },
+          "text": {
+            "ru": "**Линейная частота и Mel-преобразование.** Обычная сетка DFT разделяет диапазон равномерными шагами в Герцах. Для речевых признаков часто используют нелинейную Mel-шкалу, чтобы группировать низкие частоты более подробно, а высокие более широкими полосами. Одно из соглашений: m(f)=2595 log10(1+f/700). Обратное преобразование f(m)=700(10^(m/2595)−1). При f=700 получаем m≈781,17. При f=1400 получаем 2595log10(3)≈1238,17; удвоение частоты не удваивает значение Mel. Разные библиотеки используют разные версии Mel и нормировку полос. Если готовый checkpoint ожидает конкретную реализацию, нельзя заменить её другой только потому, что число фильтров совпадает.\n\n**Матрица фильтров.** Пусть у нас четыре линейных частотных бина с мощностями P=[1,4,9,16]. Для двух условных Mel-полос зададим строки фильтробанка F1=[0,5;0,5;0;0] и F2=[0;0;0,25;0,75]. Это упрощённая числовая иллюстрация взвешивания, а не физически рассчитанный набор Mel-фильтров. Выход полосы — скалярное произведение: E1=0,5·1+0,5·4=2,5; E2=0,25·9+0,75·16=14,25. В настоящем фильтробанке строки могут перекрываться: один линейный бин влияет на несколько полос. Если матрица спектрограммы имеет размеры K×T (частоты × время), матрица F размером M×K создаёт признаки E=F·P размером M×T. Это преобразование выполняется независимо для каждого кадра. Не перепутайте порядок осей при умножении.\n\n**Логарифмическая компрессия.** После фильтробанка часто берут логарифм мощности. Это уменьшает различия масштаба между сильными и слабыми полосами: например, ln(100)=4,605, ln(10)=2,303, отношение линейных значений равно десяти, а разность логарифмов равна ln10. Нулевая энергия требует floor, например max(E,10^−6). Тогда логарифм конечен даже для полностью нулевого входа. Выбор floor влияет на самые тихие кадры и должен совпадать между обучением и inference. Кроме того, не смешивайте ln, log10 и dB: множители различны. Если dB используется относительно опорной мощности, нужно указать, чему равна эта опора.\n\n**Коэффициенты MFCC.** Discrete Cosine Transform преобразует вектор log-Mel признаков по полосам. Низкие номера коэффициентов часто описывают более плавные изменения спектральной огибающей. Если оставить только первые K коэффициентов, число признаков уменьшается, но часть информации теряется. Например, из 40 Mel-полос можно вычислить 40 DCT коэффициентов и затем сохранить первые 13, при этом 27 коэффициентов отброшены. Это не уменьшает число временных кадров, только размер признакового вектора каждого кадра. Учитывают соглашение о нулевом коэффициенте, нормировке DCT и добавлении производных по времени.\n\n**Проверка pipeline.** До использования checkpoint сравните ожидаемые sample rate, N_fft, длину кадра, hop, окно, преобразование мощности, Mel scale, число полос, правила дополнения, тип логарифма и нормировку. Даже одинаковая выходная форма не означает одинаковый смысл признаков. Для базовой проверки задайте искусственную матрицу мощностей и простой фильтробанк с известными весами, вычислите ожидаемые значения вручную. Отдельно проверьте, сохраняется ли конечность результата при нулевых входах. Такой тест не требует генерации или воспроизведения аудио.\n\n**Влияние стандартизации.** Некоторые речевые модели применяют к log-Mel или MFCC нормирование среднего и дисперсии, например z=(x−μ)/σ по заранее определённому набору кадров. При μ=2 и σ=0,5 значение 3 преобразуется в z=2. Если для каждого короткого тестового фрагмента пересчитывать свои μ и σ, абсолютные различия между фрагментами могут исчезнуть. Это может быть предусмотрено моделью, но должно соответствовать исходной схеме. Нулевую дисперсию обрабатывают стабилизатором или отдельным правилом. Для сравнения двух pipeline проверяйте промежуточные мощности, полосы, логарифмы и итоговую нормировку по отдельности. Расхождение итогового коэффициента может появиться на любой стадии, поэтому тест только формы массива или результата всей модели мало помогает определить причину. Сохраняйте параметры преобразований вместе с версией checkpoint. Воспроизводимость признаков важнее случайного совпадения одного примера. Проверяйте также числовые типы входа и выхода.",
+            "en": "**Linear frequency and Mel transformation.** Ordinary DFT grids space bins uniformly in Hertz. Speech representations often use a nonlinear Mel scale to group low frequencies more finely and high frequencies in wider bands. One convention is m(f)=2595 log10(1+f/700), with inverse f(m)=700(10^(m/2595)−1). At 700 Hz, m≈781.17. At 1400 Hz, m≈1238.17; doubling frequency does not double Mel units. Libraries differ in Mel definitions and filter normalization. A pretrained checkpoint may require its original convention even when another implementation returns the same number of bands.\n\n**Filter matrix.** Let four linear-bin powers be P=[1,4,9,16]. Two fictional Mel-like rows are F1=[0.5,0.5,0,0] and F2=[0,0,0.25,0.75]. This is a numerical weighting illustration, not a physically configured Mel bank. Outputs are E1=0.5·1+0.5·4=2.5 and E2=0.25·9+0.75·16=14.25. Real filter rows may overlap so a linear bin contributes to multiple bands. With spectrogram shape K×T and filter matrix M×K, E=F·P has shape M×T. Processing is independent for each time frame. Avoid exchanging frequency and time axes.\n\n**Log compression.** Logarithms compress energy ranges. For example, ln(100)=4.605 and ln(10)=2.303. Powers differ by a factor ten; log powers differ by ln10. Zero energy requires a floor, such as max(E,10^−6), giving finite log features for zero inputs. Floor selection affects quiet frames and should agree between training and inference. Do not mix natural logarithms, log10 and dB. If power is measured in decibels relative to a reference, identify that reference.\n\n**MFCC coefficients.** A discrete cosine transform acts across the log-Mel vector. Lower-order coefficients often encode smoother spectral-envelope variation. Keeping only the first K reduces feature dimensionality but loses information. Forty Mel bands can yield forty DCT coefficients, of which thirteen may be retained; twenty-seven are then discarded. This changes per-frame feature dimension rather than frame count. Record the zero-coefficient convention, DCT normalization, and any temporal derivative features.\n\n**Pipeline checks.** Before using a checkpoint, compare sample rate, FFT size, frame duration, hop, window, power conversion, Mel scale, filter count, padding, log definition and normalization. Identical tensor shape does not imply identical feature semantics. For a basic test, provide a fictional power matrix and a simple weighted matrix with known coefficients, calculating expected outputs manually. Separately verify finite results for zero inputs. These numerical tests require no audio generation or playback. They isolate feature implementation errors before more complex evaluation of speech recognition performance.\n\n**Feature standardization.** Some speech models normalize log-Mel or MFCC values using z=(x−μ)/σ over a defined frame population. With μ=2, σ=0.5, value 3 becomes 2. Recomputing those statistics separately for every short test clip can remove absolute differences between clips. That may be intended but must agree with training. Handle zero variance explicitly. Compare intermediate powers, band sums, logarithms, and normalized features separately, since any stage can introduce disagreement. Save transformation parameters with the checkpoint version. Verify the numerical precision and input types."
           }
         }
       ],
@@ -937,7 +995,7 @@
     },
     {
       "id": "audio-signal-processing-snr",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Noise, clipping and SNR",
         "ru": "Шум, clipping и SNR"
@@ -1025,8 +1083,8 @@
           "id": "audio-signal-processing-snr-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (45 min; theory 30 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Signal [1,−1], noise [2,−2] ratio 1/4, SNR≈−6.02 dB. 2. Implement snr_db, infinity for known zero noise. 3. Transfer: noise larger than signal gives negative dB. 4. Project: generate nonmusic tone/chirp/noise, set noise amplitude for 0,10,20 dB, apply low-pass suitable case, compare measured SNR and plotted spectrograms, describe aliasing/time-frequency tradeoffs.",
-            "ru": "### Осознанная практика (45 мин; теория 30 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [1,−1] и noise [2,−2], ratio 1/4, SNR≈−6.02 dB. 2. Реализуйте snr_db, infinity при нулевом шуме. 3. Перенос: шум сильнее сигнала даёт отрицательное dB. 4. Проект: немузыкальный tone/chirp/noise, уровни 0,10,20 dB, подходящий low-pass, SNR и спектрограммы, aliasing/компромиссы."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Signal [1,−1], noise [2,−2] ratio 1/4, SNR≈−6.02 dB. 2. Implement snr_db, infinity for known zero noise. 3. Transfer: noise larger than signal gives negative dB. 4. Project: generate nonmusic tone/chirp/noise, set noise amplitude for 0,10,20 dB, apply low-pass suitable case, compare measured SNR and plotted spectrograms, describe aliasing/time-frequency tradeoffs.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [1,−1] и noise [2,−2], ratio 1/4, SNR≈−6.02 dB. 2. Реализуйте snr_db, infinity при нулевом шуме. 3. Перенос: шум сильнее сигнала даёт отрицательное dB. 4. Проект: немузыкальный tone/chirp/noise, уровни 0,10,20 dB, подходящий low-pass, SNR и спектрограммы, aliasing/компромиссы."
           }
         },
         {
@@ -1043,6 +1101,18 @@
           "language": "python",
           "runtime": "local",
           "code": "import numpy as np\nfrom scipy import signal\nimport matplotlib.pyplot as plt\nsr=8000; t=np.arange(sr)/sr\nclean=.12*np.sin(2*np.pi*300*t)\nrng=np.random.default_rng(9)\nnoise=rng.normal(size=len(t))\n# retain high-frequency band to illustrate separable noise\nhp=signal.butter(3,1800,btype='highpass',fs=sr,output='sos')\nnoise=signal.sosfiltfilt(hp,noise)\nlp=signal.butter(4,700,btype='lowpass',fs=sr,output='sos')\ndef snr(s,n): return float(10*np.log10(np.sum(s*s)/np.sum(n*n)))\nout=[]\nfor db in [0,10,20]:\n    scaled=noise*np.linalg.norm(clean)/(np.linalg.norm(noise)*10**(db/20))\n    x=clean+scaled\n    y=signal.sosfiltfilt(lp,x)\n    before=snr(clean,scaled); after=snr(clean,y-clean)\n    out.append((db,before,after))\n    assert abs(db-before)<1e-8\nprint('requested, before, after',out)\nplt.plot(t[:150],x[:150],label='noisy');plt.plot(t[:150],y[:150],label='filtered')\nplt.plot(t[:150],clean[:150],label='reference');plt.legend();plt.show()"
+        },
+        {
+          "id": "audio-signal-processing-snr-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Мощность, шум, относительные уровни и нелинейные искажения",
+            "en": "Power, noise, relative levels, and nonlinear distortion"
+          },
+          "text": {
+            "ru": "**Понятие RMS.** Для конечного числового массива мощность при одинаковом физическом масштабе пропорциональна среднему квадрату P=(1/N)∑x[n]². Корень из P называется RMS. Величина учитывает и положительные, и отрицательные значения: среднее арифметическое массива [2,−2] равно нулю, но его мощность 4, а RMS=2. Для оценки относительного уровня двух сигналов используются мощности либо RMS, рассчитанные по сопоставимым временным интервалам и единицам. Умножение массива на коэффициент k умножает RMS на |k| и мощность на k². Это важное различие, поскольку часто ошибочно применяют линейный коэффициент к мощности напрямую.\n\n**Расчёт SNR на синтетической числовой последовательности.** Пусть чистый сигнал s=[1,−1,1,−1], шум n=[0,5;−0,5;0,5;−0,5]. Мощность P_s=1, P_n=0,25. Отношение мощностей 4, SNR=10log10(4)≈6,02 dB. Отношение RMS равно 2, и 20log10(2) даёт тот же результат. В этой задаче шум известен отдельно от наблюдения, поэтому расчёт однозначен. В реальной записи доступно лишь смешанное наблюдение x, а его разложение на чистый сигнал и шум требует дополнительных предположений или эталонной информации. Нельзя принимать мощность x за мощность чистого сигнала при неизвестном шуме.\n\n**Подбор числового уровня шума.** Если синтетический шум имеет RMS=0,4, чистый сигнал RMS=1, а требуемый SNR=20 dB, целевое отношение RMS равно 10. Нужный RMS шума составляет 0,1. Масштаб k=0,1/0,4=0,25; после умножения шумовой массив имеет требуемую среднюю мощность 0,01. Проверяйте, что исходная мощность шума положительна: масштабирование нулевого массива не создаст шум заданного уровня и деление на ноль недопустимо. Если массив дополнительно нормируют или обрезают после смешивания, заданное отношение отдельных исходных компонентов не обязательно характеризует конечный искажённый результат.\n\n**Clipping.** При ограничении амплитуды диапазоном [−1,1] входные числа 1,2 и 2,7 оба преобразуются в 1. После такого преобразования их исходное различие потеряно. Умножение результата на 0,5 даёт 0,5 в обоих случаях и не восстанавливает информацию. Это отличает clipping от линейного уменьшения масштаба. Для оценки считают долю отсчётов, достигших порога согласно выбранному соглашению: число таких значений делят на полное число измерений. Пороговое равенство может обозначать реальное ограничение или штатное значение на краю диапазона, поэтому такая диагностика сама по себе не доказывает clipping без знания источника.\n\n**Контекст измерения.** В речевых данных средняя мощность всего клипа зависит от количества тишины. Два клипа с одинаковой амплитудой активных участков, но разной продолжительностью пауз могут получить различные глобальные RMS. Поэтому при сравнении качества уточняйте, вычислены ли метрики по всему сигналу или по активным фрагментам. SNR описывает отношение мощностей, но не измеряет понятность речи напрямую: шумы одинаковой мощности могут по-разному влиять на распознавание. Для вывода о качестве речевой модели необходима собственная оценка по транскрипциям и согласованным условиям.\n\n**Нулевые значения и разность дБ.** Если шумовой массив полностью нулевой, а чистый сигнал ненулевой, математическое отношение мощностей бесконечно; числовой отчёт может использовать специальный статус или явно указанный порог, но не произвольное конечное число без объяснения. Если оба массива имеют нулевую мощность, отношение не определено. При положительных мощностях изменение уровня на 10 dB соответствует десятикратному отношению мощностей, а изменение на 20 dB — десятикратному отношению RMS. Например, удвоение RMS одного компонента при неизменном втором увеличивает соответствующее отношение мощностей в четыре раза, то есть примерно на 6,02 dB. Сложение дБ допустимо для последовательных отношений, но не для непосредственно суммируемых независимых мощностей. Для сложения мощностей вернитесь в линейную шкалу, выполните сумму, затем переведите результат в dB. Не подменяйте числовой расчёт прослушиванием.",
+            "en": "**RMS.** For a finite numerical array measured on the same physical scale, power is proportional to mean square P=(1/N)∑x[n]². RMS is its square root. This avoids cancellation of positive and negative values: [2,−2] has arithmetic mean zero but power four and RMS two. Comparing levels requires comparable units and intervals. Multiplying an array by k scales RMS by |k| and power by k². Do not apply linear amplitude scaling directly to power.\n\n**Numerical SNR.** Let known signal s=[1,−1,1,−1] and noise n=[0.5,−0.5,0.5,−0.5]. Powers are P_s=1 and P_n=0.25. Power ratio four yields SNR=10log10(4)≈6.02 dB. RMS ratio two gives the same result via 20log10(2). Separate clean and noise sequences establish this calculation unambiguously. In ordinary recordings only mixture x may be available; decomposing it into signal and noise needs further evidence or assumptions. Mixture power cannot automatically be interpreted as clean signal power.\n\n**Setting a numerical noise level.** Suppose fictional noise RMS=0.4, clean RMS=1, and desired SNR=20 dB. Required RMS ratio is ten, therefore noise RMS must be 0.1. Scaling noise by 0.1/0.4=0.25 produces target power 0.01. Ensure initial noise power is positive: scaling a zero array cannot produce nonzero noise and division by zero is undefined. Additional normalization or clipping after mixing may change the interpretation of the resulting distortion relative to declared component powers.\n\n**Clipping.** Under amplitude limits [−1,1], inputs 1.2 and 2.7 both become 1. Their original distinction is lost. Scaling the resulting numbers by 0.5 yields 0.5 in both cases, without restoring information. Clipping differs from linear scaling. A threshold-hit rate counts samples meeting an agreed boundary definition divided by total samples. A value exactly at a boundary could be an ordinary measurement rather than clipped data; this diagnostic alone does not establish clipping without provenance.\n\n**Measurement context.** Overall speech-clip power depends on silence duration. Two clips with equal active-region amplitude but different pause durations can have different global RMS. State whether metrics concern whole clips or selected active regions. SNR measures power balance, not intelligibility: noises with equal power may affect recognition differently. Evaluating speech-model quality requires transcription checks under agreed conditions. Numerical level checks can identify data quality problems without generating or playing loud signals.\n\n**Zeros and decibel differences.** When noise power is zero and signal power positive, the mathematical ratio is infinite. Report a special status or explicit numerical floor rather than an unexplained finite value. If both powers are zero, the ratio is undefined. For positive powers, ten dB indicates a tenfold power ratio; twenty dB indicates a tenfold RMS ratio. Doubling RMS of one component quadruples its power, changing its relative level by about 6.02 dB. Decibel addition works for sequential ratios, not direct addition of independent powers. Convert power values to a linear scale before adding them, then convert back. These computations require no listening."
+          }
         }
       ],
       "exercise": {
@@ -1165,6 +1235,163 @@
           }
         ]
       }
+    },
+    {
+      "id": "audio-signal-processing-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: кадры и числовой спектр",
+        "en": "Practicum: frames and numerical spectrum"
+      },
+      "summary": {
+        "ru": "Обработайте инертные массивы, оцените размеры и энергетические признаки.",
+        "en": "Process inert arrays and evaluate frame shape and energy features."
+      },
+      "prerequisites": [
+        "audio-signal-processing-snr"
+      ],
+      "blocks": [
+        {
+          "id": "audio-signal-processing-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "План практической работы",
+            "en": "Practicum workflow"
+          },
+          "text": {
+            "ru": "Вся работа проводится с короткими инертными числовыми массивами без генерации, воспроизведения или записи звуков. Первое задание — выделение полных временных кадров. Сигнал представлен списком чисел, длина кадра L и шаг H задаются в условных отсчётах. Начала кадров равны 0,H,2H и так далее, пока начало плюс длина не превышает размер списка. Padding отсутствует. Вырезайте отдельные копии срезов. Проверьте число кадров на коротком массиве длины десять, при L=4,H=3; последние два отсчёта могут остаться вне полного кадра при иной комбинации L,H. Уроки windows и sampling поясняют единицы.\n\nДля каждого кадра вычислите средний квадрат и RMS. Во второй функции получите две числовые последовательности известного сигнала и шума одинаковой длины. Рассчитайте мощности и SNR через 10log10 отношения. В тестах мощности обеих последовательностей ненулевые; нулевой знаменатель следует обрабатывать отдельно в собственном расширении, а не подставлять придуманное число. Масштабирование влияет на мощность квадратично; проверьте случай удвоения RMS при фиксированном шуме. Не требуется никакое воспроизведение звука.\n\nВ локальном блокноте создайте инертные массивы констант, чередующихся чисел и единичного импульса. Сравните DFT-модули при одинаковой нормировке и проверьте Parseval, используя материал урока spectrum. Постройте таблицу shape при двух значениях длины кадра и hop, покажите, как padding влияет на число коэффициентов, но не добавляет измерений. Сохраните значения RMS, мощности, форму и выбранные единицы, сопоставьте короткий числовой baseline с результатом FFT. Сравните минимум три набора числовых данных и отдельно разберите случай с нулевым массивом. Итог — проверяемая работа с признаками, не произведённый аудиоматериал.",
+            "en": "All work uses short inert numerical arrays without generating, playing or recording sound. The first exercise extracts complete temporal frames. A sequence is a list of numbers, frame length L and hop H are in nominal samples. Starts are 0,H,2H and so forth while start plus length does not exceed list size. No padding is used. Return separate slice copies. Check a ten-element array at L=4,H=3; other parameter choices may leave a tail outside complete frames. Review windows and sampling for units.\n\nFor each frame calculate mean square and RMS. The second function receives two separate numerical signal and noise sequences of equal length. Calculate powers and SNR using ten times the base-ten logarithm of their ratio. Test inputs have positive power in both sequences; in your own extension handle zero denominators separately rather than inventing a numeric answer. Scaling amplitude changes power quadratically. Check doubling RMS while noise is fixed. No playback is needed.\n\nIn a local notebook create inert constant, alternating and unit-impulse arrays. Compare DFT magnitudes under identical normalization and verify Parseval using the spectrum lesson. Make a shape table for two frame lengths and hops; explain how FFT padding changes coefficient count without creating measurements. Save RMS, power, shapes and stated units, comparing a short direct numerical baseline with FFT. Compare at least three numerical datasets and consider the all-zero case separately. The deliverable is verifiable feature processing rather than a produced audio artifact."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "audio-signal-processing-practicum-exercise",
+        "title": {
+          "ru": "Полные кадры",
+          "en": "Complete frames"
+        },
+        "description": {
+          "ru": "frames(x,size,hop) возвращает список полных числовых кадров, без padding; size,hop>0.",
+          "en": "frames(x,size,hop) returns complete numerical frames without padding; size,hop>0."
+        },
+        "starter": "def frames(x,size,hop):\n    pass\n",
+        "solution": "def frames(x,size,hop):\n    return [x[i:i+size] for i in range(0,len(x)-size+1,hop)]\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "frames([1,2,3,4,5],3,2)==[[1,2,3],[3,4,5]]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "frames([1,2],3,1)==[]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "frames([0,1,2,3],4,2)==[[0,1,2,3]]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "frames(list(range(10)),4,3)==[list(range(4)),list(range(3,7)),list(range(6,10))]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "audio-signal-processing-practicum-transfer",
+        "title": {
+          "ru": "RMS и SNR",
+          "en": "RMS and SNR"
+        },
+        "description": {
+          "ru": "metrics(signal,noise) возвращает (RMS signal,RMS noise,SNR dB) до четырёх знаков; одинаковые непустые списки с ненулевой мощностью.",
+          "en": "metrics(signal,noise) returns (signal RMS,noise RMS,SNR dB) to 4 decimals; equal nonempty lists with nonzero powers."
+        },
+        "starter": "def metrics(signal,noise):\n    pass\n",
+        "solution": "def metrics(signal,noise):\n    import math\n    s=sum(x*x for x in signal)/len(signal)\n    n=sum(x*x for x in noise)/len(noise)\n    return round(math.sqrt(s),4),round(math.sqrt(n),4),round(10*math.log10(s/n),4)\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "metrics([2,-2],[1,-1])==(2,1,6.0206)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "metrics([1,1],[1,-1])==(1,1,0)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "metrics([1,-1],[2,-2])==(1,2,-6.0206)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "metrics([3],[.3])==(3,.3,20)"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Шаг окна H<L означает что?",
+          "en": "What does H<L mean?"
+        },
+        "choices": [
+          {
+            "ru": "Перекрытие измерений",
+            "en": "Overlapping samples"
+          },
+          {
+            "ru": "Новые независимые измерения",
+            "en": "New independent measurements"
+          },
+          {
+            "ru": "Больше каналов",
+            "en": "More channels"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Одни и те же отсчёты повторно входят в кадры.",
+          "en": "Samples are reused in multiple frames."
+        }
+      }
     }
   ],
   "project": {
@@ -1179,16 +1406,32 @@
     },
     "steps": [
       {
-        "en": "Generate stationary tones, chirps and noise at a safe amplitude.",
-        "ru": "Сгенерируйте стационарные тоны, chirps и шум безопасной амплитуды."
+        "ru": "Создайте числовые массивы как таблицы, не записывайте их в WAV и не воспроизводите. Рассчитайте интервалы условной оси времени и память float32 для каждого массива.",
+        "en": "Construct numerical arrays as tables, do not write WAV files or play them. Calculate nominal time-axis spacing and float32 storage."
       },
       {
-        "en": "Plot waveform, STFT and log-mel with documented parameters.",
-        "ru": "Постройте волну, STFT и log-mel с параметрами."
+        "ru": "Реализуйте extract_frames без padding, проверив длины меньше L, ровно L и N=32. Для L=8,H=4 должно быть 7 полных кадров; для L=16,H=8 — 3.",
+        "en": "Implement extract_frames without padding; test lengths below L, equal to L, and N=32. Expect 7 complete frames at L=8,H=4; 3 at L=16,H=8."
       },
       {
-        "en": "Vary sampling and window size, report aliasing and time-frequency tradeoffs.",
-        "ru": "Меняйте дискретизацию и окно, опишите aliasing и компромиссы."
+        "ru": "Реализуйте прямой DFT для длины 4 и сравните с FFT (NumPy локально); проверяйте DC, Nyquist и flat impulse, а также Parseval с выбранной нормировкой.",
+        "en": "Implement direct length-four DFT and compare against local NumPy FFT; verify DC, Nyquist, flat impulse and Parseval under declared normalization."
+      },
+      {
+        "ru": "Постройте матрицы STFT power с rectangular и Hann, отдельно сравните N_fft=L и 2L; укажите spacing и почему zero padding не добавляет измерений. Выполните встроенный stft_power.",
+        "en": "Build STFT power matrices with rectangular and Hann windows, compare N_fft=L and 2L; state spacing and why zero padding adds no measurements. Complete embedded stft_power."
+      },
+      {
+        "ru": "На каждом кадре примените простой заданный двумерный filterbank из нормированных неотрицательных строк; параллельно вручную вычислите один пример. Используйте floor=1e−6 перед log, проверьте нулевой кадр.",
+        "en": "Apply a simple specified two-row nonnegative normalized filterbank per frame; calculate one frame by hand. Use floor=1e−6 before log and test the zero frame."
+      },
+      {
+        "ru": "Возьмите отдельные известные числовые signal/noise массивы с ненулевым RMS, вычислите три отношения SNR (0,10,20 dB) через масштабирование чисел. Проверьте clipping на отдельных граничных значениях, не производя звука.",
+        "en": "Take separate known numerical signal/noise arrays with nonzero RMS, calculate three SNR ratios (0,10,20 dB) by numeric scaling. Test clipping on separate boundary values without producing sound."
+      },
+      {
+        "ru": "Сравните признаки на 12 случайных массивах: не объявляйте шум гарантированно плоским в одном кадре. Сохраните seed, таблицы и графики, поясните разницу мощности, энергии и разрешения.",
+        "en": "Compare features across twelve random arrays; do not claim noise is guaranteed flat in a single frame. Save seeds, tables and plots; explain power, energy and resolution."
       }
     ],
     "exercise": {
@@ -1237,21 +1480,23 @@
     },
     "brief": {
       "data": {
-        "ru": "Синтетические сигналы безопасной амплитуды: 440 Гц, chirp 200→1200 Гц и шум, sample rate 16000, длительность 1 с. Проверьте n_fft=256/512, hop=n_fft/2.",
-        "en": "Safe-amplitude synthetic signals: 440 Hz tone, chirp 200→1200 Hz and noise, 16kHz sample rate, 1s; n_fft=256/512, hop=n_fft/2."
+        "ru": "Локальные числовые массивы без создания аудиофайлов: constant [1,1,1,1], alternating [1,−1,1,−1], impulse [1,0,0,0], их повторения до длины 32; отдельный список из 12 случайных числовых массивов seed 1…12. Условная f_s=16000 для расчёта осей; кадры L=8,16; hop=L/2; N_fft=L и 2L.",
+        "en": "Local numerical arrays without creating audio files: constant [1,1,1,1], alternating [1,−1,1,−1], impulse [1,0,0,0], repeated to length 32; plus 12 seeded random numerical arrays (seeds 1…12). Nominal f_s=16000 for axis calculations; frames L=8,16; hop=L/2; N_fft=L or 2L."
       },
       "deliverables": {
-        "ru": "Waveform, STFT, log-mel, таблица форм, спектральных пиков, сравнение разрешения и временных окон.",
-        "en": "Waveform, STFT, log-mel, shape/peak table and time-frequency resolution comparison."
+        "ru": "Notebook/скрипт, тесты frame count/DFT/Parseval, таблица shape/peak bins, графики числовых массивов и STFT power, условный filterbank→log, сравнение энергии и SNR, таблица памяти и отчёт о zero padding. Никаких аудиоэкспортов и воспроизведения.",
+        "en": "Notebook/script, frame-count/DFT/Parseval tests, shape/peak-bin table, numerical arrays and STFT power plots, toy filterbank→log, energy/SNR comparison, memory table and zero-padding report. No audio exports or playback."
       },
       "criteria": {
-        "ru": "Число кадров соответствует формуле выбранного padding; пик тона близок к 440 Гц с допуском частотного шага; шум не даёт устойчивой узкой линии.",
-        "en": "Frame counts match padding formula; tone peak near 440Hz within bin resolution; noise lacks a stable narrow peak."
+        "ru": "Число кадров совпадает с формулой, DC/alternation/impulse проверены вручную, энергия DFT согласуется с нормировкой Parseval, логарифм конечен при нуле, RMS/SNR посчитаны по отдельным известным массивам. Указаны единицы и параметры окна.",
+        "en": "Frame counts match formula, DC/alternation/impulse checked by hand, DFT energy agrees with Parseval convention, log finite for zero, RMS/SNR from separate known arrays. Units and window parameters recorded."
       },
       "lessons": [
-        "audio-signal-processing-snr",
+        "audio-signal-processing-sampling",
+        "audio-signal-processing-windows",
+        "audio-signal-processing-spectrum",
         "audio-signal-processing-mel",
-        "audio-signal-processing-windows"
+        "audio-signal-processing-snr"
       ]
     }
   }

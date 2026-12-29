@@ -1,0 +1,289 @@
+{
+  "id": "python-developer-dedup-stream",
+  "role": "python-developer",
+  "level": "intermediate",
+  "title": {
+    "ru": "Дедупликация потока",
+    "en": "Stream deduplication"
+  },
+  "brief": {
+    "ru": "Удалите повторные события с сохранением первого появления и постройте компактную сводку. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Deduplicate events preserving first appearance and build a summary. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Удалите повторные события с сохранением первого появления и постройте компактную сводку.\nDeduplicate events preserving first appearance and build a summary.",
+      "localized": {
+        "ru": "Удалите повторные события с сохранением первого появления и постройте компактную сводку. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Deduplicate events preserving first appearance and build a summary. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: events",
+        "en": "Input: events"
+      },
+      "content": "events = [('E1', 'A', 3), ('E2', 'B', 2), ('E1', 'A', 3), ('E3', 'A', 4), ('E4', 'B', 1), ('E2', 'B', 2)]"
+    },
+    {
+      "id": "A03",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Используйте только предоставленные входы, округляйте итоговые дроби до 4 знаков после запятой.\nUse supplied inputs only; round final decimals to four places.",
+      "localized": {
+        "ru": "Используйте только предоставленные входы, округляйте итоговые дроби до 4 знаков после запятой.",
+        "en": "Use supplied inputs only; round final decimals to four places."
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nraw: Raw records?\nunique_count: Unique events?\nduplicates: Duplicates?\nsum_a: Unique A sum?\nsum_b: Unique B sum?\nfirst_id: First output ID?\nlast_id: Last output ID?\ntotal_value: Unique values total?",
+      "localized": {
+        "ru": "Переменные результата:\nraw: Число исходных записей?\nunique_count: Уникальных событий?\nduplicates: Дубликатов?\nsum_a: Сумма уникальных значений A?\nsum_b: Сумма уникальных B?\nfirst_id: Первый ID результата?\nlast_id: Последний ID результата?\ntotal_value: Сумма уникальных значений?",
+        "en": "Result variables:\nraw: Raw records?\nunique_count: Unique events?\nduplicates: Duplicates?\nsum_a: Unique A sum?\nsum_b: Unique B sum?\nfirst_id: First output ID?\nlast_id: Last output ID?\ntotal_value: Unique values total?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "raw",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число исходных записей?",
+            "en": "Raw records?"
+          },
+          "expected": "6",
+          "feedback": {
+            "ru": "Проверьте вычисление raw: len(events). Для этих данных результат 6.",
+            "en": "Review raw: len(events). On these data the result is 6."
+          }
+        },
+        {
+          "id": "unique-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Уникальных событий?",
+            "en": "Unique events?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление unique_count: len(unique). Для этих данных результат 4.",
+            "en": "Review unique_count: len(unique). On these data the result is 4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "duplicates",
+          "kind": "number",
+          "prompt": {
+            "ru": "Дубликатов?",
+            "en": "Duplicates?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление duplicates: len(events)-len(unique). Для этих данных результат 2.",
+            "en": "Review duplicates: len(events)-len(unique). On these data the result is 2."
+          }
+        },
+        {
+          "id": "sum-a",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма уникальных значений A?",
+            "en": "Unique A sum?"
+          },
+          "expected": "7",
+          "feedback": {
+            "ru": "Проверьте вычисление sum_a: sum(v for _,g,v in unique if g==\"A\"). Для этих данных результат 7.",
+            "en": "Review sum_a: sum(v for _,g,v in unique if g==\"A\"). On these data the result is 7."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "sum-b",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма уникальных B?",
+            "en": "Unique B sum?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление sum_b: sum(v for _,g,v in unique if g==\"B\"). Для этих данных результат 3.",
+            "en": "Review sum_b: sum(v for _,g,v in unique if g==\"B\"). On these data the result is 3."
+          }
+        },
+        {
+          "id": "first-id",
+          "kind": "text",
+          "prompt": {
+            "ru": "Первый ID результата?",
+            "en": "First output ID?"
+          },
+          "expected": "E1",
+          "feedback": {
+            "ru": "Проверьте вычисление first_id: unique[0][0]. Для этих данных результат E1.",
+            "en": "Review first_id: unique[0][0]. On these data the result is E1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "last-id",
+          "kind": "text",
+          "prompt": {
+            "ru": "Последний ID результата?",
+            "en": "Last output ID?"
+          },
+          "expected": "E4",
+          "feedback": {
+            "ru": "Проверьте вычисление last_id: unique[-1][0]. Для этих данных результат E4.",
+            "en": "Review last_id: unique[-1][0]. On these data the result is E4."
+          }
+        },
+        {
+          "id": "total-value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма уникальных значений?",
+            "en": "Unique values total?"
+          },
+          "expected": "10",
+          "feedback": {
+            "ru": "Проверьте вычисление total_value: sum(v for _,_,v in unique). Для этих данных результат 10.",
+            "en": "Review total_value: sum(v for _,_,v in unique). On these data the result is 10."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Укажите правило идентичности, порядок и сводки уникальных событий. Объясните затраты хранения seen и проверьте повтор с изменённым содержимым.",
+    "en": "State identity rule, order and unique-event summaries. Explain memory cost of seen and check a duplicate with changed content."
+  },
+  "exercise": {
+    "id": "python-developer-dedup-stream-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: raw, unique_count, duplicates, sum_a, sum_b, first_id, last_id, total_value. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: raw, unique_count, duplicates, sum_a, sum_b, first_id, last_id, total_value. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "events = [('E1', 'A', 3), ('E2', 'B', 2), ('E1', 'A', 3), ('E3', 'A', 4), ('E4', 'B', 1), ('E2', 'B', 2)]\n\n# TODO: implement the requested computations.\nraw = None  # Raw records?\nunique_count = None  # Unique events?\nduplicates = None  # Duplicates?\nsum_a = None  # Unique A sum?\nsum_b = None  # Unique B sum?\nfirst_id = None  # First output ID?\nlast_id = None  # Last output ID?\ntotal_value = None  # Unique values total?\n",
+    "solution": "events = [('E1', 'A', 3), ('E2', 'B', 2), ('E1', 'A', 3), ('E3', 'A', 4), ('E4', 'B', 1), ('E2', 'B', 2)]\nseen=set();unique=[]\nfor event in events:\n if event[0] not in seen:\n  seen.add(event[0]);unique.append(event)\nraw = len(events)\nunique_count = len(unique)\nduplicates = len(events)-len(unique)\nsum_a = sum(v for _,g,v in unique if g==\"A\")\nsum_b = sum(v for _,g,v in unique if g==\"B\")\nfirst_id = unique[0][0]\nlast_id = unique[-1][0]\ntotal_value = sum(v for _,_,v in unique)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Число исходных записей?",
+          "en": "Raw records?"
+        },
+        "expression": "abs(raw - 6) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Уникальных событий?",
+          "en": "Unique events?"
+        },
+        "expression": "abs(unique_count - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Дубликатов?",
+          "en": "Duplicates?"
+        },
+        "expression": "abs(duplicates - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сумма уникальных значений A?",
+          "en": "Unique A sum?"
+        },
+        "expression": "abs(sum_a - 7) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сумма уникальных B?",
+          "en": "Unique B sum?"
+        },
+        "expression": "abs(sum_b - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Первый ID результата?",
+          "en": "First output ID?"
+        },
+        "expression": "first_id == 'E1'"
+      },
+      {
+        "label": {
+          "ru": "Последний ID результата?",
+          "en": "Last output ID?"
+        },
+        "expression": "last_id == 'E4'"
+      },
+      {
+        "label": {
+          "ru": "Сумма уникальных значений?",
+          "en": "Unique values total?"
+        },
+        "expression": "abs(total_value - 10) < 0.0001"
+      }
+    ]
+  }
+}

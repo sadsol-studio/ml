@@ -1,0 +1,95 @@
+{
+  "mode": "local",
+  "title": {
+    "ru": "Обучите VAE изображений",
+    "en": "Train an image VAE"
+  },
+  "instructions": {
+    "ru": "Реализуйте VAE на CPU с входом [B,16], скрытым кодом 2. make_model возвращает nn.Module с encode(x)→(mu,logvar), decode(z)→[B,16] в [0,1], forward(x)→(recon,mu,logvar) через репараметризацию. fit тренирует на переданных синтетических 4×4 изображениях, MSE плюс .01 KL(mean), Adam lr=.01, 100–200 шагов. Валидатор проверяет реконструкцию из mu (без шума), изменение выхода при разных latent, конечность KL и независимую выборку. Не используйте реальные изображения.",
+    "en": "Implement a CPU VAE with input [B,16], 2-dimensional latent. make_model returns nn.Module with encode(x)→(mu,logvar), decode(z)→[B,16] in [0,1], forward(x)→(recon,mu,logvar) via reparameterization. fit trains on supplied synthetic 4×4 images, MSE plus .01 mean KL, Adam lr=.01, 100–200 steps. Validator checks deterministic reconstruction from mu, decoder response to different latent inputs, finite KL and disjoint split. Use no real images."
+  },
+  "starter": "import torch\nfrom torch import nn\ndef make_model():\n    raise NotImplementedError\ndef fit(model,x):\n    raise NotImplementedError\n",
+  "validator": "torch.manual_seed(22)\nn=180\nx=torch.zeros(n,4,4)\ng=torch.Generator().manual_seed(7)\nfor i in range(n):\n    j=int(torch.randint(0,4,(1,),generator=g))\n    if i%2:x[i,:,j]=.9\n    else:x[i,j,:]=.9\nx=(x+torch.rand(x.shape,generator=g)*.1).reshape(n,16)\nids=torch.randperm(n,generator=torch.Generator().manual_seed(8));tr,va=ids[:140],ids[140:]\nmodel=make_model();fit(model,x[tr]);model.eval()\nwith torch.no_grad():\n    mu,lv=model.encode(x[va]);pred=model.decode(mu)\n    decoded=model.decode(torch.tensor([[-2.,0.],[2.,1.]]))\n    kl=-.5*(1+lv-mu.square()-lv.exp()).sum(1).mean()\n    torch.manual_seed(12);z1,_,_=model(x[va][:5])\n    torch.manual_seed(13);z2,_,_=model(x[va][:5])\nresults={'mse':float((pred-x[va]).square().mean()),'shape':list(pred.shape)==[40,16] and list(mu.shape)==[40,2] and lv.shape==mu.shape,'kl':float(kl),'latent_response':float((decoded[0]-decoded[1]).abs().mean()),'output_range':bool(((pred>=0)&(pred<=1)).all()),'stochastic':not torch.equal(z1,z2)}\nevidence={'actual':x[va].flatten().tolist(),'prediction':pred.flatten().tolist(),'train_ids':tr.tolist(),'val_ids':va.tolist()}\n",
+  "rules": [
+    {
+      "id": "mse",
+      "label": {
+        "ru": "Реконструкция validation",
+        "en": "Validation reconstruction"
+      },
+      "kind": "range",
+      "min": 0,
+      "max": 0.14
+    },
+    {
+      "id": "shape",
+      "label": {
+        "ru": "Две координаты latent",
+        "en": "Two latent dimensions"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "kl",
+      "label": {
+        "ru": "Конечный KL",
+        "en": "Finite KL"
+      },
+      "kind": "range",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "id": "latent_response",
+      "label": {
+        "ru": "Decoder реагирует на latent",
+        "en": "Decoder responds to latent"
+      },
+      "kind": "range",
+      "min": 0.01,
+      "max": 1
+    },
+    {
+      "id": "output_range",
+      "label": {
+        "ru": "Выход в [0,1]",
+        "en": "Output in [0,1]"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "stochastic",
+      "label": {
+        "ru": "Репараметризация использует шум",
+        "en": "Reparameterization uses noise"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "split",
+      "label": {
+        "ru": "Независимые ID",
+        "en": "Disjoint IDs"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "val_ids"
+    },
+    {
+      "id": "metric",
+      "label": {
+        "ru": "MSE по значениям пикселей",
+        "en": "MSE from pixel arrays"
+      },
+      "kind": "mse",
+      "actual": "actual",
+      "predicted": "prediction",
+      "metric": "mse",
+      "tolerance": 1e-06
+    }
+  ],
+  "lessonId": "vision-generative-practicum"
+}

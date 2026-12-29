@@ -1,0 +1,96 @@
+{
+  "mode": "local",
+  "title": {
+    "ru": "Сравните режимы обучения",
+    "en": "Compare training regimes"
+  },
+  "instructions": {
+    "ru": "На CPU реализуйте train(x,y,p,seed) с сетью 1→16→1, ReLU и Dropout(p); 200 шагов Adam lr=.01. Возвращайте модель. Реализуйте clipping шаг отдельно: clip(model,limit) применяет ограничение общей L2-нормы уже вычисленных градиентов. Валидатор обучает варианты p=0 и p=.2 на одном split синтетической синусоиды, измеряет ошибки, совместимость архитектур, фактическое действие dropout и clipping на независимой модели. Сравните метрики, не требуя, чтобы dropout обязательно победил.",
+    "en": "On CPU implement train(x,y,p,seed) using 1→16→1 with ReLU and Dropout(p); 200 Adam steps at lr=.01. Return model. Implement clipping separately: clip(model,limit) bounds the global gradient L2 norm after backward. Validator trains p=0 and p=.2 on fixed synthetic sinusoid split, measures errors, architecture compatibility, actual dropout and clipping on an independent model. Compare results without requiring dropout to win."
+  },
+  "starter": "import torch\nfrom torch import nn\ndef train(x,y,p,seed):\n    raise NotImplementedError\ndef clip(model,limit):\n    raise NotImplementedError\n",
+  "validator": "torch.manual_seed(42)\nx=torch.linspace(-2,2,120).reshape(-1,1);y=torch.sin(2*x)+.1*torch.randn_like(x)\nids=torch.randperm(120,generator=torch.Generator().manual_seed(7));tr,va=ids[:96],ids[96:]\na=train(x[tr],y[tr],0.,11);b=train(x[tr],y[tr],.2,11)\nfor m in (a,b):m.eval()\nwith torch.no_grad():pa=a(x[va]).reshape(-1);pb=b(x[va]).reshape(-1)\nactual=y[va].reshape(-1)\nb.train()\nwith torch.no_grad():stochastic=not torch.equal(b(x[va]),b(x[va]))\nprobe=nn.Linear(2,1);probe.weight.grad=torch.tensor([[3.,4.]]);probe.bias.grad=torch.zeros(1)\nclip(probe,1.)\ng=torch.cat([probe.weight.grad.flatten(),probe.bias.grad.flatten()])\nresults={'mse0':float((pa-actual).square().mean()),'mse2':float((pb-actual).square().mean()),'same_size':sum(p.numel() for p in a.parameters())==sum(p.numel() for p in b.parameters()),'stochastic':stochastic,'norm':float(g.norm()),'ratio':float(g[0]/g[1])}\nevidence={'actual':actual.tolist(),'p0':pa.tolist(),'p2':pb.tolist(),'train_ids':tr.tolist(),'val_ids':va.tolist()}\n",
+  "rules": [
+    {
+      "id": "mse0",
+      "label": {
+        "ru": "MSE p=0",
+        "en": "MSE p=0"
+      },
+      "kind": "range",
+      "min": 0,
+      "max": 0.2
+    },
+    {
+      "id": "mse2",
+      "label": {
+        "ru": "MSE p=.2",
+        "en": "MSE p=.2"
+      },
+      "kind": "range",
+      "min": 0,
+      "max": 0.25
+    },
+    {
+      "id": "same_size",
+      "label": {
+        "ru": "Равное число параметров",
+        "en": "Equal parameter count"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "stochastic",
+      "label": {
+        "ru": "Dropout действует в train",
+        "en": "Dropout active in train"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "norm",
+      "label": {
+        "ru": "Норма после clipping",
+        "en": "Clipped norm"
+      },
+      "kind": "range",
+      "min": 0.99999,
+      "max": 1.00001
+    },
+    {
+      "id": "ratio",
+      "label": {
+        "ru": "Направление сохранено",
+        "en": "Direction preserved"
+      },
+      "kind": "range",
+      "min": 0.74999,
+      "max": 0.75001
+    },
+    {
+      "id": "split",
+      "label": {
+        "ru": "Независимый validation",
+        "en": "Disjoint validation"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "val_ids"
+    },
+    {
+      "id": "metric",
+      "label": {
+        "ru": "MSE по прогнозам",
+        "en": "MSE from predictions"
+      },
+      "kind": "mse",
+      "actual": "actual",
+      "predicted": "p2",
+      "metric": "mse2",
+      "tolerance": 1e-06
+    }
+  ],
+  "lessonId": "deep-training-practicum"
+}

@@ -8,9 +8,9 @@ sadsol. ml is a free, bilingual learning platform built by [sadsol.](https://sad
 
 ## Explore. Learn. Build.
 
-| 59 | 380 | 812 | 59 |
-| :---: | :---: | :---: | :---: |
-| Courses | Lessons | Python exercises | Projects |
+| 61 | 460 | 1384 | 61 | 45 |
+| :---: | :---: | :---: | :---: | :---: |
+| Courses | Lessons | Independent practice tasks | Projects | Career labs |
 
 **Learn at your own pace.** Choose a specialization, assess your knowledge, set a weekly goal, and follow a personalized learning path.
 
@@ -18,7 +18,7 @@ sadsol. ml is a free, bilingual learning platform built by [sadsol.](https://sad
 
 | Area | Topics |
 | --- | --- |
-| Foundations | Python, algorithms, SQL, linear algebra, calculus, probability, statistics |
+| Foundations | Python, algorithms, SQL, mathematics from zero, linear algebra, calculus, probability, statistics |
 | Classical ML | Regression, classification, ensembles, feature engineering, evaluation |
 | Deep Learning | Neural networks, PyTorch, optimization, generative models |
 | Computer Vision | Image processing, detection, segmentation, vision transformers |
@@ -27,12 +27,13 @@ sadsol. ml is a free, bilingual learning platform built by [sadsol.](https://sad
 | Applied ML | Audio, time series, recommendation systems |
 | ML Engineering | MLOps, model serving, distributed training, MLSecOps, research |
 
-Lessons combine original explanations, worked examples, curated lectures, and independent practice. The curriculum targets a 40/60 balance between theory and practice.
+Lessons combine original explanations, worked examples, curated lectures, and independent practice. Each theory lesson includes at least 600 words in both languages and five distinct practical tasks. Every course also has a dedicated hands-on practicum of at least two hours. The curriculum targets a 40/60 balance between theory and practice.
 
 ## Features
 
 - **Interactive learning:** write and run Python directly in your browser, query SQLite, and explore data with interactive plots.
 - **Personalized roadmaps:** choose your career goal, take a placement assessment, and build a weekly study plan.
+- **Career labs:** work through three levels for each of 15 specializations, analyze supplied evidence, implement a Python experiment, and submit a structured report.
 - **Projects:** complete practical assignments with defined inputs, deliverables, acceptance criteria, and downloadable Jupyter notebooks.
 - **Progress tracking:** explore your skill profile, activity calendar, learning goals, and spaced repetition.
 - **Flexible workflow:** learn in English or Russian, start as a guest, and optionally create an account to synchronize progress.

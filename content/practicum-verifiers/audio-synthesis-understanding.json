@@ -1,0 +1,77 @@
+{
+  "lessonId": "audio-synthesis-understanding-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Аудит представлений и классов",
+    "en": "Representation and class audit"
+  },
+  "instructions": {
+    "ru": "Реализуйте audit(rows,labels,hop), rows содержат (id,токены,длительности,эталон класса,прогноз класса). Длительности целые неотрицательные. Верните (dict ID→(число кадров, номинальные мс, число токенов с нулевой длительностью), confusion matrix в порядке labels, accuracy, majority baseline, список recall по классам). Метрики округлить до 4 знаков, None при нулевом знаменателе. Только метаданные, без звука.",
+    "en": "Implement audit(rows,labels,hop), rows contain (id,tokens,durations,true class,predicted class). Durations are nonnegative integers. Return (dict ID→(frame count, nominal milliseconds, zero-duration token count), confusion matrix in label order, accuracy, majority baseline, per-class recall list). Round metrics to 4 places, None for zero denominator. Metadata only, no audio."
+  },
+  "exercise": {
+    "id": "audio-synthesis-understanding-practicum-final",
+    "title": {
+      "ru": "Аудит представлений и классов",
+      "en": "Representation and class audit"
+    },
+    "description": {
+      "ru": "Реализуйте audit(rows,labels,hop), rows содержат (id,токены,длительности,эталон класса,прогноз класса). Длительности целые неотрицательные. Верните (dict ID→(число кадров, номинальные мс, число токенов с нулевой длительностью), confusion matrix в порядке labels, accuracy, majority baseline, список recall по классам). Метрики округлить до 4 знаков, None при нулевом знаменателе. Только метаданные, без звука.",
+      "en": "Implement audit(rows,labels,hop), rows contain (id,tokens,durations,true class,predicted class). Durations are nonnegative integers. Return (dict ID→(frame count, nominal milliseconds, zero-duration token count), confusion matrix in label order, accuracy, majority baseline, per-class recall list). Round metrics to 4 places, None for zero denominator. Metadata only, no audio."
+    },
+    "starter": "def audit(rows,labels,hop):\n    return None\n",
+    "solution": "def audit(rows,labels,hop):\n    detail={}; mat=[[0]*len(labels) for _ in labels]\n    for k,t,d,y,p in rows:\n        detail[k]=(sum(d),sum(d)*hop,sum(x==0 for x in d))\n        mat[labels.index(y)][labels.index(p)]+=1\n    counts=[sum(r) for r in mat]; n=sum(counts)\n    div=lambda a,b: round(a/b,4) if b else None\n    return detail,mat,div(sum(mat[i][i] for i in range(len(labels))),n),div(max(counts,default=0),n),[div(mat[i][i],counts[i]) for i in range(len(labels))]\n",
+    "checks": [
+      {
+        "label": {
+          "ru": "Полный отчёт и дисбаланс",
+          "en": "Full report and imbalance"
+        },
+        "expression": "audit([('a',['A','B'],[2,0],'x','x'),('b',['C'],[3],'x','y'),('c',['D'],[1],'y','y')],['x','y'],10)==({'a':(2,20,1),'b':(3,30,0),'c':(1,10,0)},[[1,1],[0,1]],.6667,.6667,[.5,1.0])"
+      },
+      {
+        "label": {
+          "ru": "Нет эталона класса",
+          "en": "Absent reference class"
+        },
+        "expression": "audit([('a',['A'],[1],'x','y')],['x','y'],5)[-1]==[0.0,None]"
+      },
+      {
+        "label": {
+          "ru": "Пустой набор",
+          "en": "Empty cohort"
+        },
+        "expression": "audit([],['a','b'],10)==({},[[0,0],[0,0]],None,None,[None,None])"
+      },
+      {
+        "label": {
+          "ru": "Все длительности нулевые",
+          "en": "Zero durations"
+        },
+        "expression": "audit([('q',['A','B'],[0,0],'x','x')],['x'],5)[0]=={'q':(0,0,2)}"
+      },
+      {
+        "label": {
+          "ru": "Порядок меток",
+          "en": "Label ordering"
+        },
+        "expression": "audit([('q',['A'],[2],'b','a')],['b','a'],5)[1]==[[0,1],[0,0]]"
+      },
+      {
+        "label": {
+          "ru": "Majority baseline",
+          "en": "Majority baseline"
+        },
+        "expression": "audit([('a',[],[],'x','y'),('b',[],[],'x','y'),('c',[],[],'y','y')],['x','y'],10)[2:4]==(.3333,.6667)"
+      }
+    ],
+    "hint": {
+      "ru": "Сначала посчитайте метаданные длительностей и матрицу; затем метрики из её строк.",
+      "en": "Compute duration metadata and matrix first, then metrics from its rows."
+    },
+    "explanation": {
+      "ru": "Отчёт проверяет сохранность временного представления и качество классификации отдельно.",
+      "en": "Report checks temporal representation and classification quality separately."
+    }
+  }
+}

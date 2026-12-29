@@ -20,7 +20,7 @@
   "lessons": [
     {
       "id": "from-data-to-prediction",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "From data to a prediction",
         "ru": "От данных к предсказанию"
@@ -148,6 +148,18 @@
           "author": "Yury Kashnitsky / mlcourse.ai",
           "language": "en",
           "source": "https://mlcourse.ai/book/topic04/videolecture04.html"
+        },
+        {
+          "id": "from-data-to-prediction-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Линейная модель с одним признаком — это правило, которое создаёт числовой прогноз с постоянной скоростью изменения по x. Свободный член отражает уровень при нулевом входе, а коэффициент наклона связывает разницу между двумя прогнозами с разницей входов. Обучение оценивает коэффициенты по наблюдениям, но значения модели и реальные факты обычно различаются. Поэтому даже точная формула не гарантирует точный результат на новом объекте. У линейной модели есть явное предположение: ожидаемое изменение цели на единицу входа постоянно в рассматриваемом диапазоне. Если зависимость существенно меняет характер или требуется другой признак, простая прямая может систематически ошибаться.\n\n**Разбор 1. Наклон в предметных единицах.** Тариф условной доставки моделируется формулой 50+4x, где x — километры. Для заказа длиной 3 км и 8 км требуется оценить стоимость.\n\nСначала зафиксируем условия и сделаем расчёт. Прогнозы 62 и 82. Разница 20 при изменении x на 5, то есть 4 единицы на километр.\n\nТеперь интерпретируем результат относительно поставленной задачи. Если перевести расстояние в метры, новый наклон 0,004 на метр, а b остаётся 50.\n\nВажно не переносить этот вывод без проверки: Стоимость в реальном процессе может зависеть от зоны или веса; коэффициент не доказывает причинную тарифную политику.\n\n**Разбор 2. Вне диапазона.** По партиям размера 1–10 модель времени равна 2x+3. Для x=7 прогноз 17. Прогноз для x=1000 также вычисляется математически.\n\nСначала зафиксируем условия и сделаем расчёт. При x=1000 формула даёт 2003. Однако диапазон обучающих данных заканчивается на 10; ожидаемая линейность на тысяче неизвестна.\n\nТеперь интерпретируем результат относительно поставленной задачи. Прогноз и гарантированная оценка — разное: для расширения области нужны новые данные или предметное обоснование.\n\nВажно не переносить этот вывод без проверки: Не ограничивайте вывод формулировкой «модель точна», если известна лишь точность малого диапазона.\n\n**Как применить к самостоятельной работе.** Проверьте формулу подстановкой x и разностью двух прогнозов, запишите единицы коэффициентов. Сравните со средним train, используя одинаковые отложенные наблюдения. Отдельно обозначьте значения вне диапазона, не изменяйте коэффициенты при вычислении тестового прогноза.\n\nПри отрицательном наклоне прогноз убывает при увеличении x. Например, отрицательный коэффициент в модели оставшегося заряда отражает снижение прогноза с течением времени. Знак и размер коэффициента имеют смысл только вместе с единицами и определением цели.",
+            "en": "**Problem formulation and mechanism.** A one-feature linear model predicts numeric outcomes with a constant change rate in x. The intercept is the level at zero input, and the slope maps input differences to prediction differences. Fitting estimates coefficients from data, but predictions and observations typically differ. An exact formula does not guarantee exact future outcomes. The model assumes constant expected change per input unit across the relevant range. If the relationship changes or another feature matters, a single line may make persistent errors.\n\n**Worked example 1. Slope in domain units.** A fictional delivery tariff is 50+4x, x in kilometers. Estimate prices for 3 and 8 km.\n\nFirst identify the conditions and calculate the result. Predictions 62 and 82; difference 20 over 5 km, slope 4 per km.\n\nInterpret the result against the original task. Changing distance to meters gives slope 0.004 per meter, intercept 50.\n\nA limitation matters for transfer: Real pricing may depend on zone or weight; coefficient is not causal proof.\n\n**Worked example 2. Outside the training range.** From batches size 1–10, time model is 2x+3. Prediction for x=7 is 17. Mathematically a prediction for x=1000 is possible.\n\nFirst identify the conditions and calculate the result. For 1000, formula gives 2003, but observed range ends at 10. Linearity there is unverified.\n\nInterpret the result against the original task. A prediction is not a guaranteed estimate: wider range needs new data or domain justification.\n\nA limitation matters for transfer: Do not claim accuracy outside the observed range.\n\n**Applying the method independently.** Check predictions and their difference, record coefficient units, and compare to train mean on identical held-out observations. Mark extrapolation outside training support; do not change coefficients while computing test predictions.\n\nA negative slope yields decreasing predictions as x increases. For example, a negative coefficient in remaining-charge modeling describes decreasing predictions over time. Interpret sign and magnitude together with units and the target definition."
+          }
         }
       ],
       "transfer": {
@@ -241,7 +253,7 @@
     },
     {
       "id": "measure-the-error",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Measure the error",
         "ru": "Измеряем ошибку"
@@ -371,6 +383,18 @@
           "author": "Yury Kashnitsky / mlcourse.ai",
           "language": "en",
           "source": "https://mlcourse.ai/book/topic04/videolecture04.html"
+        },
+        {
+          "id": "measure-the-error-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Функция потерь используется при обучении для выбора параметров, а метрики оценки показывают качество прогноза на заданном наборе. Иногда они совпадают, например обучение минимизирует MSE и для оценки также используют MSE. В других задачах модель оптимизирует одну функцию из-за удобства вычисления, а решение принимается по другой, отражающей реальные затраты. Остатки полезно рассматривать со знаком, потому что систематическое завышение и занижение могут означать разные проблемы. Усреднение остатков теряет информацию о масштабе противоположных ошибок, поэтому их анализируют вместе с MAE и RMSE.\n\n**Разбор 1. Знаки остатков.** Фактическое время [5,10,15], прогноз [7,10,13]; вторая модель выдаёт [4,9,14].\n\nСначала зафиксируем условия и сделаем расчёт. У первой остатки [−2,0,2], среднее 0, MAE 4/3, MSE 8/3. У второй [1,1,1], среднее 1, MAE 1, MSE 1.\n\nТеперь интерпретируем результат относительно поставленной задачи. Вторая даёт меньшую абсолютную и квадратичную ошибку, но все наблюдения недооценены. Нулевое среднее первой не означает нулевые ошибки.\n\nВажно не переносить этот вывод без проверки: На трёх объектах систематическое смещение не установлено для всей будущей популяции; потребуется проверка на новых данных.\n\n**Разбор 2. Влияние большого остатка.** Модели A и B дают абсолютные ошибки [1,1,1,5] и [2,2,2,2].\n\nСначала зафиксируем условия и сделаем расчёт. Обе MAE=2. MSE A=(1+1+1+25)/4=7; B=4, RMSE соответственно √7≈2,65 и 2.\n\nТеперь интерпретируем результат относительно поставленной задачи. Выбор зависит от чувствительности процесса к крупному промаху. Если ошибки линейно стоят по модулю, A и B равны; квадратичная метрика предпочитает B.\n\nВажно не переносить этот вывод без проверки: Нельзя менять метрику исключительно ради победы предпочитаемой модели. Выберите её до оценки.\n\n**Разбор 3. Предсказания и факты.** Train цели [1,3,5]. Baseline среднее равно 3. Test цели [4,8], линия предсказала [5,7].\n\nСначала зафиксируем условия и сделаем расчёт. Baseline MAE=(1+5)/2=3, MSE=13; линия MAE=1, MSE=1.\n\nТеперь интерпретируем результат относительно поставленной задачи. Линия превосходит baseline только в данном тесте. Сравнение корректно, поскольку оба метода оценены на одинаковых объектах.\n\nВажно не переносить этот вывод без проверки: Константу test-mean 6 нельзя подменять независимой train-константой.\n\n**Как применить к самостоятельной работе.** При расчёте выпишите ряд остатков и проверьте направление знака. Отдельно покажите сумму ошибок, число наблюдений и единицы метрики. Если входы имеют разные длины, остановите вычисление и исправьте соответствие строк. Сравнивайте baseline и модель по одному и тому же правилу.\n\nРаспределение ошибок удобно визуализировать гистограммой или диаграммой остатков относительно прогноза. Если при больших прогнозах ошибки становятся шире, это сигнал изучить неоднородность дисперсии. Если остатки систематически меняют знак, проверьте форму зависимости. График помогает выбирать следующий вопрос исследования, а не доказывает причину проблемы.",
+            "en": "**Problem formulation and mechanism.** A loss function selects parameters during training, whereas evaluation metrics describe predictions on a specified dataset. Sometimes they coincide, such as optimizing and reporting MSE. In other tasks the model optimizes a computationally convenient objective while decisions use a cost-aligned metric. Signed residuals matter because sustained overestimation and underestimation may have different effects. Averaging signed residuals hides the size of opposing misses; examine them alongside MAE and RMSE.\n\n**Worked example 1. Residual signs.** Actual durations [5,10,15], model 1 [7,10,13]; model 2 [4,9,14].\n\nFirst identify the conditions and calculate the result. First residuals [-2,0,2], mean 0, MAE 4/3, MSE 8/3. Second [1,1,1], mean 1, MAE1, MSE1.\n\nInterpret the result against the original task. Second has lower absolute and squared error but underpredicts all three. First’s zero signed mean does not mean zero error.\n\nA limitation matters for transfer: Three rows do not establish population-wide bias; evaluate additional held-out data.\n\n**Worked example 2. Influence of a large residual.** A and B absolute errors [1,1,1,5] and [2,2,2,2].\n\nFirst identify the conditions and calculate the result. Both MAE=2. A MSE=7; B=4, RMSE sqrt(7)≈2.65 and 2.\n\nInterpret the result against the original task. Selection follows cost sensitivity. Absolute cost treats them equally; squared cost prefers B.\n\nA limitation matters for transfer: Do not change metric to favor a model after viewing results.\n\n**Worked example 3. Predictions and observations.** Training targets [1,3,5], baseline mean 3. Test actuals [4,8], line predicts [5,7].\n\nFirst identify the conditions and calculate the result. Baseline MAE3,MSE13; line MAE1,MSE1.\n\nInterpret the result against the original task. Line beats baseline on this set with identical observations.\n\nA limitation matters for transfer: Do not replace independent training constant with test mean 6.\n\n**Applying the method independently.** List residuals and verify sign convention. Show error sum, sample count, units. If input lengths differ, stop and reconcile row alignment. Compare baseline and model with the same scoring rule.\n\nVisualize error distribution with a histogram or residual-versus-prediction plot. If residual spread increases with larger fitted values, examine variance heterogeneity. Systematic sign changes suggest revisiting functional form. A plot guides investigation but does not establish the cause."
+          }
         }
       ],
       "exercise": {
@@ -464,7 +488,7 @@
     },
     {
       "id": "fit-the-line",
-      "minutes": 60,
+      "minutes": 110,
       "title": {
         "en": "Fit the line",
         "ru": "Подбираем прямую"
@@ -688,6 +712,18 @@
           "runtime": "local",
           "language": "python",
           "code": "import numpy as np\nfrom sklearn.datasets import load_diabetes\nfrom sklearn.model_selection import train_test_split\nX,y=load_diabetes(return_X_y=True)\ntr,other=train_test_split(np.arange(len(y)),test_size=.4,random_state=17)\nva,te=train_test_split(other,test_size=.5,random_state=17)\ndef fit(feature):\n    x=X[tr,feature];t=y[tr];w=np.sum((x-x.mean())*(t-t.mean()))/np.sum((x-x.mean())**2)\n    return w,t.mean()-w*x.mean()\ndef mse(a,p):return np.mean((a-p)**2)\nparams={f:fit(f) for f in [2,3]}\nval={f:mse(y[va],w*X[va,f]+b) for f,(w,b) in params.items()}\nbest=min(val,key=val.get);w,b=params[best]\npred=w*X[te,best]+b\nprint(\"validation\",val,\"feature\",best,\"w,b\",w,b)\nprint(\"test MSE\",mse(y[te],pred),\"baseline\",mse(y[te],y[tr].mean()),\"mean residual\",np.mean(y[te]-pred))\n"
+        },
+        {
+          "id": "fit-the-line-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Обучение аффинной регрессии можно рассматривать как поиск параметров, которые уменьшают заданную функцию потерь. Для MSE поверхность выпукла; если есть достаточный разброс признаков, минимум по наклону и свободному члену определён однозначно. Градиент показывает локальное направление увеличения потерь, а шаг в обратную сторону уменьшает их при подходящей скорости. Все компоненты градиента вычисляются на одной и той же текущей модели. Подбор скорости обучения является отдельным выбором гиперпараметра; её нельзя настраивать после просмотра итогового теста. Полезно сохранять кривую обучения, проверять масштаб признаков и сопоставлять численные результаты с простым расчётом на нескольких наблюдениях.\n\n**Разбор 1. Один совместный шаг.** Два наблюдения x=0,y=2 и x=2,y=6. Старт w=0,b=0. Learning rate 0,1.\n\nСначала зафиксируем условия и сделаем расчёт. Прогнозы [0,0], ошибки pred−y [−2,−6]. dw=2/2×(−2×0−6×2)=−12; db=−8. Новые w=1,2,b=0,8. Прогнозы [0,8;3,2].\n\nТеперь интерпретируем результат относительно поставленной задачи. Изначальная MSE=(4+36)/2=20. После шага MSE=(1,44+7,84)/2=4,64.\n\nВажно не переносить этот вывод без проверки: Один удачный шаг не гарантирует устойчивость всех следующих; пересчитывайте градиенты на новой модели.\n\n**Разбор 2. Замороженный наклон.** В отдельном упражнении модель фиксирует w=2, подбирает только b. Данные (1,5),(2,7).\n\nСначала зафиксируем условия и сделаем расчёт. Оба значения y−wx равны 3, поэтому b=3 даёт точные прогнозы. При b=0 градиент db=2/2×(−3−3)=−6; шаг 0,5 сразу приводит b=3.\n\nТеперь интерпретируем результат относительно поставленной задачи. Если наклон уже установлен, оптимальный свободный член для MSE равен среднему y−wx. Это частный аналитический способ.\n\nВажно не переносить этот вывод без проверки: Если w ошибочен, изменение b не устранит неправильный наклон; остатки приобретут зависимость от x.\n\n**Разбор 3. Масштаб входа.** Один обучающий пример x=10,y=10, b фиксирован 0, w=0. Производная dL/dw=2(wx−y)x.\n\nСначала зафиксируем условия и сделаем расчёт. Градиент равен −200. При шаге 0,1 новое w=20, прогноз 200, MSE=36100 вместо 100. При шаге 0,005 новое w=1, прогноз 10.\n\nТеперь интерпретируем результат относительно поставленной задачи. Слишком крупный шаг может ухудшить ошибку даже на выпуклой цели. Масштаб x влияет на величину производной по w.\n\nВажно не переносить этот вывод без проверки: Не переносите скорость обучения напрямую между признаками с разным масштабом без проверки кривой обучения.\n\n**Как применить к самостоятельной работе.** В практике вычислите старые прогнозы, ошибки и оба градиента, затем обновите параметры одновременно. Сравните новую функцию потерь с исходной и объясните возможную расходимость. Если все x одинаковы, признайте отсутствие информации для различения наклона и свободного члена.\n\nЕсли шаги оптимизации вычисляются на небольших случайных поднаборах, градиент становится шумной оценкой полного градиента. Потери могут колебаться между шагами. В учебном полном градиенте используйте весь набор, а при сравнении стохастических запусков фиксируйте случайность и оценивайте итог на одинаковом отложенном наборе.",
+            "en": "**Problem formulation and mechanism.** Fitting affine regression searches for parameters reducing a chosen loss. MSE is convex; varied feature values yield a uniquely determined slope and intercept. A gradient gives local direction of loss increase, and stepping oppositely can reduce loss at a suitable rate. Compute all gradient components using the same current parameters. Learning rate is a hyperparameter chosen separately, not tuned on final test. Track loss curves, inspect feature scale, and check numerical results by hand on small datasets.\n\n**Worked example 1. One simultaneous step.** Two rows x=0,y=2 and x=2,y=6. Start w=0,b=0, learning rate 0.1.\n\nFirst identify the conditions and calculate the result. Predictions [0,0], pred−y [-2,-6]. dw=-12, db=-8. New w1.2,b0.8. Predictions [0.8,3.2].\n\nInterpret the result against the original task. Initial MSE20. New MSE(1.44+7.84)/2=4.64.\n\nA limitation matters for transfer: A good first step does not guarantee future stability; recompute gradients.\n\n**Worked example 2. Fixed slope.** An exercise fixes w=2 and fits b only. Data (1,5),(2,7).\n\nFirst identify the conditions and calculate the result. Both y−wx values are 3, so b=3 provides exact predictions. At b0 gradient -6; step0.5 gives b3.\n\nInterpret the result against the original task. With fixed slope, optimal MSE intercept is mean(y−wx), a special analytic solution.\n\nA limitation matters for transfer: If w is wrong, b cannot correct slope errors; residuals depend on x.\n\n**Worked example 3. Input scale.** One example x10,y10, fixed b0, w0. Derivative dL/dw=2(wx−y)x.\n\nFirst identify the conditions and calculate the result. Gradient -200. Rate0.1 gives w20, prediction200, loss36100 instead of100. Rate0.005 gives w1, prediction10.\n\nInterpret the result against the original task. Excessive step can worsen convex loss. Input scale affects slope gradient magnitude.\n\nA limitation matters for transfer: Do not transfer learning rate across feature scales without inspecting convergence.\n\n**Applying the method independently.** In practice compute old predictions, errors and both gradients then update simultaneously. Compare new and previous loss and explain divergence. If all x values are identical, acknowledge insufficient information to distinguish slope and intercept.\n\nWhen steps use small random batches, the gradient becomes a noisy estimate of the full gradient. Loss may fluctuate. Use all rows for the introductory full-gradient exercise; when comparing stochastic runs, fix randomness and evaluate on the same held-out dataset."
+          }
         }
       ],
       "transfer": {
@@ -778,10 +814,200 @@
           }
         ]
       }
+    },
+    {
+      "id": "linear-regression-practicum",
+      "kind": "practicum",
+      "minutes": 130,
+      "title": {
+        "ru": "Практикум: House Prices, прямая и остатки",
+        "en": "Practicum: House Prices, fitted line and residuals"
+      },
+      "summary": {
+        "ru": "Регрессия на House Prices с доступной офлайн-альтернативой Linnerud.",
+        "en": "Regression on House Prices with Linnerud as an offline alternative."
+      },
+      "prerequisites": [
+        "fit-the-line"
+      ],
+      "blocks": [
+        {
+          "id": "linear-regression-practicum-kaggle-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Основная лабораторная на Kaggle",
+            "en": "Main Kaggle lab"
+          },
+          "text": {
+            "ru": "Основной практикум — House Prices: Advanced Regression Techniques. Откройте официальную страницу Kaggle, войдите, прочитайте правила и скачайте train.csv этого конкурса в отдельную папку. Здесь SalePrice — целевая цена продажи, GrLivArea и OverallQual — потенциальные признаки. Используйте только train.csv, самостоятельно деля его 60/20/20, потому что test.csv конкурса без SalePrice. Рассмотрите два простых одномерных кандидата: прямая по площади и по общей оценке качества. Это выбор признака, а не обещание максимального результата соревнования. На train обучите медиану каждого признака для пропусков, коэффициенты прямой и среднее SalePrice; по validation MSE выберите правило. Сравните итоговые MSE и MAE с baseline, график остатков покажет области недооценки и переоценки. Проверьте две крупные ошибки и выход за тренировочный диапазон площади. Не используйте прогноз как профессиональную оценку недвижимости и не подбирайте правило по leaderboard. Код не отправляет данные во внешние сервисы. Если Kaggle недоступен, выполните офлайн-вариант Linnerud; он проверяет тот же метод на встроенных данных sklearn. Дополнительно сравните несколько значений alpha для штрафа за наклон, чтобы явно выполнить grid search. После стандартизации x обучите w=Σ((x−mean(x))(y−mean(y)))/(Σ(x−mean(x))²+alpha), b=mean(y)−w·mean(x). При alpha=0 это изученный МНК, положительное alpha уменьшает модуль наклона; это одномерный Ridge, подробнее рассматриваемый в уроке «Ridge, Lasso и ElasticNet». Масштабы определяйте по train, проверьте alpha=0,1,10,100 на validation и зафиксируйте пару (признак, alpha) до test.",
+            "en": "The main practicum is House Prices: Advanced Regression Techniques. Open the official Kaggle page, sign in, read the rules and download that competition train.csv into a separate directory. SalePrice is the target, and GrLivArea and OverallQual are candidate inputs. Use only train.csv, split it 60/20/20 yourself, because competition test.csv lacks SalePrice. Consider two simple one-dimensional lines: one for living area, one for overall quality. This is feature selection, not a claim of leaderboard performance. Fit training medians for missing inputs, coefficients and the mean SalePrice baseline; choose by validation MSE. Compare final MSE/MAE to baseline; a residual plot shows underprediction and overprediction. Inspect two largest errors and whether living area is outside training range. Do not use the output as professional appraisal or tune using the leaderboard. Code sends no data externally. If Kaggle is unavailable, use the offline Linnerud exercise; it tests the same method with bundled sklearn data. Additionally compare several alpha values penalizing slope to perform explicit grid search. After standardizing x, fit w=Σ((x−mean(x))(y−mean(y)))/(Σ(x−mean(x))²+alpha), b=mean(y)−w·mean(x). Alpha=0 gives ordinary least squares; positive alpha shrinks the slope. This one-dimensional Ridge model is explained further in Ridge, Lasso and ElasticNet. Fit scales on train, compare alpha=0,1,10,100 on validation, and freeze the (feature,alpha) pair before test."
+          }
+        },
+        {
+          "id": "linear-regression-practicum-kaggle-source",
+          "type": "link",
+          "href": "https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data",
+          "title": {
+            "ru": "House Prices: Advanced Regression Techniques — Kaggle",
+            "en": "House Prices: Advanced Regression Techniques — Kaggle"
+          }
+        },
+        {
+          "id": "linear-regression-practicum-kaggle-code",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import pandas as pd\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom sklearn.model_selection import train_test_split\nd=pd.read_csv(\"train.csv\")\ny=d[\"SalePrice\"].to_numpy()\nX=d[[\"GrLivArea\",\"OverallQual\"]].to_numpy(dtype=float)\ntr,o=train_test_split(np.arange(len(y)),test_size=.4,random_state=31)\nva,te=train_test_split(o,test_size=.5,random_state=31)\nmed=np.nanmedian(X[tr],axis=0);X=np.where(np.isnan(X),med,X)\nmu=X[tr].mean(axis=0);sd=X[tr].std(axis=0);sd=np.where(sd==0,1,sd);X=(X-mu)/sd\ndef fit(x,t,alpha):\n    w=((x-x.mean())*(t-t.mean())).sum()/(((x-x.mean())**2).sum()+alpha)\n    return w,t.mean()-w*x.mean()\nmse=lambda a,p:np.mean((a-p)**2)\nparams={(j,a):fit(X[tr,j],y[tr],a) for j in (0,1) for a in (0,1,10,100)}\nval={(j,a):mse(y[va],w*X[va,j]+b) for (j,a),(w,b) in params.items()}\nbest=min(val,key=val.get);j,alpha=best;w,b=params[best];print(\"validation\",val,\"selected\",best)\np=w*X[te,j]+b;baseline=np.full(len(te),y[tr].mean())\nfor label,pred in [(\"line\",p),(\"baseline\",baseline)]:\n    print(label,mse(y[te],pred),np.abs(y[te]-pred).mean())\nplt.scatter(p,y[te]-p,s=8);plt.axhline(0);plt.xlabel(\"Prediction\");plt.ylabel(\"Residual\");plt.show()\n"
+        },
+        {
+          "id": "linear-regression-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий план и критерии",
+            "en": "Workflow and criteria"
+          },
+          "text": {
+            "ru": "Повторите уроки «Подбираем прямую» и «Измеряем ошибку». Используйте load_linnerud: небольшой реальный набор из 20 наблюдений физических упражнений и физиологических показателей. Выберите целевой столбец Waist (обхват талии), признаки Situps и Jumps рассматривайте по одному. Это новая учебная задача, не медицинское заключение. Из-за малого числа объектов результаты сильно зависят от разбиения; именно поэтому фиксируйте индексы заранее. Обучите константу по среднему целевого значения train и две прямые методом наименьших квадратов. Реализуйте вручную коэффициент наклона и свободный член; не обучайте по тесту и не подбирайте второй признак после него. На validation сравните MSE, на test — MSE и MAE выбранной прямой и константы. Посмотрите остатки: положительный остаток означает недооценку модели, отрицательный — переоценку. Для графика отметьте нулевую линию. Выберите две строки с наибольшим абсолютным остатком и проверьте, выходят ли их признаки за диапазон train. Не перепутайте возможную физическую связь с причинной: здесь наблюдательные данные, и модель служит проверкой арифметики, а не рекомендацией. После проверки объясните, как малая выборка и возможные пропущенные переменные ограничивают вывод.",
+            "en": "Review Fit a line and Measure the error. Use load_linnerud, a small real dataset of 20 exercise and physiological observations. Select the Waist target and consider Situps and Jumps individually as predictors. This is a new educational task, not a medical conclusion. With so few observations, scores depend heavily on partitioning; freeze indices in advance. Fit a training-target mean baseline and two least-squares lines. Implement slope and intercept manually; do not fit using test or select the second feature after seeing it. Compare validation MSE and report test MSE and MAE of the chosen line and baseline. Inspect residuals: positive means underprediction and negative means overprediction. Mark a zero line in the plot. Inspect the two largest absolute residuals and check whether their features are outside the training range. Do not confuse an observed relationship with causation: these observational data test arithmetic, not recommendations. Explain how sample size and omitted variables limit conclusions."
+          }
+        },
+        {
+          "id": "linear-regression-practicum-method",
+          "type": "theory",
+          "heading": {
+            "ru": "Порядок выполнения",
+            "en": "Execution sequence"
+          },
+          "text": {
+            "ru": "Работайте последовательно: сначала самостоятельно выполните две функции в браузере и проверьте их на дополнительных примерах. Зафиксируйте входы, промежуточные результаты и выходы; автопроверка подтверждает вычислительную часть, но не качество отчёта. Затем откройте код эксперимента в локальном Python или Colab с NumPy и scikit-learn. Запустите его без изменений, сохраните версии библиотек, seed, размеры частей и исходную таблицу результатов. Перед финальной проверкой исследуйте одно заранее описанное изменение только на обучающей и валидационной частях (закомментируйте итоговый вывод test до выбора). Финальную проверку проводите после фиксации выбранного решения; если уже просмотрели результаты на test, новый подбор по ним не является независимой проверкой. Приложите таблицу метрик, описание выбора, два наблюдения по ошибкам и вывод о переносимости. Выполните три самостоятельных кейса, объясняя расчёты своими словами. Критерий готовности — код повторно выполняется, результаты обоснованы, ограничения названы, а не произвольный высокий балл.",
+            "en": "Work sequentially: first implement the two browser functions yourself and test additional examples. Record inputs, intermediate values and outputs; automatic checks establish computational correctness, not report quality. Then open the experiment in local Python or Colab with NumPy and scikit-learn. Run it unchanged, save library versions, seed, split sizes and original result table. Before final evaluation explore one predeclared change using training and validation partitions only (comment out the final test output until selection). Carry out final evaluation after freezing your choice; if you have already inspected test results, additional tuning based on those results is not independent evaluation. Submit a metric table, selection rationale, two observations about errors and a transferability conclusion. Complete three independent cases, explaining calculations in your own words. Completion requires reproducible code, evidence-based results and stated limitations rather than an arbitrary high score."
+          }
+        },
+        {
+          "id": "linear-regression-practicum-local",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom sklearn.datasets import load_linnerud\nfrom sklearn.model_selection import train_test_split\nD=load_linnerud(); X=D.data; y=D.target[:,1]\ntr,o=train_test_split(np.arange(len(y)),test_size=.4,random_state=31)\nva,te=train_test_split(o,test_size=.5,random_state=31)\ndef fit(x,t):\n    w=((x-x.mean())*(t-t.mean())).sum()/((x-x.mean())**2).sum()\n    return w,t.mean()-w*x.mean()\nmse=lambda a,p:np.mean((a-p)**2)\nparams={j:fit(X[tr,j],y[tr]) for j in (1,2)}\nval={j:mse(y[va],w*X[va,j]+b) for j,(w,b) in params.items()}\nj=min(val,key=val.get);w,b=params[j];print(\"validation\",val)\np=w*X[te,j]+b;baseline=np.full(len(te),y[tr].mean())\nfor label,pred in [(\"line\",p),(\"baseline\",baseline)]:\n    print(label,mse(y[te],pred),np.abs(y[te]-pred).mean())\nprint(\"residuals\",y[te]-p)\nplt.scatter(p,y[te]-p);plt.axhline(0);plt.xlabel(\"Prediction\");plt.ylabel(\"Residual\");plt.show()\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Реализуйте МНК",
+          "en": "Implement least squares"
+        },
+        "description": {
+          "ru": "fit_line(x,y) возвращает (w,b), x имеет ненулевую дисперсию.",
+          "en": "fit_line(x,y) returns (w,b), x has nonzero variance."
+        },
+        "starter": "def fit_line(x,y):\n    pass",
+        "solution": "def fit_line(x,y):\n    mx=sum(x)/len(x);my=sum(y)/len(y)\n    w=sum((a-mx)*(b-my) for a,b in zip(x,y))/sum((a-mx)**2 for a in x)\n    return w,my-w*mx",
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "fit_line([1,2,3],[4,7,10])==(3,1)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "fit_line([0,2],[5,1])==(-2,5)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "fit_line([0,1],[3,3])==(0,3)"
+          }
+        ],
+        "hint": {
+          "ru": "Наклон — отношение сумм произведений отклонений и квадратов отклонений x.",
+          "en": "Slope is the ratio of cross-deviation sum to squared x deviations."
+        },
+        "explanation": {
+          "ru": "Свободный член проходит через средние x,y.",
+          "en": "The intercept places the line through the means."
+        },
+        "id": "linear-regression-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Остатки и метрики",
+          "en": "Residuals and metrics"
+        },
+        "description": {
+          "ru": "report(y,p) возвращает список y−p, MSE, MAE.",
+          "en": "report(y,p) returns residual list y−p, MSE and MAE."
+        },
+        "starter": "def report(y,p):\n    pass",
+        "solution": "def report(y,p):\n    r=[a-b for a,b in zip(y,p)]\n    return r,sum(v*v for v in r)/len(r),sum(abs(v) for v in r)/len(r)",
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "report([5,1],[3,3])==([2,-2],4,2)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "report([4,8],[4,8])==([0,0],0,0)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "report([2,6],[1,3])==([1,3],5,2)"
+          }
+        ],
+        "hint": {
+          "ru": "Сначала сохраните знаки остатка.",
+          "en": "Preserve residual signs first."
+        },
+        "explanation": {
+          "ru": "Квадраты и модули устраняют взаимное сокращение.",
+          "en": "Squares and absolute values prevent cancellation."
+        },
+        "id": "linear-regression-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Что значит положительный остаток y−p?",
+          "en": "What does positive residual y−p mean?"
+        },
+        "choices": [
+          {
+            "ru": "Модель недооценила цель",
+            "en": "Model underpredicted target"
+          },
+          {
+            "ru": "Модель переоценила цель",
+            "en": "Model overpredicted target"
+          },
+          {
+            "ru": "MSE отрицательна",
+            "en": "MSE is negative"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Факт больше прогноза.",
+          "en": "Actual exceeds prediction."
+        }
+      }
     }
   ],
   "direction": "machine-learning",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "module": "linear-models",
   "observations": [
     [
@@ -849,20 +1075,36 @@
     },
     "steps": [
       {
-        "en": "Use the first seven rows for training and the last three for testing.",
-        "ru": "Возьмите первые семь строк для обучения, последние три для проверки."
+        "ru": "Сначала создайте 10 синтетических пар и заполните compare(train,test) в редакторе. Проверьте готовые автотесты, затем вручную разберите три отложенные строки. Объясните, почему оценка на больших x здесь проверяет экстраполяцию.",
+        "en": "Create ten synthetic pairs and complete compare(train,test) in the editor. Pass provided checks, then work through three held-out rows manually. Explain why evaluation at larger x tests extrapolation."
       },
       {
-        "en": "Fit slope and intercept on training data only. Use the mean training target as the baseline.",
-        "ru": "Оцените наклон и свободный член только на обучающих данных. Среднее обучающих целей — базовый прогноз."
+        "ru": "В локальном окружении/Colab откройте код лабораторной с load_diabetes из fit-the-line. Выведите X.shape, названия признаков и y.shape. Цель — оценить непрерывный показатель прогрессирования заболевания исключительно как учебный регрессионный эксперимент.",
+        "en": "In local Python/Colab open the load_diabetes lab from fit-the-line. Print X.shape, feature names and y.shape. Predict the continuous disease progression measure strictly as a learning experiment in regression."
       },
       {
-        "en": "Compute both MSE values on the held-out rows. Explain whether the line improves the baseline.",
-        "ru": "Посчитайте обе MSE на отложенных строках. Объясните, улучшает ли прямая базовую модель."
+        "ru": "Создайте разбиение индексов 60/20/20 с random_state=17, как в лабораторной; проверьте отсутствие пересечений. В вызове load_diabetes укажите scaled=False, чтобы загрузить исходные признаки без масштабирования по полному набору. Для одномерной OLS дополнительное масштабирование не требуется.",
+        "en": "Recreate the lab 60/20/20 index split with random_state=17 and verify disjointness. Set scaled=False in load_diabetes to obtain raw features without dataset-wide scaling. No extra scaling is needed for one-dimensional OLS."
       },
       {
-        "en": "Run the bundled real regression benchmark as an extension; report MSE for the line and baseline on one frozen split.",
-        "ru": "Как расширение выполните встроенный реальный benchmark регрессии; отчитайте MSE прямой и baseline на одном фиксированном разбиении."
+        "ru": "Обучите baseline — среднее y[train]. Для BMI и BP отдельно рассчитайте w и b методом МНК из пройденного урока, проверьте ненулевую дисперсию и составьте таблицу коэффициентов.",
+        "en": "Fit the baseline as mean(y[train]). Fit w and b separately for BMI and BP with least squares from the lesson, check nonzero variance and make a parameter table."
+      },
+      {
+        "ru": "Сравните validation MSE обеих прямых и baseline, выберите признак с меньшей MSE (при равенстве меньший индекс). Зафиксируйте решение.",
+        "en": "Compare validation MSE for both lines and baseline, select the feature with lower MSE (smaller index on ties) and freeze it."
+      },
+      {
+        "ru": "На test рассчитайте MSE и MAE выбранной прямой и среднего; вычислите остатки y−prediction. MSE даёт штраф за крупные ошибки, MAE показывает среднюю абсолютную ошибку.",
+        "en": "On test calculate MSE and MAE for the selected line and mean baseline; compute residuals y−prediction. MSE emphasizes large errors, MAE gives mean absolute error."
+      },
+      {
+        "ru": "Постройте scatter прогноза против факта с диагональю и остатки против прогноза с нулевой линией. Покажите три крупнейших абсолютных остатка и сравните диапазоны признака train/test.",
+        "en": "Plot predictions versus truth with a diagonal and residuals versus prediction with a zero line. Show three largest absolute residuals and compare train/test feature ranges."
+      },
+      {
+        "ru": "Подготовьте небольшой отчёт: чем прямая отличается от среднего, почему результат не означает причинности и почему одна переменная может упустить важные закономерности. Сохраните код и seed; не подбирайте новую прямую после теста.",
+        "en": "Write a short report: how the line compares with the mean, why this is not causation, and why one variable may miss important relationships. Save code and seed; do not retune after test."
       }
     ],
     "dataset": "/datasets/regression.csv",
@@ -912,22 +1154,46 @@
     },
     "brief": {
       "data": {
-        "ru": "Создайте 10 пар (x,y), x=0…9, y=2x+1 плюс фиксированные отклонения [0,1,-1,0,1,-1,0,2,-1,1]. Первые 7 — train, последние 3 — test; затем используйте лилираторную с открытым нилиром.",
-        "en": "Create 10 (x,y) rows, x=0…9, y=2x+1 plus fixed offsets [0,1,-1,0,1,-1,0,2,-1,1]. First 7 train, last 3 test; then use the open-data lab."
+        "ru": "Учебные 10 пар: x=0…9, y=2x+1+[0,1,−1,0,1,−1,0,2,−1,1] по элементам; train — первые 7. Реальный опыт — sklearn.datasets.load_diabetes, 442 наблюдения. Лабораторная «fit-the-line» показывает выбор между BMI (столбец 2) и BP (3). В локальном Python/Colab используйте NumPy, scikit-learn, Matplotlib.",
+        "en": "Ten teaching pairs: x=0…9, y=2x+1 plus offsets [0,1,−1,0,1,−1,0,2,−1,1] elementwise; first seven train. Real experiment: sklearn.datasets.load_diabetes, 442 observations. The fit-the-line lab demonstrates selection between BMI (column 2) and BP (3). Use NumPy, scikit-learn and Matplotlib locally or in Colab."
       },
       "deliverables": {
-        "ru": "Скрипт fit/predict, формулы наклона и смещения, таблица прогнозов прямой и константы, MSE/MAE, график остатков и вывод.",
-        "en": "fit/predict script, slope/intercept derivations, line/constant prediction table, MSE/MAE, residual plot and conclusion."
+        "ru": "Проверяемая функция compare; параметры прямых и baseline; список индексов или воспроизводимый seed; validation MSE двух признаков; test MSE и MAE выбранной прямой и baseline; график прогноза/факта и остатков, вывод об экстраполяции.",
+        "en": "Checked compare function; line and baseline parameters; split indices or reproducible seed; validation MSE for both features; test MSE and MAE for selected line and baseline; prediction/actual and residual plots; extrapolation conclusion."
       },
       "criteria": {
-        "ru": "Параметры и константа рассчитаны только на train; отложенные точки использованы один раз. Проверьте результат вручную на трёх тестовых строках.",
-        "en": "Parameters and baseline fitted on train only; heldout rows used once. Verify results by hand on three test rows."
+        "ru": "Оба прогноза построены на одном train, выбор признака по validation. На синтетических точках проверьте MSE вручную. На реальных данных — точное совпадение длины прогнозов, расчёт метрик по одному test и отсутствие использования теста для переобучения.",
+        "en": "Both predictors use the same train set and feature choice uses validation. Verify synthetic MSE by hand. On real data require matching prediction lengths, scores on one test and no retuning from test."
       },
       "lessons": [
-        "fit-the-line",
+        "from-data-to-prediction",
         "measure-the-error",
-        "from-data-to-prediction"
+        "fit-the-line"
       ]
     }
-  }
+  },
+  "modules": [
+    {
+      "id": "linear-models",
+      "title": {
+        "en": "Linear regression",
+        "ru": "Линейная регрессия"
+      },
+      "lessons": [
+        "from-data-to-prediction",
+        "measure-the-error",
+        "fit-the-line"
+      ]
+    },
+    {
+      "id": "linear-regression-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "linear-regression-practicum"
+      ]
+    }
+  ]
 }

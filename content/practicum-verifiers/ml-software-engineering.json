@@ -1,0 +1,84 @@
+{
+  "lessonId": "ml-software-engineering-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Полная приёмка локального API",
+    "en": "Complete local API acceptance"
+  },
+  "instructions": {
+    "ru": "Реализуйте audit(rows,checks). На валидных строках вычислите цену 50+4d+2w, на остальных None: строго int/float (не bool), конечные d∈[0,100],w∈(0,30]. rows — список словарей. checks — (ID,mandatory,status), статус PASS/FAIL/UNKNOWN. Верните {\"prices\":[…],\"invalid\":число None,\"gate\":\"RELEASE\" или \"HOLD\"}. RELEASE требует непустой обязательный набор PASS и отсутствия невалидных строк в проверяемой партии. Не изменяйте входы. Это объединённый итоговый контроль на новых синтетических партиях.",
+    "en": "Implement audit(rows,checks). For valid rows price=50+4d+2w; otherwise None: strict int/float excluding bool, finite d∈[0,100],w∈(0,30]. rows list of dictionaries, checks (ID,mandatory,status) PASS/FAIL/UNKNOWN. Return {\"prices\":[…],\"invalid\":None count,\"gate\":\"RELEASE\" or \"HOLD\"}. RELEASE requires nonempty mandatory all-PASS checks and no invalid supplied batch rows. Do not mutate input. Combined gate uses new synthetic fixtures."
+  },
+  "exercise": {
+    "id": "ml-software-engineering-practicum-final",
+    "title": {
+      "ru": "Полная приёмка локального API",
+      "en": "Complete local API acceptance"
+    },
+    "description": {
+      "ru": "Реализуйте audit(rows,checks). На валидных строках вычислите цену 50+4d+2w, на остальных None: строго int/float (не bool), конечные d∈[0,100],w∈(0,30]. rows — список словарей. checks — (ID,mandatory,status), статус PASS/FAIL/UNKNOWN. Верните {\"prices\":[…],\"invalid\":число None,\"gate\":\"RELEASE\" или \"HOLD\"}. RELEASE требует непустой обязательный набор PASS и отсутствия невалидных строк в проверяемой партии. Не изменяйте входы. Это объединённый итоговый контроль на новых синтетических партиях.",
+      "en": "Implement audit(rows,checks). For valid rows price=50+4d+2w; otherwise None: strict int/float excluding bool, finite d∈[0,100],w∈(0,30]. rows list of dictionaries, checks (ID,mandatory,status) PASS/FAIL/UNKNOWN. Return {\"prices\":[…],\"invalid\":None count,\"gate\":\"RELEASE\" or \"HOLD\"}. RELEASE requires nonempty mandatory all-PASS checks and no invalid supplied batch rows. Do not mutate input. Combined gate uses new synthetic fixtures."
+    },
+    "starter": "def audit(rows,checks):\n    return None",
+    "solution": "import math\ndef audit(rows,checks):\n    prices=[]\n    for row in rows:\n        d=row.get(\"distance_km\");w=row.get(\"weight_kg\")\n        valid=type(d) in (int,float) and type(w) in (int,float) and math.isfinite(d) and math.isfinite(w) and 0<=d<=100 and 0<w<=30\n        prices.append(50+4*d+2*w if valid else None)\n    invalid=prices.count(None)\n    mandatory=[s for _,required,s in checks if required]\n    gate=\"RELEASE\" if mandatory and all(s==\"PASS\" for s in mandatory) and invalid==0 else \"HOLD\"\n    return {\"prices\":prices,\"invalid\":invalid,\"gate\":gate}",
+    "hint": {
+      "ru": "Сначала вычислите результаты по всем записям, затем проверяйте полный gate.",
+      "en": "Compute every row before deciding the complete gate."
+    },
+    "explanation": {
+      "ru": "Корректность входа и обязательные проверки независимы.",
+      "en": "Input validity and mandatory checks are independent."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Валидная партия и необязательный FAIL",
+          "en": "Valid batch and optional FAIL"
+        },
+        "expression": "audit([{\"distance_km\":12,\"weight_kg\":3},{\"distance_km\":0,\"weight_kg\":1}],[(\"A\",True,\"PASS\"),(\"B\",False,\"FAIL\")])=={\"prices\":[104,52],\"invalid\":0,\"gate\":\"RELEASE\"}"
+      },
+      {
+        "label": {
+          "ru": "Граница 100/30",
+          "en": "Upper boundary"
+        },
+        "expression": "audit([{\"distance_km\":100,\"weight_kg\":30}],[(\"A\",True,\"PASS\")])=={\"prices\":[510],\"invalid\":0,\"gate\":\"RELEASE\"}"
+      },
+      {
+        "label": {
+          "ru": "Тип и диапазон",
+          "en": "Type and range"
+        },
+        "expression": "audit([{\"distance_km\":True,\"weight_kg\":2},{\"distance_km\":10,\"weight_kg\":0},{\"distance_km\":4,\"weight_kg\":5}],[(\"A\",True,\"PASS\")])=={\"prices\":[None,None,76],\"invalid\":2,\"gate\":\"HOLD\"}"
+      },
+      {
+        "label": {
+          "ru": "Неизвестный обязательный результат",
+          "en": "Unknown mandatory result"
+        },
+        "expression": "audit([{\"distance_km\":1,\"weight_kg\":2}],[(\"A\",True,\"UNKNOWN\")])=={\"prices\":[58],\"invalid\":0,\"gate\":\"HOLD\"}"
+      },
+      {
+        "label": {
+          "ru": "Пустой gate",
+          "en": "Empty gate"
+        },
+        "expression": "audit([{\"distance_km\":1,\"weight_kg\":2}],[])=={\"prices\":[58],\"invalid\":0,\"gate\":\"HOLD\"}"
+      },
+      {
+        "label": {
+          "ru": "Пропуск и бесконечность",
+          "en": "Missing and infinity"
+        },
+        "expression": "audit([{\"distance_km\":1},{\"distance_km\":float(\"inf\"),\"weight_kg\":5}],[(\"A\",True,\"PASS\")])=={\"prices\":[None,None],\"invalid\":2,\"gate\":\"HOLD\"}"
+      },
+      {
+        "label": {
+          "ru": "Исходный список не меняется",
+          "en": "Input remains unchanged"
+        },
+        "expression": "(lambda rows: (audit(rows,[(\"A\",True,\"PASS\")]),rows)[1]==[{\"distance_km\":2,\"weight_kg\":3}])([{\"distance_km\":2,\"weight_kg\":3}])"
+      }
+    ]
+  }
+}

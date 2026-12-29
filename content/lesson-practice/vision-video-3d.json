@@ -1,0 +1,914 @@
+{
+  "vision-video-3d-frames": [
+    {
+      "id": "vision-video-3d-frames-applied-1",
+      "title": {
+        "ru": "Число кадров клипа",
+        "en": "Clip frame count"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: кадров в секунду: 30; длительность секунд: 12. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b × …. Допустимое значение: не более 300, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: frames per second: 30; duration seconds: 12. Keep the stated units and order of inputs (a, b, …). Formula: a × b × …. The acceptable result is at most 300, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "360",
+          "explanation": {
+            "ru": "Подстановка [30, 12] даёт 360.",
+            "en": "Substituting [30, 12] gives 360."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 360; условие: не более 300. Код REVIEW.",
+            "en": "Result 360; threshold at most 300. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. В учебном клипе частота постоянна, а интервал записан как полуоткрытый, поэтому произведение соответствует точному числу кадров. Если файл хранит переменный FPS, усреднённая частота даёт лишь ориентир и необходимо читать временные метки или реальный перечень кадров. Длительность последнего кадра зависит от контейнера; нельзя добавлять ещё один кадр в момент окончания без изменения соглашения. При проверке алгоритма извлечения кадров полезно заранее создать искусственный набор с известными индексами, проверить число элементов и порядок. Такой тест выявляет ошибки на единицу, но не гарантирует корректное декодирование изображения. При оценке памяти также нужны высота, ширина, канал и формат.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. The fictional clip has constant frame rate and a half-open interval, so product yields exact frame count. For variable FPS average rate gives only an estimate; inspect timestamps or actual frame list. Last frame duration depends on container; do not add another sample at endpoint without changing convention. To test extraction, create a synthetic set with known indices and verify element count and order. This catches off-by-one mistakes but not image decoding errors. Memory assessment additionally requires dimensions, channels and dtype."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-video-3d-frames-applied-2",
+      "title": {
+        "ru": "Интервал между кадрами",
+        "en": "Frame time interval"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: секунд в интервале: 3; число равноотстоящих промежутков: 75. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / b. Допустимое значение: не более 0.05, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: seconds in interval: 3; equal gaps: 75. Keep the stated units and order of inputs (a, b, …). Formula: a / b. The acceptable result is at most 0.05, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.04",
+          "explanation": {
+            "ru": "Подстановка [3, 75] даёт 0.04.",
+            "en": "Substituting [3, 75] gives 0.04."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 0.04; условие: не более 0.05. Код PASS.",
+            "en": "Result 0.04; threshold at most 0.05. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Между N соседними кадровыми метками имеется N−1 промежутков. В формуле явно задаётся число промежутков, поэтому первый аргумент делят на него. Для постоянного FPS 25 это 0,04 секунды, или 40 миллисекунд. В отличие от номера кадра, время помогает сравнивать движение в роликах различной частоты. Если промежутки неравномерны, среднее не восстанавливает точный момент отдельных кадров. При вычислении скорости объекта нужно брать действительный Δt по паре соответствующих кадров, а не глобальную частоту без проверки. Ошибка единиц между миллисекундами и секундами изменяет оценку скорости в тысячу раз.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. N neighboring timestamps contain N−1 gaps. Formula explicitly counts gaps, so divide first time span by that count. Constant FPS 25 gives 0.04 s or 40 ms. Unlike frame index, time supports comparison across videos of different rates. With irregular spacing a mean does not reconstruct individual timestamps. Object velocity should use actual Δt of the matched frame pair rather than unchecked global FPS. Mixing milliseconds and seconds changes velocity estimates by factor one thousand."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-video-3d-frames-applied-3",
+      "title": {
+        "ru": "Доля сохранённых кадров",
+        "en": "Retained frame fraction"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: сохранено кадров: 75; исходные кадры: 300. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: 100 × a / b. Допустимое значение: не менее 30, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: retained frames: 75; source frames: 300. Keep the stated units and order of inputs (a, b, …). Formula: 100 × a / b. The acceptable result is at least 30, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "25",
+          "explanation": {
+            "ru": "Подстановка [75, 300] даёт 25.",
+            "en": "Substituting [75, 300] gives 25."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 25; условие: не менее 30. Код REVIEW.",
+            "en": "Result 25; threshold at least 30. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Прореживание оставляет часть кадров для меньшей вычислительной нагрузки. Равномерное прореживание отличается от выборки, сохраняющей эпизоды движения: второе меняет распределение сцен. Если цель — распознавание кратковременного события, высокая доля сохранённых кадров не обязательно сохраняет все события. Нужно сравнить алгоритм на исходной и прореженной последовательностях по заранее определённой задаче. При обучении сохраняйте идентификатор родительского ролика, чтобы кадры разных представлений одного видео не попали в различные части набора. Процент показывает расход вычислительного потока, но не точность распознавания или временную разрешающую способность конкретного события.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Subsampling retains a fraction of frames to reduce work. Uniform sampling differs from selecting motion-heavy segments because the latter alters scene distribution. For short-event recognition a high retained fraction need not preserve all events. Compare algorithms on original and subsampled sequences for the predefined task. Preserve source-video IDs during training so different representations of the same video do not enter separate splits. Fraction characterizes stream volume, not recognition accuracy or effective temporal resolution for a particular event."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-video-3d-motion": [
+    {
+      "id": "vision-video-3d-motion-applied-1",
+      "title": {
+        "ru": "Длина вектора перемещения",
+        "en": "Displacement magnitude"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: x до: 15; y до: 10; x после: 21; y после: 18. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: sqrt((a − c)² + (b − d)²). Допустимое значение: не более 9, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: x before: 15; y before: 10; x after: 21; y after: 18. Keep the stated units and order of inputs (a, b, …). Formula: sqrt((a − c)² + (b − d)²). The acceptable result is at most 9, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "10",
+          "explanation": {
+            "ru": "Подстановка [15, 10, 21, 18] даёт 10.",
+            "en": "Substituting [15, 10, 21, 18] gives 10."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 10; условие: не более 9. Код REVIEW.",
+            "en": "Result 10; threshold at most 9. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Разность координат даёт горизонтальную и вертикальную составляющие; квадрат каждой и корень суммы дают длину двумерного вектора. Перемещение (3,4) имеет длину 5 пикселей независимо от направления осей. Но углу и знаку тоже соответствует информация: одинаковая длина может обозначать движение в противоположных направлениях. В изображении вертикальная координата часто возрастает вниз, что отличается от привычной декартовой системы. Нужно согласовать знак потока и порядок кадров в реализации. Точная длина синтетического смещения не подтверждает устойчивость алгоритма к изменению текстуры, освещения или размытия; это отдельные тестовые режимы.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Coordinate differences give horizontal and vertical components; squaring and taking root of their sum yields vector magnitude. Displacement (3,4) has length 5 pixels regardless of axis direction. But angle and signs retain information: equal lengths may describe opposite movements. Image y often increases downward, unlike conventional Cartesian coordinates. Align flow sign and frame order in implementation. Exact synthetic displacement length does not establish robustness to texture, illumination or motion blur; those require separate test conditions."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-video-3d-motion-applied-2",
+      "title": {
+        "ru": "Скорость в плоскости изображения",
+        "en": "Image-plane velocity"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: длина смещения пикселей: 12; интервал секунд: 0.08. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / b. Допустимое значение: не более 120, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: displacement pixels: 12; interval seconds: 0.08. Keep the stated units and order of inputs (a, b, …). Formula: a / b. The acceptable result is at most 120, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "150",
+          "explanation": {
+            "ru": "Подстановка [12, 0.08] даёт 150.",
+            "en": "Substituting [12, 0.08] gives 150."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 150; условие: не более 120. Код REVIEW.",
+            "en": "Result 150; threshold at most 120. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Деление смещения в пикселях на секунды даёт пиксели в секунду. Если частота постоянна, время можно получить по временным меткам, но для пропущенных кадров нужно учитывать фактическую разницу. При движущейся камере такое значение не отделяет собственное движение объекта от движения наблюдателя. Даже при неподвижной камере удалённые объекты могут давать меньший поток при той же физической скорости. Перевод в метры в секунду требует дополнительной модели проекции и масштаба. Поэтому результат этого упражнения относится только к плоскости изображения и не используется для оценки реального транспорта или человека.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Displacement in pixels divided by seconds gives pixels per second. With constant cadence derive duration from timestamps, but skipped frames require actual difference. With a moving camera this does not separate object motion from viewer motion. Even a fixed camera maps more distant objects to lower flow at equal physical velocity. Converting to metres per second needs projection and scale. Exercise result describes image plane only and is not a measurement of real transport or people."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-video-3d-motion-applied-3",
+      "title": {
+        "ru": "Ошибка оценки потока",
+        "en": "Endpoint error"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: истинный u: 8; истинный v: 6; оценённый u: 5; оценённый v: 2. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: sqrt((a − c)² + (b − d)²). Допустимое значение: не более 4, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: true u: 8; true v: 6; estimated u: 5; estimated v: 2. Keep the stated units and order of inputs (a, b, …). Formula: sqrt((a − c)² + (b − d)²). The acceptable result is at most 4, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "5",
+          "explanation": {
+            "ru": "Подстановка [8, 6, 5, 2] даёт 5.",
+            "en": "Substituting [8, 6, 5, 2] gives 5."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 5; условие: не более 4. Код REVIEW.",
+            "en": "Result 5; threshold at most 4. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Endpoint error сравнивает два вектора потока для одной и той же исходной позиции. Ошибка равна длине вектора различия, а не разности длин потоков: предсказания одинаковой длины в противоположных направлениях могут иметь большую ошибку. Для разных пикселей получают карту ошибок и затем отдельно агрегируют, учитывая маску достоверных эталонов. В окклюзиях правильное соответствие может быть неизвестным, поэтому нельзя автоматически считать его нулём. Синтетическая геометрия предоставляет эталонное смещение, но оценка на реальных условиях требует другого размеченного набора и осмысленной политики исключений.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Endpoint error compares two flow vectors at the same source position. It is magnitude of vector difference, not difference of magnitudes: opposite same-length predictions can have large error. Compute error maps and aggregate separately with validity mask. Occlusion may make correspondence unknown; do not encode it as zero automatically. Synthetic geometry supplies known displacement but realistic assessment needs another labeled dataset and justified exclusion rules."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-video-3d-tracking": [
+    {
+      "id": "vision-video-3d-tracking-applied-1",
+      "title": {
+        "ru": "Расстояние кандидата",
+        "en": "Candidate distance"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: x прогноза: 20; y прогноза: 30; x детекции: 28; y детекции: 36. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: sqrt((a − c)² + (b − d)²). Допустимое значение: не более 8, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: predicted x: 20; predicted y: 30; detected x: 28; detected y: 36. Keep the stated units and order of inputs (a, b, …). Formula: sqrt((a − c)² + (b − d)²). The acceptable result is at most 8, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "10",
+          "explanation": {
+            "ru": "Подстановка [20, 30, 28, 36] даёт 10.",
+            "en": "Substituting [20, 30, 28, 36] gives 10."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 10; условие: не более 8. Код REVIEW.",
+            "en": "Result 10; threshold at most 8. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Расстояние между прогнозируемым центром и детекцией используется как один критерий допустимости. Если измерения имеют разную неопределённость по направлениям, евклидова норма может быть неоптимальной; статистический фильтр учитывает ковариацию. В учебном примере одинаковый масштаб по осям и порог задан в пикселях. Проход порога означает лишь допустимого кандидата, а не окончательное соответствие, поскольку ещё есть другие детекции и траектории. Для однозначного назначения рассматривают все пары, после чего выбирают совместимый набор без повторов. На перекрёстных траекториях малая дистанция особенно неоднозначна; сохраняйте факт неопределённости.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Distance between predicted center and detection is a candidate gate. If uncertainty differs by direction, Euclidean norm may be suboptimal; a statistical filter accounts for covariance. Here axis scales match and threshold is in pixels. Passing the gate establishes admissibility only, not final association because other detections and tracks exist. Consider all pairs, then choose a compatible set without duplicates. Crossing tracks make proximity especially ambiguous; preserve uncertainty."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-video-3d-tracking-applied-2",
+      "title": {
+        "ru": "Перекрытие двух рамок",
+        "en": "Bounding-box overlap"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: площадь пересечения: 40; площадь рамки A: 80; площадь рамки B: 90. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a / (b + c − a). Допустимое значение: не менее 0.4, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: intersection area: 40; box A area: 80; box B area: 90. Keep the stated units and order of inputs (a, b, …). Formula: a / (b + c − a). The acceptable result is at least 0.4, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "0.31",
+          "explanation": {
+            "ru": "Подстановка [40, 80, 90] даёт 0.31.",
+            "en": "Substituting [40, 80, 90] gives 0.31."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 0.31; условие: не менее 0.4. Код REVIEW.",
+            "en": "Result 0.31; threshold at least 0.4. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Intersection over Union равен площади пересечения, делённой на площадь объединения. Объединение — сумма площадей двух рамок минус пересечение, поскольку общая часть посчитана дважды. При положительных площадях IoU лежит от нуля до единицы. Нулевое значение означает отсутствие общей площади, единица — совпадение рамок по области. IoU чувствителен к относительному размеру: одинаковое смещение сильнее изменяет маленькую рамку. Порог пересечения используется для отсева, но не доказывает сохранение идентичности объекта после окклюзии. Координатное соглашение и площадь должны измеряться одинаково.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Intersection over Union is intersection area divided by union area. Union sums both box areas minus intersection because common area appears twice. With positive areas IoU lies between zero and one. Zero means no shared area, one means identical occupied region. IoU is sensitive to relative size: equal displacement affects a small box more. Overlap threshold gates candidates but does not establish identity after occlusion. Use matching coordinate and area conventions."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-video-3d-tracking-applied-3",
+      "title": {
+        "ru": "Число успешных ассоциаций",
+        "en": "Verified association fraction"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: правильно сопоставленные переходы: 88; размеченные переходы: 100. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: 100 × a / b. Допустимое значение: не менее 90, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: correct associations: 88; labeled transitions: 100. Keep the stated units and order of inputs (a, b, …). Formula: 100 × a / b. The acceptable result is at least 90, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "88",
+          "explanation": {
+            "ru": "Подстановка [88, 100] даёт 88.",
+            "en": "Substituting [88, 100] gives 88."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 88; условие: не менее 90. Код REVIEW.",
+            "en": "Result 88; threshold at least 90. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Проверку идентичности проводят по размеченным переходам между кадрами, а не только по классификации одного кадра. В данных после окклюзии система может восстановить тот же объект или ошибочно создать новую траекторию. Результат зависит от политики подсчёта: единичный переход, целая траектория и время присутствия — разные единицы. Здесь знаменатель представляет уникальные размеченные переходы, повторные проверки не увеличивают его. Средний процент может скрывать проблемы в группах сложных сцен, таких как пересечение путей или частичное перекрытие; анализируйте их отдельно.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Identity assessment uses labeled transitions between frames rather than classifying one frame. After occlusion a tracker may resume an identity or incorrectly create another track. Results depend on counting policy: transition, full trajectory and visible duration are distinct units. Here denominator counts unique labeled transitions, and repeated checks do not increase it. Aggregate percentage may hide defects in difficult cases such as crossing paths or partial overlap; examine them separately."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-video-3d-projection": [
+    {
+      "id": "vision-video-3d-projection-applied-1",
+      "title": {
+        "ru": "Горизонтальная проекция",
+        "en": "Horizontal projection"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: фокус пиксели: 600; X метры: 0.6; Z метры: 3; главная точка cx: 320. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b / c + d. Допустимое значение: не более 450, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: focal pixels: 600; X meters: 0.6; Z meters: 3; principal point cx: 320. Keep the stated units and order of inputs (a, b, …). Formula: a × b / c + d. The acceptable result is at most 450, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "440",
+          "explanation": {
+            "ru": "Подстановка [600, 0.6, 3, 320] даёт 440.",
+            "en": "Substituting [600, 0.6, 3, 320] gives 440."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 440; условие: не более 450. Код PASS.",
+            "en": "Result 440; threshold at most 450. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Отношение X/Z безразмерно, умножение на фокус в пикселях даёт смещение относительно главной точки. Затем добавляют c_x, чтобы перейти к координатам изображения. Отрицательный X может дать координату слева от центра, но значение внутри границ изображения проверяется отдельно. Фокусное расстояние в миллиметрах нельзя напрямую использовать вместо пиксельного без параметров сенсора. Точка за камерой математически может дать число, но не является видимой проекцией в заданной модели. Результат в учебной сцене не требует извлечения данных о реальном местоположении и не доказывает качество калибровки.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. X/Z is dimensionless, multiplied by focal length in pixels gives offset from principal point. Add c_x for image coordinates. Negative X can project left of center; confirm image bounds separately. Focal length in millimeters cannot directly replace pixel focal length without sensor conversion. A point behind camera may produce a mathematical number but is not visible under the given model. Synthetic result requires no real-location data and does not establish calibration quality."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-video-3d-projection-applied-2",
+      "title": {
+        "ru": "Вертикальная проекция",
+        "en": "Vertical projection"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: фокус fy: 400; Y: 0.8; Z: 4; главная точка cy: 240. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b / c + d. Допустимое значение: не более 350, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: focal fy: 400; Y: 0.8; Z: 4; principal point cy: 240. Keep the stated units and order of inputs (a, b, …). Formula: a × b / c + d. The acceptable result is at most 350, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "320",
+          "explanation": {
+            "ru": "Подстановка [400, 0.8, 4, 240] даёт 320.",
+            "en": "Substituting [400, 0.8, 4, 240] gives 320."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "PASS",
+          "explanation": {
+            "ru": "Результат 320; условие: не более 350. Код PASS.",
+            "en": "Result 320; threshold at most 350. Code PASS."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Вертикальная формула имеет ту же структуру, но использует отдельное f_y и c_y. Положительное направление Y в системе камеры должно быть согласовано с направлением увеличения пиксельной строки; в учебном контракте они совпадают. Если в исходной системе Y направлена вверх, необходима корректная смена оси во внешнем преобразовании. Различия f_x и f_y могут отражать размер пикселей и масштабирование изображения. После изменения размера изображения внутренние параметры масштабирутся согласованно с ним. Не следует применять старую калибровку к новому разрешению без проверки.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Vertical expression has same structure but uses f_y and c_y separately. Camera Y direction must agree with increasing image row; they agree in the fictional contract. A world convention with Y upward requires correct axis transformation in extrinsics. Differences in f_x and f_y may reflect pixel sizes and resizing. After resizing, intrinsics must scale consistently. Do not apply old calibration to another resolution without review."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-video-3d-projection-applied-3",
+      "title": {
+        "ru": "Ошибка репроекции",
+        "en": "Reprojection error"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: эталон u: 300; эталон v: 200; расчёт u: 306; расчёт v: 208. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: sqrt((a − c)² + (b − d)²). Допустимое значение: не более 8, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: reference u: 300; reference v: 200; projected u: 306; projected v: 208. Keep the stated units and order of inputs (a, b, …). Formula: sqrt((a − c)² + (b − d)²). The acceptable result is at most 8, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "10",
+          "explanation": {
+            "ru": "Подстановка [300, 200, 306, 208] даёт 10.",
+            "en": "Substituting [300, 200, 306, 208] gives 10."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 10; условие: не более 8. Код REVIEW.",
+            "en": "Result 10; threshold at most 8. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Ошибка репроекции измеряет расстояние между наблюдаемой контрольной точкой в изображении и рассчитанной проекцией известной трёхмерной точки. Она зависит от точности измерения и выбранной калибровочной модели. Для одной точки значение включает шум разметки, поэтому оценку агрегируют по нескольким точкам и позициям в кадре. Малый средний результат может скрыть большие ошибки у краёв при неучтённой дисторсии. Результат должен измеряться в одних и тех же пиксельных координатах до или после согласованной коррекции линзы. Проверку качества калибровки желательно выполнять на независимой контрольной сцене.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Reprojection error measures distance between observed image marker and projection of its known 3D location. It depends on measurement accuracy and calibration model. One point includes annotation noise, so aggregate across points and image positions. Low average may hide large errors near edges due to omitted distortion. Measure in matching pixel coordinates before or after consistent lens correction. Prefer independent control scene for calibration validation."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-video-3d-depth": [
+    {
+      "id": "vision-video-3d-depth-applied-1",
+      "title": {
+        "ru": "Глубина синтетической точки",
+        "en": "Synthetic depth"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: фокус пиксели: 800; базис метры: 0.25; диспаратность пиксели: 25. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: a × b / c. Допустимое значение: не более 7, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: focal pixels: 800; baseline meters: 0.25; disparity pixels: 25. Keep the stated units and order of inputs (a, b, …). Formula: a × b / c. The acceptable result is at most 7, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "8",
+          "explanation": {
+            "ru": "Подстановка [800, 0.25, 25] даёт 8.",
+            "en": "Substituting [800, 0.25, 25] gives 8."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 8; условие: не более 7. Код REVIEW.",
+            "en": "Result 8; threshold at most 7. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Фокус умножается на эффективное расстояние между центрами двух камер. При делении на диспаратность пиксели сокращаются, результат имеет единицы базиса, в данном примере метры. Сравнивайте координаты после согласованной ректификации; необработанная разница произвольных координат может нарушать модель. Фокус и диспаратность должны относиться к одному разрешению изображения. Если картинка масштабирована вдвое по горизонтали, и f, и d масштабируются одинаково при сохранении физической геометрии. Число глубины здесь характеризует искусственную точку; точность реальных измерений требует проверенной калибровки, моделей ошибок и независимых эталонов.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Multiply focal length by distance between camera centers. Dividing by disparity cancels pixel units and yields baseline units, meters here. Compare coordinates after consistent rectification; raw difference of arbitrary image coordinates may violate model. Focal length and disparity must correspond to same resolution. If image width scales by two, f and d scale equivalently while physical geometry stays fixed. Synthetic depth describes one fictional point; actual measurement accuracy requires validated calibration, error modeling and independent references."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-video-3d-depth-applied-2",
+      "title": {
+        "ru": "Изменение диспаратности",
+        "en": "Disparity discrepancy"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: эталон d: 6; оценка d: 4. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: |a − b|. Допустимое значение: не более 1, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: reference disparity: 6; estimated disparity: 4. Keep the stated units and order of inputs (a, b, …). Formula: |a − b|. The acceptable result is at most 1, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "Подстановка [6, 4] даёт 2.",
+            "en": "Substituting [6, 4] gives 2."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 2; условие: не более 1. Код REVIEW.",
+            "en": "Result 2; threshold at most 1. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Абсолютная ошибка диспаратности выражается в пикселях. Она не равна ошибке глубины в метрах, поскольку зависимость обратная. Например, одинаковое отклонение на один пиксель у малой и большой диспаратности даёт различный эффект по глубине. Для анализа чувствительности сравнивают Z при двух допустимых положительных значениях d; при близости к нулю результат может резко вырасти. Нельзя без проверки заменять отсутствующее соответствие нулевой диспаратностью и затем использовать число для вывода о дальности. В оценке нужно отдельно считать долю корректно сопоставленных пикселей.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Absolute disparity error is in pixels. It differs from depth error in meters because the relationship is reciprocal. A one-pixel discrepancy at small versus large disparity leads to different depth impact. Sensitivity analysis compares Z at two admissible positive d values; near zero the result may increase sharply. Do not substitute zero disparity for missing match then infer distance. Account for valid matched-pixel coverage independently."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-video-3d-depth-applied-3",
+      "title": {
+        "ru": "Охват достоверной глубины",
+        "en": "Valid depth coverage"
+      },
+      "brief": {
+        "ru": "В новой учебной ситуации получены данные: валидные пиксели с эталоном: 760; пиксели в области оценки: 800. Используйте те же единицы и указанный порядок величин (a, b, …). Формула: 100 × a / b. Допустимое значение: не менее 97, граница включена. Округляйте ответ до двух знаков после запятой, решение принимайте до округления. Код PASS означает соответствие этому критерию, REVIEW — требование пересмотра.",
+        "en": "A new synthetic situation provides: valid pixels with reference: 760; evaluation region pixels: 800. Keep the stated units and order of inputs (a, b, …). Formula: 100 × a / b. The acceptable result is at least 97, inclusive. Round the numeric answer to two decimal places; decide using unrounded values. PASS means meeting this criterion; REVIEW means review is required."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "value",
+          "kind": "number",
+          "prompt": {
+            "ru": "Рассчитайте показатель. Введите только число.",
+            "en": "Calculate the metric. Enter only the number."
+          },
+          "expected": "95",
+          "explanation": {
+            "ru": "Подстановка [760, 800] даёт 95.",
+            "en": "Substituting [760, 800] gives 95."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Введите точный код решения по заданному числовому условию.",
+            "en": "Enter the exact decision code under the numeric criterion."
+          },
+          "expected": "REVIEW",
+          "explanation": {
+            "ru": "Результат 95; условие: не менее 97. Код REVIEW.",
+            "en": "Result 95; threshold at least 97. Code REVIEW."
+          }
+        },
+        {
+          "id": "reasoning",
+          "kind": "written",
+          "prompt": {
+            "ru": "Обоснуйте решение, назовите ограничение этой метрики и какое дополнительное наблюдение поможет проверить результат.",
+            "en": "Explain the decision, identify the limitation of the metric and an additional observation that could validate the result."
+          },
+          "explanation": {
+            "ru": "Покажите подстановку, сравнение с условием и объясните, какую предметную предпосылку нужно проверить перед переносом результата на новые изображения. Маска должна выделять пиксели, для которых доступны согласованные соответствия и эталон глубины. При окклюзии одна камера не видит часть поверхности; такие значения неопределённы и требуют явного исключения по заранее заданной политике. Высокая средняя точность среди валидных пикселей не гарантирует покрытие всей области: алгоритм может отвергать сложные участки. Для сравнения методов нужно использовать совместимые маски и отдельно сообщать долю исключённых данных. В учебном расчёте знаменатель — все пиксели заранее определённой области, поэтому число валидных показывает полноту проверки, не среднюю ошибку глубины.",
+            "en": "Show substitution, criterion comparison and identify which domain assumption must be checked before transferring the result to new images. Validity mask should identify pixels with consistent correspondence and reference depth. Under occlusion a camera lacks visibility; those values are unknown and require explicit predefined treatment. High accuracy among valid pixels does not establish full-area coverage: method may reject hard regions. Compare using compatible masks and report excluded fraction separately. Here denominator covers all pixels in predefined evaluation region; valid count measures coverage rather than average depth error."
+          }
+        }
+      ]
+    }
+  ],
+  "vision-video-3d-practicum": [
+    {
+      "title": {
+        "ru": "Смещение маркера",
+        "en": "Marker displacement"
+      },
+      "brief": {
+        "ru": "Центр кадра t=(4,8), t+1=(7,12). Координаты (x,y).",
+        "en": "Frame t center=(4,8), t+1=(7,12), coordinates (x,y)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Горизонтальное смещение?",
+            "en": "Horizontal displacement?"
+          },
+          "expected": "3",
+          "explanation": {
+            "ru": "7−4=3.",
+            "en": "7−4=3."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Длина вектора?",
+            "en": "Vector magnitude?"
+          },
+          "expected": "5",
+          "explanation": {
+            "ru": "√(9+16)=5.",
+            "en": "√(9+16)=5."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-video-3d-practicum-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Две глубины",
+        "en": "Two depths"
+      },
+      "brief": {
+        "ru": "f=60px, b=0,2m, d1=6px,d2=3px.",
+        "en": "f=60px,b=0.2m,d1=6px,d2=3px."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Z1?",
+            "en": "Z1?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "12/6=2.",
+            "en": "12/6=2."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Z2?",
+            "en": "Z2?"
+          },
+          "expected": "4",
+          "explanation": {
+            "ru": "12/3=4.",
+            "en": "12/3=4."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-video-3d-practicum-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Валидные пары",
+        "en": "Valid matches"
+      },
+      "brief": {
+        "ru": "Disparities [3,0,−1,4,2], valid строго >0.",
+        "en": "Disparities [3,0,−1,4,2], valid strictly >0."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Валидных?",
+            "en": "Valid count?"
+          },
+          "expected": "3",
+          "explanation": {
+            "ru": "3,4,2.",
+            "en": "3,4,2."
+          },
+          "id": "answer-1"
+        },
+        {
+          "kind": "number",
+          "prompt": {
+            "ru": "Coverage %?",
+            "en": "Coverage %?"
+          },
+          "expected": "60",
+          "explanation": {
+            "ru": "3/5×100=60.",
+            "en": "3/5×100=60."
+          },
+          "id": "answer-2"
+        }
+      ],
+      "id": "vision-video-3d-practicum-applied-3"
+    }
+  ]
+}

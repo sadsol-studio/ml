@@ -1,0 +1,327 @@
+{
+  "id": "rl-engineer-learning-diagnostics",
+  "role": "rl-engineer",
+  "level": "advanced",
+  "title": {
+    "ru": "Диагностика обучения политики",
+    "en": "Policy training diagnostics"
+  },
+  "brief": {
+    "ru": "Сравните независимые испытания двух политик, учитывая вариативность и приемлемый худший случай. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare independent evaluations of two policies, considering variation and the worst observed outcome. Round fractional answers to four decimal places."
+  },
+  "minutes": 95,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Сравните независимые испытания двух политик, учитывая вариативность и приемлемый худший случай.\nCompare independent evaluations of two policies, considering variation and the worst observed outcome.",
+      "localized": {
+        "ru": "Сравните независимые испытания двух политик, учитывая вариативность и приемлемый худший случай. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare independent evaluations of two policies, considering variation and the worst observed outcome. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: a_returns",
+        "en": "Input: a_returns"
+      },
+      "content": "a_returns = [20, 32, 28, 24, 26]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          20,
+          32,
+          28,
+          24,
+          26
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: b_returns",
+        "en": "Input: b_returns"
+      },
+      "content": "b_returns = [18, 60, 32, 30, 10]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          18,
+          60,
+          32,
+          30,
+          10
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: minimum_acceptable",
+        "en": "Input: minimum_acceptable"
+      },
+      "content": "minimum_acceptable = 18"
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Это малая тестовая выборка, не доказательство гарантии. Популяционное std для показанных данных.\nSmall test sample, not a guarantee. Population SD only for shown values.",
+      "localized": {
+        "ru": "Это малая тестовая выборка, не доказательство гарантии. Популяционное std для показанных данных.",
+        "en": "Small test sample, not a guarantee. Population SD only for shown values."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\na_mean: A mean return?\nb_mean: B mean return?\na_min: A minimum?\nb_min: B minimum?\na_std: Population SD A?\nb_std: Population SD B?\nb_pass: B fraction meeting threshold?\nstable: Choose A/B maximizing minimum observed return?",
+      "localized": {
+        "ru": "Переменные результата:\na_mean: Средний возврат A?\nb_mean: Средний возврат B?\na_min: Минимум A?\nb_min: Минимум B?\na_std: Популяционное std A?\nb_std: Популяционное std B?\nb_pass: Доля B с возвратом не ниже порога?\nstable: Выбор A/B по максимальному минимальному возврату?",
+        "en": "Result variables:\na_mean: A mean return?\nb_mean: B mean return?\na_min: A minimum?\nb_min: B minimum?\na_std: Population SD A?\nb_std: Population SD B?\nb_pass: B fraction meeting threshold?\nstable: Choose A/B maximizing minimum observed return?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "a-mean",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средний возврат A?",
+            "en": "A mean return?"
+          },
+          "expected": "26",
+          "feedback": {
+            "ru": "Проверьте вычисление a_mean: st.mean(a_returns). Для этих данных результат 26.",
+            "en": "Review a_mean: st.mean(a_returns). On these data the result is 26."
+          }
+        },
+        {
+          "id": "b-mean",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средний возврат B?",
+            "en": "B mean return?"
+          },
+          "expected": "30",
+          "feedback": {
+            "ru": "Проверьте вычисление b_mean: st.mean(b_returns). Для этих данных результат 30.",
+            "en": "Review b_mean: st.mean(b_returns). On these data the result is 30."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "a-min",
+          "kind": "number",
+          "prompt": {
+            "ru": "Минимум A?",
+            "en": "A minimum?"
+          },
+          "expected": "20",
+          "feedback": {
+            "ru": "Проверьте вычисление a_min: min(a_returns). Для этих данных результат 20.",
+            "en": "Review a_min: min(a_returns). On these data the result is 20."
+          }
+        },
+        {
+          "id": "b-min",
+          "kind": "number",
+          "prompt": {
+            "ru": "Минимум B?",
+            "en": "B minimum?"
+          },
+          "expected": "10",
+          "feedback": {
+            "ru": "Проверьте вычисление b_min: min(b_returns). Для этих данных результат 10.",
+            "en": "Review b_min: min(b_returns). On these data the result is 10."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "a-std",
+          "kind": "number",
+          "prompt": {
+            "ru": "Популяционное std A?",
+            "en": "Population SD A?"
+          },
+          "expected": "4.0",
+          "feedback": {
+            "ru": "Проверьте вычисление a_std: round(st.pstdev(a_returns),4). Для этих данных результат 4.0.",
+            "en": "Review a_std: round(st.pstdev(a_returns),4). On these data the result is 4.0."
+          }
+        },
+        {
+          "id": "b-std",
+          "kind": "number",
+          "prompt": {
+            "ru": "Популяционное std B?",
+            "en": "Population SD B?"
+          },
+          "expected": "17.0176",
+          "feedback": {
+            "ru": "Проверьте вычисление b_std: round(st.pstdev(b_returns),4). Для этих данных результат 17.0176.",
+            "en": "Review b_std: round(st.pstdev(b_returns),4). On these data the result is 17.0176."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "b-pass",
+          "kind": "number",
+          "prompt": {
+            "ru": "Доля B с возвратом не ниже порога?",
+            "en": "B fraction meeting threshold?"
+          },
+          "expected": "0.8",
+          "feedback": {
+            "ru": "Проверьте вычисление b_pass: rate(b_returns). Для этих данных результат 0.8.",
+            "en": "Review b_pass: rate(b_returns). On these data the result is 0.8."
+          }
+        },
+        {
+          "id": "stable",
+          "kind": "text",
+          "prompt": {
+            "ru": "Выбор A/B по максимальному минимальному возврату?",
+            "en": "Choose A/B maximizing minimum observed return?"
+          },
+          "expected": "A",
+          "feedback": {
+            "ru": "Проверьте вычисление stable: \"A\" if min(a_returns)>min(b_returns) else \"B\". Для этих данных результат A.",
+            "en": "Review stable: \"A\" if min(a_returns)>min(b_returns) else \"B\". On these data the result is A."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Сравните средние, разброс и худшие наблюдения политик. Обоснуйте критерий выбора и предложите дополнительный независимый прогон.",
+    "en": "Compare means, variation and worst observed outcomes. Justify decision criterion and propose further independent runs."
+  },
+  "exercise": {
+    "id": "rl-engineer-learning-diagnostics-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: a_mean, b_mean, a_min, b_min, a_std, b_std, b_pass, stable. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: a_mean, b_mean, a_min, b_min, a_std, b_std, b_pass, stable. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "a_returns = [20, 32, 28, 24, 26]\nb_returns = [18, 60, 32, 30, 10]\nminimum_acceptable = 18\n\n# TODO: implement the requested computations.\na_mean = None  # A mean return?\nb_mean = None  # B mean return?\na_min = None  # A minimum?\nb_min = None  # B minimum?\na_std = None  # Population SD A?\nb_std = None  # Population SD B?\nb_pass = None  # B fraction meeting threshold?\nstable = None  # Choose A/B maximizing minimum observed return?\n",
+    "solution": "a_returns = [20, 32, 28, 24, 26]\nb_returns = [18, 60, 32, 30, 10]\nminimum_acceptable = 18\nimport statistics as st\ndef rate(xs):return sum(x>=minimum_acceptable for x in xs)/len(xs)\na_mean = st.mean(a_returns)\nb_mean = st.mean(b_returns)\na_min = min(a_returns)\nb_min = min(b_returns)\na_std = round(st.pstdev(a_returns),4)\nb_std = round(st.pstdev(b_returns),4)\nb_pass = rate(b_returns)\nstable = \"A\" if min(a_returns)>min(b_returns) else \"B\"\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Средний возврат A?",
+          "en": "A mean return?"
+        },
+        "expression": "abs(a_mean - 26) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Средний возврат B?",
+          "en": "B mean return?"
+        },
+        "expression": "abs(b_mean - 30) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Минимум A?",
+          "en": "A minimum?"
+        },
+        "expression": "abs(a_min - 20) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Минимум B?",
+          "en": "B minimum?"
+        },
+        "expression": "abs(b_min - 10) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Популяционное std A?",
+          "en": "Population SD A?"
+        },
+        "expression": "abs(a_std - 4.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Популяционное std B?",
+          "en": "Population SD B?"
+        },
+        "expression": "abs(b_std - 17.0176) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Доля B с возвратом не ниже порога?",
+          "en": "B fraction meeting threshold?"
+        },
+        "expression": "abs(b_pass - 0.8) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Выбор A/B по максимальному минимальному возврату?",
+          "en": "Choose A/B maximizing minimum observed return?"
+        },
+        "expression": "stable == 'A'"
+      }
+    ]
+  }
+}

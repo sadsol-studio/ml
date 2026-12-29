@@ -1,0 +1,316 @@
+{
+  "id": "llm-engineer-retrieval-evaluation",
+  "role": "llm-engineer",
+  "level": "advanced",
+  "title": {
+    "ru": "Контроль RAG-поиска",
+    "en": "RAG retrieval evaluation"
+  },
+  "brief": {
+    "ru": "Сравните два поисковых списка с эталонными релевантными документами; выбор по качеству выдачи, не по стилю ответа. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare two retrieval rankings against labeled relevant documents; decide by retrieval quality, not answer style. Round fractional answers to four decimal places."
+  },
+  "minutes": 95,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Сравните два поисковых списка с эталонными релевантными документами; выбор по качеству выдачи, не по стилю ответа.\nCompare two retrieval rankings against labeled relevant documents; decide by retrieval quality, not answer style.",
+      "localized": {
+        "ru": "Сравните два поисковых списка с эталонными релевантными документами; выбор по качеству выдачи, не по стилю ответа. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare two retrieval rankings against labeled relevant documents; decide by retrieval quality, not answer style. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: relevant",
+        "en": "Input: relevant"
+      },
+      "content": "relevant = ['D1', 'D3', 'D5']"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: rank_a",
+        "en": "Input: rank_a"
+      },
+      "content": "rank_a = ['D2', 'D1', 'D3', 'D4', 'D5']"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: rank_b",
+        "en": "Input: rank_b"
+      },
+      "content": "rank_b = ['D3', 'D5', 'D2', 'D1', 'D4']"
+    },
+    {
+      "id": "A05",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: k",
+        "en": "Input: k"
+      },
+      "content": "k = 3"
+    },
+    {
+      "id": "A06",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Используйте membership релевантных ID, RR — обратный ранг первого релевантного документа.\nUse membership of relevant IDs; RR is reciprocal rank of first relevant document.",
+      "localized": {
+        "ru": "Используйте membership релевантных ID, RR — обратный ранг первого релевантного документа.",
+        "en": "Use membership of relevant IDs; RR is reciprocal rank of first relevant document."
+      }
+    },
+    {
+      "id": "A07",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nrelevant_count: Relevant count?\na_p: A Precision@3?\na_r: A Recall@3?\na_rr: A reciprocal rank?\nb_p: B Precision@3?\nb_r: B Recall@3?\nb_rr: B reciprocal rank?\ndecision: Which has better RR at equal P/R? A/B",
+      "localized": {
+        "ru": "Переменные результата:\nrelevant_count: Всего релевантных?\na_p: Precision@3 A?\na_r: Recall@3 A?\na_rr: Reciprocal rank A?\nb_p: Precision@3 B?\nb_r: Recall@3 B?\nb_rr: Reciprocal rank B?\ndecision: Какая выдача лучше по RR при равном P/R? A/B",
+        "en": "Result variables:\nrelevant_count: Relevant count?\na_p: A Precision@3?\na_r: A Recall@3?\na_rr: A reciprocal rank?\nb_p: B Precision@3?\nb_r: B Recall@3?\nb_rr: B reciprocal rank?\ndecision: Which has better RR at equal P/R? A/B"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "relevant-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Всего релевантных?",
+            "en": "Relevant count?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление relevant_count: len(gold). Для этих данных результат 3.",
+            "en": "Review relevant_count: len(gold). On these data the result is 3."
+          }
+        },
+        {
+          "id": "a-p",
+          "kind": "number",
+          "prompt": {
+            "ru": "Precision@3 A?",
+            "en": "A Precision@3?"
+          },
+          "expected": "0.6667",
+          "feedback": {
+            "ru": "Проверьте вычисление a_p: round(a[0],4). Для этих данных результат 0.6667.",
+            "en": "Review a_p: round(a[0],4). On these data the result is 0.6667."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "a-r",
+          "kind": "number",
+          "prompt": {
+            "ru": "Recall@3 A?",
+            "en": "A Recall@3?"
+          },
+          "expected": "0.6667",
+          "feedback": {
+            "ru": "Проверьте вычисление a_r: round(a[1],4). Для этих данных результат 0.6667.",
+            "en": "Review a_r: round(a[1],4). On these data the result is 0.6667."
+          }
+        },
+        {
+          "id": "a-rr",
+          "kind": "number",
+          "prompt": {
+            "ru": "Reciprocal rank A?",
+            "en": "A reciprocal rank?"
+          },
+          "expected": "0.5",
+          "feedback": {
+            "ru": "Проверьте вычисление a_rr: a[2]. Для этих данных результат 0.5.",
+            "en": "Review a_rr: a[2]. On these data the result is 0.5."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "b-p",
+          "kind": "number",
+          "prompt": {
+            "ru": "Precision@3 B?",
+            "en": "B Precision@3?"
+          },
+          "expected": "0.6667",
+          "feedback": {
+            "ru": "Проверьте вычисление b_p: round(b[0],4). Для этих данных результат 0.6667.",
+            "en": "Review b_p: round(b[0],4). On these data the result is 0.6667."
+          }
+        },
+        {
+          "id": "b-r",
+          "kind": "number",
+          "prompt": {
+            "ru": "Recall@3 B?",
+            "en": "B Recall@3?"
+          },
+          "expected": "0.6667",
+          "feedback": {
+            "ru": "Проверьте вычисление b_r: round(b[1],4). Для этих данных результат 0.6667.",
+            "en": "Review b_r: round(b[1],4). On these data the result is 0.6667."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "b-rr",
+          "kind": "number",
+          "prompt": {
+            "ru": "Reciprocal rank B?",
+            "en": "B reciprocal rank?"
+          },
+          "expected": "1.0",
+          "feedback": {
+            "ru": "Проверьте вычисление b_rr: b[2]. Для этих данных результат 1.0.",
+            "en": "Review b_rr: b[2]. On these data the result is 1.0."
+          }
+        },
+        {
+          "id": "decision",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какая выдача лучше по RR при равном P/R? A/B",
+            "en": "Which has better RR at equal P/R? A/B"
+          },
+          "expected": "B",
+          "feedback": {
+            "ru": "Проверьте вычисление decision: \"A\" if a[2]>b[2] else \"B\". Для этих данных результат B.",
+            "en": "Review decision: \"A\" if a[2]>b[2] else \"B\". On these data the result is B."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Сравните списки по precision/recall@K и RR, объясните различия. Укажите, какие данные понадобятся для следующего теста качества ответов, не делая вывод по одному ранжированию.",
+    "en": "Compare rankings by precision/recall@K and RR and explain differences. State information needed to assess answer quality rather than infer it from retrieval alone."
+  },
+  "exercise": {
+    "id": "llm-engineer-retrieval-evaluation-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: relevant_count, a_p, a_r, a_rr, b_p, b_r, b_rr, decision. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: relevant_count, a_p, a_r, a_rr, b_p, b_r, b_rr, decision. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "relevant = ['D1', 'D3', 'D5']\nrank_a = ['D2', 'D1', 'D3', 'D4', 'D5']\nrank_b = ['D3', 'D5', 'D2', 'D1', 'D4']\nk = 3\n\n# TODO: implement the requested computations.\nrelevant_count = None  # Relevant count?\na_p = None  # A Precision@3?\na_r = None  # A Recall@3?\na_rr = None  # A reciprocal rank?\nb_p = None  # B Precision@3?\nb_r = None  # B Recall@3?\nb_rr = None  # B reciprocal rank?\ndecision = None  # Which has better RR at equal P/R? A/B\n",
+    "solution": "relevant = ['D1', 'D3', 'D5']\nrank_a = ['D2', 'D1', 'D3', 'D4', 'D5']\nrank_b = ['D3', 'D5', 'D2', 'D1', 'D4']\nk = 3\ngold=set(relevant)\ndef measure(rank):\n got=sum(x in gold for x in rank[:k])\n rr=next((1/(i+1) for i,x in enumerate(rank) if x in gold),0)\n return got/k,got/len(gold),rr\na=measure(rank_a);b=measure(rank_b)\nrelevant_count = len(gold)\na_p = round(a[0],4)\na_r = round(a[1],4)\na_rr = a[2]\nb_p = round(b[0],4)\nb_r = round(b[1],4)\nb_rr = b[2]\ndecision = \"A\" if a[2]>b[2] else \"B\"\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Всего релевантных?",
+          "en": "Relevant count?"
+        },
+        "expression": "abs(relevant_count - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Precision@3 A?",
+          "en": "A Precision@3?"
+        },
+        "expression": "abs(a_p - 0.6667) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Recall@3 A?",
+          "en": "A Recall@3?"
+        },
+        "expression": "abs(a_r - 0.6667) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Reciprocal rank A?",
+          "en": "A reciprocal rank?"
+        },
+        "expression": "abs(a_rr - 0.5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Precision@3 B?",
+          "en": "B Precision@3?"
+        },
+        "expression": "abs(b_p - 0.6667) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Recall@3 B?",
+          "en": "B Recall@3?"
+        },
+        "expression": "abs(b_r - 0.6667) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Reciprocal rank B?",
+          "en": "B reciprocal rank?"
+        },
+        "expression": "abs(b_rr - 1.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Какая выдача лучше по RR при равном P/R? A/B",
+          "en": "Which has better RR at equal P/R? A/B"
+        },
+        "expression": "decision == 'B'"
+      }
+    ]
+  }
+}

@@ -32,9 +32,19 @@
         "neural-networks-update",
         "neural-networks-reverse-tape"
       ]
+    },
+    {
+      "id": "neural-networks-practicum",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "neural-networks-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Neural networks from scratch",
     "ru": "Нейросети с нуля"
@@ -83,7 +93,7 @@
   "lessons": [
     {
       "id": "neural-networks-perceptron",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Perceptron",
         "ru": "Перцептрон"
@@ -161,6 +171,30 @@
           "text": {
             "en": "For a point exactly on the boundary, follow the stated ≥0 convention. If every point is classified identically, inspect raw scores before the threshold; all scores may have the same sign. A shape mismatch makes the dot product undefined.",
             "ru": "Для точки ровно на границе соблюдайте соглашение ≥0. Если все точки имеют один класс, проверьте сырые оценки до порога — возможно, все одного знака. Несовпадение размерностей делает скалярное произведение некорректным."
+          }
+        },
+        {
+          "id": "neural-networks-perceptron-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Геометрия границы и обучение на ошибках",
+            "en": "Geometry of the boundary and error-driven learning"
+          },
+          "text": {
+            "ru": "**Граница решения.** Обозначим число признаков через d. Для одного объекта x получается d чисел, для одного нейрона w требуется ещё d коэффициентов. Смещение b — единственный скаляр, добавляемый ко всей сумме. Если d равно двум, можно нарисовать плоскость, в которой координаты соответствуют признакам. При d больше трёх воображение уже не помогает, но работает та же алгебра. Уравнение w·x+b=0 определяет границу; все точки на ней получают одинаковую оценку. Когда w не равен нулевому вектору, расстояние от точки до границы равно модулю оценки, делённому на евклидову длину w. Знак обозначает сторону границы. Поэтому сырое значение оценки само по себе не является расстоянием: коэффициенты можно увеличить вдвое, и класс не изменится, хотя значение оценки удвоится. Если же все коэффициенты равны нулю, модель выдаёт постоянную оценку b, и говорить о нормали к границе бессмысленно.\n\n**Пример учёта.** Допустим, два признака характеризуют учебную заявку: число выполненных шагов x₁ и число дополнительных подсказок x₂. Учебное правило использует w=(2,−1), b=−3, положительный класс назначается при z≥0. Для A=(2,1) получаем z=4−1−3=0, для B=(1,2) z=2−2−3=−3, для C=(3,1) z=6−1−3=2. Значит A и C относятся к положительному классу, B — к отрицательному. Не делайте вывод, что подсказки действительно ухудшают обучение: мы анализируем искусственные коэффициенты, а не причинную связь.\n\n**Как обучается пороговая модель.** Удобно выбрать кодировку цели y∈{−1,+1}, а прогноз обозначить ŷ. При ошибке используйте w←w+ηyx и b←b+ηy, где η — положительный шаг. Пусть начальные параметры w=(0,0), b=0, при равенстве нулю выдаётся +1. Первый пример x=(0,2) имеет цель −1 и ошибочно получает +1. При η=1 новые параметры w=(0,−2), b=−1. Второй пример x=(2,0) имеет цель +1; текущая оценка −1, значит следует ещё одно обновление: w=(2,−2), b=0. После двух обновлений можно перепроверить оба исходных примера: оценки −4 и +4 согласуются с целями. Это не свидетельствует о правильной классификации третьего независимого примера.\n\n**Масштаб и порядок.** Признак в метрах и признак в миллиметрах могут описывать одинаковую физическую величину, но имеют разные численные масштабы. Если одновременно менять единицы входа и соответствующий коэффициент обратно пропорционально, оценка сохранится. При обучении градиентными методами или методом перцептрона изменение масштаба меняет численные обновления. Поэтому стандартизация оценивается на обучающем наборе, затем та же трансформация применяется к другим объектам. Порядок примеров влияет на промежуточные параметры; на неразделимых данных ошибка может сохраняться независимо от числа эпох. Полезно фиксировать число ошибок на обучающей эпохе и независимо проверять отложенные точки. Остановка по ограничению эпох отличается от доказательства сходимости. При практической проверке всегда указывайте кодировку классов, правило равенства и порядок обновлений.",
+            "en": "**The decision boundary.** Let d denote the number of features. One object x has d numerical coordinates and one neuron requires d coefficients w. The bias b is one scalar added to the sum. For d equal to two, draw a plane whose coordinates correspond to features. Above three dimensions visualization no longer works directly, but the algebra remains unchanged. The equation w·x+b=0 defines the boundary; all points on it have the same score. When w is not the zero vector, distance to the boundary equals the absolute score divided by the Euclidean length of w. The sign identifies the side of the boundary. Thus the raw score is not a distance by itself: doubling all coefficients leaves the class unchanged even though the score doubles. If every coefficient is zero, the model outputs the constant bias, and the boundary-normal interpretation does not apply.\n\n**A worked record example.** Suppose two features describe an educational request: number of completed steps x₁ and number of extra hints x₂. A learning rule uses w=(2,−1), b=−3, awarding the positive class when z≥0. For A=(2,1) we obtain z=4−1−3=0, for B=(1,2) z=2−2−3=−3, and for C=(3,1) z=6−1−3=2. A and C receive the positive class, B the negative class. This is not evidence that hints cause worse learning outcomes: we are analyzing artificial coefficients rather than establishing causality.\n\n**Training the threshold model.** Choose target coding y∈{−1,+1} and denote predictions by ŷ. On an error, use w←w+ηyx and b←b+ηy, where η is positive. Start with w=(0,0), b=0 and predict +1 at equality. The first example x=(0,2) has target −1 and incorrectly receives +1. For η=1 updated parameters are w=(0,−2), b=−1. The second example x=(2,0) has target +1; its score is −1, leading to another update: w=(2,−2), b=0. Recheck both examples after the two updates: scores −4 and +4 match their targets. This does not establish correct classification of an independent third example.\n\n**Scale and order.** A feature measured in metres and another measured in millimetres may describe the same physical quantity but have different numerical scales. Changing units while inversely changing the corresponding coefficient preserves the score. During training with the perceptron or gradient methods, however, feature scale changes numerical updates. Fit standardization on training data, then apply the same transform to other objects. Example ordering affects intermediate parameters; on nonseparable data errors may remain regardless of epoch count. Record training errors per epoch and check held-out points independently. Stopping at an epoch limit differs from proving convergence. In any practical check specify class encoding, equality rules, and update order. Report why an observed result is valid only for the stated parameters and data rather than making broad claims about unseen examples."
+          }
+        },
+        {
+          "id": "neural-networks-perceptron-calculation-check",
+          "type": "theory",
+          "heading": {
+            "ru": "Дополнительный числовой разбор",
+            "en": "Additional numerical example"
+          },
+          "text": {
+            "ru": "При умножении всех весов и смещения на одно положительное число знак оценки не меняется: для x=(2,1), w=(1,−1), b=−0,5 получаем 0,5, а после удвоения параметров — 1. Класс сохраняется. Поэтому величина сырого балла без дополнительной калибровки не определяется однозначно даже для одной и той же разделяющей границы.",
+            "en": "Multiplying all weights and the bias by a common positive number leaves the score sign unchanged. For x=(2,1), w=(1,−1), b=−0.5, the score is 0.5, or 1 after doubling parameters. The class remains identical. Thus the raw magnitude is not uniquely determined even for the same decision boundary, without additional calibration."
           }
         },
         {
@@ -284,7 +318,7 @@
     },
     {
       "id": "neural-networks-activation",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Activation functions",
         "ru": "Функции активации"
@@ -364,6 +398,30 @@
           "text": {
             "en": "Check zero and large negative values. A ReLU that always outputs zero has no positive-branch gradient. For sigmoid, very large magnitude inputs saturate and yield tiny derivatives; inspect the histogram of preactivation values.",
             "ru": "Проверьте ноль и большие отрицательные числа. ReLU, всегда выдающая ноль, не имеет градиента положительной ветви. Сигмоида насыщается при больших модулях входа; посмотрите гистограмму предактиваций."
+          }
+        },
+        {
+          "id": "neural-networks-activation-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Кусочно-линейные области и полезные градиенты",
+            "en": "Piecewise-linear regions and useful gradients"
+          },
+          "text": {
+            "ru": "**От предактивации к представлению.** Скрытый слой обычно сначала вычисляет вектор z, а затем применяет активацию к каждой координате независимо. Для ReLU это hᵢ=max(0,zᵢ). Если батч содержит B объектов и слой имеет H нейронов, обе матрицы имеют форму (B,H); активация не меняет число координат. Она меняет их численный смысл и чувствительность к входу. При zᵢ<0 выход постоянно равен нулю, поэтому малая вариация zᵢ внутри этой области не изменяет hᵢ. При zᵢ>0 выход повторяет вход. В самой точке zᵢ=0 функция непрерывна, но классическая производная не существует. Реализации выбирают определённое соглашение для обратного прохода, часто ноль. Не следует сравнивать производную в этой точке с произвольно выбранным направлением конечной разности.\n\n**Численный пример.** Пусть учебная сеть вычисляет h₁=ReLU(x+1), h₂=ReLU(2−x), выход y=2h₁−h₂. При x=−2 имеем h=(0,4), y=−4. При x=0 имеем h=(1,2), y=0. При x=3 имеем h=(4,0), y=8. Разделим ось x на области. Левее −1 активен только второй нейрон и y=x−2; между −1 и 2 активны оба и y=3x; правее 2 активен первый и y=2x+2. Получились три линейных участка с разными наклонами, хотя каждая отдельная матричная операция линейна с добавлением смещения. Производная по x зависит от области: 1, 3 или 2. При движении по входу сеть пересекает границы активации, но выход остаётся непрерывным.\n\n**Сравнение активаций.** Сигмоида σ(z)=1/(1+exp(−z)) при z=0 равна 0,5, при z=ln 3 равна 0,75. Её производная σ(1−σ) в этих точках равна 0,25 и 0,1875. При больших положительных и отрицательных z остаются значения, близкие к одному или нулю, но производная становится маленькой. Гиперболический тангенс tanh отображает в диапазон (−1,1), его производная 1−tanh²(z) максимальна в нуле. Он центрирован относительно нуля, однако тоже насыщается. Leaky ReLU оставляет небольшой положительный наклон α в отрицательной части: например, при α=0,1 и z=−3 выход −0,3, производная 0,1. Такая функция пропускает небольшой градиент там, где обычная ReLU его блокирует. Это не делает её универсально лучшей.\n\n**Связь с задачей.** В регрессии с неограниченным числовым результатом линейный выход позволяет предсказывать отрицательные значения, чего не сделает выходная ReLU. Для двух классов один логит можно преобразовать сигмоидой при оценивании вероятности. Для взаимоисключающих K классов softmax использует весь вектор: сумма вероятностей по классам равна единице. Для нескольких независимых меток применяются отдельные сигмоиды, и их суммы не обязаны равняться единице. Вычисляя функцию потерь по логитам, следуйте её контракту: если функция сама содержит устойчивое преобразование, повторное применение активации меняет оптимизируемую величину. Выбор скрытых и выходных активаций следует обосновывать отдельно. На практике сравнивают распределения z, долю нулевых h и нормы градиентов нескольких слоёв при фиксированных входах и версии параметров.",
+            "en": "**From preactivation to representation.** A hidden layer usually computes a vector z and applies the activation to each coordinate independently. For ReLU, hᵢ=max(0,zᵢ). If a batch has B objects and the layer contains H neurons, both matrices have shape (B,H); activation preserves the number of coordinates. It changes their numerical meaning and sensitivity to inputs. When zᵢ<0 the output stays zero, so small variations of zᵢ within that region do not change hᵢ. When zᵢ>0 the output repeats the input. At zᵢ=0 the function is continuous but has no classical derivative. Implementations choose a convention for the backward pass, often zero. Do not compare the derivative at that point with an arbitrary direction of finite difference.\n\n**Worked numerical example.** Suppose a learning network computes h₁=ReLU(x+1), h₂=ReLU(2−x) and output y=2h₁−h₂. At x=−2, h=(0,4) and y=−4. At x=0, h=(1,2) and y=0. At x=3, h=(4,0) and y=8. Divide the input axis into regions. Left of −1 only the second unit is active and y=x−2; between −1 and 2 both are active and y=3x; right of 2 only the first is active and y=2x+2. This creates three linear regions with different slopes even though each individual matrix operation is affine. The derivative with respect to x depends on the region: 1, 3, or 2. As the input moves the network crosses activation boundaries, while the output stays continuous.\n\n**Comparing activations.** The sigmoid σ(z)=1/(1+exp(−z)) equals 0.5 at z=0 and 0.75 at z=ln 3. Its derivative σ(1−σ) at these points equals 0.25 and 0.1875. For large positive or negative z outputs approach one or zero while the derivative becomes small. Hyperbolic tangent tanh maps into (−1,1) and has derivative 1−tanh²(z), maximized at zero. It is centered around zero but still saturates. Leaky ReLU retains a small positive slope α for negative inputs: with α=0.1 and z=−3, output is −0.3 and derivative 0.1. It passes a small gradient where ordinary ReLU blocks it. This does not make it universally superior.\n\n**Connection to the task.** In regression with an unbounded numerical target, a linear output permits negative predictions unlike an output ReLU. For two classes a single logit can be converted with sigmoid when estimating probability. For K mutually exclusive classes, softmax uses the whole vector and class probabilities sum to one. Independent labels use separate sigmoids, whose outputs need not sum to one. When computing loss from logits, follow its contract: if a loss contains its own numerically stable transform, applying the activation again changes the optimized quantity. Hidden and output activations require separate justification. In practice inspect distributions of z, the fraction of zero h and gradient norms across layers with fixed inputs and parameter versions. Such observations distinguish activation behavior from a change in input data or the optimizer."
+          }
+        },
+        {
+          "id": "neural-networks-activation-calculation-check",
+          "type": "theory",
+          "heading": {
+            "ru": "Дополнительный числовой разбор",
+            "en": "Additional numerical example"
+          },
+          "text": {
+            "ru": "При Leaky ReLU с коэффициентом 0,1 вход −3 превращается в −0,3 вместо нуля, а производная в отрицательной области равна 0,1. При положительном входе обе ветви совпадают с ReLU. Это сохраняет ненулевой локальный градиент, но не гарантирует оптимизацию всей сети.",
+            "en": "With Leaky ReLU coefficient 0.1, input −3 becomes −0.3 instead of zero and the negative-branch derivative is 0.1. For positive input it matches ReLU. This preserves a nonzero local gradient but does not guarantee optimization of the full network."
           }
         },
         {
@@ -487,7 +545,7 @@
     },
     {
       "id": "neural-networks-mlp",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Forward pass of an MLP",
         "ru": "Прямой проход MLP"
@@ -567,6 +625,30 @@
           "text": {
             "en": "Print each preactivation and postactivation, not just prediction. A negative hidden score must be zero after ReLU. If dimensions do not match, write out expected shape for W, b, v and x; zip can silently truncate lists.",
             "ru": "Печатайте каждую предактивацию и постактивацию, а не только прогноз. Отрицательная предактивация должна стать нулём после ReLU. При несовпадении размеров выпишите формы W,b,v,x; zip может незаметно обрезать списки."
+          }
+        },
+        {
+          "id": "neural-networks-mlp-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Тензорные формы, параметры и проверка прямого прохода",
+            "en": "Tensor shapes, parameters, and forward-pass verification"
+          },
+          "text": {
+            "ru": "**Размерности и соглашения.** При записи отдельного объекта в виде столбца x длины d матрица W слоя с H выходными координатами имеет H строк и d столбцов. Умножение W x возвращает столбец H. Если данные собраны строками в матрицу X формы (B,d), тот же слой записывается X Wᵀ+b. Результат имеет B строк и H столбцов. Вектор смещения прибавляется к каждой строке; число параметров не зависит от B. Важно выбрать одно соглашение и последовательно применять его. Когда размеры входа и выхода совпадают, случайное добавление или отсутствие транспонирования может не вызвать ошибку формы, но выдаст другие числа.\n\n**Развёрнутый пример.** Рассмотрим два входа и два скрытых нейрона. Пусть W₁ имеет строки (1,2) и (−1,1), b₁=(0,1). Выходной слой имеет одну строку W₂=(2,−1) и смещение b₂=0,5; скрытая активация ReLU. Для x=(2,1) предактивация первого нейрона равна 1·2+2·1=4, второго −2+1+1=0. После ReLU h=(4,0); выход 8,5. Для x=(0,2) получаем z=(4,3), h=(4,3), выход 5,5. Если объединить эти объекты в батч, результат — матрица (2,1), в которой первая строка равна 8,5, а вторая 5,5. Сеть имеет 2·2+2+1·2+1=9 обучаемых скаляров; прямой проход обоих объектов использует одни и те же девять значений. Добавление третьего объекта меняет число вычислений и объём промежуточных данных, но не число весов.\n\n**Обобщение ширины и глубины.** Пусть слой A преобразует d=10 в H=32, а слой B преобразует 32 координаты в K=5. Первый имеет 320 весов и 32 смещения, второй 160 весов и пять смещений, итого 517 параметров. Удвоение ширины до 64 повышает число параметров до 1029. Если вставить слой ширины 32 между двумя существующими скрытыми слоями ширины 32, дополнительное преобразование 32→32 потребует 1024 весов и 32 смещения. Глубина и ширина увеличивают выразительность, но сами по себе не доказывают повышение качества на отложенных данных; они также увеличивают потребность в памяти и вычислениях.\n\n**Практическая проверка.** Для любого проекта до обучения проверяйте один пример с легко вычисляемыми числами. Запишите ожидаемые формы промежуточных выходов, затем сравните со значениями реализации. Полезный специальный вход — нулевой вектор. До активации он даёт только смещение первого слоя, поэтому позволяет отдельно проверить добавление b. Не ограничивайтесь нулём: он не проверяет порядок признаков и сами веса. Два различных ненулевых примера с различными знаками проверяют и активацию, и матричное преобразование. Затем обработайте их вместе и убедитесь, что строки совпадают с отдельными результатами. Если после вычисления батча изменился прогноз одного и того же примера, проверьте, нет ли операции, которая объединяет объекты по оси батча. Последующие слои с нормализацией или случайностью могут намеренно зависеть от режима, поэтому сравнение следует делать при одинаковых условиях.",
+            "en": "**Dimensions and conventions.** Representing one input as column x of length d gives weight matrix W with H rows and d columns for a layer with H output coordinates. Multiplication W x returns a column of length H. When data are assembled as rows of matrix X with shape (B,d), the same layer is written X Wᵀ+b. The outcome has B rows and H columns. Bias is added to every row; parameter count does not depend on B. Pick one convention and apply it throughout. When input and output dimensions are equal, mistakenly transposing or not transposing can avoid a shape error while producing different values.\n\n**Worked example.** Consider two inputs and two hidden neurons. W₁ has rows (1,2) and (−1,1), b₁=(0,1). The output layer has one row W₂=(2,−1) and bias b₂=0.5; hidden activation is ReLU. For x=(2,1), the first preactivation is 1·2+2·1=4, the second −2+1+1=0. After ReLU, h=(4,0) and the output is 8.5. For x=(0,2), z=(4,3), h=(4,3), output 5.5. Combining both objects gives a batch matrix of shape (2,1) whose first row is 8.5 and second 5.5. The network has 2·2+2+1·2+1=9 trainable scalars; both objects use those same nine values. Adding a third object changes computation count and intermediate storage rather than weight count.\n\n**Generalizing width and depth.** Suppose layer A transforms d=10 into H=32 and layer B turns 32 coordinates into K=5. The first has 320 weights and 32 biases; the second has 160 weights and five biases, totaling 517 parameters. Doubling width to 64 increases the count to 1029. Inserting a width-32 layer between two existing width-32 hidden representations requires an extra 1024 weights and 32 biases for its 32→32 operation. Depth and width increase expressiveness but do not by themselves demonstrate better held-out performance. They also increase computation and memory requirements.\n\n**Practical verification.** Before training any project, test one example with easily calculated numbers. Record expected intermediate shapes and compare them with implementation values. A zero vector is a useful special input. Before activation it produces only the first layer's bias, letting you test addition of b separately. Do not use zero alone: it cannot test feature order or the weights themselves. Two distinct nonzero examples with different signs test both activation and matrix multiplication. Process them together next and check their rows against individual results. If batching changes a prediction for the same example, determine whether an operation combines examples along the batch axis. Later layers involving normalization or randomness may intentionally depend on execution mode, so comparisons require equivalent conditions. Shape checks establish compatibility; comparisons with calculated values establish that the implemented convention is correct for the cases tested."
+          }
+        },
+        {
+          "id": "neural-networks-mlp-calculation-check",
+          "type": "theory",
+          "heading": {
+            "ru": "Дополнительный числовой разбор",
+            "en": "Additional numerical example"
+          },
+          "text": {
+            "ru": "Если один скрытый слой имеет три нейрона, принимающих два признака, его параметры состоят из шести весов и трёх смещений. Скалярный выход из трёх нейронов добавляет ещё три веса и одно смещение. Всего тринадцать обучаемых чисел независимо от размера батча.",
+            "en": "A hidden layer with three neurons receiving two features contains six weights and three biases. A scalar output from those three neurons adds three weights and one bias. Total is thirteen trainable values, independent of batch size."
           }
         },
         {
@@ -690,7 +772,7 @@
     },
     {
       "id": "neural-networks-backprop",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Chain rule and backpropagation",
         "ru": "Цепное правило и обратное распространение"
@@ -778,6 +860,30 @@
           "text": {
             "en": "Check the sign independently using central differences (L(w+h)−L(w−h))/(2h). Use h≈1e−4 for simple arithmetic. If analytic and numeric signs differ, inspect the residual prediction−target; using target−prediction without a minus sign reverses the gradient.",
             "ru": "Проверьте знак центральной разностью (L(w+h)−L(w−h))/(2h). Для простой арифметики h≈1e−4. Если знаки различаются, проверьте остаток прогноз−цель; обратный остаток без минуса переворачивает градиент."
+          }
+        },
+        {
+          "id": "neural-networks-backprop-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Распределение чувствительности по параметрам и батчу",
+            "en": "Distributing sensitivity across parameters and the batch"
+          },
+          "text": {
+            "ru": "**Локальное правило.** Представьте вычислительный граф как набор промежуточных величин. Чтобы получить производную итоговой скалярной функции L по узлу u, нужно собрать изменения L через все дальнейшие операции, зависящие от u. Для ребра u→v вклад равен (∂L/∂v)(∂v/∂u). Если у u несколько потребителей, складываются их вклады. Поэтому обратное распространение представляет не независимое дифференцирование всей формулы по каждому весу, а повторное использование уже вычисленной чувствительности. В матричной сети каждая координата участвует в нескольких суммах; правило сложения вкладов сохраняется.\n\n**Два веса и смещение.** Пусть модель ŷ=ax₁+bx₂+c, цель y=4, объект x=(2,−1), параметры a=3,b=1,c=0. Прогноз 6−1=5, остаток e=ŷ−y=1. При L=e²/2 производная по прогнозу равна e. Так как ∂ŷ/∂a=x₁=2, ∂ŷ/∂b=x₂=−1, ∂ŷ/∂c=1, градиент параметров равен (2,−1,1). При η=0,1 новые значения (2,8;1,1;−0,1). Новый прогноз 5,6−1,1−0,1=4,4, остаток 0,4 и новая потеря 0,08. Обратите внимание: вес b увеличился, хотя исходный прогноз был завышен. Это уменьшает прогноз благодаря отрицательному x₂. Знак градиента определяется и остатком, и входной координатой.\n\n**Батч.** Пусть та же модель обрабатывает второй пример x=(0,2), цель y=0. По исходным параметрам прогноз равен 2, остаток 2, градиент (0,4,2). Для средней потери двух примеров исходный градиент равен ((2+0)/2,(−1+4)/2,(1+2)/2)=(1;1,5;1,5). Нельзя сначала обновить параметры по первому примеру, затем вычислить второй градиент по новым параметрам и назвать среднее градиентом исходного батча. Последовательные обновления относятся к другой схеме обучения. Усреднение loss должно быть согласовано с усреднением производных: при сумме потерь градиент здесь вдвое больше.\n\n**Нелинейность.** Для нейрона z=wx+b, h=ReLU(z), L=(h−y)²/2 обратный сигнал к z равен (h−y)·1 при z>0 и нулю при z<0. При отрицательной предактивации даже ненулевой loss может давать нулевой градиент по w и b. Это не значит, что производная рассчитана неверно: внутри данной области h постоянно. Проверка градиента центральной разностью требует небольшой окрестности, в которой функция гладкая. Нельзя использовать одно и то же абсолютное допустимое отклонение для очень малых и больших производных; обычно задают абсолютный и относительный допуски.\n\n**Проверка реализации.** Сначала проверьте аналитические значения одной точки, затем вычисление градиента с общей переменной и батчем. Зафиксируйте исходные параметры до вычисления градиента, чтобы состояние не менялось в ходе проверки. Сравните величины по именам параметров, а не только их сумму: ошибки отдельных компонент могут взаимно компенсироваться. Только после этого переходите к оптимизации. Падающий loss не доказывает правильность всех производных, а корректный локальный градиент не гарантирует достижение глобального минимума.",
+            "en": "**The local rule.** Think of a computational graph as a collection of intermediate quantities. To compute the derivative of scalar L with respect to node u, gather changes in L through all subsequent operations depending on u. For edge u→v its contribution is (∂L/∂v)(∂v/∂u). When u has several consumers, add their contributions. Backpropagation does not differentiate the entire expression separately for each weight; instead it reuses previously computed sensitivities. In matrix networks each coordinate contributes to several sums, so this addition rule remains central.\n\n**Two weights and a bias.** Let ŷ=ax₁+bx₂+c, target y=4, object x=(2,−1), parameters a=3,b=1,c=0. Prediction is 6−1=5, residual e=ŷ−y=1. For L=e²/2 derivative with respect to prediction is e. Since ∂ŷ/∂a=x₁=2, ∂ŷ/∂b=x₂=−1, ∂ŷ/∂c=1, parameter gradient is (2,−1,1). With η=0.1 updated values are (2.8,1.1,−0.1). New prediction is 5.6−1.1−0.1=4.4, residual 0.4 and loss 0.08. Notice that b increased despite the original overprediction. It reduces prediction because x₂ is negative. Gradient sign depends both on residual and input coordinate.\n\n**A batch.** Suppose the same model handles a second object x=(0,2) with target y=0. Using original parameters, prediction is 2, residual 2 and gradient (0,4,2). The mean loss of both examples has original gradient ((2+0)/2,(−1+4)/2,(1+2)/2)=(1,1.5,1.5). Updating parameters after the first example and then computing the second gradient at new parameters cannot be called a gradient of the original batch. Sequential updates are a different training procedure. Loss averaging must match derivative averaging; summing losses yields twice the gradient here.\n\n**Nonlinearity.** For neuron z=wx+b, h=ReLU(z), L=(h−y)²/2 the signal back to z is (h−y)·1 when z>0 and zero when z<0. With negative preactivation, a nonzero loss may still yield zero gradient for w and b. This does not make the derivative incorrect: h is constant in that region. Checking a gradient with central differences requires a small neighborhood where the function is smooth. A single absolute tolerance is not appropriate for very small and large derivatives; typically checks combine absolute and relative tolerances.\n\n**Implementation checks.** First test analytic values for one object, then test a shared variable and a batch. Preserve initial parameter values during derivative checks so state does not change during comparisons. Compare quantities by parameter name rather than their sum; errors in individual components might cancel each other. Only then move to optimization. A decreasing loss does not establish correctness of every derivative, and a correct local derivative does not guarantee reaching a global minimum. Monitor which parameters are actually updated and which remain fixed, because a correct backward calculation alone does not perform a parameter update."
+          }
+        },
+        {
+          "id": "neural-networks-backprop-calculation-check",
+          "type": "theory",
+          "heading": {
+            "ru": "Дополнительный числовой разбор",
+            "en": "Additional numerical example"
+          },
+          "text": {
+            "ru": "Рассмотрим граф L=(a+b)^2, где a=w, b=2w. При w=1 сумма равна трём, потеря девяти. Производная L по сумме равна шести. Вклад первой ветви в производную по w равен 6×1=6, второй 6×2=12. Итоговый градиент 18. Прямая подстановка L=9w² даёт тот же ответ. Если при reverse traversal перезаписать накопленный градиент второй ветвью вместо сложения, получится 12 или 6 в зависимости от порядка, хотя прямой проход был вычислен правильно. Такая проверка выявляет потерю вкладов на общих узлах графа.",
+            "en": "Consider graph L=(a+b)^2, with a=w and b=2w. At w=1, the sum is three and loss nine. The derivative with respect to the sum is six. The first branch contributes 6×1=6 to the gradient with respect to w, while the second contributes 6×2=12. Total is 18. Substituting L=9w² gives the same derivative. Overwriting the accumulated gradient instead of adding contributions yields 12 or 6 depending on traversal order even though the forward pass was correct."
           }
         },
         {
@@ -901,7 +1007,7 @@
     },
     {
       "id": "neural-networks-autograd",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Reverse-mode automatic differentiation",
         "ru": "Автоматическое дифференцирование обратным режимом"
@@ -981,6 +1087,30 @@
           "text": {
             "en": "When a node is reused, overwriting its gradient instead of adding loses one contribution. Test x=0 (only additive path remains), positive values and negative values; derivative can be zero even when the output is nonzero.",
             "ru": "При переиспользовании узла перезапись градиента вместо сложения теряет вклад. Проверьте x=0 (остаётся аддитивный путь), положительные и отрицательные значения; производная может быть нулевой при ненулевом выходе."
+          }
+        },
+        {
+          "id": "neural-networks-autograd-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Общие подвыражения и стоимость автоматического дифференцирования",
+            "en": "Shared subexpressions and automatic differentiation cost"
+          },
+          "text": {
+            "ru": "**Граф и локальные правила.** Автоматическое дифференцирование опирается на операции, которые умеют вычислять как значение, так и производную по своим аргументам. Сложение имеет локальные производные 1 и 1; умножение — значение второго и первого аргумента; экспонента — своё выходное значение. При обратном режиме итоговая скалярная величина получает начальную чувствительность 1. Остальные узлы начинают с нулевой чувствительности, после чего получают и накапливают вклады потомков. Если один узел участвует дважды в одной операции, как x*x, это два ребра зависимости. Учитываются оба.\n\n**Разбор графа.** Пусть x=2, y=3, вычислим a=x+y=5, b=ax=10, c=ay=15, L=b+c=25. Прямой проход сохраняет значения 5, 10 и 15. В backward L передаёт чувствительность 1 к b и c. Узел b передаёт a вклад x=2 и x вклад a=5. Узел c передаёт a вклад y=3 и y вклад a=5. После этих операций чувствительность a равна 5. Сложение a=x+y передаёт ещё 5 к каждому входу. Итого ∂L/∂x=10 и ∂L/∂y=10. Аналитическая проверка: L=(x+y)x+(x+y)y=(x+y)²; обе производные равны 2(x+y)=10. Если обработать a прежде, чем c успел прислать вклад, часть чувствительности потеряется. Поэтому обработка в обратном топологическом порядке принципиальна.\n\n**От скаляра к вектору.** Для функции двух входов и трёх выходов матрица производных имеет три строки и два столбца. Она называется якобианом: каждый элемент показывает чувствительность соответствующего выхода к конкретному входу. Обратный режим естественно вычисляет произведение вектора выходных чувствительностей на этот якобиан. В нейросетевом обучении L скалярна, поэтому обратный режим эффективно получает градиенты большого вектора параметров за проход графа. Если требуется весь якобиан векторной функции, может понадобиться несколько проходов с разными начальными чувствительностями. Это отличает вычисление одного градиента от получения всех пар производных.\n\n**Память и проверка.** Некоторые локальные производные требуют исходных значений: у произведения нужен второй аргумент, у деления — знаменатель, у нелинейности — подходящее сохранённое значение. Промежуточные активации занимают память, особенно при больших батчах. Пересчёт отдельных подграфов позволяет обменять дополнительное время на меньший объём хранения, но требует воспроизводимого вычисления. Случайные операции или изменение состояния нельзя безоговорочно пересчитывать как обычную арифметику. Проверяйте вычислительный граф на небольших входах, для которых можно получить замкнутую формулу. При сравнении с конечной разностью изменяйте ровно одну исходную переменную, сохраняя все остальные фиксированными. Не путайте производную по входу с производной по обучаемому весу, даже если обе величины имеют одинаковую форму. Если граф зависит от переменной только косвенно, градиент всё ещё может быть ненулевым. Если вычисление её не использует, необходимо отличать математический ноль от отсутствующей записи градиента в реализации.",
+            "en": "**Graph and local rules.** Automatic differentiation uses operations able to compute both values and derivatives with respect to arguments. Addition has local derivatives 1 and 1; multiplication uses the second and first argument; exponentiation has its own output as derivative. In reverse mode, the final scalar receives initial sensitivity one. All other nodes begin with zero sensitivity and accumulate contributions from descendants. If a node occurs twice in one operation, such as x*x, there are two dependency edges. Both must be counted.\n\n**Worked graph.** Let x=2, y=3, and compute a=x+y=5, b=ax=10, c=ay=15, L=b+c=25. The forward pass stores values 5, 10, and 15. In backward L passes sensitivity one to b and c. Node b adds x=2 to a and a=5 to x. Node c adds y=3 to a and a=5 to y. After both operations a has sensitivity five. Addition a=x+y passes another five to each input. Hence ∂L/∂x=10 and ∂L/∂y=10. An analytic check gives L=(x+y)x+(x+y)y=(x+y)² and both derivatives equal 2(x+y)=10. Processing a before c has contributed loses part of the sensitivity. Reverse topological ordering is therefore essential.\n\n**From scalar to vector.** For a function with two inputs and three outputs, the derivative matrix has three rows and two columns. This is the Jacobian: each entry indicates sensitivity of one output to one particular input. Reverse mode naturally computes the product of a vector of output sensitivities with that Jacobian. In neural-network training L is scalar, making reverse mode efficient for obtaining gradients of a large parameter vector during one graph traversal. Obtaining the entire Jacobian of a vector-valued function may instead require multiple passes with different initial sensitivities. Computing one gradient therefore differs from obtaining every pairwise derivative.\n\n**Memory and checking.** Some local derivatives require original values: multiplication needs the other operand; division needs its denominator; a nonlinearity needs the relevant saved quantity. Intermediate activations consume memory, particularly for large batches. Recomputing certain subgraphs can trade additional computation time for lower storage, but requires reproducible evaluation. Random operations or state changes cannot unconditionally be recomputed as ordinary arithmetic. Test the computational graph on small inputs with a closed-form solution. For finite difference comparisons modify just one original variable while all others remain fixed. Do not confuse derivatives with respect to inputs and trainable weights, even if they share a shape. When the graph depends on a variable only indirectly, a nonzero gradient can still arise. When an operation does not use a variable, distinguish a mathematical zero from absence of a gradient record in the implementation. This distinction matters when determining whether a parameter participates in a given loss calculation."
+          }
+        },
+        {
+          "id": "neural-networks-autograd-calculation-check",
+          "type": "theory",
+          "heading": {
+            "ru": "Дополнительный числовой разбор",
+            "en": "Additional numerical example"
+          },
+          "text": {
+            "ru": "Для функции L=x²+3x при x=2 один проход графа вычисляет x²=4 и 3x=6, затем L=10. Узел x используется дважды. Обратный проход добавляет производную квадрата 4 и линейной части 3, получая 7. При проверке графа важно учитывать повторное использование переменной, даже если в коде она представлена одной ссылкой.",
+            "en": "For L=x²+3x at x=2, the graph computes x²=4 and 3x=6, then L=10. Node x is used twice. Reverse traversal adds derivative four from the square and three from the linear term, yielding seven. Graph verification must account for repeated use even if code holds a single reference to the variable."
           }
         },
         {
@@ -1104,7 +1234,7 @@
     },
     {
       "id": "neural-networks-initialization",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Initialization and gradient flow",
         "ru": "Инициализация и поток градиентов"
@@ -1184,6 +1314,30 @@
           "text": {
             "en": "All-zero matrices and very large random weights have different failure modes. Trace layerwise means and standard deviations as well as gradient norms; a saturated activation or all-zero output points to initialization or input scale before optimizer tuning.",
             "ru": "Нулевые матрицы и огромные случайные веса ломают обучение по-разному. Смотрите средние и std по слоям вместе с нормами градиентов; насыщенная активация или нулевой выход указывают на инициализацию или масштаб входа до настройки оптимизатора."
+          }
+        },
+        {
+          "id": "neural-networks-initialization-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Дисперсия прямого прохода и диагностика масштаба",
+            "en": "Forward-pass variance and scale diagnostics"
+          },
+          "text": {
+            "ru": "**Почему масштаб важен.** Рассмотрим слой z=Wx, где каждый нейрон получает n входов. Для простоты считаем, что входные координаты независимы, имеют нулевое среднее и одинаковую дисперсию q, а веса независимы от входов, центрированы и имеют дисперсию s². Взвешенное слагаемое wᵢxᵢ имеет среднее ноль и второй момент s²q. При суммировании независимых слагаемых дисперсии складываются, значит дисперсия предактивации приблизительно n s² q. Если взять s²=1/n, второй момент до активации примерно сохраняется. Если взять s²=1 при n=100, дисперсия предактивации увеличится приблизительно в сто раз. При многослойной сети одинаковая ошибка масштаба повторяется.\n\n**ReLU и второй момент.** Если распределение z приблизительно симметрично относительно нуля, ReLU сохраняет только положительную половину. Тогда средний квадрат выхода E[ReLU(z)²] приближённо равен половине E[z²]. Важно различать средний квадрат и дисперсию: у ReLU среднее выхода обычно положительно. Для сохранения второго момента используют s²≈2/n, откуда стандартное отклонение равно √(2/n). При n=200 получаем дисперсию 0,01 и стандартное отклонение 0,1. Если генератор принимает параметр std, передавать 0,01 вместо 0,1 неправильно: стандартное отклонение квадрату не равно.\n\n**Симметрия нейронов.** Возьмём два скрытых нейрона, каждый с одинаковым вектором весов (1,1) и смещением 0. Для входа (1,2) оба получают z=3 и дают одинаковый выход. Пусть выходной слой тоже использует одинаковые коэффициенты для обоих нейронов. Тогда при обратном проходе они получают одинаковые сигналы и одинаковые обновления. При следующем примере ситуация повторится, если все условия остаются симметричными. Емкость двух нейронов фактически используется как у одного повторённого признака. Независимые случайные веса нарушают эту симметрию. Смещения могут начинаться с нуля при случайных весах; это отличается от инициализации всей матрицы нулями.\n\n**Градиенты через глубину.** В последовательности слоёв градиент умножается на локальные производные и матрицы весов. Упрощённый скалярный пример: если пять локальных множителей равны 0,5, переносимый сигнал уменьшается до 0,03125 исходного. Если они равны 2, сигнал возрастает в 32 раза. В реальной матричной сети величина зависит от направления вектора, корреляций и значений активаций. Поэтому нельзя предсказывать все нормы градиентов только по средней дисперсии. Инициализация — обоснованный первый выбор масштаба, а не доказательство стабильности любой глубины.\n\n**Сравнение и воспроизводимость.** Перед обучением зафиксируйте архитектуру, размер входа, генератор случайных чисел и одинаковый пробный батч. Соберите среднее, второй момент или стандартное отклонение входа каждого слоя и его выходов. Сравните также нормы градиентов после вычисления одного и того же loss. Ищите резкий скачок или исчезновение сигнала, но учитывайте назначение слоя: выходные логиты не обязаны иметь те же численные свойства, что скрытое представление. После изменения схемы инициализации сравните несколько независимых запусков; один удачный seed не доказывает, что схема лучше. Если данные имеют сильно различный масштаб координат или плотные корреляции, предпосылки оценки дисперсии нарушаются. В таком случае измерения особенно полезны. В практическом отчёте отдельно указывайте расчёт под идеализированными предположениями и реальные наблюдения, не выдавая одну из оценок за другую. Если все выходы слоя равны нулю, отдельно проверьте предактивации. Они могли быть отрицательными, а не нулевыми. Сравните число неактивных координат на нескольких объектах: одна нулевая строка ещё не позволяет заключить, что нейрон всегда неактивен. Для проверки масштаба важен набор разных входов.",
+            "en": "**Why scale matters.** Consider a layer z=Wx where each neuron receives n inputs. Assume for simplicity that input coordinates are independent, have zero mean, and common variance q, while weights are independent of inputs, centered, and have variance s². A weighted term wᵢxᵢ has mean zero and second moment s²q. Summing independent terms adds their variances, so the preactivation variance is approximately n s² q. With s²=1/n, the preactivation second moment is approximately preserved. If s²=1 and n=100, variance grows by about a factor of one hundred. In a multilayer model the same scale error repeats.\n\n**ReLU and second moment.** If z is approximately symmetrically distributed around zero, ReLU preserves only the positive half. Thus E[ReLU(z)²] is approximately half E[z²]. Distinguish the second moment from variance: ReLU outputs normally have positive mean. Preserving second moment uses s²≈2/n, and standard deviation √(2/n). For n=200 the variance is 0.01 and the standard deviation is 0.1. If the sampler expects a standard deviation, passing 0.01 instead of 0.1 is incorrect: standard deviation does not equal its square.\n\n**Neuron symmetry.** Take two hidden neurons initialized with identical weight vector (1,1) and bias zero. For input (1,2) both receive z=3 and produce identical outputs. Suppose the output layer also assigns both neurons matching coefficients. Backpropagation sends identical signals and updates to them. The next example repeats this pattern if symmetry remains. The capacity of two neurons effectively behaves like a duplicate feature. Independent random weights break this symmetry. Biases can start at zero when weights are random; this differs from zeroing the entire weight matrix.\n\n**Gradients through depth.** Across successive layers, gradients are multiplied by local derivatives and weight matrices. A simplified scalar example: five local factors of 0.5 reduce a propagated signal to 0.03125 of its original value. Factors of 2 increase it by a factor of 32. In a real matrix network the magnitude depends on vector direction, correlations and activation values. Therefore average variance alone cannot predict every gradient norm. Initialization provides a reasoned starting scale, not proof of stability at arbitrary depth.\n\n**Comparison and reproducibility.** Before training, fix architecture, input size, random generator state and a common probe batch. Measure mean, second moment or standard deviation at each layer's input and output. Compare gradient norms after computing the same loss. Look for abrupt amplification or disappearance of signals, but consider the layer's purpose: output logits do not need the same numerical properties as hidden representations. After changing initialization, compare multiple independent runs; one favorable seed does not demonstrate a superior initialization. If input coordinates have dramatically different scales or strong correlations, the assumptions of the variance approximation are violated. Empirical observations then become especially useful. In a practice report distinguish theoretical calculations under idealized assumptions from measured outcomes rather than treating one as a substitute for the other. Keep the same probe inputs when comparing initializations so input sampling noise does not obscure the effect."
+          }
+        },
+        {
+          "id": "neural-networks-initialization-calculation-check",
+          "type": "theory",
+          "heading": {
+            "ru": "Дополнительный числовой разбор",
+            "en": "Additional numerical example"
+          },
+          "text": {
+            "ru": "Для слоя с четырьмя входами и двумя выходами формула Xavier с дисперсией 2/(fan_in+fan_out) даёт одну треть. Это целевая дисперсия распределения, а не конкретное значение каждого веса.",
+            "en": "For four inputs and two outputs, Xavier variance 2/(fan_in+fan_out) equals one third. This is the target distribution variance, not the value of every weight."
           }
         },
         {
@@ -1307,7 +1461,7 @@
     },
     {
       "id": "neural-networks-update",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Gradient descent and gradient checking",
         "ru": "Градиентный спуск и проверка производной"
@@ -1387,6 +1541,30 @@
           "text": {
             "en": "Log loss before and after updates, not only gradient values. If loss rises every step, check gradient sign, LR and feature scales. If unchanged, check missing parameter assignment, zero gradients or excessively small LR.",
             "ru": "Логируйте loss до и после шагов, не только градиенты. Если loss всегда растёт, проверьте знак, LR и масштаб признаков. Если неизменна — присваивание параметра, нулевые градиенты и слишком маленький LR."
+          }
+        },
+        {
+          "id": "neural-networks-update-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Устойчивость шага и количественная проверка производной",
+            "en": "Step stability and quantitative derivative checks"
+          },
+          "text": {
+            "ru": "**Итерация как переход состояния.** Градиентный спуск хранит текущее значение параметра и применяет к нему вычисленный градиент. В простом случае w_{t+1}=w_t−ηg_t. Величина g_t зависит от текущего w_t и входных данных; при следующей итерации её необходимо вычислить заново. Если использовать старое значение градиента многократно, алгоритм уже не следует наклону функции в текущей точке. Скорость обучения η определяет, насколько сильно меняется параметр на единицу производной. Даже один и тот же η даёт разную длину шага при разных нормах градиента.\n\n**Разобранный случай.** Пусть функция L(w)=2(w−3)². Производная равна 4(w−3), минимум расположен в w=3. При w₀=5 начальный градиент 8, loss=8. Возьмём η=0,2: w₁=5−1,6=3,4, L₁=2·0,16=0,32. Новый градиент 1,6; следующий вес w₂=3,4−0,32=3,08; loss=0,0128. Теперь возьмём ту же начальную точку и η=0,6: w₁=5−4,8=0,2, L₁=2·7,84=15,68. Значение перескочило минимум и стало дальше от него. Для этой конкретной функции отклонение от минимума после шага умножается на (1−4η). При 0<η<0,5 модуль этого множителя меньше единицы, поэтому последовательность приближается к минимуму. При η=0,5 множитель −1, отклонение меняет знак без уменьшения; при большем шаге растёт. Это вывод именно для данного квадратичного случая, не универсальная настройка всей нейросети.\n\n**Векторы и разные направления.** Пусть L(u,v)=(u−1)²+10(v−2)². Производные равны 2(u−1) и 20(v−2). Одинаковая скорость обучения действует на направления различной кривизны. Например, η=0,2 уменьшает отклонение u в 0,6 раза, но отклонение v умножает на −3. Потеря может расти даже при корректных производных. Масштабирование признаков, другая скорость или адаптивный оптимизатор помогают управлять такими различиями. Однако адаптивность не отменяет необходимость сравнения метрик и контроля стабильности.\n\n**Конечные разности.** Для гладкой скалярной функции центральная оценка g≈(L(w+h)−L(w−h))/(2h). Вычисления должны использовать тот же датасет, ту же функцию потерь и одни и те же остальные параметры. Для L(w)=w³ при w=2 и h=0,1 значения 2,1³=9,261 и 1,9³=6,859 дают оценку (9,261−6,859)/0,2=12,01. Аналитическая производная 3w²=12. Расхождение 0,01 связано с ненулевым h. Если сделать h чрезвычайно малым в конечной числовой точности, вычитание почти одинаковых величин теряет значащие цифры, и оценка снова ухудшается. Поэтому проверяют несколько разумных h, выбирая подходящий диапазон, а не полагая, что любой меньший h лучше.\n\n**Контроль шага.** Для маленькой детерминированной задачи сравните градиенты по каждому параметру и прогнозы после обновления. Затем запишите loss до шага и после. Если функция не уменьшается, сравните длину шага и норму градиента, проверьте правильность знака и свежесть значения. При stochastic gradient descent loss на очередном новом батче может увеличиваться из-за изменения данных; для проверки используйте один и тот же фиксированный батч. Малые градиенты могут означать минимум, плоскую область, насыщение или неверно связанную вычислительную ветвь. Исследуйте эти причины отдельно. Запишите также фактическое изменение каждого веса после шага. Например, при градиенте 0,5 и скорости 0,02 ожидаемая разность веса равна −0,01. Если она не совпадает, проверьте формулу обновления и сохранение параметра. Не следует объяснять такой сбой одной только сложностью функции потерь.",
+            "en": "**Iteration as a state transition.** Gradient descent stores the current parameter value and applies its computed gradient. In the simplest case w_{t+1}=w_t−ηg_t. The quantity g_t depends on current w_t and input data and must be recomputed on the next iteration. Reusing an old gradient repeatedly no longer follows the current slope. Learning rate η determines parameter change per unit derivative. Even the same η yields different step lengths for gradients of different norms.\n\n**A worked case.** Let L(w)=2(w−3)². Its derivative is 4(w−3), with minimum w=3. At w₀=5 the initial gradient is 8 and loss is 8. For η=0.2, w₁=5−1.6=3.4 and L₁=2·0.16=0.32. The new gradient is 1.6; next weight w₂=3.4−0.32=3.08 and loss 0.0128. Now restart at the same point with η=0.6: w₁=5−4.8=0.2, L₁=2·7.84=15.68. The parameter overshoots and moves farther from the minimum. For this specific function displacement from the minimum after a step is multiplied by (1−4η). For 0<η<0.5 the absolute multiplier is below one, so the sequence approaches the minimum. At η=0.5 the multiplier is −1, and displacement changes sign without decreasing; a larger rate amplifies it. This result applies to this quadratic, not to every neural network.\n\n**Vectors and distinct directions.** Let L(u,v)=(u−1)²+10(v−2)². Derivatives are 2(u−1) and 20(v−2). The same learning rate acts on directions of different curvature. For example, η=0.2 reduces u displacement by factor 0.6 but multiplies v displacement by −3. Loss may increase even with correct derivatives. Feature scaling, another learning rate or adaptive optimization can help manage different scales. Adaptivity does not eliminate the need to compare metrics and monitor stability.\n\n**Finite differences.** For a smooth scalar function the central estimate is g≈(L(w+h)−L(w−h))/(2h). Calculations must use the same dataset and loss with all other parameters fixed. For L(w)=w³ at w=2 and h=0.1, values 2.1³=9.261 and 1.9³=6.859 give (9.261−6.859)/0.2=12.01. The analytic derivative 3w²=12. The difference of 0.01 reflects nonzero h. Making h extremely small in finite numerical precision makes subtraction of nearly equal values lose significant digits and can worsen the estimate again. Test several reasonable h values rather than assuming smaller is always better.\n\n**Step checks.** For a tiny deterministic task compare gradients for each parameter and predictions after updating. Record losses before and after the step. If loss does not decrease, compare step length and gradient norm, verify update sign and gradient freshness. With stochastic gradient descent, loss on the next batch can grow because the data changed; use the same fixed batch for a step check. Small gradients may indicate a minimum, flat region, saturated activation, or incorrectly connected graph branch. Investigate these separately. A quantitative diagnostic should state the evaluated direction, scale, exact point, and comparison tolerance."
+          }
+        },
+        {
+          "id": "neural-networks-update-calculation-check",
+          "type": "theory",
+          "heading": {
+            "ru": "Дополнительный числовой разбор",
+            "en": "Additional numerical example"
+          },
+          "text": {
+            "ru": "При L(w)=(w−3)² старт из w=0 даёт градиент −6. Один шаг с learning rate 0,1 переводит w в 0,6, и новая потеря равна 5,76 вместо 9. Шаг 1 переводит w в 6; потеря снова равна 9. Шаг 1,5 приводит к w=9 и потере 36. Пример показывает, что направление градиента локально верно, но слишком крупное перемещение способно перескочить через минимум. Центральная разность для квадратичной функции даёт точный аналитический наклон при точной арифметике; в компьютере учитывайте округление.",
+            "en": "For L(w)=(w−3)² starting at w=0 yields gradient −6. A step with learning rate 0.1 moves w to 0.6 and loss to 5.76 rather than nine. A step of one moves w to six; loss is nine again. A step of 1.5 moves w to nine and loss becomes 36. The gradient direction is locally correct, but excessive displacement can overshoot the minimum. Central differences give the exact analytical slope for a quadratic in exact arithmetic; finite precision still introduces rounding."
           }
         },
         {
@@ -1510,7 +1688,7 @@
     },
     {
       "id": "neural-networks-reverse-tape",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Reverse-mode tape implementation",
         "ru": "Реализация ленты обратного режима"
@@ -1605,6 +1783,18 @@
           "text": {
             "en": "Disconnected nodes must get zero adjoint. Repeated edges both matter, and a node later than the chosen output is not traversed. Use a tiny graph with known derivative before implementing a larger engine.",
             "ru": "Несвязанные узлы получают нулевую сопряжённую. Одинаковые рёбра оба важны, узлы позже выбранного выхода не обходятся. Начинайте с крошечного графа с известной производной."
+          }
+        },
+        {
+          "id": "neural-networks-reverse-tape-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Представление ленты и проверка накопления",
+            "en": "Tape representation and accumulation checks"
+          },
+          "text": {
+            "ru": "**Структура записи.** Представим скалярный вычислитель как последовательность записей. Каждая запись хранит вычисленное число, список ребер к родителям и локальные производные по этим ребрам. Входной узел не имеет родителей. Если узел операции создаётся только после всех её аргументов, индексы родителей всегда меньше индекса самого узла. Это простой способ гарантировать топологический порядок и отсутствие цикла. Список рёбер важнее словаря индексов: для произведения одного узла на самого себя оба аргумента отличаются позициями, хотя указывают на одинаковый индекс. Они дают два вклада в сопряжённую величину. Словарь с одним значением на родителя может случайно отбросить один вклад, если не суммировать их при записи.\n\n**Новая лента с общей вершиной.** Пусть записи имеют номера: 0 — вход x=3; 1 — вход y=2; 2 — произведение a=xy=6; 3 — сумма b=a+x=9; 4 — произведение c=b·a=54. Для узла 2 ребра к 0 и 1 имеют локальные производные 2 и 3. Для узла 3 ребра к 2 и 0 имеют коэффициенты 1 и 1. Для узла 4 ребра к 3 и 2 имеют коэффициенты 6 и 9. Обратный проход начинается с adj[4]=1. Узел 4 прибавляет 6 к adj[3] и 9 к adj[2]. Узел 3 добавляет 6 к adj[2] и 6 к adj[0]. Теперь adj[2]=15. Узел 2 добавляет 15·2=30 к adj[0] и 15·3=45 к adj[1]. Итог: adj[0]=36, adj[1]=45. Для независимой аналитической проверки c=(xy+x)xy=x²y(y+1). Тогда ∂c/∂x=2xy(y+1)=36, ∂c/∂y=x²(2y+1)=45.\n\n**Выходы и неиспользованные узлы.** Лента может содержать больше узлов, чем необходимо для одного выбранного результата. Например, после узла 4 записана вспомогательная операция d=y+1; если выбран результат c, её adjoint равен нулю. Обрабатывать все записи в обратном порядке математически допустимо с нулевыми сигналами при корректной арифметике; проход только по предкам результата экономит лишнюю работу. Реализация должна явно знать, какой индекс является выходом, а не считать последнюю операцию единственным возможным результатом. Для повторной проверки другого выхода требуется вновь инициализировать сопряжённые значения, иначе остатки прошлого прохода исказят результат.\n\n**Сложность.** Пусть граф содержит V узлов и E рёбер. Один топологический обратный обход выполняет постоянное число действий на узел и ребро, поэтому занимает O(V+E) времени без повторного обхода одинаковых предков для каждого пути. Хранение записей и сопряжённых значений также укладывается в O(V+E). Эта оценка относится к скалярной модели с элементарными операциями фиксированной стоимости; для матричных операций цена отдельного узла зависит от размерностей тензоров. Прямой проход обязан сохранить значения, нужные для вычисления локальных коэффициентов.\n\n**Тесты реализации.** Сначала используйте сложение и умножение с разными входами, затем повторное использование одного входа и разветвление. Добавьте несвязанный узел и выберите выход, расположенный не последним. Проверьте отдельно значение результата и вектор производных; правильный прямой проход может сопровождаться ошибкой backward. Сравните две независимые последовательности дифференцирования: аналитическую формулу и центральную разность в гладкой точке. Явно проверьте, что второй обратный проход после очистки даёт ожидаемые значения для нового выхода. Такое покрытие помогает выявить ошибку порядка и накопления раньше, чем они окажутся внутри большой сети. В диагностическом журнале полезно выводить номер узла, значение и итоговую сопряжённую величину после обработки каждого потомка. Тогда видно, на каком ребре пропал вклад. Отдельно проверяйте, что индексы родителей допустимы и предшествуют операции. Граф с ошибочной ссылкой нельзя корректно обработать даже при верном правиле дифференцирования.",
+            "en": "**Record representation.** Represent a scalar evaluator as a sequence of records. Each record stores a computed number, edges to parent nodes and local derivatives for those edges. An input node has no parents. Creating an operation only after all its arguments guarantees parent indices smaller than its own index. This provides a simple topological order and prevents cycles. An edge list matters more than a dictionary of indices: in multiplication of a node by itself both operands occupy distinct positions although they refer to the same index. Both contribute to its adjoint. A dictionary with only one value per parent may inadvertently lose a contribution unless they are added when recording.\n\n**A new tape with sharing.** Use numbered records: 0 is input x=3; 1 is input y=2; 2 is product a=xy=6; 3 is sum b=a+x=9; 4 is product c=b·a=54. Node 2 edges to 0 and 1 have local derivatives 2 and 3. Node 3 edges to 2 and 0 have coefficients 1 and 1. Node 4 edges to 3 and 2 have coefficients 6 and 9. Reverse mode begins with adj[4]=1. Node 4 adds six to adj[3] and nine to adj[2]. Node 3 adds six to adj[2] and six to adj[0]. Now adj[2]=15. Node 2 adds 15·2=30 to adj[0] and 15·3=45 to adj[1]. Final values are adj[0]=36 and adj[1]=45. An independent analytic check gives c=(xy+x)xy=x²y(y+1). Thus ∂c/∂x=2xy(y+1)=36 and ∂c/∂y=x²(2y+1)=45.\n\n**Outputs and unused nodes.** The tape can contain more nodes than needed for one selected result. For example, an auxiliary operation d=y+1 may be recorded after node 4; if c is chosen, its adjoint is zero. Processing all records in reverse order is mathematically valid with zero signals under correct arithmetic; traversing only ancestors of the result saves work. An implementation must know which index is the result rather than assuming that the last operation is the only possible output. To differentiate another result, reinitialize adjoints; otherwise residual sensitivities distort the new calculation.\n\n**Complexity.** Let a graph have V nodes and E edges. One reverse topological traversal performs a constant number of actions per node and edge, taking O(V+E) time without revisiting every ancestor for every path. Storage for records and adjoints is also O(V+E). This estimate applies to a scalar model with elementary operations of fixed cost; for matrix operations a node's cost depends on tensor dimensions. The forward pass must preserve values required to compute local coefficients.\n\n**Implementation tests.** Start with addition and multiplication of different inputs, then reuse one input and create branching. Add an unrelated node and select a nonfinal output. Check the result value independently of the gradient vector; a correct forward pass may coexist with incorrect backward behavior. Compare two independent derivative calculations, using an analytic expression and central difference at a smooth point. Explicitly verify that a second backward pass after resetting gives the expected values for its new output. Such coverage reveals ordering and accumulation defects before they propagate into larger networks. Keep one test with a repeated operand and one test with an unused operation, since each tests a different implementation invariant."
           }
         },
         {
@@ -1732,6 +1922,163 @@
           }
         ]
       }
+    },
+    {
+      "id": "neural-networks-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: напишите прямой и обратный проход",
+        "en": "Practicum: implement forward and backward passes"
+      },
+      "summary": {
+        "ru": "Соберите маленькую полносвязную сеть и проверьте обновление на независимых числовых примерах.",
+        "en": "Construct a small dense network and verify updates on independent numerical examples."
+      },
+      "prerequisites": [
+        "neural-networks-reverse-tape"
+      ],
+      "blocks": [
+        {
+          "id": "neural-networks-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий порядок и проверка",
+            "en": "Workflow and verification"
+          },
+          "text": {
+            "ru": "Возьмите два входных признака и один выход прогноза. Цель этого занятия не в том, чтобы использовать большую библиотеку, а в том, чтобы самостоятельно заменить математические формулы работающими функциями. Прежде чем открыть первый редактор, вернитесь к урокам о MLP и обратном распространении. Подготовьте таблицу размерностей: матрица скрытых весов имеет H строк, каждая содержит два коэффициента, смещение содержит H чисел, выходной слой имеет H коэффициентов и скалярное смещение.\n\nВ первом задании для объекта (2,−1) используйте два скрытых нейрона. Выполните вычисления по строкам, примените ReLU и получите одно число. Проверьте случай отрицательной предактивации и нулевой вход. В функции не изменяйте исходные списки, потому что те же параметры понадобятся при повторном прямом проходе. Затем сравните два объекта с разными координатами и объясните отличие скрытых активаций.\n\nВ самостоятельной альтернативе реализуйте другой компонент: градиент простого аффинного нейрона с половиной квадрата ошибки. Сначала определите residual как прогноз минус цель, затем рассчитайте производные по каждому входному весу и смещению. Уменьшайте параметры против рассчитанного градиента. Проверка на отрицательном признаке помогает убедиться, что вы не предполагаете одинаковый знак всех обновлений.\n\nПосле автоматических проверок возьмите три новые задачи, выпишите ожидаемые числа до вычисления и сравните с запуском Python. Для полного контрольного прогона сохраните копию исходных параметров, отдельно вычислите loss до шага и после. При расхождении проверяйте знаки, нормировку и отсутствие скрытого изменения входа. Итог практикума — две функции, проверенные вручную расчёты и краткая запись причины любого несовпадения; завершённый проект XOR выполняется отдельно.",
+            "en": "Take two input features and one prediction output. The goal is not to use a large library but to turn mathematical formulas into working functions independently. Before opening the first editor, revisit the MLP and backpropagation lessons. Prepare a dimension table: hidden weights have H rows, each with two coefficients, bias has H entries, and the output layer has H coefficients and a scalar bias.\n\nIn the first exercise use two hidden neurons for object (2,−1). Compute each row, apply ReLU and obtain one number. Check negative preactivation and a zero input. Do not modify source lists inside your function because the same parameters are required for repeated forward computation. Then compare two inputs with distinct coordinates and explain the hidden activation difference.\n\nFor the independent alternative implement a different component: gradient of a simple affine neuron with half squared error. First define residual as prediction minus target, then compute derivatives for each input weight and bias. Move parameters against the calculated gradient. A test with a negative feature helps confirm that updates do not all have the same sign.\n\nAfter automated checks address three new tasks, writing expected numbers before executing Python. For a complete probe preserve the original parameter values, then compute loss before and after the update independently. If outcomes disagree, inspect signs, reduction, and unintended modification of input. The practicum deliverables are two working functions, hand-checked calculations and a short explanation of any discrepancy. The complete XOR project is a distinct experiment."
+          }
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Прямой проход двухслойной сети",
+          "en": "Two-layer forward pass"
+        },
+        "description": {
+          "ru": "Реализуйте mlp(x,W,b,v,c): h_i=max(0,sum(W_i*x)+b_i), выход v·h+c. Возвращайте число.",
+          "en": "Implement mlp(x,W,b,v,c): h_i=max(0,sum(W_i*x)+b_i), output v·h+c. Return a number."
+        },
+        "starter": "def mlp(x,W,b,v,c):\n    raise NotImplementedError",
+        "solution": "def mlp(x,W,b,v,c):\n    h=[max(0,sum(a*z for a,z in zip(row,x))+bias) for row,bias in zip(W,b)]\n    return sum(a*z for a,z in zip(v,h))+c",
+        "hint": {
+          "ru": "Сначала заполните список h.",
+          "en": "Build h first."
+        },
+        "explanation": {
+          "ru": "Каждая строка W формирует один скрытый выход.",
+          "en": "Each W row produces one hidden output."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Две активные координаты",
+              "en": "Two active coordinates"
+            },
+            "expression": "mlp([2,1],[[1,2],[2,-1]],[0,0],[1,2],0)==10"
+          },
+          {
+            "label": {
+              "ru": "Ветвь обнулена",
+              "en": "One zeroed branch"
+            },
+            "expression": "mlp([1,2],[[1,-2],[2,1]],[0,0],[2,1],0)==4"
+          },
+          {
+            "label": {
+              "ru": "Смещение",
+              "en": "Bias"
+            },
+            "expression": "mlp([0,0],[[1,2],[3,4]],[2,-1],[3,9],1)==7"
+          },
+          {
+            "label": {
+              "ru": "Другой размер",
+              "en": "Another width"
+            },
+            "expression": "mlp([2],[[3]],[1],[2],-1)==13"
+          }
+        ],
+        "id": "neural-networks-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Обновление одного аффинного нейрона",
+          "en": "One affine-neuron update"
+        },
+        "description": {
+          "ru": "Для ŷ=w·x+b и L=(ŷ−y)²/2 верните (новые веса списком, новое b).",
+          "en": "For ŷ=w·x+b and L=(ŷ−y)²/2 return (new weights list,new b)."
+        },
+        "starter": "def update(x,y,w,b,lr):\n    raise NotImplementedError",
+        "solution": "def update(x,y,w,b,lr):\n    e=sum(a*z for a,z in zip(w,x))+b-y\n    return [a-lr*e*z for a,z in zip(w,x)],b-lr*e",
+        "hint": {
+          "ru": "Градиент w_i равен e*x_i.",
+          "en": "Gradient of w_i is e*x_i."
+        },
+        "explanation": {
+          "ru": "Смещение имеет локальную производную один.",
+          "en": "Bias has local derivative one."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Отрицательный residual",
+              "en": "Negative residual"
+            },
+            "expression": "update([2,1],4,[1,0],0,.5)==([3.0,1.0],1.0)"
+          },
+          {
+            "label": {
+              "ru": "Отрицательный признак",
+              "en": "Negative feature"
+            },
+            "expression": "update([1,-2],0,[3,1],0,1)==([2,3],-1)"
+          },
+          {
+            "label": {
+              "ru": "Нулевая ошибка",
+              "en": "Zero error"
+            },
+            "expression": "update([3],6,[2],0,1)==([2],0)"
+          },
+          {
+            "label": {
+              "ru": "Нулевой вход",
+              "en": "Zero input"
+            },
+            "expression": "update([0],1,[4],0,1)==([4],1)"
+          }
+        ],
+        "id": "neural-networks-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Зачем сохранить исходные веса до шага?",
+          "en": "Why preserve original weights before updating?"
+        },
+        "choices": [
+          {
+            "ru": "Чтобы проверить изменение параметра и loss",
+            "en": "To verify parameter and loss change"
+          },
+          {
+            "ru": "Чтобы изменить целевую метку",
+            "en": "To change the target"
+          },
+          {
+            "ru": "Чтобы не вычислять градиент",
+            "en": "To avoid calculating the gradient"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Сравнение до и после — часть диагностики.",
+          "en": "Before/after comparison is diagnostic."
+        }
+      }
     }
   ],
   "project": {
@@ -1746,24 +2093,36 @@
     },
     "steps": [
       {
-        "en": "Create the four XOR examples and choose four hidden units for local training.",
-        "ru": "Создайте четыре примера XOR и выберите четыре скрытых нейрона для локального обучения."
+        "ru": "Создайте xor.py с четырьмя (x1,x2,y), проверьте таблицу истинности и задачу checkpoint на двух ReLU. Сохраните флаг результата проверки отдельно от обучения.",
+        "en": "Create xor.py with four (x1,x2,y) rows, verify truth table and two-ReLU checkpoint. Keep its check result separate from training."
       },
       {
-        "en": "Implement a forward pass and gradients for squared error; compare with finite differences away from ReLU zero.",
-        "ru": "Реализуйте прямой проход и градиенты MSE; сравните с конечными разностями вдали от нуля ReLU."
+        "ru": "Посчитайте MSE постоянного прогноза 0,5, затем обучите линейный 2→1 прогноз с bias на этих же четырёх объектах. Запишите четверку прогнозов, loss и accuracy.",
+        "en": "Compute constant-0.5 MSE, then fit a linear 2→1 predictor with bias on the same four objects. Record four predictions, loss and accuracy."
       },
       {
-        "en": "Train with multiple seeds and report all four predictions, failure cases, and loss curve.",
-        "ru": "Обучите на нескольких seed и представьте все четыре предсказания, неудачные запуски и кривую потерь."
+        "ru": "Реализуйте 2→4→1, W1=(4,2), b1=(4,), W2=(1,4), b2=(1,), скрытая ReLU, линейный выход. Для одного детерминированного входа сравните численный forward с ручным расчётом.",
+        "en": "Implement 2→4→1, W1=(4,2), b1=(4,), W2=(1,4), b2=(1,), hidden ReLU and linear output. Cross-check forward manually for one deterministic input."
       },
       {
-        "en": "Use four XOR inputs and a 2→4→1 network, random nonidentical weights, ReLU hidden activations, and MSE. Derive gradients of W₂, b₂, W₁, b₁; use dReLU=0 at zero. Verify each parameter by central differences away from zero activation.",
-        "ru": "Возьмите четыре входа XOR, сеть 2→4→1, случайные неодинаковые веса, ReLU и MSE. Выведите градиенты W₂,b₂,W₁,b₁; считайте dReLU=0 в нуле. Проверьте каждый параметр центральными разностями вдали от нулевой активации."
+        "ru": "Выведите градиенты среднего квадрата ошибки по всем четырём тензорам, предел ReLU в нуле задайте 0; проверьте каждую координату центральной разностью на параметрах без изломов. При попадании в излом выберите другую гладкую тестовую точку.",
+        "en": "Derive mean squared error gradients for all four tensors, define ReLU derivative at zero as 0; check each coordinate via central differences away from kinks. Choose another smooth probe if needed."
       },
       {
-        "en": "Success check: round predictions at .5 and classify all four samples; compare MSE against constant .5 predictor (MSE .25). If training stalls, compare gradient norms, several seeds and learning rates. Do not claim generalization beyond the four XOR cases.",
-        "ru": "Критерий: округлите прогнозы на .5, классифицируйте все четыре примера; сравните MSE с константой .5 (MSE .25). При застое проверьте нормы градиентов, несколько seed и LR. Не заявляйте обобщение вне четырёх примеров XOR."
+        "ru": "Обучите полным батчем, seed 1,2,3, начальный LR 0,05, 1000 шагов. Записывайте MSE каждые 50 шагов, четыре предсказания в конце, нормы градиентов. Не выбрасывайте неудачные seed.",
+        "en": "Train full batch with seeds 1,2,3, initial LR 0.05 and 1000 steps. Record MSE every 50 steps, final four predictions and gradient norms. Retain failed seeds."
+      },
+      {
+        "ru": "С теми же seed сравните один вариант без нелинейности и один вариант с большим LR 0,2. Остальные параметры не меняйте. Объясните линейную неразделимость и неустойчивый шаг по наблюдениям.",
+        "en": "With matched seeds compare one variant without nonlinearity and one with larger LR 0.2. Keep other settings fixed. Explain linear inseparability and unstable updates using observations."
+      },
+      {
+        "ru": "Постройте plot loss, таблицу baseline/MLP/ablation, укажите все прогнозы и правило порога. Если ни один seed не достиг 4/4, опишите проверенные причины и повтор с обоснованным LR или seed как отдельный эксперимент.",
+        "en": "Plot loss and baseline/MLP/ablation table, include all predictions and threshold rule. If no seed reaches 4/4, discuss checked causes and a justified LR or seed retry as a separate experiment."
+      },
+      {
+        "ru": "Сохраните артефакт и команды запуска. Это демонстрация обучения на полном бинарном домене, не доказательство качества на иных входах.",
+        "en": "Save artifact and run commands. This demonstrates learning on the complete binary domain, not generalization to other inputs."
       }
     ],
     "exercise": {
@@ -1812,20 +2171,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Все четыре бинарных входа XOR: (0,0)→0, (0,1)→1, (1,0)→1, (1,1)→0. Для проверки устойчивости повторите обучение на seed 1,2,3.",
-        "en": "All four XOR binary inputs: (0,0)→0,(0,1)→1,(1,0)→1,(1,1)→0. Repeat with seeds 1,2,3."
+        "ru": "Четыре точных входа XOR с кодировкой 00→0, 01→1, 10→1, 11→0. Здесь все возможные бинарные входы являются контрактом задачи; test вне него не создаём искусственно. Локально Python 3, стандартные random/math; NumPy и matplotlib необязательны. Seed 1,2,3, фиксированная инициализация отдельно для каждого запуска.",
+        "en": "Four exact XOR inputs with 00→0, 01→1, 10→1, 11→0. These exhaust the binary task domain, so do not invent a held-out generalization split. Local Python 3 standard random/math; optional NumPy and matplotlib. Seeds 1,2,3 with reproducible initialization for each run."
       },
       "deliverables": {
-        "ru": "Двухслойная сеть с нелинейностью, функции forward/loss/backward, градиентная проверка, кривые потерь, ответы по всем четырём входам.",
-        "en": "Two-layer nonlinear network, forward/loss/backward functions, gradient check, loss curves and predictions for all four inputs."
+        "ru": "xor.py, проверка checkpoint, ручные forward/backward и центральные разности; конфигурации, CSV по шагам и предсказаниям всех четырёх входов, график, таблица линейного baseline и сетевых ablation.",
+        "en": "xor.py, checkpoint check, manual forward/backward, central differences; settings, per-step and four-input prediction CSV, plot, linear baseline and network ablation table."
       },
       "criteria": {
-        "ru": "Численный и аналитический градиенты совпадают с допуском; покажите результаты всех seed и сравните с одним линейным классификатором.",
-        "en": "Numerical and analytic gradients agree within tolerance; report every seed and compare with a single linear classifier."
+        "ru": "Checkpoint проходит; max |g−g_num|≤1e−4 на гладких точках с шагом 1e−5. Зафиксированы три запуска и их неудачи. Успешный обученный MLP достигает 4/4 при пороге ≥0,5 и MSE<0,25; если этого нет, отчёт остаётся диагностическим и не выдаётся за успешное обучение. Не заявлять обобщение на новые данные.",
+        "en": "Checkpoint passes; max |g−g_num|≤1e−4 at smooth points with step 1e−5. All three runs and failures recorded. A successful trained MLP attains 4/4 at threshold ≥0.5 and MSE<0.25; otherwise report diagnosis rather than claiming success. Do not claim unseen-data generalization."
       },
       "lessons": [
-        "neural-networks-reverse-tape",
-        "neural-networks-backprop"
+        "neural-networks-mlp",
+        "neural-networks-backprop",
+        "neural-networks-update",
+        "neural-networks-reverse-tape"
       ]
     }
   }

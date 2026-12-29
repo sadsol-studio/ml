@@ -1,0 +1,84 @@
+{
+  "lessonId": "mlsecops-foundations-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Защитный контроль полного пакета",
+    "en": "Complete protective ML package assurance"
+  },
+  "instructions": {
+    "ru": "Реализуйте assurance(records,baseline,current,columns,live,verified_fallback). records=(text,expected_digest,source,owner), только локальные синтетические UTF-8 строки; check совпадение sha256, source==\"LAB-A\", непустой owner. baseline/current — неотрицательные равнодлинные счетчики положительных сумм. Рассчитайте TV. Разрешённые имена журнала group,count,model_version. Верните {\"verified\":[bool...],\"tv\":...,\"excess\":[…],\"gate\":...}. Явное несоответствие: любой False, TV>0,15 (допуск 1e-12) или лишние поля. При активной модели и подтвержденном несоответствии ROLLBACK только с verified_fallback, иначе HOLD. RELEASE только непустой список записей, все подтверждены, TV в пределах, лишних полей нет. Никаких сетевых действий, загрузки и запуска внешних объектов.",
+    "en": "Implement assurance(records,baseline,current,columns,live,verified_fallback). records=(text,expected_digest,source,owner), only local synthetic UTF-8 strings; check sha256 match, source==\"LAB-A\", nonblank owner. baseline/current equal-length nonnegative counts with positive totals. Compute TV. Allowed log names group,count,model_version. Return {\"verified\":[bool...],\"tv\":...,\"excess\":[…],\"gate\":...}. Confirmed mismatch: any False, TV>0.15 (1e-12 tolerance), or excess fields. Active model with confirmed mismatch returns ROLLBACK only with verified_fallback, otherwise HOLD. RELEASE only nonempty records with complete verification, acceptable TV and no excess. No network, downloading or running external artifacts."
+  },
+  "exercise": {
+    "id": "mlsecops-foundations-practicum-final",
+    "title": {
+      "ru": "Защитный контроль полного пакета",
+      "en": "Complete protective ML package assurance"
+    },
+    "description": {
+      "ru": "Реализуйте assurance(records,baseline,current,columns,live,verified_fallback). records=(text,expected_digest,source,owner), только локальные синтетические UTF-8 строки; check совпадение sha256, source==\"LAB-A\", непустой owner. baseline/current — неотрицательные равнодлинные счетчики положительных сумм. Рассчитайте TV. Разрешённые имена журнала group,count,model_version. Верните {\"verified\":[bool...],\"tv\":...,\"excess\":[…],\"gate\":...}. Явное несоответствие: любой False, TV>0,15 (допуск 1e-12) или лишние поля. При активной модели и подтвержденном несоответствии ROLLBACK только с verified_fallback, иначе HOLD. RELEASE только непустой список записей, все подтверждены, TV в пределах, лишних полей нет. Никаких сетевых действий, загрузки и запуска внешних объектов.",
+      "en": "Implement assurance(records,baseline,current,columns,live,verified_fallback). records=(text,expected_digest,source,owner), only local synthetic UTF-8 strings; check sha256 match, source==\"LAB-A\", nonblank owner. baseline/current equal-length nonnegative counts with positive totals. Compute TV. Allowed log names group,count,model_version. Return {\"verified\":[bool...],\"tv\":...,\"excess\":[…],\"gate\":...}. Confirmed mismatch: any False, TV>0.15 (1e-12 tolerance), or excess fields. Active model with confirmed mismatch returns ROLLBACK only with verified_fallback, otherwise HOLD. RELEASE only nonempty records with complete verification, acceptable TV and no excess. No network, downloading or running external artifacts."
+    },
+    "starter": "def assurance(records,baseline,current,columns,live,verified_fallback):\n    return None",
+    "solution": "import hashlib\ndef assurance(records,baseline,current,columns,live,verified_fallback):\n    verified=[hashlib.sha256(t.encode(\"utf-8\")).hexdigest()==h and s==\"LAB-A\" and bool(o.strip()) for t,h,s,o in records]\n    a=sum(baseline);b=sum(current);tv=.5*sum(abs(x/a-y/b) for x,y in zip(baseline,current))\n    excess=sorted(set(columns)-{\"group\",\"count\",\"model_version\"})\n    mismatch=not all(verified) or tv>.15+1e-12 or bool(excess)\n    gate=\"RELEASE\" if verified and not mismatch else \"ROLLBACK\" if mismatch and live and verified_fallback else \"HOLD\"\n    return {\"verified\":verified,\"tv\":tv,\"excess\":excess,\"gate\":gate}",
+    "hint": {
+      "ru": "Вычисляйте отдельные проверки самостоятельно, затем применяйте gate.",
+      "en": "Compute distinct checks independently before applying gate."
+    },
+    "explanation": {
+      "ru": "Hash, provenance, drift signal and schema are separate requirements; verified fallback is required for rollback.",
+      "en": "Hash, provenance, drift signal and schema are separate requirements; verified fallback is required for rollback."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Полный защитный пакет",
+          "en": "Complete protective package"
+        },
+        "expression": "assurance([(\"toy-model-v1\",\"87ec84c0b8a6422d32368fe1ed95cae9e5156f27de15d7fcd855b67fe91373a2\",\"LAB-A\",\"owner\")],[1,3],[2,6],[\"group\",\"count\"],False,False)=={\"verified\":[True],\"tv\":0.0,\"excess\":[],\"gate\":\"RELEASE\"}"
+      },
+      {
+        "label": {
+          "ru": "Смена локального текста и откат",
+          "en": "Local text change and rollback"
+        },
+        "expression": "(lambda r:r[\"verified\"]==[False] and r[\"gate\"]==\"ROLLBACK\")(assurance([(\"toy-model-v2\",\"87ec84c0b8a6422d32368fe1ed95cae9e5156f27de15d7fcd855b67fe91373a2\",\"LAB-A\",\"owner\")],[1],[1],[\"group\"],True,True))"
+      },
+      {
+        "label": {
+          "ru": "Без fallback только hold",
+          "en": "Without verified fallback hold"
+        },
+        "expression": "assurance([(\"toy-model-v1\",\"87ec84c0b8a6422d32368fe1ed95cae9e5156f27de15d7fcd855b67fe91373a2\",\"LAB-B\",\"owner\")],[1],[1],[],True,False)[\"gate\"]==\"HOLD\""
+      },
+      {
+        "label": {
+          "ru": "Дрейф требует пересмотра",
+          "en": "Drift needs review"
+        },
+        "expression": "(lambda r:abs(r[\"tv\"]-.3)<1e-10 and r[\"gate\"]==\"HOLD\")(assurance([(\"toy-model-v1\",\"87ec84c0b8a6422d32368fe1ed95cae9e5156f27de15d7fcd855b67fe91373a2\",\"LAB-A\",\"owner\")],[60,40],[30,70],[\"group\"],False,True))"
+      },
+      {
+        "label": {
+          "ru": "Лишние поля",
+          "en": "Excess log fields"
+        },
+        "expression": "(lambda r:r[\"excess\"]==[\"raw_note\"] and r[\"gate\"]==\"ROLLBACK\")(assurance([(\"toy-model-v1\",\"87ec84c0b8a6422d32368fe1ed95cae9e5156f27de15d7fcd855b67fe91373a2\",\"LAB-A\",\"owner\")],[1],[1],[\"group\",\"raw_note\",\"raw_note\"],True,True))"
+      },
+      {
+        "label": {
+          "ru": "Пустой манифест не подтверждает выпуск",
+          "en": "Empty manifest not evidence"
+        },
+        "expression": "assurance([],[1],[1],[],True,True)[\"gate\"]==\"HOLD\""
+      },
+      {
+        "label": {
+          "ru": "Владелец обязателен",
+          "en": "Owner required"
+        },
+        "expression": "assurance([(\"toy-calibration-v1\",\"0f386f80350f53c92c4513fce678e91665df2c333221218dff1b16e061c6df1f\",\"LAB-A\",\" \")],[1],[1],[],False,False)[\"verified\"]==[False]"
+      }
+    ]
+  }
+}

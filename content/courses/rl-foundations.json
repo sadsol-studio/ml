@@ -30,9 +30,19 @@
         "rl-foundations-bellman",
         "rl-foundations-optimality"
       ]
+    },
+    {
+      "id": "rl-foundations-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "rl-foundations-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "RL foundations and MDPs",
     "ru": "Основы RL и марковские процессы"
@@ -81,7 +91,7 @@
   "lessons": [
     {
       "id": "rl-foundations-interaction",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Agent-environment interaction",
         "ru": "Взаимодействие агента со средой"
@@ -167,6 +177,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Simulate from position 0 with sequences [1,1,1,1] and [−1,1,1,1,1]. Record state,reward,done at every step, cap at 8. Compare lengths and total reward; write a reset variable. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Симулируйте из 0 последовательности [1,1,1,1] и [−1,1,1,1,1]. Запишите state,reward,done каждого шага, лимит 8. Сравните длину и сумму наград, заведите reset. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-foundations-interaction-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Контракт среды, наблюдения и ограничение времени",
+            "en": "Environment contract, observations, and time limits"
+          },
+          "text": {
+            "ru": "**Из чего состоит один шаг.** Сначала среда создаёт начальное состояние, например координату фишки на поле. Агент получает наблюдение: число, вектор или другой объект, описывающий доступную информацию. Политика агента выбирает действие по этому наблюдению. Затем именно среда вычисляет результат действия. Важно не перепутать выбранное действие с фактически произошедшим перемещением: в стохастической среде попытка двигаться вправо не обязательно сдвигает фишку вправо. Среда возвращает награду, новое наблюдение и признак завершения. Агент может изменить свои параметры после перехода, но не должен самостоятельно изменять физические правила среды.\n\n**Соглашение о направлении времени.** Обозначим начальное состояние через S0. Действие A0 выполняется в S0, после чего возникают награда R1 и состояние S1. Запись (S0,A0,R1,S1) — переход. Полная траектория включает начальное состояние и все последовательные переходы. Если эпизод содержит четыре перехода, наград тоже четыре, а состояний пять с учётом начального. В учебной реализации удобно хранить каждую запись целиком, а не четыре списка, длины которых могут случайно разойтись. Из одной такой записи можно понять, к какому действию относится награда.\n\nРассмотрим комнату из клеток 0, 1, 2, 3. Фишка начинает в 1, действие L уменьшает координату на единицу, R увеличивает; за пределами поля остаётся на краю. Каждый обычный переход даёт −1, вход в клетку 3 даёт +5 и завершает эпизод. Траектория R,L,R,R из начальной клетки образует состояния 1,2,1,2,3 и награды −1,−1,−1,+5. Сумма равна 2. Более короткая последовательность R,R даёт состояния 1,2,3 и награды −1,+5; сумма 4. Обе достигают одной цели, однако цель обучения различает их по накопленной награде.\n\n**Терминальное завершение и усечение.** Иногда выполнение останавливают потому, что задача естественно закончилась. Например, фишка достигла клетки 3. Это терминальное событие. Иногда же эксперимент прекращают по внешнему лимиту, хотя среда могла продолжать работу. Если разрешено только два шага и фишка после R,L вернулась в 1, остановка по лимиту не означает достижения цели. Для анализа важно сохранить причину остановки. Если задача сама определена конечным бюджетом времени, оставшееся время может стать частью состояния; при внешнем лимите оно не обязано описывать динамику исходной задачи. При последующем вычислении целей обучения это различие влияет на решение об учёте будущей ценности.\n\n**Проверка среды перед обучением.** Политику нельзя оценивать по одному удачному эпизоду, если старт или переходы случайны. Для проверки логики сначала используют заранее заданные действия и начальное состояние. Сверяют каждый переход с правилами, награду на границе поля, достижение цели и количество переходов. После завершения начинают новый эпизод с reset; нельзя случайно записать переход от прежней цели к новому старту как часть исходной траектории. Лишь после такой проверки имеет смысл сравнивать обучаемые стратегии на нескольких эпизодах с одинаковыми условиями оценки. Для анализа результатов отдельно измеряйте долю эпизодов, которые завершились естественно, и среднюю сумму наград. Эти показатели отвечают на разные вопросы: длинная траектория может достигнуть цели, но получить низкий итог, а усечённая — иметь хороший промежуточный результат.",
+            "en": "**What one step contains.** The environment first establishes an initial state, such as the position of a piece on a board. The agent receives an observation: a number, vector, or other representation of available information. Its policy selects an action from this observation. The environment, not the agent, computes the action's outcome. Do not confuse the chosen action with the realized movement. In a stochastic environment, attempting to move right may not actually move the piece right. The environment returns a reward, a new observation, and termination information. The agent may update its parameters after this transition, but it does not independently change the environment's rules.\n\n**Time indexing.** Denote the initial state by S0. Action A0 is performed in S0, producing reward R1 and state S1. The tuple (S0,A0,R1,S1) is one transition. A trajectory contains its starting state and consecutive transitions. Four transitions contain four rewards and five states, counting the starting position. In an educational implementation, keeping each tuple together is less error-prone than maintaining separate lists whose lengths could diverge. A transition record explicitly associates a reward with the decision that preceded it.\n\nConsider positions 0, 1, 2, and 3. The piece starts at 1. Action L decrements its position and R increments it, clipping movement at the boundaries. Ordinary transitions yield −1; entering position 3 yields +5 and terminates the episode. Starting from position 1, actions R,L,R,R generate states 1,2,1,2,3 and rewards −1,−1,−1,+5, totaling 2. A shorter sequence R,R yields states 1,2,3 and rewards −1,+5, totaling 4. Both trajectories reach the goal, but the learning objective distinguishes them through accumulated reward.\n\n**Termination and truncation.** Reaching position 3 is a natural terminal event. An externally imposed two-step limit may instead truncate an unfinished episode. If the first two moves are R,L, the agent returns to position 1; stopping there does not imply goal achievement. The reason for stopping must be preserved. In a task intrinsically defined by a fixed remaining time budget, time may form part of its state. An external collection limit need not describe the underlying environment's dynamics. This distinction becomes important when estimating future values for learning targets.\n\n**Environment testing before learning.** First validate the environment with fixed starting states and supplied actions. Check boundary behavior, each transition reward, goal achievement, and transition counts. After completion, initiate a new episode with reset; never accidentally interpret the move from the previous terminal state to the new starting position as an ordinary transition. Only then compare learned policies across multiple episodes with consistent evaluation conditions. One favorable episode is insufficient when initial states or transitions are random."
           }
         }
       ],
@@ -282,7 +304,7 @@
     },
     {
       "id": "rl-foundations-mdp",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Markov decision processes",
         "ru": "Марковские процессы принятия решений"
@@ -370,6 +392,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Design a toy action with outcomes: move right (.7,reward 2), stay (.2,reward 0), move left (.1,reward −1). Compute expected reward, then compare two alternative actions with same expectation but different risk. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Спроектируйте ход: вправо (.7,награда 2), остаться (.2,0), влево (.1,−1). Найдите ожидаемую награду и альтернативу с тем же ожиданием, но иным риском. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-foundations-mdp-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Как построить марковскую модель и проверять её предположения",
+            "en": "Building a Markov model and checking its assumptions"
+          },
+          "text": {
+            "ru": "**Состояние, наблюдение и история.** Состояние — математическая переменная, достаточная для описания закона будущих переходов при заданном действии. Наблюдение — информация, доступная агенту. Они могут совпадать, но это не обязательное условие. Например, при принятии решения о перемещении по складу агент видит координату тележки, однако скорость движения зависит от скрытого заряда. В таком случае одна координата не описывает все существенные условия. Если заряд измерим, можно включить его в состояние. Если он скрыт, агент может поддерживать распределение вероятностей возможных значений заряда по истории наблюдений; такая задача относится к частично наблюдаемым процессам.\n\nМарковское свойство формулируют через условное распределение: вероятность следующего состояния и награды при известном текущем состоянии и действии не меняется от добавления прошлой истории. Это утверждение об устройстве модели, а не о том, что состояние самостоятельно определяет следующий результат. В частности, марковская среда может содержать случайность. Проверять свойство полезно поиском двух историй, которые заканчиваются одинаковым представлением состояния. Если при одинаковом следующем действии их дальнейшие распределения систематически различаются, представление либо неполно, либо динамика меняется во времени.\n\n**Таблица переходов.** Возьмём учебную полку с фишкой в положении A. Доступное действие push с вероятностью 0,7 переводит её в B с наградой 3; с вероятностью 0,2 оставляет в A с наградой −1; с вероятностью 0,1 завершает эпизод с наградой −4. Сумма вероятностей 1. Ожидаемая немедленная награда равна 0,7·3+0,2·(−1)+0,1·(−4)=1,5. Это средняя величина, а не гарантированная награда. В одном переходе агент увидит только один из трёх исходов. Если заменить распределение наиболее вероятным исходом, модель ошибочно предскажет гарантированное движение в B и награду 3. Вероятности по разным действиям нужно нормировать отдельно: строки для A,push и A,wait не складываются друг с другом.\n\n**Горизонт и терминальность.** Если пример ограничен тремя решениями и вознаграждение зависит от последнего шага, одинаковая позиция при разных оставшихся горизонтах может требовать разных действий. Состояние расширяют до пары (позиция, число оставшихся шагов), чтобы модель оставалась однородной во времени. При бесконечном горизонте и стационарной динамике такая компонента не нужна. Терминал можно представить состоянием без доступных действий или поглощающим состоянием, которое остаётся неизменным при дальнейших фиктивных действиях и выдаёт нулевую награду. В обоих случаях награду за вход в терминал считают один раз.\n\n**Практическое проектирование.** Начинайте построение модели с вопроса о цели: какие решения принимаются, что изменяет состояние, за что начисляется награда и когда заканчивается эпизод. Опишите пространство состояний и действий, затем для каждой пары установите допустимые исходы с вероятностями. В конечной модели можно вручную проверить все строки; для больших пространств модель задаётся функцией или симулятором. Покрытие действий и проверка инварианта суммы вероятностей нужны прежде, чем использовать динамическое программирование. Ошибка в модели не исправится автоматически более точным алгоритмом оптимизации. При использовании табличного состояния заранее определите, являются ли идентификаторы категориями или числами с содержательным расстоянием. Номер клетки не всегда отражает физическую близость, особенно когда поле содержит препятствия. Модель переходов описывает фактическую структуру пространства, независимо от обозначений.",
+            "en": "**State, observation, and history.** A state is a mathematical variable sufficient to describe the law of future transitions given a chosen action. An observation is information available to the agent. They may coincide, but need not. Suppose an agent controlling a warehouse cart observes coordinates while movement speed also depends on its hidden battery charge. Coordinates alone do not describe all relevant conditions. If charge is measurable, include it in the state. If unobserved, the agent could maintain a probability distribution over possible charge levels conditioned on its observation history; this is a partially observable decision problem.\n\nThe Markov property concerns conditional distributions. Given the current state and action, additional past history does not change the distribution of the next state and reward. It is a property of the representation, not a claim that the next outcome is deterministic. To examine the assumption, look for two histories ending at the same represented state. If their next-outcome distributions systematically differ for the same action, the representation may be incomplete or the dynamics nonstationary.\n\n**Transition table.** Consider a toy piece at position A. Action push leads to B with probability 0.7 and reward 3, stays at A with probability 0.2 and reward −1, and terminates with probability 0.1 and reward −4. Probabilities sum to one. Its expected immediate reward is 0.7·3+0.2·(−1)+0.1·(−4)=1.5, not a guaranteed result. A single transition yields one of the three outcomes. Replacing the distribution with its most likely outcome would incorrectly predict certain arrival at B with reward 3. Normalize outcome probabilities separately for each state-action pair; the rows for A,push and A,wait are different distributions.\n\n**Horizon and termination.** If a task permits exactly three decisions and its reward depends on whether a decision is the last one, the same position with different remaining horizons may require different behavior. Augment the state with remaining time to obtain a time-homogeneous representation. In an infinite-horizon problem with stationary dynamics, this field is unnecessary. A terminal state can be represented as a state with no actions or as an absorbing state with zero subsequent rewards. Under either convention, count the reward for entering the terminal state only once.\n\n**Model design.** Begin by specifying the objective, decisions, events that change states, reward meaning, and episode ending conditions. Define state and action spaces, then enumerate permitted outcomes and their probabilities for each pair. A finite model supports direct inspection of rows; a larger model may instead use a function or simulator. Verify action coverage and probability normalization before applying dynamic programming. A modeling error will not be repaired merely by a more accurate optimization algorithm."
           }
         }
       ],
@@ -485,7 +519,7 @@
     },
     {
       "id": "rl-foundations-returns",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Discounted returns",
         "ru": "Дисконтированный возврат"
@@ -581,6 +615,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Compare sequences [4,0,0] and [0,0,8] for gamma 0,.5,.9,1; make a table of initial returns. Find the approximate gamma at which delayed reward wins. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Сравните [4,0,0] и [0,0,8] при gamma 0,.5,.9,1, составьте таблицу initial returns. Найдите приблизительную gamma, при которой выигрывает поздняя награда. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-foundations-returns-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Возврат на разных горизонтах и выбор дисконта",
+            "en": "Returns over different horizons and discount selection"
+          },
+          "text": {
+            "ru": "**Временная ориентация суммы.** Вознаграждения возникают после действий, а возврат определяет ценность будущей последовательности относительно момента принятия решения. Если в момент t агент ещё не сделал действие, возврат G_t включает R_{t+1}, затем γ·R_{t+2}, γ²·R_{t+3} и так далее. Веса отсчитываются заново для каждого момента. Поэтому для одной траектории можно вычислить отдельный возврат, соответствующий каждому её состоянию до выполнения действия. Последнее состояние после терминального перехода имеет нулевой будущий возврат, если по соглашению терминальная награда уже записана.\n\nРассмотрим эпизод с наградами [−2,4,0,6] и γ=0,5. С последнего действия G3=6. Перед предыдущим действием G2=0+0,5·6=3. Затем G1=4+0,5·3=5,5. Наконец G0=−2+0,5·5,5=0,75. Прямое вычисление той же суммы даёт −2+2+0+0,75=0,75. Проверка двумя способами полезна при реализации: она выявляет ошибку в порядке умножения на γ. Наивный расчёт отдельной суммы для каждого шага выполняет около T²/2 операций, обратная рекурсия вычисляет все T значений за T шагов.\n\n**Отложенная выгода и сравнение решений.** Пусть два пути заканчиваются после двух переходов. A приносит [4,0], B — [1,6]. Возвраты равны 4 и 1+6γ. При γ=0,3 предпочтительнее A: 1+1,8=2,8 меньше 4. При γ=0,8 путь B лучше: 1+4,8=5,8. Порог безразличия находится из равенства 4=1+6γ и равен 0,5. Этот пример показывает, что выбор γ меняет оптимальную политику, а не просто скорость обучения. При выборе дисконта учитывают интерпретацию единицы времени и цель задачи. Если шаги имеют разную продолжительность, использование одинакового γ на шаг соответствует скидке за число решений, а не за секунды. Модель с дисконтом по времени может использовать γ, возведённую в степень длительности перехода в единицах базового интервала.\n\n**Бесконечный горизонт.** При постоянной награде c и 0≤γ<1 сумма бесконечного ряда равна c/(1−γ). Например, c=2 и γ=0,9 дают ожидаемую сумму 20. Это не означает получение 20 на следующем шаге. После N членов остаток ряда равен cγ^N/(1−γ). Для ограниченных по модулю наград вместо c можно использовать верхнюю границу, получая оценку ошибки усечения бесконечной суммы. Если γ близка к единице, далекие события остаются значимыми и для точного расчёта потребуется больше шагов. При γ=1 такая геометрическая оценка неприменима; нужна конечная длительность эпизода или иная постановка цели.\n\n**Ошибки в данных траектории.** Возврат не следует считать через границу reset: награда нового эпизода не принадлежит прошлому. Если траектория усечена внешним лимитом, её фактическая частичная сумма и оценка полного будущего возврата различаются. Для второй задачи иногда добавляют оценку ценности после последнего наблюдения, но нельзя незаметно объявлять приблизительную величину точным наблюдением. Наконец, при случайных наградах фактический G для одной траектории отличается от ожидаемого значения, которое учится предсказывать функция ценности.\n\n**Изменение масштаба награды.** Умножение всех наград на положительную константу умножает каждый возврат на ту же величину и сохраняет порядок политик. Прибавление постоянной ко всем переходам на конечном неравном горизонте может изменить предпочтение: более длинные эпизоды получают больше добавлений. Например, эпизоды длины один и три при γ=1 получают соответственно одну и три копии константы. Поэтому нормализацию наград анализируют относительно формулировки задачи, а не считают любым универсально безопасным преобразованием. Действие, завершающее эпизод раньше, может стать более или менее привлекательным.",
+            "en": "**Time orientation.** Rewards occur after actions. The return describes the future sequence relative to a decision time. Before action t, G_t includes R_{t+1}, then γ·R_{t+2}, γ²·R_{t+3}, and so on. Weights restart for every decision time. One trajectory therefore provides a separate return for each pre-action state. The state reached by a terminal transition has zero future return when its entry reward was already recorded.\n\nTake rewards [−2,4,0,6] and γ=0.5. From the last action, G3=6. Before the preceding action, G2=0+0.5·6=3. Then G1=4+0.5·3=5.5 and G0=−2+0.5·5.5=0.75. Direct summation gives −2+2+0+0.75=0.75, the same result. Checking by both methods helps detect discount-order errors. Computing each return independently uses roughly T²/2 operations; backward recursion obtains all T returns in T steps.\n\n**Delayed benefit.** Suppose two paths terminate after two transitions. A produces [4,0], B produces [1,6]. Their returns are 4 and 1+6γ. For γ=0.3, prefer A because 2.8 is below 4. With γ=0.8, B is better because 5.8 exceeds 4. The indifference point solves 4=1+6γ, so γ=0.5. Discount selection changes the optimal policy, not simply the learning speed. Interpret the time unit carefully. Equal discounts per decision represent decay over decision counts rather than physical seconds when transitions have different durations. A time-discounted formulation can raise the base γ to the duration measured in base time intervals.\n\n**Infinite horizon.** For a constant reward c and 0≤γ<1, the infinite geometric sum equals c/(1−γ). With c=2 and γ=0.9, the return is 20; it is not an immediate reward of 20. After N terms, the remaining tail equals cγ^N/(1−γ). For rewards bounded in magnitude, the same formula with the bound limits absolute truncation error. When γ is close to one, distant outcomes remain significant and more terms are needed for precision. At γ=1 this geometric argument no longer applies; use a finite episode or another objective formulation.\n\n**Trajectory pitfalls.** Do not calculate returns across reset boundaries. Rewards from a new episode do not belong to the previous episode. External truncation also distinguishes the observed partial sum from an estimate of full future return. The latter sometimes adds a future-value estimate at the final observation, but it must not be represented as an exact measured result. Finally, a realized return from a single stochastic trajectory differs from the expected return predicted by a value function. Several episodes may be needed to evaluate a policy reliably.\n\n**Reward scaling.** Multiplying every reward by a positive constant multiplies each return by that constant and preserves policy ordering. Adding a constant per transition can instead change preferences when finite episodes have different lengths. With γ=1, one-step and three-step episodes receive one and three copies of the offset. Examine reward normalization in relation to the objective rather than assuming all transformations preserve an optimal policy."
           }
         }
       ],
@@ -696,7 +742,7 @@
     },
     {
       "id": "rl-foundations-policy",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Policies and expected value",
         "ru": "Стратегии и ожидаемая ценность"
@@ -784,6 +830,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Given Q=[−2,1,5], compute uniform, greedy and epsilon=.3 greedy-mixture values (epsilon distributed across all actions). Compare expected values and explain why exploration remains useful if Q estimates are uncertain. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: При Q=[−2,1,5] вычислите V uniform, greedy и epsilon=.3 mixture (epsilon распределяется по всем действиям). Сравните ожидания, объясните пользу исследования при неточных Q. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-foundations-policy-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "От вероятностей выбора к функциям ценности",
+            "en": "From choice probabilities to value functions"
+          },
+          "text": {
+            "ru": "**Стратегия как распределение.** Для конечного набора действий стратегию удобно хранить таблицей. Строка содержит значения π(a|s), каждое из которых неотрицательно, а их сумма для данного состояния равна единице. Если действие недоступно, его вероятность нулевая; распределение нормируется среди разрешённых. В непрерывном пространстве вместо суммы используется плотность вероятности, но это не меняет общего смысла: стратегия определяет правило выбора, а не само вознаграждение. Детерминированная политика задаёт конкретное действие, стохастическая — распределение возможных действий. Случайность может быть частью оптимальной политики в некоторых постановках либо способом исследования.\n\n**Ценность и контрфактический первый шаг.** Функция V^π(s) отвечает на вопрос: «Какой ожидаемый возврат получит агент, если начнёт в s и далее всегда следует π?» Функция Q^π(s,a) отличается тем, что первое действие зафиксировано как a, а последующие выбираются согласно π. Поэтому одну и ту же строку Q^π можно усреднить по вероятностям действий политики, чтобы получить V^π(s). Важно, что индексы π у обеих функций одинаковы. Если изменится стратегия после первого действия, изменятся и значения Q, даже когда немедленные награды среды остались прежними.\n\nВ состоянии P доступны три действия U,V,W. Их Q для одной фиксированной политики равны соответственно 3, 7 и −1. Политика выбирает их с вероятностями 0,2; 0,5; 0,3. Средняя ценность равна 0,6+3,5−0,3=3,8. Если выбрать жадно V именно первым действием, ожидаемый возврат по прежней политике после него равен 7. Однако утверждать, что новая полностью жадная политика во всех состояниях имеет V=7, нельзя: смысл Q относится к старой стратегии после первого шага. Для оценки новой стратегии нужно пересчитать её ожидаемые возвраты.\n\n**Epsilon-greedy и соглашение о случайном ходе.** При ε-greedy агент с вероятностью 1−ε выбирает лучшее по текущей оценке действие, а с вероятностью ε выбирает равномерно среди всех доступных действий, включая лучшее. Для трёх действий и единственного лидера при ε=0,3 вероятность лидера составляет 0,7+0,3/3=0,8, остальных — по 0,1. В приведённой строке Q такое распределение даёт ожидаемую ценность первого выбора 0,1·3+0,8·7+0,1·(−1)=5,8 при условии дальнейшего следования исходной политике. Если случайная ветвь исключает лучшее действие, вероятности будут другими. Соглашение нужно указывать явно.\n\n**Оценки и фактические результаты.** Два действия с одинаковым ожидаемым возвратом могут иметь различную дисперсию. Например, одно гарантирует 4, второе даёт 0 или 8 с равными вероятностями. При обычном критерии максимизации математического ожидания они равнозначны, хотя во втором случае разброс исходов выше. Если задача включает ограничение риска, его требуется добавить в критерий; жадный выбор по ожидаемой ценности сам по себе риск не учитывает. В эксперименте сравнивайте средние по нескольким независимым эпизодам и отдельно показывайте разброс. Не выдавайте текущее максимальное оценочное Q за установленный оптимум без достаточной проверки.\n\nПри сравнении эмпирических политик полезно учитывать различие начальных распределений. Если одна политика начинается в лёгких состояниях, а другая — в сложных, средний возврат нельзя интерпретировать только как качество выбора действий. Используйте зафиксированную схему стартов, одинаковую продолжительность оценивания и выключите изменения параметров при сборе итоговой статистики. Это позволяет оценивать именно политику.",
+            "en": "**A policy as a distribution.** For a finite action set, a policy can be represented as a table. Each row contains π(a|s), nonnegative probabilities summing to one for that state. Unavailable actions receive probability zero and the remaining distribution is normalized over available choices. In continuous action spaces a density replaces a finite sum, but the main idea remains: the policy specifies a decision rule, not a reward. A deterministic policy identifies an action; a stochastic policy specifies probabilities. Randomness can be part of a suitable policy or a way to explore.\n\n**Value and a counterfactual first decision.** V^π(s) is the expected return when starting at s and subsequently following π. Q^π(s,a) conditions on a fixed first action a, followed by π thereafter. Averaging the Q^π row using policy probabilities gives V^π(s). Both functions must refer to the same policy π. A changed strategy after the first decision changes action values even when immediate rewards remain identical.\n\nAt P, actions U,V,W have action values 3, 7, and −1 under a fixed policy. Its probabilities are 0.2, 0.5, and 0.3. State value is 0.6+3.5−0.3=3.8. Choosing V first gives expected return 7 if the old policy is followed afterward. This is not proof that an entirely new policy, made greedy in every state, has value 7 at P. Evaluate the changed policy separately because Q's meaning depends on subsequent behavior.\n\n**Epsilon-greedy convention.** With probability 1−ε an epsilon-greedy agent selects the currently highest-valued action. With probability ε it samples uniformly over all available actions, including the best one. For three actions and one leader with ε=0.3, the leader receives probability 0.7+0.3/3=0.8; other actions receive 0.1 each. The preceding Q row consequently yields expected first-choice value 0.1·3+0.8·7+0.1·(−1)=5.8 if subsequent behavior remains the original policy. A random branch excluding the leader would produce different probabilities. Declare the convention explicitly.\n\n**Estimates and realized outcomes.** Equal expected returns can have unequal variance. One action may guarantee 4; another yields 0 or 8 with equal probability. A standard expected-return criterion treats them equally, despite the second action being more variable. If the task includes a risk constraint, express it in the objective; greediness over expected value does not automatically enforce it. When comparing policies experimentally, estimate averages over independent episodes and show variability separately. A currently maximal estimated Q is not evidence of true optimality without adequate evaluation.\n\nPolicy comparisons also require matching initial-state distributions. A fixed evaluation schedule should not inadvertently favor one policy with easier starting states."
           }
         }
       ],
@@ -899,7 +957,7 @@
     },
     {
       "id": "rl-foundations-bellman",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Bellman expectation equation",
         "ru": "Уравнение ожидания Беллмана"
@@ -987,6 +1045,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Write two outcomes (.25,reward 3,next V 4), (.75,reward−1,next V 0). Compute backup at gamma=.5 and .9. Compare immediate reward-only expected value and identify the contribution of future value. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Запишите исходы (.25,награда 3,next V 4), (.75,−1,next V 0). Вычислите backup при gamma=.5,.9. Сравните ожидание только награды и выделите вклад будущего. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-foundations-bellman-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Полное уравнение ожидания и согласованность ценности",
+            "en": "The full expectation equation and value consistency"
+          },
+          "text": {
+            "ru": "**Разложение по первому переходу.** Возврат G_t можно записать как R_{t+1}+γG_{t+1}. Если взять условное математическое ожидание по текущему состоянию и политике, получится уравнение Беллмана для V^π. В конечном MDP вычисление состоит из двух сумм: сначала по доступным действиям с весом π(a|s), затем по возможным следствиям действия с вероятностью p(s',r|s,a). Для каждого исхода вычисляется r+γV^π(s'). Такой порядок важен: награда может зависеть от следующего состояния, поэтому нельзя произвольно усреднить только значения состояний и игнорировать отличия немедленных наград. По линейности ожидания можно усреднить отдельно награду и будущее значение, но использовать при этом одно и то же распределение исходов.\n\n**Численный пример с двумя уровнями случайности.** Пусть в состоянии A политика выбирает действие L с вероятностью 0,4 и R с вероятностью 0,6. При L половина переходов приводит в B с наградой 2, половина — в терминал с наградой 4; при R переход в C гарантирован с наградой −1. Текущие оценки V(B)=5, V(C)=3, V(terminal)=0, γ=0,8. Backup для L равен 0,5·(2+0,8·5)+0,5·4=5. Backup для R равен −1+0,8·3=1,4. Политика даёт 0,4·5+0,6·1,4=2,84. Если случайно выбрать L и увидеть терминал, наблюдаемый target равен 4, а ожидаемый backup равен 2,84. Различие не означает ошибку расчёта: выборка представляет один из возможных исходов.\n\n**Неподвижная точка.** При фиксированной политике и известной динамике можно выразить все уравнения сразу через вектор V и матрицу P_π. Элемент P_π[s,s'] вычисляют усреднением переходов по выбору действия. Вектор r_π содержит среднюю немедленную награду. Тогда V=r_π+γP_πV, или (I−γP_π)V=r_π. В маленькой системе с γ<1 можно решить эту систему линейных уравнений. Например, одно нетерминальное состояние возвращается в себя с вероятностью 0,5, а иначе заканчивается; награда каждого перехода 2. V=2+γ·0,5V. При γ=0,8 получаем V=2/0,6≈3,333. Значение отражает случайное число будущих переходов. При модели с несколькими состояниями аналогичный расчёт становится системой совместных уравнений.\n\n**Практическая проверка.** Вместо сравнения оценки с одним наблюдаемым возвратом можно проверить невязку Беллмана: абсолютную разность между оценкой V(s) и полным ожидаемым backup при тех же оценках остальных состояний. Нулевая невязка для всех состояний говорит о согласованности с заданной моделью и политикой. Если γ<1, оператор Беллмана для ограниченных наград сжимает максимальную ошибку в γ раз; поэтому повторное точное применение стремится к единственной фиксированной точке. При неизвестной модели такой прямой тест требует осторожности: выборочные цели шумны, и средние невязки по ограниченным данным не доказывают точную согласованность. Всегда следите, чтобы терминальные будущие значения не содержали уже учтённые награды.\n\n**Связь V и Q.** В уравнении для Q первое действие уже известно, поэтому сумму по текущему выбору π устраняют. Вместо V следующего состояния можно подставить сумму π(a'|s')Q(s',a') по последующим действиям. Получается эквивалентное рекурсивное уравнение для значений действий. При одинаковом соглашении о терминалах значение суммы соответствует вычислению через V. Форму выбирают исходя из задачи: V удобно для анализа заданной политики, Q позволяет сравнивать конкретные первые решения без дополнительного перечисления исходов в известной модели.",
+            "en": "**Decomposition at the first transition.** The return satisfies G_t=R_{t+1}+γG_{t+1}. Taking conditional expectations given the current state and policy produces the Bellman expectation equation for V^π. In a finite MDP, sum over actions with weights π(a|s), then their outcomes with probabilities p(s',r|s,a). For each outcome evaluate r+γV^π(s'). Rewards may depend on the destination state. By linearity, immediate reward and next-state value can be averaged separately, but both must use the same outcome distribution.\n\n**Two sources of randomness.** In A, policy selects L with probability 0.4 and R with probability 0.6. L leads to B with reward 2 half the time, otherwise to termination with reward 4. R always leads to C with reward −1. Current estimates are V(B)=5, V(C)=3, terminal value zero, and γ=0.8. L backup is 0.5·(2+0.8·5)+0.5·4=5. R backup is −1+0.8·3=1.4. Policy-weighted backup is 0.4·5+0.6·1.4=2.84. If a sampled transition chooses L and terminates, the observed target equals 4 rather than 2.84. The sample represents a possible outcome, not a computation error.\n\n**Fixed point.** With known dynamics and a fixed policy, the complete set of equations can be written using a vector V and transition matrix P_π. Entry P_π[s,s'] averages transition probabilities over the policy's actions. Let r_π be the expected immediate reward vector. Then V=r_π+γP_πV, or (I−γP_π)V=r_π. In a small finite system with γ<1, solve this linear system directly. Consider one nonterminal state returning to itself with probability 0.5 and terminating otherwise, with reward 2 for every transition. V=2+0.5γV. At γ=0.8, V=2/0.6≈3.333. This accounts for a random number of future transitions. Multiple states produce a system of coupled equations.\n\n**Checking estimates.** Instead of comparing an estimate with one realized return, compute a Bellman residual: the absolute difference between current V(s) and its expected backup using the current value estimates. Zero residual for every state means consistency with the specified policy and model. When γ<1, the exact Bellman operator contracts maximum value error by γ, thus repeated application converges to a unique fixed point under bounded rewards. With unknown dynamics, sampled targets are noisy, and finite observed residuals do not establish exact consistency. Ensure terminal-state future values exclude rewards already recorded on entering those states.\n\n**Relation between V and Q.** In the action-value equation the first action is fixed, so averaging over its policy probability is unnecessary. Replace the successor V with the sum of π(a'|s')Q(s',a') over subsequent actions. The result is an equivalent recursive equation for action values under the same terminal convention. V is useful for analyzing a fixed policy; Q enables first-action comparisons."
           }
         }
       ],
@@ -1102,7 +1172,7 @@
     },
     {
       "id": "rl-foundations-optimality",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Bellman optimality",
         "ru": "Уравнение оптимальности Беллмана"
@@ -1205,6 +1275,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: For Q=[2,5,5], identify ties and first-index convention. Change second action to 4; compute expected return of uniform and greedy. Explain why a random tie rule can improve coverage during training. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: При Q=[2,5,5] найдите равенства и первый индекс. Измените второе действие на 4; посчитайте expected return uniform и greedy. Объясните пользу случайного разрешения равенства для coverage. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-foundations-optimality-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Максимизация ожиданий, жадная политика и остановка расчёта",
+            "en": "Maximizing expectations, greedy policies, and stopping criteria"
+          },
+          "text": {
+            "ru": "**Действие выбирается до исхода.** Уравнение оптимальности для V* отличается от уравнения ожидания тем, что агент выбирает действие, максимизирующее ожидаемое значение, а не усредняет действия заданной политикой. Важен порядок операций: максимум берут после вычисления среднего возможных исходов каждого действия. Если взять максимум по наградам, доступным после реализации случайного перехода, то получится завышенная ценность, как будто агент заранее видит результат случайности. При планировании такой ошибочный оператор приведёт к выбору неоправданно рискованного варианта.\n\nРассмотрим действие U с гарантированной наградой 3 и нулевой дальнейшей ценностью. Действие W с вероятностью 0,25 даёт награду 10, иначе −2, после чего эпизод завершается. Среднее W равно 2,5−1,5=1, поэтому предпочтительно U, несмотря на то что максимальная возможная награда W больше. Если же результат W зависит от следующего состояния, вычисление каждого исхода расширяется выражением r+γV*(s'). Например, одна ветвь может иметь нулевую награду сейчас и высокую будущую ценность. Это и отличает последовательное решение от чистого выбора максимальной немедленной награды.\n\n**Согласованность оптимальных величин.** Q*(s,a) — ожидаемый возврат после фиксированного первого действия a и оптимальных последующих решений. V*(s)=max_a Q*(s,a). Таким образом, если известна точная оптимальная функция Q, выбирать любое действие с максимальной Q в каждом состоянии достаточно для оптимальной политики в стандартной конечной дисконтированной задаче. Но если Q — текущие приближённые оценки, это утверждение применять как доказательство нельзя. Можно оценить благоприятное действие отдельно, а затем пересчитывать его по мере обновления модели или получения новых переходов.\n\n**Итеративное приближение и критерий сходимости.** Пусть есть одно состояние, действие stop приносит 5 и завершает эпизод; действие wait приносит 1 и возвращает в то же состояние. При γ=0,9 уравнение V=max(5,1+0,9V). Начнём с V0=0: V1=5, V2=max(5; 5,5)=5,5; V3=5,95. В дальнейшем значения растут к 10, потому что при бесконечном повторении wait сумма равна 1/(1−0,9)=10. На первых итерациях исходная оценка ещё не отражает длинный горизонт, хотя обновления математически правильны. Остановка по первому совпадению жадных действий не всегда означает, что рассчитанные значения достаточно точны. При γ<1 можно проверять максимальное изменение между последовательными оценками или невязку Беллмана; численный допуск связан с допустимой ошибкой и дисконтом.\n\n**Равенства и неизвестная динамика.** Если два действия совпадают по Q, оптимальная политика может выбрать любое из них или распределить вероятность между всеми максимизаторами. В тестах фиксируют соглашение о выборе, чтобы результат воспроизводился. В обучении с неизвестной средой текущее равенство может лишь отражать одинаковую инициализацию, поэтому исследование помогает получать сведения о ранее не выбранных действиях. Сначала различите точное планирование с известной моделью и оценку по выборочным переходам. Второй случай требует отдельного протокола оценки, иначе ошибку приближения можно принять за доказательство оптимальности.\n\nЕсли два действия имеют пересекающиеся интервалы неопределённости оценок, сравнение их точечных значений скрывает эту неопределённость. Для маленькой среды с известными вероятностями можно вычислить ожидаемые backup непосредственно и устранить шум выборки. В неизвестной среде полезно отслеживать число наблюдений отдельно для каждой пары состояния и действия. Это не делает оптимальную ценность известной, но объясняет, почему одному максимуму пока сложно доверять.",
+            "en": "**Actions precede outcomes.** The optimality equation for V* differs from the expectation equation because the agent maximizes the expected value over actions, rather than averaging using a fixed policy. Operation order matters: compute each action's expected outcome before taking the maximum. Selecting the best value after the random outcome becomes known implicitly assumes advance knowledge of randomness and overestimates value. Planning with that mistaken operator may prefer unjustified risks.\n\nConsider U with guaranteed reward 3 and zero future value. W yields 10 with probability 0.25 and −2 otherwise, then terminates. Expected W reward is 2.5−1.5=1; U is preferred despite W's larger maximum possible reward. If each W outcome includes a next state, expand its value to r+γV*(s'). One branch may have zero immediate reward and high future value. This distinguishes sequential decisions from maximizing only immediate reward.\n\n**Consistency of optimal values.** Q*(s,a) is expected return after fixed first action a followed by optimal decisions. V*(s)=max_a Q*(s,a). If exact Q* is known, selecting any maximizer in every state yields an optimal policy for a standard finite discounted problem. Approximate Q estimates do not establish the same claim. Reconsider an estimated action value after receiving new transitions or improving the model.\n\n**Iterative approximation.** Suppose a single state offers stop, yielding 5 and terminating, or wait, yielding 1 and returning to itself. With γ=0.9, V=max(5,1+0.9V). Starting at V0=0 gives V1=5, V2=5.5, and V3=5.95. Subsequent estimates approach 10, the infinite sum from repeatedly choosing wait: 1/(1−0.9)=10. Early iterations do not yet capture the long horizon, even though the backups are correct. Stopping when greedy actions first agree does not guarantee sufficiently accurate numerical values. For γ<1, monitor maximum successive value change or Bellman residual; a useful tolerance depends on the desired error and discount.\n\n**Ties and unknown dynamics.** When two exact action values share a maximum, an optimal policy can select either or randomize over maximizers. Specify tie-breaking in tests for reproducibility. Under unknown dynamics, apparent ties may result merely from identical initialization, so exploration can provide evidence on actions not yet chosen. Distinguish exact planning with a known model from estimation using sampled transitions. The latter needs a separate evaluation protocol, otherwise approximation uncertainty may be interpreted incorrectly as proof of optimality.\n\nWhen estimated action values have overlapping uncertainty intervals, comparing point estimates conceals that uncertainty. Track observation counts per state-action pair under unknown dynamics."
           }
         }
       ],
@@ -1317,6 +1399,163 @@
           }
         ]
       }
+    },
+    {
+      "id": "rl-foundations-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: проверить маршрут",
+        "en": "Practicum: validate a route"
+      },
+      "summary": {
+        "ru": "Симуляция линии и расчёт ожидаемых решений.",
+        "en": "Line simulation and expected decisions."
+      },
+      "prerequisites": [
+        "rl-foundations-optimality"
+      ],
+      "blocks": [
+        {
+          "id": "rl-foundations-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "План практической работы",
+            "en": "Practicum workflow"
+          },
+          "text": {
+            "ru": "Рассмотрите учебную линию 0…goal. Действия −1 и +1 сдвигают позицию с обрезанием на границе. Награда за обычный ход −1, вход в цель приносит +4 и прекращает эпизод. Лимит шагов является внешним ограничением, если цель не достигнута. Если список команд закончился раньше, состояние unfinished означает незаконченный эпизод. Эти правила определяют контракт симулятора независимо от выбранной политики. Начните с уроков о взаимодействии, возврате и оптимальности Беллмана.\n\nВручную пройдите две траектории из клетки 1 к цели 3: кратчайшую и с возвращением в исходную клетку. Запишите координату, награду, число сделанных переходов и причину остановки. Рассчитайте дисконтированный и обычный возврат. Затем реализуйте первую функцию симуляции и проверьте её тестами. При достижении цели точно на границе лимита причина остановки всё равно GOAL. При граничном ходе координата не изменяется, но переход и обычная награда учитываются.\n\nВо второй функции рассмотрите альтернативы с вероятностными исходами. Для каждого действия вычислите математическое ожидание немедленной награды с будущей ценностью до выбора максимума. Проверьте равенство двух backup и сохраните первый индекс. В локальном блокноте самостоятельно создайте пять дополнительных маршрутов; для γ=0,5 и γ=0,9 сравните их оценки с прямой суммой, проверяя номера шагов. Оцените случайную и shortest-path политики на одинаковых условиях с тремя фиксированными seed. Сохраните таблицу длины, возврата, достижения цели и усечения. Проверьте новый старт без перенастройки. Вывод должен объяснить, как правила награды и дисконт меняют предпочтения; один удачный случай не представляет всё распределение результатов.",
+            "en": "Consider an educational line 0…goal. Actions −1 and +1 move a position with clipping at boundaries. Ordinary transitions reward −1; entering the goal rewards +4 and terminates. The step cap is an external limit if the goal has not been attained. If the supplied action list ends sooner, unfinished denotes an incomplete episode. These rules define the simulator contract independently of the policy. Review interaction, returns and Bellman optimality lessons.\n\nManually trace two routes from cell one to goal three: a short route and one returning to its original cell. Record position, reward, transition count and stopping reason. Calculate discounted and undiscounted returns. Then implement the simulator and run its tests. Reaching the goal exactly at the limit means GOAL. A clipped boundary move still counts as a transition and receives the ordinary reward.\n\nFor the second function, examine alternatives with probabilistic outcomes. Compute each action's immediate-plus-future expected value before maximizing. Test equal backups and retain the first index at a tie. In a local notebook create five more routes and compare γ=0.5 and γ=0.9 returns with direct summation, checking step indexing. Evaluate uniform random and shortest-path policies on identical conditions using three seeds. Save a table of episode length, reward, goal attainment and truncation. Test a new starting cell without tuning. The final explanation should connect reward rules and discount selection to route preferences; one favorable outcome cannot represent the entire distribution."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "rl-foundations-practicum-exercise",
+        "title": {
+          "ru": "Симуляция",
+          "en": "Simulation"
+        },
+        "description": {
+          "ru": "route(start,goal,actions,cap,gamma) возвращает (позиция, переходы, дисконтированный возврат до 4 знаков, GOAL/CAP/UNFINISHED), start<goal, cap>=1.",
+          "en": "route(start,goal,actions,cap,gamma) returns (position, transitions, discounted return to 4 decimals, GOAL/CAP/UNFINISHED), start<goal, cap>=1."
+        },
+        "starter": "def route(start,goal,actions,cap,gamma):\n    pass\n",
+        "solution": "def route(start,goal,actions,cap,gamma):\n    x=start\n    rewards=[]\n    status='UNFINISHED'\n    for a in actions[:cap]:\n        x=max(0,min(goal,x+a))\n        rewards.append(4 if x==goal else -1)\n        if x==goal:\n            status='GOAL'\n            break\n    if status!='GOAL' and len(rewards)==cap: status='CAP'\n    g=0\n    for r in reversed(rewards): g=r+gamma*g\n    return x,len(rewards),round(g,4),status\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "route(1,3,[1,1,-1],4,.5)==(3,2,1.0,\"GOAL\")"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "route(0,3,[-1,1],2,.9)==(1,2,-1.9,\"CAP\")"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "route(1,4,[1],3,.5)==(2,1,-1.0,\"UNFINISHED\")"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "route(1,2,[1],1,.9)==(2,1,4.0,\"GOAL\")"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "rl-foundations-practicum-transfer",
+        "title": {
+          "ru": "Ожидание и выбор",
+          "en": "Expectation and choice"
+        },
+        "description": {
+          "ru": "choose(actions,gamma): каждая альтернатива — список (prob,reward,next_value), вероятности суммируются к 1. Верните список backup до 4 знаков и индекс лучшего исходного backup (первый при равенстве).",
+          "en": "choose(actions,gamma): each alternative is a list of (prob,reward,next_value) summing to probability one. Return backups rounded to 4 decimals and best raw-value index (first tie)."
+        },
+        "starter": "def choose(actions,gamma):\n    pass\n",
+        "solution": "def choose(actions,gamma):\n    vals=[sum(p*(r+gamma*v) for p,r,v in a) for a in actions]\n    return [round(v,4) for v in vals],max(range(len(vals)),key=vals.__getitem__)\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "choose([[(1,2,0)],[(.5,0,6),(.5,0,4)]],.5)==([2,2.5],1)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "choose([[(1,3,0)],[(1,3,0)]],.9)==([3,3],0)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "choose([[(.5,-2,0),(.5,2,0)],[(1,0,4)]],.5)==([0,2],1)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "choose([[(1,-3,0)]],0)==([-3],0)"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Цель достигнута на последнем разрешённом ходе. Какой статус?",
+          "en": "Goal reached on final allowed move. Which status?"
+        },
+        "choices": [
+          {
+            "ru": "GOAL",
+            "en": "GOAL"
+          },
+          {
+            "ru": "CAP",
+            "en": "CAP"
+          },
+          {
+            "ru": "UNFINISHED",
+            "en": "UNFINISHED"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Достижение цели — terminal.",
+          "en": "Goal attainment is termination."
+        }
+      }
     }
   ],
   "project": {
@@ -1331,24 +1570,32 @@
     },
     "steps": [
       {
-        "en": "Write the transition and reward rules; check every action at a boundary.",
-        "ru": "Опишите переходы и награды; проверьте каждое действие на границе."
+        "ru": "Реализуйте локальный класс Grid с reset(start), step(action)→(next_state,reward,terminated,truncated). Сохраните явное правило запрета действий после завершения, номер шага и отдельно два флага.",
+        "en": "Implement a local Grid class with reset(start), step(action)→(next_state,reward,terminated,truncated). Define behavior after episode end, track step number and both flags separately."
       },
       {
-        "en": "Compute returns for three paths of different lengths and gamma values.",
-        "ru": "Вычислите возвраты для трёх путей разной длины и значений gamma."
+        "ru": "Проверьте все 4 действия в каждой из 9 клеток; для цели тестируйте запрет перехода, для границы — отсутствие выхода, для лимита — отсутствие ложного достижения цели. Сохраните таблицу ожидаемых и наблюдаемых результатов.",
+        "en": "Test all four actions from each of nine positions; verify no transition from the goal, no movement outside bounds, and no false goal achievement at cap. Keep expected and observed outcomes."
       },
       {
-        "en": "Compute the optimal action on each reachable state by enumerating short trajectories.",
-        "ru": "Вычислите оптимальное действие из каждого достижимого состояния перебором коротких траекторий."
+        "ru": "Реализуйте возвраты обратной рекурсией и независимо прямой суммой. Для путей длины 4, 6 и 20 (последний может усечься) сравните γ=0,5;0,9;1,0. Объясните причину отличий от обычной суммы.",
+        "en": "Implement returns using backward recurrence and direct sum independently. Compare γ=0.5,0.9,1.0 on routes of length 4, 6 and 20 (last may truncate). Explain their differences from undiscounted sum."
       },
       {
-        "en": "Use all nine cells, start (0,0), goal (2,2), four legal actions (boundary stays in place), reward 1 only on entering goal, gamma=.9 and cap 20. Do not apply another transition after done; write tests for each boundary and shortest path.",
-        "ru": "Используйте 9 клеток, старт (0,0), цель (2,2), четыре действия (граница остаётся на месте), награда 1 только при входе в цель, gamma=.9 и лимит 20. Не делайте переход после done; протестируйте каждую границу и короткий путь."
+        "ru": "Получите эталон кратчайших расстояний перебором клеток/маршрутов; вычислите V=γ^(distance−1) до цели для γ<1, отдельно V(terminal)=0. Сверьте оптимальные первые действия с топологией сетки.",
+        "en": "Derive shortest distances by enumeration; compute V=γ^(distance−1) before goal for γ<1, with V(terminal)=0 separately. Check optimal first actions against grid topology."
       },
       {
-        "en": "Compute exact optimal start return gamma³=.729; compare random policy and shortest-path policy over 100 seeded episodes. Record terminal versus capped episode separately.",
-        "ru": "Вычислите точный оптимальный стартовый возврат gamma³=.729; сравните случайную и кратчайшую стратегии на 100 seed эпизодах. Отдельно запишите terminal и лимит эпизода."
+        "ru": "Реализуйте равномерно случайный baseline и детерминированный shortest-path, при равенстве зафиксируйте порядок действий. Оцените каждый по 100 эпизодов с seed 1,2,3; укажите число успешных и усечённых.",
+        "en": "Implement uniform random baseline and deterministic shortest-path policy with fixed tie order. Evaluate both for 100 episodes with seeds 1,2,3; count successful and truncated separately."
+      },
+      {
+        "ru": "Повторите оценку при старте (0,2) без перенастройки; сопоставьте длины, return, долю успеха и теоретический оптимум для нового старта.",
+        "en": "Repeat evaluation at start (0,2) without tuning; compare lengths, returns, success and theoretical optimum at the new start."
+      },
+      {
+        "ru": "Сохраните run CSV и графики распределения длины/return по seed, перечислите инварианты и хотя бы один контрпример неправильной обработки terminal. Встроенное maze_return выполните как отдельный контроль.",
+        "en": "Save run CSV and length/return distributions by seed, list invariants and one counterexample of incorrect terminal handling. Complete embedded maze_return as a separate checkpoint."
       }
     ],
     "exercise": {
@@ -1397,20 +1644,21 @@
     },
     "brief": {
       "data": {
-        "ru": "Сетка 3×3; старт (0,0), цель (2,2), четыре действия, границы не выпускают агента. Сравните γ=0.5,0.9,1.0, не более 20 ходов.",
-        "en": "3×3 grid; start (0,0), goal (2,2), four actions, clipped boundaries. Compare γ=0.5,0.9,1.0, max 20 moves."
+        "ru": "Сетка 3×3; старт (0,0), цель (2,2), четыре действия NORTH/SOUTH/WEST/EAST, на границе агент остаётся на месте. Награда 1 при входе в цель, иначе 0; цель завершает эпизод, внешний лимит 20 переходов. Сравните γ=0,5;0,9;1,0. Для новой постановки смените старт на (0,2), не изменяя правил.",
+        "en": "3×3 grid; start (0,0), goal (2,2), four actions NORTH/SOUTH/WEST/EAST, boundaries leave position unchanged. Reward 1 on goal entry, otherwise 0; goal terminates, external cap 20 transitions. Compare γ=0.5,0.9,1.0. For held-out conditions use start (0,2) without changing rules."
       },
       "deliverables": {
-        "ru": "Реализация step/reset, функции discounted return, карта возможных действий, три маршрута и таблица длины/возврата.",
-        "en": "step/reset functions, discounted return, action map, three routes and length/return table."
+        "ru": "Файл симулятора с reset/step и тестами; таблица переходов девяти состояний; таблицы V и маршрутов; CSV эпизодов с seed, стартом, длиной, return и termination/truncation; графики и короткий отчёт о baseline и новых стартах.",
+        "en": "Simulator with reset/step and tests; transition table for nine states; V and route tables; episode CSV with seed, start, length, return and termination/truncation; plots and report on baselines and held-out starts."
       },
       "criteria": {
-        "ru": "Самый короткий маршрут содержит четыре шага; после цели эпизод прекращается; проверены границы и незавершённый эпизод.",
-        "en": "Shortest path takes 4 steps, terminal goal stops episode, boundaries and unfinished episodes tested."
+        "ru": "Все граничные переходы и награда проверены; shortest path содержит 4 шага, V(start)=0,729 при γ=0,9; после терминала новых переходов нет; случайная и shortest-path стратегии оцениваются на одинаковых стартах, ≥100 эпизодов на seed 1,2,3; лимиты отдельно от достижения цели.",
+        "en": "Boundary transitions and reward tested; shortest path has 4 steps, V(start)=0.729 at γ=0.9; no post-terminal transitions; uniform random and shortest-path policies evaluated with matched starts, at least 100 episodes per seed 1,2,3; caps reported separately."
       },
       "lessons": [
-        "rl-foundations-optimality",
-        "rl-foundations-returns"
+        "rl-foundations-interaction",
+        "rl-foundations-returns",
+        "rl-foundations-optimality"
       ]
     }
   }

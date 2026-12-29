@@ -1,0 +1,77 @@
+{
+  "lessonId": "recommendation-production-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Сквозная проверка serving",
+    "en": "End-to-end serving check"
+  },
+  "instructions": {
+    "ru": "Реализуйте serve(cat,queries,k,cap), cat ID→(category,score,available), queries=(id,retrieval IDs,fallback IDs,seen IDs,relevant IDs). Обработайте retrieval перед fallback; в каждой части сортировка score desc, ID asc. Дубликаты, неизвестные, недоступные, seen исключаются, cap на категорию действует на обе части. Верните (dict списков, empty rate, число уникальных показанных ID, macro recall без пустых relevant, число запросов без relevant). Метрики 4 знака, None если нет знаменателя.",
+    "en": "Implement serve(cat,queries,k,cap), cat ID→(category,score,available), queries=(id,retrieval IDs,fallback IDs,seen IDs,relevant IDs). Process retrieval before fallback; each sorted by descending score then ascending ID. Exclude duplicates, unknown, unavailable, seen; category cap spans both lists. Return (dict lists, empty rate, unique displayed IDs count, macro recall excluding empty relevant, count of empty relevance queries). Round metrics to 4 places, None for zero denominator."
+  },
+  "exercise": {
+    "id": "recommendation-production-practicum-final",
+    "title": {
+      "ru": "Сквозная проверка serving",
+      "en": "End-to-end serving check"
+    },
+    "description": {
+      "ru": "Реализуйте serve(cat,queries,k,cap), cat ID→(category,score,available), queries=(id,retrieval IDs,fallback IDs,seen IDs,relevant IDs). Обработайте retrieval перед fallback; в каждой части сортировка score desc, ID asc. Дубликаты, неизвестные, недоступные, seen исключаются, cap на категорию действует на обе части. Верните (dict списков, empty rate, число уникальных показанных ID, macro recall без пустых relevant, число запросов без relevant). Метрики 4 знака, None если нет знаменателя.",
+      "en": "Implement serve(cat,queries,k,cap), cat ID→(category,score,available), queries=(id,retrieval IDs,fallback IDs,seen IDs,relevant IDs). Process retrieval before fallback; each sorted by descending score then ascending ID. Exclude duplicates, unknown, unavailable, seen; category cap spans both lists. Return (dict lists, empty rate, unique displayed IDs count, macro recall excluding empty relevant, count of empty relevance queries). Round metrics to 4 places, None for zero denominator."
+    },
+    "starter": "def serve(cat,queries,k,cap):\n    return None\n",
+    "solution": "def serve(cat,queries,k,cap):\n    lists={}; shown=set(); rs=[]; empty=missing=0\n    for q,ret,fall,seen,rel in queries:\n        ans=[]; count={}\n        for pool in (ret,fall):\n            eligible={i for i in pool if i in cat and cat[i][2] and i not in seen}\n            for i in sorted(eligible,key=lambda i:(-cat[i][1],i)):\n                c=cat[i][0]\n                if len(ans)<k and i not in ans and count.get(c,0)<cap:\n                    ans.append(i); count[c]=count.get(c,0)+1\n        lists[q]=ans;shown.update(ans);empty+=not ans\n        if rel:rs.append(len(set(ans)&set(rel))/len(set(rel)))\n        else:missing+=1\n    return lists, round(empty/len(queries),4) if queries else None,len(shown),round(sum(rs)/len(rs),4) if rs else None,missing\n",
+    "checks": [
+      {
+        "label": {
+          "ru": "Retrieval, cap и fallback",
+          "en": "Retrieval, cap and fallback"
+        },
+        "expression": "serve({'a':('X',4,True),'b':('X',3,True),'c':('Y',2,True),'d':('Z',9,False)},[('q',['b','a','a','z'],['d','c'],set(),{'a','c'})],3,1)==({'q':['a','c']},0.0,2,1.0,0)"
+      },
+      {
+        "label": {
+          "ru": "История исключается",
+          "en": "Seen items excluded"
+        },
+        "expression": "serve({'a':('X',4,True)},[('q',['a'],['a'],{'a'},{'a'})],2,2)==({'q':[]},1.0,0,0.0,0)"
+      },
+      {
+        "label": {
+          "ru": "Пустая релевантность",
+          "en": "Empty relevance"
+        },
+        "expression": "serve({'a':('X',4,True)},[('q',[],['a'],set(),set())],1,1)[1:]==(0.0,1,None,1)"
+      },
+      {
+        "label": {
+          "ru": "Приоритет retrieval",
+          "en": "Retrieval priority"
+        },
+        "expression": "serve({'a':('X',1,True),'b':('Y',9,True)},[('q',['a'],['b'],set(),{'b'})],1,1)[0]=={'q':['a']}"
+      },
+      {
+        "label": {
+          "ru": "Равные scores",
+          "en": "Tied scores"
+        },
+        "expression": "serve({'b':('X',1,True),'a':('Y',1,True)},[('q',['b','a'],[],set(),{'a'})],1,1)[0]=={'q':['a']}"
+      },
+      {
+        "label": {
+          "ru": "Пустой cohort",
+          "en": "Empty cohort"
+        },
+        "expression": "serve({},[],2,1)==({},None,0,None,0)"
+      }
+    ],
+    "hint": {
+      "ru": "Ведите один набор выданных ID и общий счётчик категорий на запрос.",
+      "en": "Maintain one set of displayed IDs and one category counter per query."
+    },
+    "explanation": {
+      "ru": "Отчёт проверяет финальные списки, ограничения, резервную выдачу и метрики на нескольких запросах.",
+      "en": "Report checks final output, constraints, fallback, and multi-query metrics."
+    }
+  }
+}

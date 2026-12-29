@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import "./learning-visualization.css";
 
-export type LearningVisualizationKind = "gradient-descent" | "vector" | "probability" | "confusion" | "attention" | "convolution" | "signal" | "forecast" | "recommendation" | "rl";
+export type LearningVisualizationKind = "gradient-descent" | "vector" | "probability" | "confusion" | "attention" | "convolution" | "signal" | "forecast" | "recommendation" | "rl" | "derivative" | "integration";
 type Lang = "ru" | "en";
 type Props = { lang: Lang };
 type S = [string, string];
@@ -251,6 +251,44 @@ function Reinforcement({lang}:Props) {
   </Panel>;
 }
 
+function Derivative({lang}:Props) {
+  const [x0,setX0]=useState(1),[h,setH]=useState(1);
+  const f=(x:number)=>x*x;
+  const exact=2*x0,sec=(f(x0+h)-f(x0))/h;
+  const xs=(x:number)=>34+(x+3.5)*386/7,ys=(y:number)=>18+(13-y)*154/20;
+  const curve=range(141).map(i=>-3.5+i*.05);
+  return <Panel lang={lang} title={["Secant and tangent","Секущая и касательная"]} description={["Change x₀ and the step h. The secant estimates a derivative from two points on f(x)=x². Compare it with the exact tangent.", "Меняйте x₀ и шаг h. Секущая приближает производную по двум точкам f(x)=x². Сравните её с точной касательной."]}>
+    <div className="lv-controls"><Slider label={t(lang,"Point x₀","Точка x₀")} value={x0} set={setX0} min={-2} max={2} step={.1}/><Slider label={t(lang,"Step h","Шаг h")} value={h} set={setH} min={.05} max={1.5} step={.05}/></div>
+    <Plot label={t(lang,"Parabola, tangent and secant","Парабола, касательная и секущая")}>
+      <Grid/><line className="lv-axis" x1={xs(-3.5)} y1={ys(0)} x2={xs(3.5)} y2={ys(0)}/><line className="lv-axis" x1={xs(0)} y1={18} x2={xs(0)} y2={172}/>
+      <polyline className="lv-curve" points={points(curve.map(x=>[xs(x),ys(f(x))]))}/>
+      <line className="lv-secondary" x1={xs(x0-1.4)} y1={ys(f(x0)-1.4*exact)} x2={xs(x0+1.4)} y2={ys(f(x0)+1.4*exact)}/>
+      <line stroke="var(--lv-neutral)" strokeWidth={2.6} strokeDasharray="4 3" x1={xs(x0)} y1={ys(f(x0))} x2={xs(x0+h)} y2={ys(f(x0+h))}/>
+      <circle className="lv-last-dot" cx={xs(x0)} cy={ys(f(x0))} r={4.5}/><circle cx={xs(x0+h)} cy={ys(f(x0+h))} r={4.5} fill="var(--lv-neutral)"/>
+      <text className="lv-axis-label" x={xs(0)} y={193} textAnchor="middle">0</text><text className="lv-axis-label" x={421} y={193} textAnchor="end">x</text>
+    </Plot>
+    <Legend entries={[{label:"f(x)=x²",color:"var(--text)"},{label:t(lang,"Tangent","Касательная"),color:"var(--lv-accent)"},{label:t(lang,"Secant","Секущая"),color:"var(--lv-neutral)"}]}/>
+    <Results><Stat label={t(lang,"Exact derivative","Точная производная")} value={fmt(exact,3)}/><Stat label={t(lang,"Finite difference","Конечная разность")} value={fmt(sec,3)}/><Stat label={t(lang,"Absolute error","Абсолютная ошибка")} value={fmt(Math.abs(sec-exact),3)}/></Results>
+    <p className="lv-insight">{t(lang,"For a quadratic, this forward difference equals 2x₀+h. As h shrinks, its error is exactly h; a centered difference cancels this term.","Для квадратичной функции прямая разность равна 2x₀+h. При уменьшении h её ошибка равна h; центральная разность устраняет это слагаемое.")}</p>
+  </Panel>;
+}
+function Integration({lang}:Props) {
+  const [b,setB]=useState(2),[n,setN]=useState(6),[method,setMethod]=useState("mid");
+  const f=(x:number)=>1+x*x,dx=b/n,exact=b+b*b*b/3;
+  const boxes=range(n).map(i=>({left:i*dx,value:f((i+(method==="left"?0:method==="right"?1:.5))*dx)}));
+  const approximate=boxes.reduce((sum,v)=>sum+v.value*dx,0);
+  const xs=(x:number)=>34+x*386/3,ys=(y:number)=>172-y*154/10;
+  return <Panel lang={lang} title={["Riemann sums and the definite integral","Суммы Римана и определённый интеграл"]} description={["Estimate the area under f(x)=1+x² from zero to b. Change the number of rectangles and the sampling rule.", "Приближайте площадь под f(x)=1+x² на отрезке от нуля до b. Меняйте число прямоугольников и способ выбора высоты."]}>
+    <div className="lv-controls"><Slider label={t(lang,"Upper bound b","Верхняя граница b")} value={b} set={setB} min={.5} max={3} step={.1}/><Slider label={t(lang,"Rectangles n","Прямоугольники n")} value={n} set={setN} min={1} max={40}/><label className="lv-control"><span>{t(lang,"Sample point","Точка измерения")}</span><select value={method} onChange={e=>setMethod(e.currentTarget.value)}><option value="left">{t(lang,"Left","Левая")}</option><option value="mid">{t(lang,"Midpoint","Средняя")}</option><option value="right">{t(lang,"Right","Правая")}</option></select></label></div>
+    <Plot label={t(lang,"Curve and rectangle area","Кривая и площадь прямоугольников")}>
+      <Grid/>{boxes.map((v,i)=><rect key={i} x={xs(v.left)} y={ys(v.value)} width={386*dx/3} height={172-ys(v.value)} fill="var(--lv-accent)" fillOpacity={.18} stroke="var(--lv-accent)" strokeWidth={.8}/>)}
+      <polyline className="lv-curve" points={points(range(121).map(i=>i*.025).map(x=>[xs(x),ys(f(x))]))}/>
+      <line className="lv-axis" x1={xs(b)} y1={18} x2={xs(b)} y2={172} strokeDasharray="3 3"/><text className="lv-axis-label" x={xs(b)} y={193} textAnchor="middle">b={fmt(b)}</text><text className="lv-axis-label" x={34} y={193}>0</text>
+    </Plot>
+    <Results><Stat label={t(lang,"Exact area","Точная площадь")} value={fmt(exact,4)}/><Stat label={t(lang,"Sum of rectangles","Сумма площадей")} value={fmt(approximate,4)}/><Stat label={t(lang,"Absolute error","Абсолютная ошибка")} value={fmt(Math.abs(approximate-exact),4)}/></Results>
+    <p className="lv-insight">{t(lang,"This curve increases on [0,b]. Left rectangles underestimate, right rectangles overestimate. The midpoint rule typically converges faster for smooth curves.","На [0,b] функция возрастает. Левые прямоугольники занижают площадь, правые завышают. Для гладкой функции метод средних прямоугольников обычно сходится быстрее.")}</p>
+  </Panel>;
+}
 export function LearningVisualization({kind, lang}: {kind: LearningVisualizationKind; lang:Lang}) {
   switch(kind){
     case "gradient-descent": return <GradientDescent lang={lang}/>;
@@ -263,5 +301,7 @@ export function LearningVisualization({kind, lang}: {kind: LearningVisualization
     case "forecast": return <Forecast lang={lang}/>;
     case "recommendation": return <Recommendation lang={lang}/>;
     case "rl": return <Reinforcement lang={lang}/>;
+    case "derivative": return <Derivative lang={lang}/>;
+    case "integration": return <Integration lang={lang}/>;
   }
 }

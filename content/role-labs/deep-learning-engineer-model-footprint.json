@@ -1,0 +1,332 @@
+{
+  "id": "deep-learning-engineer-model-footprint",
+  "role": "deep-learning-engineer",
+  "level": "advanced",
+  "title": {
+    "ru": "Бюджет параметров сети",
+    "en": "Network parameter budget"
+  },
+  "brief": {
+    "ru": "Сравните две полносвязные архитектуры на простом наборе и оцените память параметров. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare two dense architectures and estimate parameter memory. Round fractional answers to four decimal places."
+  },
+  "minutes": 100,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Сравните две полносвязные архитектуры на простом наборе и оцените память параметров.\nCompare two dense architectures and estimate parameter memory.",
+      "localized": {
+        "ru": "Сравните две полносвязные архитектуры на простом наборе и оцените память параметров. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare two dense architectures and estimate parameter memory. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: arch_a",
+        "en": "Input: arch_a"
+      },
+      "content": "arch_a = [16, 32, 8]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          16,
+          32,
+          8
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: arch_b",
+        "en": "Input: arch_b"
+      },
+      "content": "arch_b = [16, 64, 8]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          16,
+          64,
+          8
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: bytes_per_param",
+        "en": "Input: bytes_per_param"
+      },
+      "content": "bytes_per_param = 4"
+    },
+    {
+      "id": "A05",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: memory_budget",
+        "en": "Input: memory_budget"
+      },
+      "content": "memory_budget = 5000"
+    },
+    {
+      "id": "A06",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Считайте только веса и bias; расход памяти обучения/активаций не включён.\nCount weights and bias only; activation and training memory are not included.",
+      "localized": {
+        "ru": "Считайте только веса и bias; расход памяти обучения/активаций не включён.",
+        "en": "Count weights and bias only; activation and training memory are not included."
+      }
+    },
+    {
+      "id": "A07",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\na_first: A first layer parameters incl. bias?\na_second: A second layer parameters?\na_total: A total parameters?\nb_total: B total parameters?\na_bytes: A parameter memory, bytes?\nb_bytes: B parameter memory, bytes?\ndelta_params: Parameter difference B−A?\nfits: Number within memory budget?",
+      "localized": {
+        "ru": "Переменные результата:\na_first: Параметры первого слоя A включая bias?\na_second: Параметры второго слоя A?\na_total: Все параметры A?\nb_total: Все параметры B?\na_bytes: Память A, байт?\nb_bytes: Память B, байт?\ndelta_params: Разница параметров B−A?\nfits: Сколько архитектур укладывается в бюджет?",
+        "en": "Result variables:\na_first: A first layer parameters incl. bias?\na_second: A second layer parameters?\na_total: A total parameters?\nb_total: B total parameters?\na_bytes: A parameter memory, bytes?\nb_bytes: B parameter memory, bytes?\ndelta_params: Parameter difference B−A?\nfits: Number within memory budget?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "a-first",
+          "kind": "number",
+          "prompt": {
+            "ru": "Параметры первого слоя A включая bias?",
+            "en": "A first layer parameters incl. bias?"
+          },
+          "expected": "544",
+          "feedback": {
+            "ru": "Проверьте вычисление a_first: layer(arch_a[0],arch_a[1]). Для этих данных результат 544.",
+            "en": "Review a_first: layer(arch_a[0],arch_a[1]). On these data the result is 544."
+          }
+        },
+        {
+          "id": "a-second",
+          "kind": "number",
+          "prompt": {
+            "ru": "Параметры второго слоя A?",
+            "en": "A second layer parameters?"
+          },
+          "expected": "264",
+          "feedback": {
+            "ru": "Проверьте вычисление a_second: layer(arch_a[1],arch_a[2]). Для этих данных результат 264.",
+            "en": "Review a_second: layer(arch_a[1],arch_a[2]). On these data the result is 264."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "a-total",
+          "kind": "number",
+          "prompt": {
+            "ru": "Все параметры A?",
+            "en": "A total parameters?"
+          },
+          "expected": "808",
+          "feedback": {
+            "ru": "Проверьте вычисление a_total: params(arch_a). Для этих данных результат 808.",
+            "en": "Review a_total: params(arch_a). On these data the result is 808."
+          }
+        },
+        {
+          "id": "b-total",
+          "kind": "number",
+          "prompt": {
+            "ru": "Все параметры B?",
+            "en": "B total parameters?"
+          },
+          "expected": "1608",
+          "feedback": {
+            "ru": "Проверьте вычисление b_total: params(arch_b). Для этих данных результат 1608.",
+            "en": "Review b_total: params(arch_b). On these data the result is 1608."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "a-bytes",
+          "kind": "number",
+          "prompt": {
+            "ru": "Память A, байт?",
+            "en": "A parameter memory, bytes?"
+          },
+          "expected": "3232",
+          "feedback": {
+            "ru": "Проверьте вычисление a_bytes: params(arch_a)*bytes_per_param. Для этих данных результат 3232.",
+            "en": "Review a_bytes: params(arch_a)*bytes_per_param. On these data the result is 3232."
+          }
+        },
+        {
+          "id": "b-bytes",
+          "kind": "number",
+          "prompt": {
+            "ru": "Память B, байт?",
+            "en": "B parameter memory, bytes?"
+          },
+          "expected": "6432",
+          "feedback": {
+            "ru": "Проверьте вычисление b_bytes: params(arch_b)*bytes_per_param. Для этих данных результат 6432.",
+            "en": "Review b_bytes: params(arch_b)*bytes_per_param. On these data the result is 6432."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "delta-params",
+          "kind": "number",
+          "prompt": {
+            "ru": "Разница параметров B−A?",
+            "en": "Parameter difference B−A?"
+          },
+          "expected": "800",
+          "feedback": {
+            "ru": "Проверьте вычисление delta_params: params(arch_b)-params(arch_a). Для этих данных результат 800.",
+            "en": "Review delta_params: params(arch_b)-params(arch_a). On these data the result is 800."
+          }
+        },
+        {
+          "id": "fits",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько архитектур укладывается в бюджет?",
+            "en": "Number within memory budget?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление fits: sum(params(x)*bytes_per_param<=memory_budget for x in [arch_a,arch_b]). Для этих данных результат 1.",
+            "en": "Review fits: sum(params(x)*bytes_per_param<=memory_budget for x in [arch_a,arch_b]). On these data the result is 1."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Представьте разложение числа весов и bias по слоям, бюджет и выбор варианта. Укажите дополнительные расходы памяти при обучении и метод измерения пика.",
+    "en": "Present layer-wise weights/bias, budget and choice. Discuss additional training memory and a peak measurement method."
+  },
+  "exercise": {
+    "id": "deep-learning-engineer-model-footprint-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: a_first, a_second, a_total, b_total, a_bytes, b_bytes, delta_params, fits. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: a_first, a_second, a_total, b_total, a_bytes, b_bytes, delta_params, fits. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "arch_a = [16, 32, 8]\narch_b = [16, 64, 8]\nbytes_per_param = 4\nmemory_budget = 5000\n\n# TODO: implement the requested computations.\na_first = None  # A first layer parameters incl. bias?\na_second = None  # A second layer parameters?\na_total = None  # A total parameters?\nb_total = None  # B total parameters?\na_bytes = None  # A parameter memory, bytes?\nb_bytes = None  # B parameter memory, bytes?\ndelta_params = None  # Parameter difference B−A?\nfits = None  # Number within memory budget?\n",
+    "solution": "arch_a = [16, 32, 8]\narch_b = [16, 64, 8]\nbytes_per_param = 4\nmemory_budget = 5000\ndef layer(in_dim,out_dim):return in_dim*out_dim+out_dim\ndef params(arch):return sum(layer(a,b) for a,b in zip(arch,arch[1:]))\na_first = layer(arch_a[0],arch_a[1])\na_second = layer(arch_a[1],arch_a[2])\na_total = params(arch_a)\nb_total = params(arch_b)\na_bytes = params(arch_a)*bytes_per_param\nb_bytes = params(arch_b)*bytes_per_param\ndelta_params = params(arch_b)-params(arch_a)\nfits = sum(params(x)*bytes_per_param<=memory_budget for x in [arch_a,arch_b])\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Параметры первого слоя A включая bias?",
+          "en": "A first layer parameters incl. bias?"
+        },
+        "expression": "abs(a_first - 544) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Параметры второго слоя A?",
+          "en": "A second layer parameters?"
+        },
+        "expression": "abs(a_second - 264) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Все параметры A?",
+          "en": "A total parameters?"
+        },
+        "expression": "abs(a_total - 808) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Все параметры B?",
+          "en": "B total parameters?"
+        },
+        "expression": "abs(b_total - 1608) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Память A, байт?",
+          "en": "A parameter memory, bytes?"
+        },
+        "expression": "abs(a_bytes - 3232) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Память B, байт?",
+          "en": "B parameter memory, bytes?"
+        },
+        "expression": "abs(b_bytes - 6432) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Разница параметров B−A?",
+          "en": "Parameter difference B−A?"
+        },
+        "expression": "abs(delta_params - 800) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сколько архитектур укладывается в бюджет?",
+          "en": "Number within memory budget?"
+        },
+        "expression": "abs(fits - 1) < 0.0001"
+      }
+    ]
+  }
+}

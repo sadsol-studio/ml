@@ -1,0 +1,325 @@
+{
+  "id": "deep-learning-engineer-batch-statistics",
+  "role": "deep-learning-engineer",
+  "level": "intermediate",
+  "title": {
+    "ru": "Параметры нормализации",
+    "en": "Batch normalization statistics"
+  },
+  "brief": {
+    "ru": "Сравните исходную и нормированную активацию для одной минивыборки. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare raw and normalized activations for one minibatch. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Сравните исходную и нормированную активацию для одной минивыборки.\nCompare raw and normalized activations for one minibatch.",
+      "localized": {
+        "ru": "Сравните исходную и нормированную активацию для одной минивыборки. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare raw and normalized activations for one minibatch. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: batch",
+        "en": "Input: batch"
+      },
+      "content": "batch = [1, 3, 5, 7]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          1,
+          3,
+          5,
+          7
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: eps",
+        "en": "Input: eps"
+      },
+      "content": "eps = 0"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: gamma",
+        "en": "Input: gamma"
+      },
+      "content": "gamma = 2"
+    },
+    {
+      "id": "A05",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: beta",
+        "en": "Input: beta"
+      },
+      "content": "beta = 1"
+    },
+    {
+      "id": "A06",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "eps=0 только потому что дисперсия положительна в этом учебном примере. Используйте pop variance.\neps=0 only because variance is positive in this teaching example. Use population variance.",
+      "localized": {
+        "ru": "eps=0 только потому что дисперсия положительна в этом учебном примере. Используйте pop variance.",
+        "en": "eps=0 only because variance is positive in this teaching example. Use population variance."
+      }
+    },
+    {
+      "id": "A07",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nn: Batch size?\nmean: Batch mean?\nvariance: Variance dividing by n?\nsigma: Standard deviation?\nfirst_norm: First normalized element?\nlast_norm: Last normalized element?\nout_mean: Mean after gamma and beta?\nout_var: Variance after gamma and beta?",
+      "localized": {
+        "ru": "Переменные результата:\nn: Размер батча?\nmean: Среднее батча?\nvariance: Дисперсия с делением на n?\nsigma: Стандартное отклонение?\nfirst_norm: Первый нормированный элемент?\nlast_norm: Последний нормированный элемент?\nout_mean: Среднее после gamma,beta?\nout_var: Дисперсия после gamma,beta?",
+        "en": "Result variables:\nn: Batch size?\nmean: Batch mean?\nvariance: Variance dividing by n?\nsigma: Standard deviation?\nfirst_norm: First normalized element?\nlast_norm: Last normalized element?\nout_mean: Mean after gamma and beta?\nout_var: Variance after gamma and beta?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "n",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размер батча?",
+            "en": "Batch size?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление n: len(batch). Для этих данных результат 4.",
+            "en": "Review n: len(batch). On these data the result is 4."
+          }
+        },
+        {
+          "id": "mean",
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее батча?",
+            "en": "Batch mean?"
+          },
+          "expected": "4.0",
+          "feedback": {
+            "ru": "Проверьте вычисление mean: mu. Для этих данных результат 4.0.",
+            "en": "Review mean: mu. On these data the result is 4.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "variance",
+          "kind": "number",
+          "prompt": {
+            "ru": "Дисперсия с делением на n?",
+            "en": "Variance dividing by n?"
+          },
+          "expected": "5.0",
+          "feedback": {
+            "ru": "Проверьте вычисление variance: var. Для этих данных результат 5.0.",
+            "en": "Review variance: var. On these data the result is 5.0."
+          }
+        },
+        {
+          "id": "sigma",
+          "kind": "number",
+          "prompt": {
+            "ru": "Стандартное отклонение?",
+            "en": "Standard deviation?"
+          },
+          "expected": "2.2361",
+          "feedback": {
+            "ru": "Проверьте вычисление sigma: round(std,4). Для этих данных результат 2.2361.",
+            "en": "Review sigma: round(std,4). On these data the result is 2.2361."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "first-norm",
+          "kind": "number",
+          "prompt": {
+            "ru": "Первый нормированный элемент?",
+            "en": "First normalized element?"
+          },
+          "expected": "-1.3416",
+          "feedback": {
+            "ru": "Проверьте вычисление first_norm: round(normed[0],4). Для этих данных результат -1.3416.",
+            "en": "Review first_norm: round(normed[0],4). On these data the result is -1.3416."
+          }
+        },
+        {
+          "id": "last-norm",
+          "kind": "number",
+          "prompt": {
+            "ru": "Последний нормированный элемент?",
+            "en": "Last normalized element?"
+          },
+          "expected": "1.3416",
+          "feedback": {
+            "ru": "Проверьте вычисление last_norm: round(normed[-1],4). Для этих данных результат 1.3416.",
+            "en": "Review last_norm: round(normed[-1],4). On these data the result is 1.3416."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "out-mean",
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее после gamma,beta?",
+            "en": "Mean after gamma and beta?"
+          },
+          "expected": "1.0",
+          "feedback": {
+            "ru": "Проверьте вычисление out_mean: round(sum(out)/len(out),4). Для этих данных результат 1.0.",
+            "en": "Review out_mean: round(sum(out)/len(out),4). On these data the result is 1.0."
+          }
+        },
+        {
+          "id": "out-var",
+          "kind": "number",
+          "prompt": {
+            "ru": "Дисперсия после gamma,beta?",
+            "en": "Variance after gamma and beta?"
+          },
+          "expected": "4.0",
+          "feedback": {
+            "ru": "Проверьте вычисление out_var: round(sum((v-sum(out)/len(out))**2 for v in out)/len(out),4). Для этих данных результат 4.0.",
+            "en": "Review out_var: round(sum((v-sum(out)/len(out))**2 for v in out)/len(out),4). On these data the result is 4.0."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Покажите статистики батча до и после нормализации и affine-преобразования. Объясните назначение epsilon и различие статистик обучения и инференса.",
+    "en": "Show batch statistics before and after normalization and affine transform. Explain epsilon and training vs inference statistics."
+  },
+  "exercise": {
+    "id": "deep-learning-engineer-batch-statistics-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: n, mean, variance, sigma, first_norm, last_norm, out_mean, out_var. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: n, mean, variance, sigma, first_norm, last_norm, out_mean, out_var. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "batch = [1, 3, 5, 7]\neps = 0\ngamma = 2\nbeta = 1\n\n# TODO: implement the requested computations.\nn = None  # Batch size?\nmean = None  # Batch mean?\nvariance = None  # Variance dividing by n?\nsigma = None  # Standard deviation?\nfirst_norm = None  # First normalized element?\nlast_norm = None  # Last normalized element?\nout_mean = None  # Mean after gamma and beta?\nout_var = None  # Variance after gamma and beta?\n",
+    "solution": "batch = [1, 3, 5, 7]\neps = 0\ngamma = 2\nbeta = 1\nimport math\nmu=sum(batch)/len(batch);var=sum((x-mu)**2 for x in batch)/len(batch)\nstd=math.sqrt(var+eps);normed=[(x-mu)/std for x in batch];out=[gamma*x+beta for x in normed]\nn = len(batch)\nmean = mu\nvariance = var\nsigma = round(std,4)\nfirst_norm = round(normed[0],4)\nlast_norm = round(normed[-1],4)\nout_mean = round(sum(out)/len(out),4)\nout_var = round(sum((v-sum(out)/len(out))**2 for v in out)/len(out),4)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Размер батча?",
+          "en": "Batch size?"
+        },
+        "expression": "abs(n - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Среднее батча?",
+          "en": "Batch mean?"
+        },
+        "expression": "abs(mean - 4.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Дисперсия с делением на n?",
+          "en": "Variance dividing by n?"
+        },
+        "expression": "abs(variance - 5.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Стандартное отклонение?",
+          "en": "Standard deviation?"
+        },
+        "expression": "abs(sigma - 2.2361) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Первый нормированный элемент?",
+          "en": "First normalized element?"
+        },
+        "expression": "abs(first_norm - -1.3416) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Последний нормированный элемент?",
+          "en": "Last normalized element?"
+        },
+        "expression": "abs(last_norm - 1.3416) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Среднее после gamma,beta?",
+          "en": "Mean after gamma and beta?"
+        },
+        "expression": "abs(out_mean - 1.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Дисперсия после gamma,beta?",
+          "en": "Variance after gamma and beta?"
+        },
+        "expression": "abs(out_var - 4.0) < 0.0001"
+      }
+    ]
+  }
+}

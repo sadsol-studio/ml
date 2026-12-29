@@ -1,0 +1,70 @@
+{
+  "lessonId": "scientific-python-practicum",
+  "mode": "local",
+  "title": {
+    "ru": "Итоговая работа",
+    "en": "Final assessment"
+  },
+  "instructions": {
+    "ru": "Выполните анализ Iris: преобразуйте копию таблицы строго по условиям ноутбука, сравните очистку и заполнение, постройте графики и групповые показатели. Проверочная ячейка независимо пересчитывает контрольную таблицу.",
+    "en": "Complete Iris EDA: transform a copy according to notebook instructions, compare deletion and imputation, plot and compute grouped metrics. Validation cell independently reconstructs expected tables."
+  },
+  "starter": "from sklearn.datasets import load_iris\nimport pandas as pd\nimport matplotlib.pyplot as plt\nraw=load_iris(as_frame=True).frame\n# TODO: make a copy; insert missing at [0, first column], [1, second column], duplicate row 2\n# Name modified data dirty, complete-case version dropped, median-imputed version filled.\n# Remove duplicates in both strategies using explicit provenance (duplicate final row).\n# Compute means grouped by target: grouped = filled.groupby('target').mean()\n# Create histogram and scatter, save separately plus cleaned CSV.\ndirty=dropped=filled=grouped=None\n",
+  "validator": "import numpy as np\n# Reconstruct independent reference using stated operations.\nref=raw.copy()\nref.iloc[0,0]=np.nan\nref.iloc[1,1]=np.nan\nref=pd.concat([ref,ref.iloc[[2]]],ignore_index=True)\nunique=ref.iloc[:-1].copy()\nref_drop=unique.dropna()\nref_fill=unique.fillna(unique.median(numeric_only=True))\ndef matches(a,b):\n    return isinstance(a,pd.DataFrame) and a.shape==b.shape and a.columns.equals(b.columns) and np.allclose(a.to_numpy(dtype=float),b.to_numpy(dtype=float),equal_nan=True)\nresults={\n \"original\": matches(raw,load_iris(as_frame=True).frame),\n \"dirty\": matches(dirty,ref),\n \"drop\": matches(dropped,ref_drop),\n \"median\": matches(filled,ref_fill),\n \"groups\": matches(grouped,ref_fill.groupby('target').mean()),\n \"rows\":int(len(filled)) if isinstance(filled,pd.DataFrame) else -1,\n}\nevidence={}\n",
+  "rules": [
+    {
+      "id": "original",
+      "label": {
+        "ru": "Исходная таблица не изменена",
+        "en": "Original table unchanged"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "dirty",
+      "label": {
+        "ru": "Точная разметка пропусков и дубликата",
+        "en": "Correct missingness and duplicate"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "drop",
+      "label": {
+        "ru": "Корректная стратегия удаления",
+        "en": "Correct deletion"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "median",
+      "label": {
+        "ru": "Медианное заполнение",
+        "en": "Median imputation"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "groups",
+      "label": {
+        "ru": "Верные групповые средние",
+        "en": "Correct group means"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "rows",
+      "label": {
+        "ru": "Число очищенных строк",
+        "en": "Cleaned row count"
+      },
+      "kind": "exact",
+      "expected": 150
+    }
+  ]
+}

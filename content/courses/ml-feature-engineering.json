@@ -21,9 +21,19 @@
         "ml-feature-engineering-pipelines",
         "ml-feature-engineering-imbalance"
       ]
+    },
+    {
+      "id": "ml-feature-engineering-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "ml-feature-engineering-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Feature engineering and pipelines",
     "ru": "Признаки и конвейеры"
@@ -90,7 +100,7 @@
         "en": "Choose and fit imputation",
         "ru": "Выбирайте и обучайте заполнение"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [],
       "blocks": [
         {
@@ -177,6 +187,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "ml-feature-engineering-missing-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Пропущенное значение означает отсутствие наблюдения, а не обязательно физическое отсутствие величины. В некоторых задачах поле неприменимо, в других датчик не передал значение, человек не ответил или произошёл сбой импорта. Эти причины по-разному связаны с целевой величиной. Простое заполнение делает таблицу пригодной для модели, но не восстанавливает утраченный факт. Чтобы сохранить информацию о наличии пропуска, можно добавить отдельный бинарный индикатор. Перед выбором заполнения изучите долю пропусков по столбцам и срезам, допустимые категории, распределение известных значений и состояние целевого поля. Параметры заполнения вычисляются только по train; при валидации — только внутри текущего обучающего фолда.\n\n**Разбор 1. Среднее и медиана.** Train длительности [4,None,6,50,8]. Известно четыре значения. Сравним среднее и медиану.\n\nСначала зафиксируем условия и сделаем расчёт. Среднее=(4+6+50+8)/4=17. Медиана отсортированных [4,6,8,50]=(6+8)/2=7. При среднем пропуск заменяется17, при медиане7.\n\nТеперь интерпретируем результат относительно поставленной задачи. Среднее чувствительно к длительному случаю 50, медиана меньше. Но 50 может быть реальным наблюдением, а не ошибкой.\n\nВажно не переносить этот вывод без проверки: Выбирайте метод по валидации и смыслу признака, не удаляя необычные строки исключительно потому, что они влияют на среднее.\n\n**Разбор 2. Индикатор.** Train [1,None,3]; медиана2. Новые строки X=None, Y=2.\n\nСначала зафиксируем условия и сделаем расчёт. После заполнения обе числовые координаты 2. Индикатор X=1,Y=0 позволяет модели различить реальное измерение и замену.\n\nТеперь интерпретируем результат относительно поставленной задачи. Если сам пропуск связан с состоянием процесса, индикатор может помочь. Если связь случайна, он может быть лишним признаком.\n\nВажно не переносить этот вывод без проверки: В новой среде пропуски могут иметь другую причину: модель способна выучить связь со старой процедурой сбора.\n\n**Разбор 3. Полностью пустой столбец.** Train у столбца P три значения None, а validation содержит два известных значения 4,6.\n\nСначала зафиксируем условия и сделаем расчёт. Среднее и медиана train не определены, а validation нельзя использовать для вычисления fill=5. Нужна заранее выбранная политика: исключить признак или согласованная константа плюс индикатор.\n\nТеперь интерпретируем результат относительно поставленной задачи. Схема pipeline должна сохранять согласованный порядок столбцов и обработку полностью пустых колонок.\n\nВажно не переносить этот вывод без проверки: Если позже новый датасет начинает заполнять такой столбец, полезность признака требует отдельного переобучения и оценки.\n\n**Как применить к самостоятельной работе.** В задании сначала подсчитайте число известных и пустых значений, затем выберите допустимое правило и вычислите его только по train. Сохраните индикаторы, если они нужны, отдельно от заменённых значений. Сравните модели по тем же фолдам, укажите срезы с пропусками и проверьте схему при полностью пустых столбцах.\n\nЕсли пропуск находится в целевой колонке, это не обычный входной признак. Для обучения с учителем нужна наблюдаемая метка, и искусственная подстановка среднего ответа может изменить смысл задачи. Раздельно фиксируйте объекты без целей и сценарий их использования, например как непомеченные данные, если выбран подходящий метод.\n\nОтдельно укажите объём неизвестных целей.",
+            "en": "**Problem formulation and mechanism.** A missing value indicates absence of an observation, not necessarily physical absence of a quantity. It may mean a field is inapplicable, a sensor failed, a person did not answer, or import was incomplete. Different causes can relate differently to the target. Imputation makes a table usable but cannot recover an unknown fact. A binary missingness indicator preserves information about absence. Review missing fractions by columns and slices, allowed categories, observed distributions, and target status. Fit imputation parameters on train only, within each fitting fold during validation.\n\n**Worked example 1. Mean and median.** Train durations [4,None,6,50,8], four observed values. Compare mean and median.\n\nFirst identify the conditions and calculate the result. Mean17, median7. Missing value becomes17 or7 depending on method.\n\nInterpret the result against the original task. Mean is influenced by large 50, median less so. But 50 may be genuine.\n\nA limitation matters for transfer: Validate imputation and domain meaning rather than removing unusual rows just to change mean.\n\n**Worked example 2. Missingness indicator.** Train [1,None,3], median2. New X=None,Y=2.\n\nFirst identify the conditions and calculate the result. After imputation both numeric values equal2; indicator X1,Y0 distinguishes imputed from observed.\n\nInterpret the result against the original task. Indicator may help when missingness relates to process state; otherwise it adds unnecessary features.\n\nA limitation matters for transfer: In a new environment missingness may have another cause, creating shift.\n\n**Worked example 3. Fully missing feature.** Train column P all three None; validation has observed4,6.\n\nFirst identify the conditions and calculate the result. Train mean/median undefined; using validation to fit fill5 is leakage. Predefine dropping or approved constant with indicator.\n\nInterpret the result against the original task. Pipeline needs stable output schema and explicit all-missing policy.\n\nA limitation matters for transfer: Later availability requires refitting and separate assessment.\n\n**Applying the method independently.** Count observed and missing data first, select rule and fit on training only. Retain indicators independently from imputed values where justified. Compare models on the same folds, inspect missingness slices and all-null columns.\n\nA missing target is not an ordinary missing input. Supervised fitting requires observed labels, and imputing mean targets may change the task. Track unlabeled samples separately and use them only under suitable methods.\n\nReport the number of missing targets separately."
+          }
         }
       ],
       "exercise": {
@@ -310,7 +332,7 @@
         "en": "Handle unseen categories",
         "ru": "Обрабатывайте новые категории"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [
         "ml-feature-engineering-missing"
       ],
@@ -411,6 +433,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "ml-feature-engineering-encoding-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Категориальная переменная представляет название состояния, а не обязательно величину. Номинальные категории не имеют порядка; ordinal-признак имеет согласованное упорядочение уровней. One-hot превращает каждое допустимое значение в координату, чтобы модель не воспринимала названия как случайные числа. Это может увеличивать размерность, особенно при высокой кардинальности. При обучении сохраняют словарь, порядок выходных колонок и правила пропуска и неизвестной категории. Необходимо учитывать модель: дерево с числовым ordinal-кодом делит категории порогом в заданном порядке; линейный предиктор при one-hot оценивает отдельные вклады; алгоритмы, работающие с расстояниями, чувствительны к масштабу и форме нового представления.\n\n**Разбор 1. Фиксированный словарь.** Train категории office, remote, office, hybrid; словарь в алфавитном порядке [hybrid,office,remote].\n\nСначала зафиксируем условия и сделаем расчёт. Office кодируется [0,1,0]; remote [0,0,1]; hybrid [1,0,0]. Неизвестная onsite при ignore даёт [0,0,0] с теми же тремя столбцами.\n\nТеперь интерпретируем результат относительно поставленной задачи. На inference нельзя добавить четвёртый столбец без обновления самой модели.\n\nВажно не переносить этот вывод без проверки: При drop-first базовый уровень тоже может иметь нулевой вектор; продумайте, нужно ли отдельно различать неизвестный уровень.\n\n**Разбор 2. Смысл ordinal.** Оценки качества low, medium, high действительно упорядочены. Цвета red, green, blue — нет.\n\nСначала зафиксируем условия и сделаем расчёт. Ordinal 0,1,2 для качества сохраняет порядок, но создаёт одинаковое расстояние между соседними уровнями. Для цветов тот же код искусственно делает blue дальше от red, чем green.\n\nТеперь интерпретируем результат относительно поставленной задачи. Если расстояние между ступенями качества не определено, модель может требовать отдельного представления даже при наличии порядка.\n\nВажно не переносить этот вывод без проверки: Укажите предметное основание порядка, не выбирайте соглашение по будущей целевой метке.\n\n**Разбор 3. Редкие категории.** В train 100 заказов: city A=80,B=15,C=4,D=1. Правило объединяет категории с менее 5 наблюдениями.\n\nСначала зафиксируем условия и сделаем расчёт. Сохраняем A,B, объединяем C,D как other. В итоговом словаре три столбца. На validation неизвестный E обрабатывается согласованным правилом unknown/other.\n\nТеперь интерпретируем результат относительно поставленной задачи. Снижение размерности и редких уровней может улучшить устойчивость, но скрывает различие C и D.\n\nВажно не переносить этот вывод без проверки: Частотный порог определяют исключительно на train; с изменением распределения нужна отдельная оценка покрытия.\n\n**Как применить к самостоятельной работе.** В самостоятельной задаче перечислите словарь и порядок столбцов, конкретные кодировки каждого уровня, неизвестные категории и пропуски. При высоком числе уровней сравните альтернативы с общей validation. Любые статистики, использующие target, требуют out-of-fold процедуры и исключения собственной метки; обычный one-hot не нуждается в целевых значениях.\n\nПри многопризнаковом кодировании сохраняйте идентификаторы столбцов вместе с исходными названиями, например city_A и material_A обозначают разные признаки. Не объединяйте их лишь по одинаковому имени категории. Это важно для корректной сборки матрицы и последующего объяснения коэффициентов.\n\nСлишком редкие категории могут быть также признаком ошибочного ввода. Проверяйте справочник допустимых значений и фиксируйте правила объединения по данным train. Если идентификатор уникален почти для каждой строки, его кодирование может привести к запоминанию объектов вместо обобщения.",
+            "en": "**Problem formulation and mechanism.** A categorical variable names a state rather than necessarily measuring quantity. Nominal categories lack order; ordinal levels have an agreed ordering. One-hot uses separate coordinates to prevent arbitrary numerical order, but grows dimensionality with cardinality. Save vocabulary, output column order, missing/unknown policy. Different models interpret representations differently: a numeric ordinal tree splits by its coded order; one-hot linear models assign separate contributions; distance methods depend on scale and geometry.\n\n**Worked example 1. Fixed vocabulary.** Train categories office,remote,office,hybrid; sorted vocabulary [hybrid,office,remote].\n\nFirst identify the conditions and calculate the result. Office [0,1,0], remote [0,0,1], hybrid [1,0,0]. Unseen onsite with ignore gives [0,0,0] and same three columns.\n\nInterpret the result against the original task. Do not add an unseen fourth column at inference without refitting the model.\n\nA limitation matters for transfer: With drop-first the reference category may also be all-zero; decide whether unknown needs separate representation.\n\n**Worked example 2. Ordinal semantics.** Quality levels low,medium,high have order; colors red,green,blue do not.\n\nFirst identify the conditions and calculate the result. Ordinal0,1,2 preserves quality order but implies equal steps. Same color codes artificially make blue farther from red than green.\n\nInterpret the result against the original task. Even ordered categories may lack meaningful step distances, depending on model.\n\nA limitation matters for transfer: Document domain rationale; do not choose order based on future target.\n\n**Worked example 3. Rare categories.** Train100 requests city A80,B15,C4,D1. Policy combines categories with fewer than5 observations.\n\nFirst identify the conditions and calculate the result. Keep A,B, map C,D to other. Output vocabulary three columns. Unknown E follows specified unknown/other policy.\n\nInterpret the result against the original task. Grouping rare levels can improve stability but hide C/D differences.\n\nA limitation matters for transfer: Frequency threshold fitted only on train; changing distribution needs review.\n\n**Applying the method independently.** List the vocabulary, column order, encodings, unknown values and missingness. Compare high-cardinality alternatives on common validation. Target-based statistics need out-of-fold procedure excluding own label; ordinary one-hot requires no targets.\n\nWith several categorical features, retain source column names: city_A and material_A describe different features. Do not combine them merely because category strings match. This is important for design-matrix assembly and coefficient interpretation.\n\nRare levels may indicate input errors. Review vocabulary validity and fit grouping on train. If an identifier is almost unique per row, encoding it can encourage memorization rather than generalization on unseen groups."
+          }
         }
       ],
       "exercise": {
@@ -537,7 +571,7 @@
         "en": "Normalize numerical features",
         "ru": "Нормализуйте числовые признаки"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-feature-engineering-encoding"
       ],
@@ -650,6 +684,18 @@
           "author": "Josh Starmer / StatQuest",
           "language": "en",
           "source": "https://statquest.org/video_index"
+        },
+        {
+          "id": "ml-feature-engineering-scaling-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Числовые преобразования меняют представление признака без изменения исходного факта наблюдения. Standard scaling центрирует столбец и делит на его стандартное отклонение. Min-max отображает обучающий диапазон в выбранный интервал, но будущие значения могут выйти за границы. Robust scaling использует медиану и квартильный размах. Нелинейные преобразования вроде логарифма уменьшают влияние больших значений при подходящем предметном смысле и допустимой области определения. Выбор преобразования зависит от модели: расстояния, линейные штрафы и градиентные методы чувствительны к масштабам; деревья часто менее чувствительны к строго монотонным преобразованиям. Параметры преобразований должны храниться вместе с моделью.\n\n**Разбор 1. Min-max на новом объекте.** Train диапазон [10,30], новое x=40. Масштабирование в [0,1] задано как (x−min)/(max−min).\n\nСначала зафиксируем условия и сделаем расчёт. Получаем (40−10)/(30−10)=1,5. Значение вне обучающего диапазона корректно с точки зрения формулы.\n\nТеперь интерпретируем результат относительно поставленной задачи. Не следует автоматически пересчитывать max по x=40 или обрезать результат без согласованного правила, иначе изменится представление модели.\n\nВажно не переносить этот вывод без проверки: Выход за диапазон может быть сигналом нового режима; это не доказательство ошибки входных данных.\n\n**Разбор 2. Standard scaling.** Признак train имеет среднее 10 и standard deviation2; новые значения 6,10,14.\n\nСначала зафиксируем условия и сделаем расчёт. Преобразования −2,0,2. Обратное преобразование z=−2 даёт x=10+2×(−2)=6.\n\nТеперь интерпретируем результат относительно поставленной задачи. Модель, работающая с такими числами, ожидает именно обучающий scale и порядок столбцов.\n\nВажно не переносить этот вывод без проверки: При std=0 формула деления недопустима; следует использовать согласованное правило обработки константного столбца.\n\n**Разбор 3. Медиана и IQR.** Train median 5, Q1=3,Q3=7, IQR=4; новое x=13.\n\nСначала зафиксируем условия и сделаем расчёт. Robust z=(13−5)/4=2. Большое значение сохраняется, но центр и scale не вычисляются из него.\n\nТеперь интерпретируем результат относительно поставленной задачи. Это может быть полезно при тяжёлых хвостах, если выбросы реальны.\n\nВажно не переносить этот вывод без проверки: Если IQR равен нулю, нужно отдельное правило. Robust scaling не удаляет выброс автоматически.\n\n**Как применить к самостоятельной работе.** Запишите исходный fit-параметр, преобразованное значение и обратное преобразование, если оно применяется. Сравните стандартный и robust способы на validation. Отдельно проверьте пропуски, нулевую дисперсию и выход за обучающий диапазон. Для логарифма сначала убедитесь в допустимости входа.\n\nЛогарифм требует положительных значений, а log1p применим для x>−1 и удобен для неотрицательных счётчиков, включая ноль. Перед выбором определите, зачем преобразование нужно, и проверьте форму распределения. Не применяйте log к произвольному числовому коду категории и не заменяйте отрицательные значения без предметного основания.\n\nНапример, для неотрицательного счётчика 0,9,99 преобразование ln(1+x) даёт 0, ln10 и ln100. Последние два значения примерно 2,30 и4,61; двукратное увеличение преобразованной величины соответствует гораздо большему увеличению исходного счётчика. Отдельно укажите, применяется ли преобразование к входным столбцам или к самой цели. Если преобразована цель, прогноз нужно вернуть в исходные единицы перед расчётом бизнес-метрик.\n\nСохраняйте основание логарифма и соглашение об обратном преобразовании.",
+            "en": "**Problem formulation and mechanism.** Numeric transforms change feature representation without changing the underlying observation. Standard scaling subtracts mean and divides by standard deviation. Min-max maps training range into a specified interval, but future points may exceed its bounds. Robust scaling uses median and interquartile range. Nonlinear transforms such as logs reduce large-value effects when domain and purpose support them. Distance methods, linear penalties and optimization are scale-sensitive; trees may be less sensitive to monotonic transforms. Persist transform parameters with the model.\n\n**Worked example 1. Min-max on new data.** Train range [10,30], new x40. Scaling into [0,1] defined (x-min)/(max-min).\n\nFirst identify the conditions and calculate the result. (40−10)/(30−10)=1.5. Value outside fitted interval is valid algebraically.\n\nInterpret the result against the original task. Do not refit max using x40 or clip without protocol; that alters representation.\n\nA limitation matters for transfer: Out-of-range can indicate regime change, not necessarily input error.\n\n**Worked example 2. Standard scaling.** Training mean10 and std2; new values6,10,14.\n\nFirst identify the conditions and calculate the result. Transformed -2,0,2. Inverse z-2 gives x6.\n\nInterpret the result against the original task. A model trained on these values expects the saved scale and column alignment.\n\nA limitation matters for transfer: Std0 makes division invalid; define constant-column policy.\n\n**Worked example 3. Median and IQR.** Training median5, Q1=3,Q3=7,IQR4; new x13.\n\nFirst identify the conditions and calculate the result. Robust z2. Large value remains; center and scale not fitted using it.\n\nInterpret the result against the original task. Useful for heavy tails and genuine outliers.\n\nA limitation matters for transfer: Zero IQR needs a rule; robust scaling does not automatically remove outliers.\n\n**Applying the method independently.** Record fitted parameters, transformed value and inverse where applicable. Compare standard and robust scaling on validation. Check missing values, zero scale and out-of-range inputs. Verify domains before logarithmic transforms.\n\nLog requires positive values; log1p accepts x>−1 and is useful for nonnegative counts including zero. Define the purpose and inspect the distribution first. Do not apply logs to arbitrary category codes or replace negative values without domain justification.\n\nFor a nonnegative count 0,9,99, transform ln(1+x) gives 0,ln10,ln100. The latter two are about 2.30 and4.61; doubling transformed value corresponds to a much larger increase in original count. State whether transformations act on features or target. A transformed target prediction must be mapped back to original units before calculating business metrics.\n\nRecord the logarithm base and inverse transform convention consistently for every compatible prediction."
+          }
         }
       ],
       "exercise": {
@@ -776,7 +822,7 @@
         "en": "Create meaningful predictors",
         "ru": "Создавайте осмысленные признаки"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-feature-engineering-scaling"
       ],
@@ -857,6 +903,18 @@
           "author": "DataTalks.Club",
           "language": "en",
           "source": "https://github.com/DataTalksClub/machine-learning-zoomcamp/blob/main/02-regression/11-feature-engineering.md"
+        },
+        {
+          "id": "ml-feature-engineering-features-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Создание признаков переводит имеющиеся наблюдения в представление, которое помогает модели описать полезную закономерность. Не всякий новый столбец улучшает модель: дополнительные степени, счётчики и отношения могут содержать шум, создавать коллинеарность или отражать сведения, недоступные в момент прогноза. Перед созданием определите момент вычисления и единицу исходных данных, потом сформулируйте смысл признака. При отборе filter-методы оценивают свойства отдельных столбцов, wrapper-методы сравнивают модели с разными наборами, embedded-методы объединяют выбор с обучением. Если оценка признака зависит от target, её выполняют внутри train-фолда.\n\n**Разбор 1. Отношение и нулевой знаменатель.** Для корзин A,B,C: total=[60,30,10], quantity=[3,2,0]. Требуется цена на позицию.\n\nСначала зафиксируем условия и сделаем расчёт. A=60/3=20, B=30/2=15, C неопределено из-за нулевого знаменателя.\n\nТеперь интерпретируем результат относительно поставленной задачи. Отношение имеет смысл, если quantity измеряет количество тех позиций, которые входят в total. Нулевое количество может быть отменённой заявкой.\n\nВажно не переносить этот вывод без проверки: Не заменяйте деление на ноль значением 0 без предметного обоснования. Добавьте правило обработки и индикатор.\n\n**Разбор 2. События до контрольного времени.** История объекта: покупки время 1 и 4, возврат время 8, покупка время 12. Контрольный момент прогноза 10. Нужно посчитать покупки до 10.\n\nСначала зафиксируем условия и сделаем расчёт. Учитываются две покупки (1,4), покупка12 не доступна. Дней после последней покупки 10−4=6. Возврат 8 может стать отдельным признаком.\n\nТеперь интерпретируем результат относительно поставленной задачи. Агрегаты срезают данные по времени события и допустимому времени его поступления. Поздняя запись может быть ещё неизвестна к моменту 10.\n\nВажно не переносить этот вывод без проверки: Нельзя просто вычислить сумму по всей истории и затем разделить строки train/test.\n\n**Разбор 3. Отбор колонок.** Модель A использует 3 признака, val MAE=4. B использует 10, val MAE=3.9. C использует 5, val MAE=3.6. Все оценены на одном split.\n\nСначала зафиксируем условия и сделаем расчёт. На данной validation лучшая C. Разница A и B лишь .1, C улучшает A на .4 с двумя дополнительными признаками.\n\nТеперь интерпретируем результат относительно поставленной задачи. Сложность признаков включает не только размерность, но и вычисление, поддержку и задержку данных.\n\nВажно не переносить этот вывод без проверки: Если отбор производится после просмотра test, он становится выбором по test; необходима новая независимая оценка.\n\n**Как применить к самостоятельной работе.** Сформируйте словарь создаваемых признаков, правила отсутствующих значений, единицы, cutoff и допустимый источник каждого. Для выбора признаков организуйте pipeline внутри CV. Объясните, почему признаки могут быть недоступны в продакшене даже при наличии в исторической таблице.\n\nДля признаков взаимодействия произведение xz может описывать различие эффекта x при разных z, но размерность растёт. Перед автоматическим расширением оцените число столбцов и наличие достаточного train. При обнаружении почти постоянного или дублирующего столбца проверьте его происхождение, а не удаляйте произвольно по тесту.\n\nПри сравнении признаков на нескольких временных интервалах проверьте стабильность их распределения. Например, отношение может стать нестабильным при малом знаменателе; можно рассмотреть совместное представление числителя и знаменателя вместо одного отношения.",
+            "en": "**Problem formulation and mechanism.** Feature engineering maps available observations into representations supporting useful modeling relationships. Additional columns can introduce noise, collinearity, or information unavailable at prediction time. Define computation timestamp and input units, then describe meaning. Filter selection evaluates column properties, wrappers compare models across subsets, and embedded methods select features during fitting. Any target-dependent selection must occur inside training folds.\n\n**Worked example 1. Ratio and zero denominator.** Baskets A,B,C have totals[60,30,10], quantities[3,2,0]. Feature is price per item.\n\nFirst identify the conditions and calculate the result. A20,B15,C undefined due to zero denominator.\n\nInterpret the result against the original task. Ratio meaningful when quantity counts items included in total; zero may represent cancelled request.\n\nA limitation matters for transfer: Do not replace undefined ratio with zero without rationale; define missing handling and indicator.\n\n**Worked example 2. Event cutoff.** Object history purchases at1,4, return8, purchase12; prediction cutoff10. Count purchases before10.\n\nFirst identify the conditions and calculate the result. Two purchases included, last purchase age6; return8 can form another feature.\n\nInterpret the result against the original task. Aggregates filter by event and actual availability time. A late event might be unknown at cutoff10.\n\nA limitation matters for transfer: Do not aggregate full history then split training and test rows.\n\n**Worked example 3. Feature selection.** A uses 3 features,val MAE4. B10,val3.9. C5,val3.6. Same split.\n\nFirst identify the conditions and calculate the result. C best on this validation; A to B improves .1, A to C .4 with two extra columns.\n\nInterpret the result against the original task. Feature complexity includes computation, maintenance and data latency, not just dimensionality.\n\nA limitation matters for transfer: Test-driven selection removes independent status; need another evaluation.\n\n**Applying the method independently.** Document engineered features, missingness, units, cutoff and available sources. Put feature selection within CV. Explain why historical columns may not be available at deployment prediction time.\n\nInteraction xz can represent varying x effect across z, yet dimensionality grows. Estimate feature count and training support before automatic expansions. For a nearly constant or duplicated feature, examine provenance rather than choosing removal based on test.\n\nWhen comparing features across time windows, inspect distribution stability. A ratio may become unstable when its denominator is small; consider representing numerator and denominator jointly instead of replacing them entirely with a ratio."
+          }
         }
       ],
       "exercise": {
@@ -983,7 +1041,7 @@
         "en": "Fit and transform consistently",
         "ru": "Согласуйте fit и transform"
       },
-      "minutes": 60,
+      "minutes": 110,
       "prerequisites": [
         "ml-feature-engineering-features"
       ],
@@ -1117,6 +1175,18 @@
           "runtime": "local",
           "language": "python",
           "code": "import numpy as np,pandas as pd\nfrom sklearn.datasets import load_wine\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import StandardScaler,OneHotEncoder\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import f1_score\nX,y=load_wine(return_X_y=True,as_frame=True);X=X.iloc[:,:3].copy();numeric=list(X.columns)\nrng=np.random.default_rng(51);X[\"vendor\"]=rng.choice([\"A\",\"B\",\"C\"],len(X))\nfor col in numeric:X.loc[rng.choice(X.index,12,replace=False),col]=np.nan\ntr,o=train_test_split(np.arange(len(y)),test_size=.4,stratify=y,random_state=17)\nva,te=train_test_split(o,test_size=.5,stratify=y.iloc[o],random_state=17)\nX.loc[X.index[te[:3]],\"vendor\"]=\"NEW\"\ndef build(include_vendor):\n    transforms=[(\"numbers\",make_pipeline(SimpleImputer(strategy=\"median\",add_indicator=True),StandardScaler()),numeric)]\n    if include_vendor:transforms.append((\"vendor\",OneHotEncoder(handle_unknown=\"ignore\"),[\"vendor\"]))\n    return make_pipeline(ColumnTransformer(transforms),LogisticRegression(max_iter=1000))\nmodels={k:build(k) for k in [False,True]}\nfor m in models.values():m.fit(X.iloc[tr],y.iloc[tr])\nval={k:f1_score(y.iloc[va],m.predict(X.iloc[va]),average=\"macro\") for k,m in models.items()}\nbest=max(val,key=val.get);p=models[best]\nfull=models[True][0]\na=full.transform(X.iloc[tr]);b=full.transform(X.iloc[te]);assert a.shape[1]==b.shape[1]\nencoder=full.named_transformers_[\"vendor\"]\nunknown=encoder.transform(X.iloc[te[:3]][[\"vendor\"]])\nassert unknown.sum()==0\nprint(\"full feature width\",a.shape[1],\"unseen categories encoded as zero\")\nprint(\"validation\",val,\"vendor selected\",best,\"features\",a.shape[1])\nprint(\"test macro F1\",f1_score(y.iloc[te],p.predict(X.iloc[te]),average=\"macro\"))\n"
+        },
+        {
+          "id": "ml-feature-engineering-pipelines-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Конвейер представляет последовательность преобразований и итогового предиктора как единую обучаемую процедуру. Его ключевой контракт состоит в раздельных ролях fit и transform. Метод fit оценивает параметры по разрешённым входам, transform применяет сохранённые параметры к новым строкам без изменения. В таблице числовые и категориальные столбцы требуют разных преобразований; ColumnTransformer позволяет разделить их по группам, затем собрать одну согласованную матрицу. Порядок колонок, число признаков и правила неизвестных категорий должны быть сохранены. При кросс-валидации каждый фолд получает заново созданный pipeline, поэтому fit промежуточных преобразований выполняется на его train, а не на общем объединённом наборе.\n\n**Разбор 1. Разнородная строка.** Train: price [10,20,30], category [A,B,A]. Pipeline StandardScaler со средним20,std10 условно и one-hot vocabulary [A,B].\n\nСначала зафиксируем условия и сделаем расчёт. Строка price30,categoryB преобразуется в [1,0,1] при порядке numeric,z_A,z_B. Строка20,C при unknown ignore в [0,0,0].\n\nТеперь интерпретируем результат относительно поставленной задачи. Размерность одинакова, несмотря на неизвестную категорию. При сохранении модели необходимо сохранить и словарь, и scaler.\n\nВажно не переносить этот вывод без проверки: Если на inference переставить one-hot столбцы, та же числовая матрица семантически станет другой.\n\n**Разбор 2. Два фолда.** Первый фолд train price=[2,4], validation=[8,10]. Второй наоборот.\n\nСначала зафиксируем условия и сделаем расчёт. Mean1=3, val centered [5,7]. Mean2=9, val centered [−7,−5]. Один глобальный mean6 не моделирует независимый fit.\n\nТеперь интерпретируем результат относительно поставленной задачи. Pipeline должен быть вновь fit-нут внутри каждого фолда. Ошибка здесь может быть незаметна даже при корректном разбиении исходных строк.\n\nВажно не переносить этот вывод без проверки: После выбора модели финальный pipeline переобучают на полном разрешённом train, не перенося параметры случайного фолда.\n\n**Разбор 3. Стабильный порядок.** Схема проекта: num=[age,income], cat=[region]; region train vocabulary [north,south,east].\n\nСначала зафиксируем условия и сделаем расчёт. Если numeric преобразует каждый столбец в один, one-hot добавляет три, размер выхода 2+3=5. Новый west не увеличивает размерность при ignore.\n\nТеперь интерпретируем результат относительно поставленной задачи. Проверяйте форму до передачи матрицы в predictor. Фиксированный artifact pipeline обеспечивает совпадение обучения и инференса.\n\nВажно не переносить этот вывод без проверки: При изменении словаря или набора столбцов необходимо переобучить и повторно оценить весь совместный pipeline.\n\n**Как применить к самостоятельной работе.** Опишите группы исходных столбцов, последовательность преобразований, зависимые от обучения параметры и форму конечной матрицы. При ручном расчёте отдельной строки соблюдайте сохранённый порядок колонок. В CV фиксируйте независимые fit каждого фолда, а итоговый эксперимент сохраняйте вместе с версией кода и параметрами.\n\nПри добавлении отбора признаков он тоже является шагом pipeline и должен обучаться внутри фолда. Если отбор использует метки, глобальное вычисление особенно опасно, поскольку финальный список признаков уже содержит информацию о validation. Для операций с данными, которые меняют число строк, например resampling, требуется согласованный механизм выполнения только во время fit обучающей части. При инференсе такие шаги не должны размножать пользовательские строки. Храните список шагов и конфигурации, чтобы можно было воспроизвести и проверить одинаковую обработку.\n\nПроверка обученного конвейера включает также проверку схемы на новых данных: какие столбцы обязательны, совпадают ли типы, как обработаны пропуски и неизвестные уровни. Условный вход с лишним столбцом не должен случайно превращаться в новый модельный признак. Отсутствующим обязательным данным соответствует заранее определённая ошибка или политика заполнения, а не произвольный сдвиг порядка координат. В отчёте укажите входную и выходную размерность, например 4 исходных и 11 преобразованных признаков.\n\nПроверяйте воспроизводимость строк на сохранённом артефакте.",
+            "en": "**Problem formulation and mechanism.** A pipeline represents preprocessing and predictor as one fitting procedure. Its contract distinguishes fit, estimating parameters on permitted inputs, from transform, applying saved parameters to future rows unchanged. Numeric and categorical columns may need distinct operations; ColumnTransformer groups them and combines outputs consistently. Preserve column order, feature count and unknown-category behavior. During cross-validation every fold fits a fresh pipeline, so intermediate transforms learn only from its training portion.\n\n**Worked example 1. Mixed row.** Train price [10,20,30], category [A,B,A]. Given scaler mean20,std10 and vocabulary [A,B].\n\nFirst identify the conditions and calculate the result. Row price30,B maps [1,0,1] in numeric,z_A,z_B order. Row20,C with ignore maps [0,0,0].\n\nInterpret the result against the original task. Dimension remains fixed despite unknown category. Save vocabulary and scaler with predictor.\n\nA limitation matters for transfer: Reordering one-hot columns changes semantics of same numeric matrix.\n\n**Worked example 2. Two folds.** Fold1 training price [2,4], validation [8,10]; fold2 reversed.\n\nFirst identify the conditions and calculate the result. Mean1=3, validation[5,7]. Mean2=9, validation[-7,-5]. Global mean6 violates independent fitting.\n\nInterpret the result against the original task. Fit pipeline independently within each fold. Leakage can occur despite correct raw row splitting.\n\nA limitation matters for transfer: After model selection refit final pipeline on all permitted training data, not parameters of an arbitrary fold.\n\n**Worked example 3. Stable schema.** Schema numeric=[age,income], categorical=[region]; vocabulary [north,south,east].\n\nFirst identify the conditions and calculate the result. Numeric outputs two, one-hot three, total5. New west does not change dimension under ignore.\n\nInterpret the result against the original task. Check output shape before prediction; serialized pipeline preserves fitting/inference consistency.\n\nA limitation matters for transfer: Changing feature schema requires joint refit and reevaluation.\n\n**Applying the method independently.** Document input column groups, operation sequence, fitted parameters and output shape. For hand calculations preserve saved column order. Fit independently in each CV fold and save final experiment with code version and parameters.\n\nFeature selection is also a pipeline step that must be fitted within folds. Global target-based selection is particularly problematic because the selected columns encode validation information. Row-changing operations such as resampling require an agreed mechanism running only during fitting of training portions. They should not duplicate user rows during inference. Preserve step list and settings to reproduce and verify identical preprocessing.\n\nA fitted pipeline also needs schema review on new data: required columns, expected types, missingness and unknown levels. A new extra column should not silently become a model input. Missing required columns need a defined rejection or imputation policy rather than an arbitrary coordinate shift. Record input and output dimensions, for example four source columns and eleven transformed features. Test a known row and an edge-case row before measuring model results.\n\nBefore deployment, reload the saved artifact and verify that it produces identical outputs for known fixed rows."
+          }
         }
       ],
       "exercise": {
@@ -1243,7 +1313,7 @@
         "en": "Control the cost of rare events",
         "ru": "Учитывайте стоимость редких событий"
       },
-      "minutes": 55,
+      "minutes": 105,
       "prerequisites": [
         "ml-feature-engineering-pipelines"
       ],
@@ -1336,6 +1406,18 @@
           "author": "Yury Kashnitsky / mlcourse.ai",
           "language": "en",
           "source": "https://mlcourse.ai/book/topic05/videolecture05.html"
+        },
+        {
+          "id": "ml-feature-engineering-imbalance-extended-worked-theory",
+          "type": "theory",
+          "heading": {
+            "ru": "Разбор метода и границы применимости",
+            "en": "Method walkthrough and application limits"
+          },
+          "text": {
+            "ru": "**Предметная постановка и механизм.** Дисбаланс классов означает, что некоторые метки встречаются реже других. Это не делает модель автоматически плохой, но влияет на оценку и процесс обучения. Ошибка на редких примерах может иметь высокую прикладную стоимость, даже если общая accuracy высокая. Веса классов изменяют вклад отдельных наблюдений в обучаемую функцию, oversampling повторяет или создаёт дополнительные обучающие строки редкого класса, undersampling уменьшает большую группу. Эти методы не должны менять естественное распределение независимого теста. Выбор зависит от объёма и разнообразия редких примеров, метрики, ресурсов и необходимости получать калиброванные вероятности. При изменении train-частот модель может нуждаться в отдельной калибровке на репрезентативных данных.\n\n**Разбор 1. Обучающее распределение.** Train 180 обычных, 20 положительных. Для простой балансировки повторяем положительный набор до 180 строк.\n\nСначала зафиксируем условия и сделаем расчёт. Итог 360 обучающих строк, положительная доля 180/360=50% вместо10%. Новых независимых положительных наблюдений нет: исходных было 20.\n\nТеперь интерпретируем результат относительно поставленной задачи. Балансировка меняет частоты вклада в обучение, но не добавляет новые предметные примеры.\n\nВажно не переносить этот вывод без проверки: Если выполнить дублирование до split, одинаковые объекты могут попасть в train и validation, что завысит оценку.\n\n**Разбор 2. Взвешенная ошибка.** Модель на train ошибается в 4 отрицательных и 1 положительном. Правило весов задаёт cost negative=1, positive=5.\n\nСначала зафиксируем условия и сделаем расчёт. Суммарный взвешенный штраф=4×1+1×5=9. Без весов число ошибок5.\n\nТеперь интерпретируем результат относительно поставленной задачи. Оптимизация меняет приоритеты, но конкретная функция потерь модели может быть вероятностной, не просто число дискретных ошибок.\n\nВажно не переносить этот вывод без проверки: Подбирайте веса на validation по целевой метрике и оценке рабочей нагрузки.\n\n**Разбор 3. Редкие примеры и тест.** Независимый тест имеет 95 отрицательных и 5 положительных. Модель предсказывает 8 положительных, TP=4.\n\nСначала зафиксируем условия и сделаем расчёт. FP=4,FN=1,TN=91. Accuracy=(4+91)/100=.95; precision4/8=.5; recall4/5=.8.\n\nТеперь интерпретируем результат относительно поставленной задачи. Константа negative тоже имеет accuracy .95, но recall0. Для оценки полезности нужно учитывать, сколько событий нашли и сколько направили на проверку.\n\nВажно не переносить этот вывод без проверки: Не балансируйте тест до равных частот: precision и ожидаемая нагрузка меняются при другом распределении.\n\n**Как применить к самостоятельной работе.** В практике запишите исходные размеры классов, распределение после операции на train и неизменные validation/test. Сравнивайте модели по agreed метрикам и базовой частоте. Если применяете синтетическое смешивание признаков, убедитесь, что оно выполняется внутри fitting-порции и имеет предметный смысл для выбранных координат.\n\nСинтетические точки, построенные между редкими примерами, требуют осторожности: интерполяция может создавать невозможные комбинации категорий или измерений. Перед таким методом проверьте типы признаков, ограничения предметной области и качество исходных меток. Иногда дополнительный сбор разнообразных настоящих случаев полезнее, чем многократное повторение имеющихся примеров.\n\nВ многоклассовой задаче один редкий класс может иметь всего несколько объектов, а остальные — умеренный дисбаланс. Общая балансировка всех категорий до одинакового размера может оказаться дорогостоящей. Сравнивайте поддержку и метрику каждого класса, рассмотрите веса только целевых важных меток. Доверительные интервалы редких классов могут быть широкими, поэтому сообщайте исходное количество верных решений вместе с долями.",
+            "en": "**Problem formulation and mechanism.** Class imbalance means some labels occur less often. It does not automatically imply poor modeling, but affects fitting and evaluation. Rare-case errors may be costly despite high accuracy. Class weights change contributions to training objective, oversampling repeats or creates extra minority training rows, undersampling reduces majority. Do not modify natural test prevalence. Choice depends on minority sample diversity, metric, resources, and calibration. Changed training class frequencies can require calibration on representative data.\n\n**Worked example 1. Training distribution.** Train180 negatives,20 positives. Duplicate positive rows to reach180 positives.\n\nFirst identify the conditions and calculate the result. Training total360, positive fraction50% rather than10%. Still only20 independent positives.\n\nInterpret the result against the original task. Resampling changes training contribution, not independent diversity.\n\nA limitation matters for transfer: Oversampling before split can place duplicates in train and validation, inflating performance.\n\n**Worked example 2. Weighted error.** Model errs on four negatives and one positive. Training weights negative1, positive5.\n\nFirst identify the conditions and calculate the result. Weighted sum9; unweighted mistakes5.\n\nInterpret the result against the original task. Optimization emphasizes costly class; actual model loss may be probabilistic rather than mistake count.\n\nA limitation matters for transfer: Tune weights on validation with target metric and workload review.\n\n**Worked example 3. Rare examples and test.** Independent test has95 negatives,5 positives. Model predicts8 positives, TP4.\n\nFirst identify the conditions and calculate the result. FP4,FN1,TN91; accuracy .95, precision .5, recall .8.\n\nInterpret the result against the original task. Negative baseline also accuracy .95 but recall0. Compare detection yield and review volume.\n\nA limitation matters for transfer: Do not rebalance final test; precision and review burden change with prevalence.\n\n**Applying the method independently.** Record original class counts, resampled training counts, and unchanged validation/test. Compare using agreed metrics and prevalence. If synthesizing examples, restrict to fitting portions and verify interpolations make sense for feature domains.\n\nSynthetic interpolation between minority examples needs care: it may create impossible feature/category combinations. Check feature types, domain constraints and source-label quality first. Collecting diverse genuine examples can be more useful than repeatedly duplicating existing ones.\n\nIn multiclass tasks one rare class may contain only a few examples while others are moderately imbalanced. Equalizing every class can be costly. Compare per-class support and metrics; consider weights targeted to relevant categories. Rare-category uncertainty intervals may be wide, so report correct-prediction counts alongside rates. Repeated resampling changes the training objective but does not create independent validation examples."
+          }
         }
       ],
       "exercise": {
@@ -1451,6 +1533,168 @@
           }
         ]
       }
+    },
+    {
+      "id": "ml-feature-engineering-practicum",
+      "kind": "practicum",
+      "minutes": 130,
+      "title": {
+        "ru": "Практикум: устойчивый конвейер признаков",
+        "en": "Practicum: robust feature pipeline"
+      },
+      "summary": {
+        "ru": "Проверьте искусственные пропуски, неизвестный источник и выбор признаков на новом наборе.",
+        "en": "Check simulated missingness, unseen source and feature selection on new data."
+      },
+      "prerequisites": [
+        "ml-feature-engineering-imbalance"
+      ],
+      "blocks": [
+        {
+          "id": "ml-feature-engineering-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий план и критерии",
+            "en": "Workflow and criteria"
+          },
+          "text": {
+            "ru": "Повторите «Пропущенные данные», «Кодирование категорий» и «Конвейеры и разнородные столбцы». Возьмите Breast Cancer Wisconsin как реальные числовые измерения; выберите первые четыре признака и добавьте искусственный столбец source, имитирующий разные источники данных. Случайно назначьте A/B и внесите пропуски с фиксированным seed, затем в нескольких тестовых строках задайте NEW. Это контролируемая симуляция, а не реальные свойства пациентов. Цель — проверить неизменность схемы данных и влияние обработки на модель. Создайте стратифицированные train/validation/test. Сравните baseline большинства, конвейер с числовыми признаками и конвейер с дополнительным source. SimpleImputer обучается на train, медианы и indicator сохраняются; one-hot строит словарь только из train. StandardScaler не должен получать тестовые значения. Протестируйте конкретный объект с пропуском и неизвестным source, проверьте число столбцов и нулевой one-hot блок. Сравните macro F1 на validation и зафиксируйте вариант до test. На test сравните победителя и большинство, ошибки с пропусками и без; для малых групп укажите число строк, а не громкие выводы. Объясните, почему случайный признак способен дать кажущуюся пользу на одном разбиении, и не объявляйте источник причиной физиологического результата.",
+            "en": "Review Missing data, Categorical encoding and Heterogeneous pipelines. Take Breast Cancer Wisconsin as real numeric measurements; use the first four features and add an artificial source column simulating data origins. Randomly assign A/B and introduce missingness with a fixed seed; set NEW on a few test rows. This controlled simulation does not represent actual patient attributes. The objective is schema stability and the effect of preprocessing on the model. Create stratified training, validation and test data. Compare majority baseline, numeric-only pipeline and a pipeline with source. SimpleImputer fits on train; save medians and indicator; one-hot learns vocabulary from train only. StandardScaler must not see test data. Test a missing/unseen-source observation, checking feature count and the zero one-hot block. Compare validation macro F1 and freeze before test. Compare winner to majority on test and inspect errors with and without missingness; report slice sizes rather than broad claims for small groups. Explain why a random feature could appear useful on one split and never call source a cause of physiological outcome."
+          }
+        },
+        {
+          "id": "ml-feature-engineering-practicum-method",
+          "type": "theory",
+          "heading": {
+            "ru": "Порядок выполнения",
+            "en": "Execution sequence"
+          },
+          "text": {
+            "ru": "Работайте последовательно: сначала самостоятельно выполните две функции в браузере и проверьте их на дополнительных примерах. Зафиксируйте входы, промежуточные результаты и выходы; автопроверка подтверждает вычислительную часть, но не качество отчёта. Затем откройте код эксперимента в локальном Python или Colab с NumPy и scikit-learn. Запустите его без изменений, сохраните версии библиотек, seed, размеры частей и исходную таблицу результатов. Перед финальной проверкой исследуйте одно заранее описанное изменение только на обучающей и валидационной частях (закомментируйте итоговый вывод test до выбора). Финальную проверку проводите после фиксации выбранного решения; если уже просмотрели результаты на test, новый подбор по ним не является независимой проверкой. Приложите таблицу метрик, описание выбора, два наблюдения по ошибкам и вывод о переносимости. Выполните три самостоятельных кейса, объясняя расчёты своими словами. Критерий готовности — код повторно выполняется, результаты обоснованы, ограничения названы, а не произвольный высокий балл.",
+            "en": "Work sequentially: first implement the two browser functions yourself and test additional examples. Record inputs, intermediate values and outputs; automatic checks establish computational correctness, not report quality. Then open the experiment in local Python or Colab with NumPy and scikit-learn. Run it unchanged, save library versions, seed, split sizes and original result table. Before final evaluation explore one predeclared change using training and validation partitions only (comment out the final test output until selection). Carry out final evaluation after freezing your choice; if you have already inspected test results, additional tuning based on those results is not independent evaluation. Submit a metric table, selection rationale, two observations about errors and a transferability conclusion. Complete three independent cases, explaining calculations in your own words. Completion requires reproducible code, evidence-based results and stated limitations rather than an arbitrary high score."
+          }
+        },
+        {
+          "id": "ml-feature-engineering-practicum-local",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import numpy as np\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import StandardScaler,OneHotEncoder\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.metrics import f1_score\nD,y=load_breast_cancer(return_X_y=True,as_frame=True)\nX=D.iloc[:,:4].copy();cols=list(X.columns);rng=np.random.default_rng(32)\nX[\"source\"]=rng.choice([\"A\",\"B\"],len(X));X.loc[rng.choice(X.index,60,replace=False),cols[0]]=np.nan\ntr,o=train_test_split(np.arange(len(y)),test_size=.4,stratify=y,random_state=33)\nva,te=train_test_split(o,test_size=.5,stratify=y.iloc[o],random_state=33)\nX.loc[X.index[te[:5]],\"source\"]=\"NEW\"\ndef build(include):\n    enc=[(\"num\",make_pipeline(SimpleImputer(strategy=\"median\",add_indicator=True),StandardScaler()),cols)]\n    if include:enc.append((\"source\",OneHotEncoder(handle_unknown=\"ignore\"),[\"source\"]))\n    return make_pipeline(ColumnTransformer(enc),LogisticRegression(max_iter=1000))\nmodels={\"baseline\":DummyClassifier(strategy=\"most_frequent\"),\"numeric\":build(False),\"mixed\":build(True)}\nscores={}\nfor name,m in models.items():\n    m.fit(X.iloc[tr],y.iloc[tr]);scores[name]=f1_score(y.iloc[va],m.predict(X.iloc[va]),average=\"macro\")\nprep=models[\"mixed\"][0]; assert prep.transform(X.iloc[tr]).shape[1]==prep.transform(X.iloc[te]).shape[1]\nassert prep.named_transformers_[\"source\"].transform(X.iloc[te[:5]][[\"source\"]]).sum()==0\nbest=max(scores,key=scores.get);print(scores,best)\nfor name in dict.fromkeys([best,\"baseline\"]):\n    p=models[name].predict(X.iloc[te]); print(name,f1_score(y.iloc[te],p,average=\"macro\"))\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Замороженная импутация",
+          "en": "Frozen imputation"
+        },
+        "description": {
+          "ru": "fit_median(xs) игнорирует None и возвращает медиану непустых значений. transform(xs,m) заменяет только None.",
+          "en": "fit_median(xs) ignores None and returns median of remaining values; transform(xs,m) fills only None."
+        },
+        "starter": "def fit_median(xs):\n    pass\ndef transform(xs,m):\n    pass",
+        "solution": "def fit_median(xs):\n    a=sorted(x for x in xs if x is not None);n=len(a)\n    return (a[(n-1)//2]+a[n//2])/2\ndef transform(xs,m):\n    return [m if x is None else x for x in xs]",
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "fit_median([None,2,6,10])==6"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "fit_median([2,8])==5"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "transform([None,100],5)==[5,100]"
+          }
+        ],
+        "hint": {
+          "ru": "Медиана берётся по отсортированным ненулевым в смысле отсутствия значения, не исключайте числовой ноль.",
+          "en": "Take median over nonmissing sorted values; numeric zero remains."
+        },
+        "explanation": {
+          "ru": "Применение использует сохранённую медиану.",
+          "en": "Transform uses saved median."
+        },
+        "id": "ml-feature-engineering-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Контракт ширины",
+          "en": "Feature-width contract"
+        },
+        "description": {
+          "ru": "fit_vocab(xs) возвращает отсортированные уникальные категории; encode(xs,vocab) возвращает one-hot, неизвестные нулевые.",
+          "en": "fit_vocab(xs) returns sorted unique categories; encode(xs,vocab) returns one-hot, unknowns all zero."
+        },
+        "starter": "def fit_vocab(xs):\n    pass\ndef encode(xs,vocab):\n    pass",
+        "solution": "def fit_vocab(xs):\n    return sorted(set(xs))\ndef encode(xs,vocab):\n    return [[int(x==v) for v in vocab] for x in xs]",
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "fit_vocab([\"B\",\"A\",\"B\"])==[\"A\",\"B\"]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "encode([\"NEW\",\"B\"],[\"A\",\"B\"])==[[0,0],[0,1]]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "encode([\"A\"],[\"A\",\"B\",\"C\"])==[[1,0,0]]"
+          }
+        ],
+        "hint": {
+          "ru": "Порядок берётся только из vocab.",
+          "en": "Use order from vocab only."
+        },
+        "explanation": {
+          "ru": "Неизвестная категория не создаёт новый столбец.",
+          "en": "Unknown category does not create a new column."
+        },
+        "id": "ml-feature-engineering-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Что делать при неизвестной категории NEW?",
+          "en": "What should happen for unknown category NEW?"
+        },
+        "choices": [
+          {
+            "ru": "Сохранить ширину, нулевой блок при handle_unknown=ignore",
+            "en": "Preserve width, zero block with handle_unknown=ignore"
+          },
+          {
+            "ru": "Дообучить encoder на test",
+            "en": "Refit encoder on test"
+          },
+          {
+            "ru": "Удалить всю строку",
+            "en": "Drop the row"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Схема остаётся фиксированной.",
+          "en": "Schema stays fixed."
+        }
+      }
     }
   ],
   "project": {
@@ -1465,20 +1709,36 @@
     },
     "steps": [
       {
-        "en": "Split before fitting transformations.",
-        "ru": "Разделите до обучения преобразований."
+        "ru": "В checkpoint реализуйте среднее числовых значений и упорядоченный словарь категорий, как требует описание упражнения, затем transform без повторного fit. Проверьте автотесты. Медиана используется отдельно в реальной лабораторной.",
+        "en": "In the checkpoint implement numeric mean and sorted category vocabulary as the exercise description requires, then transform without refitting. Pass checks. Median imputation is used separately in the real lab."
       },
       {
-        "en": "Fit numeric and categorical rules.",
-        "ru": "Обучите числовые и категориальные правила."
+        "ru": "Запустите mixed-data workflow из урока pipelines: проверьте форму Wine, названия первых трёх признаков и распределение классов. Цель — классификация при изменениях качества входных данных.",
+        "en": "Run the mixed-data workflow from the pipelines lesson: inspect Wine shape, first three feature names and class distribution. Classify under changes in input data quality."
       },
       {
-        "en": "Check a new row with missing data.",
-        "ru": "Проверьте новую строку с пропуском."
+        "ru": "Зафиксируйте seed=51 для искусственных пропусков и vendor, seed=17 для стратифицированного разбиения 60/20/20. Пометьте NEW только в указанных test-строках без использования целевых меток; сохраните индексы и описание искусственных изменений.",
+        "en": "Fix seed=51 for simulated missingness/vendor and seed=17 for stratified 60/20/20 split. Mark NEW only in designated test rows without using labels; save indices and simulation details."
       },
       {
-        "en": "Run the end-to-end model with mixed columns and unseen category; show fixed feature width and validation comparison.",
-        "ru": "Выполните полный модельный workflow со смешанными столбцами и неизвестной категорией; покажите одинаковую ширину признаков и валидационное сравнение."
+        "ru": "Обучите baseline большинства по train. Для двух моделей соберите ColumnTransformer: три числовых признака через median SimpleImputer(add_indicator=True) и StandardScaler; вторая дополнительно получает OneHotEncoder(handle_unknown=\"ignore\") для vendor. Классификатор — LogisticRegression как в лабораторной. Если логистическую регрессию ещё не проходили, используйте её как фиксированный классификатор из готового примера; механизм и обучение разобраны в уроке «Логистическая регрессия» курса «Обучение с учителем».",
+        "en": "Fit the train majority baseline. Build two ColumnTransformer pipelines: three numeric features through median SimpleImputer(add_indicator=True) and StandardScaler; second also gets OneHotEncoder(handle_unknown=\"ignore\") for vendor. Use LogisticRegression as in the lab. If logistic regression is new, use it as a fixed classifier from the supplied example; the Logistic Regression lesson in the Supervised Learning course covers its mechanism and training."
+      },
+      {
+        "ru": "Выведите медианы, справочник vendor и имена выходных признаков из обученных компонентов. Проверьте одинаковое число и порядок столбцов train/validation/test и отсутствие NaN в преобразованных учебных строках. NEW должен дать нулевой категориальный блок; не проверяйте на нули весь вектор.",
+        "en": "Inspect learned medians, vendor vocabulary and output feature names. Check equal feature counts and order across splits and absence of NaN in transformed rows. NEW must have a zero categorical block, not an all-zero feature vector."
+      },
+      {
+        "ru": "На validation сравните macro F1 baseline и двух конвейеров, зафиксируйте первый максимум в порядке baseline, без vendor, с vendor. Не выбирайте случайный признак по корреляции или качеству test.",
+        "en": "Compare validation macro F1 of baseline and both pipelines, freeze first maximum in baseline/no-vendor/with-vendor order. Do not select a random feature based on test correlation or scores."
+      },
+      {
+        "ru": "На test оцените выбранный вариант и baseline один раз. Сравните ошибки на строках с пропусками и без них, отдельно NEW, указав размеры групп. Если группа пуста, её метрика недоступна.",
+        "en": "Evaluate selected candidate and baseline on test once. Compare errors for rows with/without missing data and NEW separately, with group sizes. Empty groups have unavailable metrics."
+      },
+      {
+        "ru": "В отчёте отделите обычные данные Wine от искусственных дефектов, опишите правила при появлении неизвестной категории, покажите, что новый объект проходит сохранённый pipeline без refit. Приложите код, версии, индексы и таблицу метрик.",
+        "en": "Distinguish original Wine measurements from simulated defects; document behavior for unknown categories and show a new row passes the fitted pipeline without refitting. Include code, versions, indices and metric table."
       }
     ],
     "exercise": {
@@ -1527,20 +1787,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Подготовьте 20 строк с числовым признаком, категорией A/B, пропусками и целью. Оставьте новую категорию C только для отложенной выборки.",
-        "en": "Prepare 20 rows with a numeric feature, category A/B, missing values and target. Keep unseen category C for holdout."
+        "ru": "Checkpoint использует train=(20,blue),(None,red),(40,blue), test=(None,green),(60,red). Реальная база — load_wine(as_frame=True), первые три числовых признака; лабораторная ml-feature-engineering-pipelines добавляет синтетический случайный vendor и пропуски (seed=51), NEW только в первых трёх test строках. Это искусственные искажения поверх реальных измерений. Локальный Python/Colab.",
+        "en": "Checkpoint uses train=(20,blue),(None,red),(40,blue), test=(None,green),(60,red). Real base: load_wine(as_frame=True), first three numeric features; ml-feature-engineering-pipelines lab adds synthetic random vendor and missingness (seed=51), with NEW only in the first three test rows. These are simulated changes to real measurements. Local Python/Colab."
       },
       "deliverables": {
-        "ru": "Пайплайн imputer, one-hot и estimator, таблица обученных параметров и ширины признаков, тест новой категории и сравнительные метрики.",
-        "en": "Imputer/one-hot/estimator pipeline, fitted parameters and feature width table, unseen-category test and comparison scores."
+        "ru": "Код fit/transform и pipeline; таблица пропусков и train-параметров, словарь и ширина признаков, проверка NEW; validation сравнение baseline/без vendor/с vendor; финальный macro F1 и анализ ошибок.",
+        "en": "fit/transform and pipeline code; missingness and learned-parameter table, vocabulary and feature width, NEW check; validation comparison of baseline/no vendor/with vendor; final macro F1 and error analysis."
       },
       "criteria": {
-        "ru": "Импутация и словарь обучаются только на train; C даёт нули для категориального блока; формы train/test совпадают, порядок столбцов стабилен.",
-        "en": "Fit imputation and vocabulary only on train; category C gives zeros in the categorical block; train/test shapes and column order match."
+        "ru": "Значения импутации, масштабирование и категории обучены только на train; выбор по validation. Число и порядок столбцов одинаковы, не число строк. NEW кодируется нулями только в блоке vendor. Не трактуйте случайный vendor как реальный фактор.",
+        "en": "Imputation, scaling and categories fit only on train; choice by validation. Feature count/order match, not row count. NEW maps to zeros in vendor block only. Do not interpret random vendor as a real factor."
       },
       "lessons": [
-        "ml-feature-engineering-pipelines",
-        "ml-feature-engineering-scaling"
+        "ml-feature-engineering-missing",
+        "ml-feature-engineering-encoding",
+        "ml-feature-engineering-scaling",
+        "ml-feature-engineering-pipelines"
       ]
     }
   }

@@ -29,9 +29,19 @@
         "vision-generative-diffusion",
         "vision-generative-evaluation"
       ]
+    },
+    {
+      "id": "vision-generative-practicum",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "vision-generative-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Generative vision and reconstruction",
     "ru": "Генеративное зрение и реконструкция"
@@ -70,7 +80,7 @@
   "lessons": [
     {
       "id": "vision-generative-autoencoders",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Autoencoders and reconstruction",
         "ru": "Автоэнкодеры и реконструкция"
@@ -156,8 +166,8 @@
           "id": "vision-generative-autoencoders-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (45 min; theory 30 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compare x=[0,2,4], xhat=[1,2,3]; errors −1,0,+1, MSE=2/3. 2. Implement mse. 3. Transfer: scaling both vectors by 2 makes MSE four times larger. 4. Locally train an autoencoder on synthetic shapes with bottleneck 2 vs 8; save reconstructions/residual plots and compare held-out MSE, describe what details were lost.",
-            "ru": "### Осознанная практика (45 мин; теория 30 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. x=[0,2,4], xhat=[1,2,3], ошибки −1,0,+1, MSE=2/3. 2. Реализуйте mse. 3. Перенос: масштаб обоих вдвое даёт MSE ×4. 4. Локально автоэнкодер на синтетике с bottleneck 2/8; сохраните реконструкции/residual и held-out MSE, опишите потери деталей."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compare x=[0,2,4], xhat=[1,2,3]; errors −1,0,+1, MSE=2/3. 2. Implement mse. 3. Transfer: scaling both vectors by 2 makes MSE four times larger. 4. Locally train an autoencoder on synthetic shapes with bottleneck 2 vs 8; save reconstructions/residual plots and compare held-out MSE, describe what details were lost.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. x=[0,2,4], xhat=[1,2,3], ошибки −1,0,+1, MSE=2/3. 2. Реализуйте mse. 3. Перенос: масштаб обоих вдвое даёт MSE ×4. 4. Локально автоэнкодер на синтетике с bottleneck 2/8; сохраните реконструкции/residual и held-out MSE, опишите потери деталей."
           }
         },
         {
@@ -174,6 +184,18 @@
           "language": "python",
           "runtime": "local",
           "code": "import torch\nfrom torch import nn\nimport matplotlib.pyplot as plt\n# every unique pattern is known by (side,row,column)\npatterns=[(s,i,j) for s in [2,3] for i in range(8-s+1) for j in range(8-s+1)]\ndef images(patterns):\n    x=torch.zeros(len(patterns),64)\n    for k,(s,i,j) in enumerate(patterns):\n        x[k].reshape(8,8)[i:i+s,j:j+s]=1.\n    return x\ntrain=images([p for k,p in enumerate(patterns) if k%5])\ntest=images([p for k,p in enumerate(patterns) if k%5==0])\nfig,axs=plt.subplots(3,3)\nfor i in range(3): axs[0,i].imshow(test[i].reshape(8,8),vmin=0,vmax=1,cmap='gray')\nfor row,width in enumerate([2,8],1):\n    torch.manual_seed(2)\n    net=nn.Sequential(nn.Linear(64,32),nn.ReLU(),nn.Linear(32,width),\n                      nn.Linear(width,32),nn.ReLU(),nn.Linear(32,64),nn.Sigmoid())\n    opt=torch.optim.Adam(net.parameters(),lr=.01)\n    for step in range(150):\n        pred=net(train);loss=nn.functional.mse_loss(pred,train)\n        opt.zero_grad();loss.backward();opt.step()\n    with torch.no_grad():\n        pred=net(test)\n        print('latent width',width,'holdout MSE',float((pred-test).square().mean()))\n        for i in range(3):axs[row,i].imshow(pred[i].reshape(8,8),vmin=0,vmax=1,cmap='gray')\nfor ax in axs.flat:ax.axis('off')\nplt.show()"
+        },
+        {
+          "id": "vision-generative-autoencoders-cv-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Устройство метода и разбор результатов",
+            "en": "Method mechanics and worked results"
+          },
+          "text": {
+            "ru": "Автоэнкодер обучается восстанавливать вход через промежуточное представление. Encoder отображает изображение x в латентный вектор z, decoder строит реконструкцию xhat. Узкое представление, регуляризация или ограничение модели вынуждают сохранять закономерности вместо механического копирования. При обучении сравнивают исходное изображение и восстановленное по выбранной функции потерь, например MSE. MSE чувствительна к большим отклонениям отдельных пикселей и не всегда соответствует воспринимаемому визуальному качеству. Модель может хорошо восстанавливать знакомые структуры и хуже — редкие детали. Латентная интерполяция не гарантирует получение реалистичного изображения, потому что обычный автоэнкодер не задаёт распределение допустимых латентных кодов. Качество проверяют на отложенных изображениях, сохраняя одинаковую нормировку и форму входа. В denoising автоэнкодере вход дополнительно искажают, а целью остаётся чистое изображение. Это не то же самое, что реконструкция зашумлённой картинки; при проверке следует явно сохранить соответствие пары и оценивать именно выбранную задачу.\n\n**Число координат латентного кода**\n\nОтношение размерностей помогает оценить степень бутылочного горлышка. Оно не равно степени сжатия файла в байтах: координаты могут иметь другой числовой формат, а декодеру необходимы обученные параметры. Если автоэнкодер использует пространственную карту признаков, число латентных координат равно произведению пространственных размеров и каналов, а не только числу каналов. При слишком малой размерности часть деталей необратимо теряется, но уменьшение кода может повысить устойчивость к шуму. Для проверки выбирайте одинаковый набор тестовых изображений и сравнивайте качество с разными размерами кода, отдельно фиксируя стоимость хранения модели.\n\nВ разобранном синтетическом примере даны исходные координаты: 784; латентные координаты: 32. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a / b. После подстановки результат составляет 24.5. Условие протокола — не менее 20; расчёт проходит данный критерий.\n\n**Ошибка реконструкции MSE**\n\nПиксельные значения в этой задаче нормированы в [0,1]. Для каждого соответствующего пикселя вычисляется разница, затем квадрат, затем среднее по всем элементам. Нельзя сравнить MSE на шкале [0,1] напрямую с MSE на [0,255]: масштаб изменится квадратично. Ошибка усредняется по пространственным координатам и каналам в выбранном контракте. При использовании маски удалённые позиции исключают одновременно из числителя и знаменателя. Одна сильно искажённая деталь может увеличить MSE, однако контрастная небольшая область иногда теряется без значительного изменения общего среднего. Поэтому рядом смотрят примеры реконструкций и ошибки отдельных областей.\n\nВ разобранном синтетическом примере даны пиксель x1: 0; реконструкция 1: 0.1; пиксель x2: 0.5; реконструкция 2: 0.4; пиксель x3: 1; реконструкция 3: 0.9. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу ((a − b)² + (c − d)² + (e − f)²) / 3. После подстановки результат составляет 0.01. Условие протокола — не более 0.05; расчёт проходит данный критерий.\n\n**Ошибка отдельной детали**\n\nАбсолютная ошибка одного пикселя не описывает соседнюю геометрию или структуру. Однако она полезна как простой инвариант при отладке нормировки, порядка каналов и совпадения размеров. При одинаковых входе и реконструкции результат должен быть ноль. Если использовать значение с другой позиции, даже совпадающие по размерности тензоры дадут бессмысленный расчёт. Сильная средняя реконструкция может сглаживать резкие границы, поэтому для визуальных задач оценивают несколько метрик и характерные детали. Абсолютные ошибки отдельных пикселей агрегируют только после проверки соответствия координат.\n\nВ разобранном синтетическом примере даны нормированный пиксель: 0.7; реконструированный пиксель: 0.6. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу |a − b|. После подстановки результат составляет 0.1. Условие протокола — не более 0.3; расчёт проходит данный критерий.",
+            "en": "An autoencoder learns to reconstruct input through an intermediate representation. Encoder maps image x to latent vector z; decoder generates reconstruction xhat. A bottleneck, regularization or model restrictions encourage learning structure instead of copying. Training compares input and reconstruction using a selected loss, such as MSE. MSE emphasizes large pixel deviations and does not always match perceptual quality. A model may reconstruct common patterns well but lose rare detail. Latent interpolation does not guarantee realistic images because an ordinary autoencoder does not impose a distribution of valid latent codes. Assess held-out reconstruction with consistent input scaling and shape. Denoising autoencoders corrupt input while targeting the clean image. This differs from reconstructing corrupted input; retain pair correspondence and assess chosen task.\n\n**Latent reduction ratio**\n\nDimension ratio approximates bottleneck severity. It is not file compression ratio in bytes: coordinates may use different dtype, and decoding needs trained parameters. If autoencoder produces spatial feature maps, latent coordinates equal product of spatial sizes and channels, not channel count alone. Very small codes can lose detail irreversibly but may improve noise robustness. Compare several code sizes on the same held-out images while reporting model storage separately.\n\nA worked synthetic example provides input coordinates: 784; latent coordinates: 32. Label inputs a, b, c and so on in displayed order. Apply a / b. Substitution yields 24.5. The protocol requires at least 20; this calculation passes the stated criterion.\n\n**Reconstruction MSE**\n\nPixels here use [0,1] normalization. Compute difference per matching element, square it, then average across elements. MSE on [0,1] cannot be directly compared with [0,255] MSE because scale changes quadratically. Average spans spatial locations and channels under chosen contract. Masked positions must be excluded consistently from numerator and denominator. A heavily distorted detail can raise MSE, but a small high-contrast region may be lost with little aggregate change. Inspect reconstruction examples and regional errors alongside average.\n\nA worked synthetic example provides pixel x1: 0; reconstruction 1: 0.1; pixel x2: 0.5; reconstruction 2: 0.4; pixel x3: 1; reconstruction 3: 0.9. Label inputs a, b, c and so on in displayed order. Apply ((a − b)² + (c − d)² + (e − f)²) / 3. Substitution yields 0.01. The protocol requires at most 0.05; this calculation passes the stated criterion.\n\n**Individual detail error**\n\nAbsolute error of one pixel does not describe neighboring geometry or structure. However it is useful as a simple invariant when debugging normalization, channel order and shape alignment. Identical input and reconstruction should yield zero. Comparing another position produces meaningless errors even with matching tensor dimensions. Strong aggregate reconstruction can smooth edges, so visual tasks assess several metrics and characteristic details. Aggregate individual absolute errors only after verifying spatial correspondence.\n\nA worked synthetic example provides normalized pixel: 0.7; reconstructed pixel: 0.6. Label inputs a, b, c and so on in displayed order. Apply |a − b|. Substitution yields 0.1. The protocol requires at most 0.3; this calculation passes the stated criterion."
+          }
         }
       ],
       "exercise": {
@@ -292,7 +314,7 @@
     },
     {
       "id": "vision-generative-vae",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Variational autoencoders",
         "ru": "Вариационные автоэнкодеры"
@@ -380,8 +402,8 @@
           "id": "vision-generative-vae-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. μ=[2,0], logvar=[0,0]: KL=2. 2. Implement gaussian_kl, check unit prior. 3. Transfer: μ=[0], logvar=log(4) gives .5(4−1−log4)≈.807. 4. Local autoencoder→VAE with separate heads, fixed seed; compare reconstruction and sample grid at two KL weights, record both losses without asserting photo-realistic generation.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. μ=[2,0],logvar=[0,0]→KL=2. 2. Реализуйте gaussian_kl, единичный prior. 3. Перенос: μ=[0],logvar=log4 даёт .5(4−1−log4)≈.807. 4. Локально автоэнкодер→VAE с двумя heads/seed; два KL-веса, реконструкции и сетка выборок, оба loss без обещания фотореализма."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. μ=[2,0], logvar=[0,0]: KL=2. 2. Implement gaussian_kl, check unit prior. 3. Transfer: μ=[0], logvar=log(4) gives .5(4−1−log4)≈.807. 4. Local autoencoder→VAE with separate heads, fixed seed; compare reconstruction and sample grid at two KL weights, record both losses without asserting photo-realistic generation.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. μ=[2,0],logvar=[0,0]→KL=2. 2. Реализуйте gaussian_kl, единичный prior. 3. Перенос: μ=[0],logvar=log4 даёт .5(4−1−log4)≈.807. 4. Локально автоэнкодер→VAE с двумя heads/seed; два KL-веса, реконструкции и сетка выборок, оба loss без обещания фотореализма."
           }
         },
         {
@@ -397,6 +419,18 @@
           "text": {
             "ru": "### Лаборатория: от KL к VAE\nPyTorch, CPU, синтетические векторы из двух скрытых координат. Энкодер возвращает mu и log variance, reparameterization позволяет градиенту идти через выборку. Сохраните reconstruction и KL отдельно, с фиксированным seed. На validation сравните beta 0.1 и 1 (добавьте отдельную выборку seed=7); затем один раз проверьте выбранный вариант на test. Это VAE для векторов, не готовый генератор изображений.",
             "en": "### Lab: from KL to a VAE\nPyTorch, CPU, synthetic vectors from two latent coordinates. Encoder produces mu and log variance; reparameterization passes gradients through sampling. Record reconstruction and KL separately using a fixed seed. Compare beta 0.1 and 1 on validation (add a separate seed=7); evaluate the selected configuration once on test. This is a vector VAE, not a production image generator."
+          }
+        },
+        {
+          "id": "vision-generative-vae-cv-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Устройство метода и разбор результатов",
+            "en": "Method mechanics and worked results"
+          },
+          "text": {
+            "ru": "Вариационный автоэнкодер задаёт вероятностное латентное представление. Encoder предсказывает параметры приближённого распределения q(z|x), часто среднее μ и дисперсию σ² диагонального гауссовского распределения. Для обучения используют репараметризацию z=μ+σ·ε, где ε взят из стандартного нормального распределения. Это позволяет дифференцировать путь через μ и σ, сохраняя случайное независимое значение ε. Объектив ELBO сочетает ожидаемое качество реконструкции и KL-дивергенцию между q и выбранным prior. При стандартном нормальном prior KL аналитична для диагональной гауссовской модели. Слишком сильная регуляризация может уменьшить информативность латентного пространства, слишком слабая — затруднить генерацию из prior. Нельзя путать дисперсию σ², стандартное отклонение σ и log variance. В отличие от обычного автоэнкодера, VAE позволяет генерировать, выбирая z из определённого prior. Однако результат зависит от обучения декодера и соответствия posterior prior; высокий визуальный балл отдельного примера не описывает всё распределение.\n\n**Репараметризация координаты**\n\nВектор случайного шума фиксируют для конкретного прямого прохода, а градиенты передаются через детерминированную комбинацию μ и σ. При σ=0 возможна лишь вырожденная точка, которая не является допустимой положительной дисперсией для гауссовской KL формулы. Если сеть выдаёт log variance, сначала вычисляют exp(logvar/2), чтобы получить σ. Умножение на exp(logvar) вместо этой величины приводит к неверному масштабу. Подстановка одного ε описывает один случайный образец, а не среднее латентного распределения. Для воспроизводимой проверки используют фиксированное синтетическое ε или seed и не меняют его между сравниваемыми реализациями.\n\nВ разобранном синтетическом примере даны среднее μ: 0.5; стандартное отклонение σ: 0.2; реализация ε: -1. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a + b × c. После подстановки результат составляет 0.3. Условие протокола — не более 1; расчёт проходит данный критерий.\n\n**KL одной координаты**\n\nДля нормального распределения с параметрами μ и σ² относительно N(0,1) выражение состоит из квадрата среднего, дисперсии, логарифма дисперсии и константы. Оно неотрицательно, равно нулю для μ=0 и σ²=1. Дисперсия строго положительна, иначе ln(σ²) не определён. При нескольких независимых латентных координатах KL складывается; среднее по batch — отдельная агрегация. KL не является симметричным расстоянием, поэтому нельзя менять местами q и prior в формуле. Низкая KL не гарантирует хорошую реконструкцию, поскольку posterior может практически не зависеть от входа. Сравнивайте компоненты ELBO по отдельности.\n\nВ разобранном синтетическом примере даны среднее μ: 0; дисперсия σ²: 1. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу (a² + b − ln(b) − 1) / 2. После подстановки результат составляет 0. Условие протокола — не более 0.4; расчёт проходит данный критерий.\n\n**Баланс компонент потерь**\n\nВ практическом коде часто минимизируют reconstruction loss + β·KL, то есть отрицательную версию ELBO с заданным весом β. Здесь KL уже умножена на β, поэтому повторное умножение не требуется. Единицы и масштаб reconstruction loss зависят от likelihood и способа агрегации пикселей; сумма по пикселям не сопоставима со средним без изменения веса. Сравнивайте обучение только при одинаковой постановке. Малый суммарный loss может скрывать collapse латентного представления или ухудшение визуальных деталей. Для контроля дополнительно проверяйте реконструкции отложенных изображений и качество выборок из prior.\n\nВ разобранном синтетическом примере даны reconstruction loss: 0.7; взвешенная KL: 0.3. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a + b + …. После подстановки результат составляет 1. Условие протокола — не более 1.4; расчёт проходит данный критерий.",
+            "en": "A variational autoencoder defines probabilistic latent codes. Encoder predicts approximate posterior q(z|x), often mean μ and variance σ² of a diagonal Gaussian. Reparameterization z=μ+σ·ε with standard-normal ε allows differentiation through μ and σ while treating ε as independent random draw. ELBO combines expected reconstruction quality and KL divergence between q and prior. With standard normal prior KL is analytical for diagonal Gaussian. Excess regularization may reduce useful latent information; too little can impair prior-based generation. Distinguish variance σ², standard deviation σ and log variance. Unlike ordinary autoencoders a VAE samples z from a specified prior for generation. Results depend on decoder training and posterior-prior alignment; a single appealing example does not characterize distribution.\n\n**Reparameterized coordinate**\n\nFor a forward pass fix a random noise draw while gradients pass through deterministic combination of μ and σ. At σ=0 there is a degenerate point, not a positive Gaussian variance suitable for the analytic KL. If network outputs log variance, calculate exp(logvar/2) for σ, not exp(logvar). One ε substitution describes one sample rather than posterior mean. Reproducible implementation checks use fixed synthetic ε or seed across variants.\n\nA worked synthetic example provides mean μ: 0.5; standard deviation σ: 0.2; draw ε: -1. Label inputs a, b, c and so on in displayed order. Apply a + b × c. Substitution yields 0.3. The protocol requires at most 1; this calculation passes the stated criterion.\n\n**Single-coordinate KL**\n\nGaussian KL to N(0,1) combines squared mean, variance, log variance and a constant. It is nonnegative and zero at μ=0 and σ²=1. Variance must be strictly positive or ln(σ²) is undefined. For multiple independent latent coordinates sum KL; batch mean is a separate aggregation. KL is not symmetric distance, so do not interchange q and prior. Low KL does not establish reconstruction quality because posterior may barely depend on input. Inspect ELBO components separately.\n\nA worked synthetic example provides mean μ: 0; variance σ²: 1. Label inputs a, b, c and so on in displayed order. Apply (a² + b − ln(b) − 1) / 2. Substitution yields 0. The protocol requires at most 0.4; this calculation passes the stated criterion.\n\n**Combined loss components**\n\nPractical code often minimizes reconstruction loss + β·KL, negative ELBO-style objective with chosen β. Here KL is already weighted by β, so do not multiply twice. Reconstruction units and scale depend on likelihood and pixel aggregation; pixel sum differs from mean unless weight changes correspondingly. Compare under same setup. Small total loss may obscure latent collapse or worse visual details. Also inspect held-out reconstructions and prior samples.\n\nA worked synthetic example provides reconstruction loss: 0.7; weighted KL: 0.3. Label inputs a, b, c and so on in displayed order. Apply a + b + …. Substitution yields 1. The protocol requires at most 1.4; this calculation passes the stated criterion."
           }
         }
       ],
@@ -516,7 +550,7 @@
     },
     {
       "id": "vision-generative-gan",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Adversarial training",
         "ru": "Состязательное обучение"
@@ -604,8 +638,8 @@
           "id": "vision-generative-gan-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Scores [.5,.25] give mean loss (−ln.5−ln.25)/2≈1.0397. 2. Implement gen_loss clipping near zero. 3. Transfer: adding high-score examples lowers average but cannot tell cluster coverage. 4. Locally fit toy two-cluster coordinate GAN; plot checkpoints and compare fraction of each cluster plus diversity, not only loss.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [.5,.25] дают mean loss (−ln.5−ln.25)/2≈1.0397. 2. Реализуйте gen_loss с ограничением нуля. 3. Перенос: high-score пример уменьшает среднее, но не видит coverage. 4. Локально игрушечный GAN координат двух кластеров; графики checkpoints, доли кластеров и разнообразие, не только loss."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Scores [.5,.25] give mean loss (−ln.5−ln.25)/2≈1.0397. 2. Implement gen_loss clipping near zero. 3. Transfer: adding high-score examples lowers average but cannot tell cluster coverage. 4. Locally fit toy two-cluster coordinate GAN; plot checkpoints and compare fraction of each cluster plus diversity, not only loss.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [.5,.25] дают mean loss (−ln.5−ln.25)/2≈1.0397. 2. Реализуйте gen_loss с ограничением нуля. 3. Перенос: high-score пример уменьшает среднее, но не видит coverage. 4. Локально игрушечный GAN координат двух кластеров; графики checkpoints, доли кластеров и разнообразие, не только loss."
           }
         },
         {
@@ -621,6 +655,18 @@
           "text": {
             "ru": "### Лаборатория: генератор двух мод\nУстановите PyTorch. Сформируйте две синтетические группы точек и обучите G/D. BCEWithLogitsLoss принимает logits, поэтому не ставьте sigmoid перед ней. На шаге D используйте detach для fake; на шаге G градиент проходит через D, но обновляется только G. Повторите с тремя seeds; отчитайте доли около −2 и +2 и долю вне областей. Низкая loss не гарантирует покрытия мод; допускается неудачное обучение, если оно объяснено.",
             "en": "### Lab: two-mode GAN\nInstall PyTorch. Generate two synthetic point clusters and train G/D. BCEWithLogitsLoss accepts logits, so do not apply sigmoid first. During D use detached fake samples; during G the gradient flows through D but only G updates. Repeat with three seeds, report proportions near −2 and +2 and outside both. Low loss does not guarantee mode coverage; an explained failed training run is acceptable."
+          }
+        },
+        {
+          "id": "vision-generative-gan-cv-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Устройство метода и разбор результатов",
+            "en": "Method mechanics and worked results"
+          },
+          "text": {
+            "ru": "GAN состоит из генератора G, отображающего случайный код в образец, и дискриминатора D, пытающегося различать обучающие реальные примеры и сгенерированные. Они оптимизируются с противоположными целями, что отличает обучение от простой минимизации одной функции. Для бинарной цели дискриминатор получает вероятностный ответ и оптимизирует −log D(x)−log(1−D(G(z))). Генератор часто использует несатурирующую цель −log D(G(z)). Чередование обновлений, темп обучения и регуляризация влияют на устойчивость. Mode collapse означает потерю разнообразия: множество кодов генерирует похожие изображения. Низкий loss генератора или высокая точность дискриминатора по отдельности не доказывают качество. Проверяют синтетические или разрешённые наборы, качество, разнообразие и происхождение материалов. Судить о динамике игры только по одной кривой потерь особенно опасно: изменение одного участника меняет задачу другого. Сохраняйте выборки с фиксированными seed на разных этапах для сравнения и дополнительно оценивайте новые случайные коды.\n\n**Бинарная цель дискриминатора**\n\nФункция потерь содержит два слагаемых: правильная положительная метка реального примера и правильная отрицательная метка генерации. При D(x) близко к единице и D(G(z)) близко к нулю оба слагаемых уменьшаются. Ровно нулевая вероятность правильной метки делает логарифм неопределённым; устойчивые реализации используют логиты и подходящую функцию BCEWithLogitsLoss. Здесь вероятности уже даны, а сумма относится к двум одному реальному и одному сгенерированному примеру. При вычислении на batch нужно явно определить, делится ли сумма на число примеров или отдельно усредняются группы. Это одна цель дискриминатора, не измерение общего визуального качества.\n\nВ разобранном синтетическом примере даны вероятность real для настоящего примера: 0.8; вероятность real для генерации: 0.2. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу −ln(a) − ln(1 − b). После подстановки результат составляет 0.45. Условие протокола — не более 0.9; расчёт проходит данный критерий.\n\n**Охват условных категорий**\n\nДля условной генерации можно проверить, охватываются ли ожидаемые категории. Здесь категория считается покрытой по заранее заданному критерию на проверяемой серии изображений; единичная внешне подходящая генерация не гарантирует разнообразие внутри категории. Mode collapse может проявляться как отсутствие категорий или повтор похожих образцов внутри одной категории. Нельзя считать разные файлы автоматически разными по содержанию: при проверке используют независимые признаки или ручное сопоставление на разрешённых материалах. Процент покрытия дополняет оценку деталей, но не означает, что каждая генерация соответствует запросу или не повторяет обучающий пример.\n\nВ разобранном синтетическом примере даны категории с различными образцами: 9; ожидаемые категории: 10. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу 100 × a / b. После подстановки результат составляет 90. Условие протокола — не менее 90; расчёт проходит данный критерий.\n\n**Соотношение шагов обновления**\n\nСоотношение числа обновлений описывает расписание обучения, а не отношение реального объёма вычислений. Генератор и дискриминатор могут иметь разную стоимость шага, а gradient accumulation меняет связь между батчами и обновлениями. Переход от одного к нескольким обновлениям дискриминатора меняет баланс оптимизации, но не гарантирует устойчивости. Проверяйте, что счётчики относятся именно к optimizer.step, и регистрируйте скорость обучения отдельно. При сравнении расписаний сохраняйте бюджет, данные и параметры генератора. Низкая или высокая доля шагов в одном эксперименте не определяет универсально оптимальный режим.\n\nВ разобранном синтетическом примере даны шаги дискриминатора: 80; шаги генератора: 40. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a / b. После подстановки результат составляет 2. Условие протокола — не более 2; расчёт проходит данный критерий.",
+            "en": "A GAN contains generator G mapping random code to samples and discriminator D distinguishing training real samples from generated ones. Opposing objectives differ from minimizing a single function. With binary target discriminator outputs probabilities and optimizes −log D(x)−log(1−D(G(z))). Generator often uses nonsaturating objective −log D(G(z)). Alternating updates, learning rates and regularization affect stability. Mode collapse means loss of diversity: many codes produce similar images. Low generator loss or high discriminator accuracy alone do not establish quality. Evaluate using synthetic or authorized data, quality, diversity and provenance. One loss curve is particularly misleading in adversarial training: changing either player changes the other task. Preserve fixed-seed samples over training and also evaluate unseen random codes.\n\n**Discriminator binary loss**\n\nLoss has two components: a correct positive label for real example and correct negative label for generated sample. When D(x) near one and D(G(z)) near zero both decline. Exactly zero probability of the correct label makes log undefined; stable implementations work with logits and BCEWithLogitsLoss. Here probabilities are given and sum refers to one real and one generated example. Batch computation must specify whether dividing by total examples or separate group means. This is discriminator objective, not a measure of overall image quality.\n\nA worked synthetic example provides real probability for real sample: 0.8; real probability for generated sample: 0.2. Label inputs a, b, c and so on in displayed order. Apply −ln(a) − ln(1 − b). Substitution yields 0.45. The protocol requires at most 0.9; this calculation passes the stated criterion.\n\n**Conditional class coverage**\n\nFor conditional generation assess whether expected classes are represented. Here class counts as covered under predefined criteria on an evaluation series; one apparently fitting sample does not establish within-class diversity. Mode collapse can appear as missing classes or repetitive samples within one class. Distinct files do not imply distinct contents: use independent features or manual review on authorized material. Coverage complements detail assessment but does not guarantee every output matches condition or avoids training duplication.\n\nA worked synthetic example provides classes with distinct samples: 9; expected classes: 10. Label inputs a, b, c and so on in displayed order. Apply 100 × a / b. Substitution yields 90. The protocol requires at least 90; this calculation passes the stated criterion.\n\n**Update schedule ratio**\n\nUpdate ratio describes scheduling, not real compute ratio. Generator and discriminator may have different update costs and gradient accumulation changes relation between batches and updates. Moving from one to multiple discriminator updates changes optimization balance without guaranteeing stability. Count optimizer.step events and record learning rate separately. Compare schedules under matching budget, data and generator configuration. A low or high ratio in one experiment is not a universally optimal schedule.\n\nA worked synthetic example provides discriminator updates: 80; generator updates: 40. Label inputs a, b, c and so on in displayed order. Apply a / b. Substitution yields 2. The protocol requires at most 2; this calculation passes the stated criterion."
           }
         }
       ],
@@ -740,7 +786,7 @@
     },
     {
       "id": "vision-generative-diffusion",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "Forward diffusion and noise targets",
         "ru": "Прямая диффузия и шумовые цели"
@@ -835,8 +881,8 @@
           "id": "vision-generative-diffusion-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (60 min; theory 40 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. x=[2,0], noise=[0,2], alpha_bar=.25: [1,√3]. 2. Implement noisy and endpoints 0/1. 3. Transfer intermediate noise where both coefficients matter; inspect magnitude tolerance. 4. Run local denoiser on held-out synthetic patterns, compare zero-predictor MSE and target noise loss. Implement reverse scheduler only as separate documented project, inspect contact sheet if completed.",
-            "ru": "### Осознанная практика (60 мин; теория 40 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. x=[2,0],noise=[0,2],alpha_bar=.25→[1,√3]. 2. Реализуйте noisy, концы 0/1. 3. Перенос промежуточного шума, допуск. 4. Локальный denoiser на holdout синтетике, zero predictor MSE и noise loss. Reverse scheduler — отдельная документированная часть, contact sheet после выполнения."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. x=[2,0], noise=[0,2], alpha_bar=.25: [1,√3]. 2. Implement noisy and endpoints 0/1. 3. Transfer intermediate noise where both coefficients matter; inspect magnitude tolerance. 4. Run local denoiser on held-out synthetic patterns, compare zero-predictor MSE and target noise loss. Implement reverse scheduler only as separate documented project, inspect contact sheet if completed.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. x=[2,0],noise=[0,2],alpha_bar=.25→[1,√3]. 2. Реализуйте noisy, концы 0/1. 3. Перенос промежуточного шума, допуск. 4. Локальный denoiser на holdout синтетике, zero predictor MSE и noise loss. Reverse scheduler — отдельная документированная часть, contact sheet после выполнения."
           }
         },
         {
@@ -853,6 +899,30 @@
           "language": "python",
           "runtime": "local",
           "code": "import torch\nfrom torch import nn\nimport matplotlib.pyplot as plt\ntorch.manual_seed(12)\ndevice=torch.device('cuda' if torch.cuda.is_available() else 'cpu')\nkeys=[(s,i,j) for s in [2,3,4] for i in range(8-s+1) for j in range(8-s+1)]\ndef make(keys):\n    x=torch.full((len(keys),64),-1.,device=device)\n    for k,(s,i,j) in enumerate(keys): x[k].reshape(8,8)[i:i+s,j:j+s]=1.\n    return x\ntrain=make([p for k,p in enumerate(keys) if k%5])\ntest=make([p for k,p in enumerate(keys) if k%5==0])\nT=20; beta=torch.linspace(.01,.3,T,device=device)\nalpha=1-beta; abar=alpha.cumprod(dim=0)\nnet=nn.Sequential(nn.Linear(65,128),nn.ReLU(),nn.Linear(128,128),nn.ReLU(),nn.Linear(128,64)).to(device)\noptimizer=torch.optim.Adam(net.parameters(),lr=.002)\ndef predict(x,t):\n    return net(torch.cat([x,(t.float()/T)[:,None]],dim=1))\ndef batch_loss(x):\n    t=torch.randint(T,(len(x),),device=device)\n    eps=torch.randn_like(x); a=abar[t,None]\n    noisy=a.sqrt()*x+(1-a).sqrt()*eps\n    return nn.functional.mse_loss(predict(noisy,t),eps)\nfor step in range(400):\n    batch=train[torch.randint(len(train),(64,),device=device)]\n    loss=batch_loss(batch);optimizer.zero_grad();loss.backward();optimizer.step()\nnet.eval()\nwith torch.no_grad():\n    print('test noise MSE',float(torch.stack([batch_loss(test) for _ in range(8)]).mean()))\n    x=torch.randn(9,64,device=device)\n    for i in reversed(range(T)):\n        t=torch.full((len(x),),i,device=device,dtype=torch.long)\n        mean=(x-beta[i]/(1-abar[i]).sqrt()*predict(x,t))/alpha[i].sqrt()\n        if i>0:\n            variance=beta[i]*(1-abar[i-1])/(1-abar[i])\n            x=mean+variance.sqrt()*torch.randn_like(x)\n        else:x=mean\n    assert torch.isfinite(x).all()\n    fig,axs=plt.subplots(3,3)\n    for ax,s in zip(axs.flat,x.cpu()):\n        ax.imshow(s.reshape(8,8),vmin=-1,vmax=1,cmap='gray');ax.axis('off')\n    plt.show()\n    print('generated',len(x),'finite samples; inspect diversity and fidelity')"
+        },
+        {
+          "id": "vision-generative-diffusion-cv-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Устройство метода и разбор результатов",
+            "en": "Method mechanics and worked results"
+          },
+          "text": {
+            "ru": "Прямая диффузия последовательно добавляет гауссовский шум к данным согласно расписанию β_t. Накопленный коэффициент αbar_t равен произведению α_s=1−β_s до шага t. Это позволяет напрямую получить шумную версию x_t=sqrt(αbar_t)x0+sqrt(1−αbar_t)ε без выполнения всех ранних переходов. В обучении часто предсказывают внесённый шум по x_t, номеру шага и условию. Обратный процесс постепенно уточняет образец, используя обученную модель и расписание. Предсказание, которому соответствует используемая функция потерь, может быть ε, x0 или другой параметризацией; нельзя смешивать интерпретации. Разные samplers используют разное число шагов и дают компромисс стоимости и качества. Учебные упражнения работают только с искусственными скалярными сигналами. Латентная диффузия выполняет шумовой процесс над кодом изображения, а декодер возвращает пиксельное представление. Ошибка энкодера и декодера тоже влияет на качество, поэтому измерение шумовой модели не охватывает всю архитектуру.\n\n**Прямой зашумлённый сигнал**\n\nНакопленный коэффициент между нулём и единицей определяет сочетание чистого сигнала и конкретного образца шума. Квадратные корни необходимы, потому что множители задают доли дисперсии при соответствующих предпосылках; применять αbar напрямую вместо корня неверно. При αbar=1 шумовой компонент исчезает, при αbar=0 чистый сигнал исчезает. Реализация ε может быть отрицательной, поэтому итоговое значение не обязано лежать между x0 и ε. Это скалярный пример одного шага, а не полная генерация картинки. Для теста реализации полезно фиксировать шум, чтобы сравнивать одинаковые входы, а случайные проверки проводить отдельно.\n\nВ разобранном синтетическом примере даны накопленный alpha bar: 0.64; исходный сигнал x0: 1; реализация шума ε: 0.5. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу sqrt(a) × b + sqrt(1 − a) × c. После подстановки результат составляет 1.1. Условие протокола — не более 1; расчёт не проходит данный критерий.\n\n**Точность предсказания шума**\n\nПри ε-параметризации целевые значения содержат фактически применённый шум, а не чистые пиксели. MSE между оценкой шума и эталонной реализацией измеряет ошибку для выбранного шага и изображения. Результаты разных шагов могут иметь разную сложность и вес в целевой функции; единое среднее не раскрывает различия между уровнями шума. Для контрольной выборки сохраняют условие, исходный сигнал, timestep и реализацию ε. Малый MSE шума не гарантирует качественное изображение после цепочки обратных шагов: устойчивость полного процесса оценивают отдельно.\n\nВ разобранном синтетическом примере даны шум 1: 0.1; прогноз 1: 0.2; шум 2: -0.4; прогноз 2: -0.3; шум 3: 0.8; прогноз 3: 0.7. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу ((a − b)² + (c − d)² + (e − f)²) / 3. После подстановки результат составляет 0.01. Условие протокола — не более 0.1; расчёт проходит данный критерий.\n\n**Бюджет вычисления сэмплера**\n\nПри одинаковой стоимости шага произведение даёт вычислительное время обратного процесса. Оно не включает текстовый энкодер, декодер латентного изображения, загрузку модели и передачу данных. Некоторые samplers выполняют несколько вычислений сети на шаг, поэтому число шагов не обязательно равно числу вызовов модели. Для сравнения фиксируйте модель, разрешение, batch, устройство и качество выборок. Меньшее число шагов может ухудшить соответствие условию или детализацию; проверка должна измерять эти свойства, а не только latency. Оценка времени по произведению разумна для заданного синтетического расписания с одинаковыми шагами.\n\nВ разобранном синтетическом примере даны шаги обратного процесса: 20; мс на шаг: 35. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу a × b × …. После подстановки результат составляет 700. Условие протокола — не более 1000; расчёт проходит данный критерий.",
+            "en": "Forward diffusion gradually adds Gaussian noise under schedule β_t. Cumulative αbar_t is the product of α_s=1−β_s up to t. This allows direct noisy state x_t=sqrt(αbar_t)x0+sqrt(1−αbar_t)ε without simulating all previous steps. Training often predicts injected noise given x_t, step and conditioning. Reverse process iteratively refines samples using trained model and schedule. Training target can represent ε, x0 or another parameterization; interpretations must not be mixed. Different samplers trade step count, cost and quality. Exercises use only artificial scalar signals. Latent diffusion operates on image codes and decoder returns pixels. Encoder and decoder errors also influence overall quality, so measuring denoiser does not cover the full architecture.\n\n**Forward noisy scalar**\n\nCumulative coefficient between zero and one mixes clean signal with a specific noise draw. Square roots are required because coefficients control variance shares under appropriate assumptions; substituting αbar directly is incorrect. At αbar=1 the noise term vanishes, at αbar=0 clean term vanishes. ε can be negative, and result need not lie between x0 and ε. This is a scalar one-step example, not image generation. Fix noise when comparing implementations, and perform independent stochastic checks separately.\n\nA worked synthetic example provides cumulative alpha bar: 0.64; clean signal x0: 1; noise draw ε: 0.5. Label inputs a, b, c and so on in displayed order. Apply sqrt(a) × b + sqrt(1 − a) × c. Substitution yields 1.1. The protocol requires at most 1; this calculation does not pass the stated criterion.\n\n**Noise-prediction MSE**\n\nUnder ε parameterization target values are actual injected noise rather than clean pixels. MSE of estimated and reference draw measures error at selected step and image. Steps can have different difficulty and weights in training objective; one mean hides differences by noise level. For evaluation retain conditioning, original signal, timestep and ε draw. Low noise MSE does not establish high-quality images after all reverse steps: assess full generation separately.\n\nA worked synthetic example provides noise 1: 0.1; prediction 1: 0.2; noise 2: -0.4; prediction 2: -0.3; noise 3: 0.8; prediction 3: 0.7. Label inputs a, b, c and so on in displayed order. Apply ((a − b)² + (c − d)² + (e − f)²) / 3. Substitution yields 0.01. The protocol requires at most 0.1; this calculation passes the stated criterion.\n\n**Sampler compute budget**\n\nWith equal step costs multiply step count and duration for reverse-process compute time. It excludes text encoder, latent image decoder, model loading and transfers. Some samplers evaluate network more than once each step, so step count need not equal model calls. Compare using same model, resolution, batch, hardware and quality requirements. Fewer steps may degrade conditioning match or details; evaluate those properties rather than latency alone. Product timing is valid for the fictional schedule with equal step costs.\n\nA worked synthetic example provides reverse steps: 20; ms per step: 35. Label inputs a, b, c and so on in displayed order. Apply a × b × …. Substitution yields 700. The protocol requires at most 1000; this calculation passes the stated criterion."
+          }
+        },
+        {
+          "id": "vision-generative-diffusion-schedule-contract",
+          "type": "theory",
+          "heading": {
+            "ru": "Согласование terminal prior и обратного шага",
+            "en": "Terminal prior and reverse-step contract"
+          },
+          "text": {
+            "ru": "При прямом процессе x_t=√ᾱ_t x₀+√(1−ᾱ_t)ε, предположение x_T≈N(0,I) оправдано, когда конечное ᾱ_T достаточно мало и масштаб x₀ контролируется. Если ошибочно использовать десять очень слабых шагов с β около 0,01, ᾱ_T≈0,99¹⁰≈0,904; сигнал почти сохраняется, и запуск обратной цепочки из чистого шума не совпадает с обучающим terminal состоянием. Для проекта выбрано более длинное расписание squaredcos_cap_v2 со 100 тренировочными шагами. Проверьте конечное ᾱ по фактической конфигурации. В библиотечном scheduler add_noise принимает чистые данные, шум той же формы и t для каждого объекта; model_output для epsilon prediction — оценка шума. При sampling scheduler.step возвращает prev_sample, который становится входом следующего шага. set_timesteps задаёт конкретную последовательность обратных шагов. Это численная процедура, а не повторное обучение. Официальный контракт: https://huggingface.co/docs/diffusers/api/schedulers/ddpm.",
+            "en": "Under x_t=√ᾱ_t x₀+√(1−ᾱ_t)ε the approximation x_T≈N(0,I) is justified when terminal ᾱ_T is small and data scale is controlled. Ten weak β≈0.01 steps give ᾱ_T≈0.99¹⁰≈0.904; most signal survives, so sampling from pure noise mismatches the training terminal state. The project uses a longer squaredcos_cap_v2 schedule with 100 training steps. Check actual terminal ᾱ. A scheduler add_noise accepts clean inputs, same-shaped noise and a timestep per object; for epsilon prediction, model_output is estimated noise. During sampling scheduler.step returns prev_sample as input to the next step. set_timesteps defines reverse timesteps. This is numerical sampling, not retraining. Official API: https://huggingface.co/docs/diffusers/api/schedulers/ddpm."
+          }
         }
       ],
       "exercise": {
@@ -978,7 +1048,7 @@
     },
     {
       "id": "vision-generative-evaluation",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Generation quality, diversity and provenance",
         "ru": "Качество, разнообразие и происхождение генераций"
@@ -1066,8 +1136,20 @@
           "id": "vision-generative-evaluation-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Labels [0,2,2,4] with K=5 cover 3/5. 2. Implement coverage and reject out-of-range labels. 3. Transfer: twenty additional duplicates of category 2 must not change coverage. 4. Complete project with held-out generated pattern samples or denoiser-only label. Compare class balance, nearest train vs holdout and noise loss; save contact sheet only when actual sampler exists.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [0,2,2,4], K=5 дают 3/5. 2. Реализуйте coverage, отклоните вне диапазона. 3. Перенос: 20 дубликатов класса 2 не меняют coverage. 4. Проект: held-out генерации либо честная отметка denoiser-only. Баланс, ближайшие train/holdout, noise loss; contact sheet только при sampler."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Labels [0,2,2,4] with K=5 cover 3/5. 2. Implement coverage and reject out-of-range labels. 3. Transfer: twenty additional duplicates of category 2 must not change coverage. 4. Complete project with held-out generated pattern samples or denoiser-only label. Compare class balance, nearest train vs holdout and noise loss; save contact sheet only when actual sampler exists.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [0,2,2,4], K=5 дают 3/5. 2. Реализуйте coverage, отклоните вне диапазона. 3. Перенос: 20 дубликатов класса 2 не меняют coverage. 4. Проект: held-out генерации либо честная отметка denoiser-only. Баланс, ближайшие train/holdout, noise loss; contact sheet только при sampler."
+          }
+        },
+        {
+          "id": "vision-generative-evaluation-cv-depth",
+          "type": "theory",
+          "heading": {
+            "ru": "Устройство метода и разбор результатов",
+            "en": "Method mechanics and worked results"
+          },
+          "text": {
+            "ru": "Оценка генеративных моделей многомерна: визуальное качество, соответствие условию, разнообразие, вычислительные ресурсы и правомерное происхождение данных нельзя заменить одной цифрой. FID сравнивает статистики признаков двух наборов и зависит от энкодера, размера выборки и preprocessing. CLIP-подобное сходство связывает изображение и текст в представлении, но не является доказательством фактической точности содержания. Ручная оценка полезна при заранее сформулированной рубрике и независимых оценщиках. При анализе повторов важны точные и похожие образцы; отсутствие найденного дубликата не доказывает отсутствие заучивания. В документации фиксируют версии моделей, разрешённые источники и ограничения. Учебные расчёты используют искусственные наборы и не предполагают копирование защищённых материалов. Для устойчивой оценки определяйте размер выборки до генерации, не исключайте неудачные результаты после просмотра и публикуйте способ расчёта. Метрики разнообразия зависят от представления; различие векторных признаков не всегда отражает значимое визуальное отличие.\n\n**Согласие с условием**\n\nРубрика должна определять, что означает выполнение условия, например присутствие абстрактной фигуры нужной формы и цвета при отсутствии лишних объектов. Оценщики работают по одному контракту; неоднозначные случаи фиксируются и разрешаются явно, а не скрываются. Знаменатель относится ко всем оценённым образцам по заданному правилу, а не только к самым удачным. Процент не описывает качество фона, разнообразие или происхождение результата. При сравнении моделей используйте одинаковые материалы, условия и число попыток, чтобы исключить преимущество от выборочного отбора. Случайный seed помогает повторить конкретную проверку, но не заменяет выборку.\n\nВ разобранном синтетическом примере даны образцы прошедшие рубрику: 42; оценённые образцы: 50. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу 100 × a / b. После подстановки результат составляет 84. Условие протокола — не менее 85; расчёт не проходит данный критерий.\n\n**Охват разнообразных категорий**\n\nРазнообразие можно оценивать через число заранее заданных категорий с подходящими образцами, если категории отражают цель проверки. Такое число грубое: внутри каждой категории модель может выдавать почти один и тот же вид. Необходимо дополнить его анализом распределения признаков и повторяющихся образцов, используя совместимые критерии. Условная генерация может иметь разные трудности для различных условий; проверяйте редкие категории отдельно. Одинаковое число файлов не равно числу независимых результатов, особенно при повторении seed или почти идентичных условиях. Данный показатель оценивает охват категорий, а не визуальное качество.\n\nВ разобранном синтетическом примере даны категории с независимыми образцами: 12; категории по протоколу: 15. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу 100 × a / b. После подстановки результат составляет 80. Условие протокола — не менее 80; расчёт проходит данный критерий.\n\n**Проверка происхождения материалов**\n\nПроверка происхождения включает идентификатор источника, версию, документацию использования и необходимые разрешения согласно внутреннему процессу. Наличие имени источника само по себе не доказывает допустимость использования, а высокий процент качества не замещает отсутствующую документацию. Если часть сведений отсутствует, отметьте её как неизвестную и направьте на проверку, не заполняйте догадкой. Для доказательств важно, что запись относится к конкретному объекту, а не к общей странице набора. В этом упражнении все записи синтетические, статус оценён по предоставленной таблице; расчёт показывает полноту контроля и не является юридическим заключением.\n\nВ разобранном синтетическом примере даны материалы с проверенным источником и статусом: 49; материалы выборки: 50. Пронумеруем значения буквами a, b, c и далее в указанном порядке. Используем формулу 100 × a / b. После подстановки результат составляет 98. Условие протокола — не менее 100; расчёт не проходит данный критерий.",
+            "en": "Generative model evaluation is multidimensional: visual quality, conditioning match, diversity, compute and source provenance cannot be replaced with one number. FID compares feature statistics of two sets and depends on encoder, sample size and preprocessing. CLIP-like similarity relates image and text representations but does not prove factual content. Human evaluation is useful with predeclared rubric and independent assessors. Duplicate assessment should cover exact and similar outputs; not finding a duplicate does not prove no memorization. Document model versions, authorized sources and limitations. Exercises use synthetic collections without copying protected works. Define sample count before generation, do not remove failed outputs after review, and report measurement procedure. Diversity metrics depend on representation; feature differences do not always imply meaningful visual difference.\n\n**Condition adherence fraction**\n\nRubric defines adherence, such as required abstract shape and color with no distracting objects. Reviewers follow one contract; ambiguous cases are documented rather than hidden. Denominator counts all reviewed samples under stated policy, not only best outputs. Percentage does not capture background quality, diversity or provenance. Compare models with matching materials, conditions and attempt counts to avoid cherry picking. Seed helps reproduce a check but cannot replace sampling.\n\nA worked synthetic example provides samples meeting rubric: 42; reviewed samples: 50. Label inputs a, b, c and so on in displayed order. Apply 100 × a / b. Substitution yields 84. The protocol requires at least 85; this calculation does not pass the stated criterion.\n\n**Diversity category coverage**\n\nDiversity can be measured by predefined classes with valid examples if categories reflect assessment goal. This is coarse: within each class model may generate nearly identical views. Complement with feature distributions and repeat analysis using compatible criteria. Conditional generation may vary in difficulty across prompts; examine rare categories independently. File count does not equal independent outputs, especially with repeated seeds or near-identical conditions. This metric measures class coverage rather than visual quality.\n\nA worked synthetic example provides categories with distinct examples: 12; categories in protocol: 15. Label inputs a, b, c and so on in displayed order. Apply 100 × a / b. Substitution yields 80. The protocol requires at least 80; this calculation passes the stated criterion.\n\n**Source provenance coverage**\n\nProvenance review includes source ID, revision, usage documentation and necessary authorization under internal process. Source name alone does not establish permitted use, and quality scores cannot substitute for missing documentation. Unknown details remain unknown and require review rather than inference. Evidence must refer to the specific object, not generic dataset page. All records in this exercise are synthetic with status supplied; calculation is assurance coverage rather than a legal conclusion.\n\nA worked synthetic example provides materials with verified source and status: 49; sample materials: 50. Label inputs a, b, c and so on in displayed order. Apply 100 × a / b. Substitution yields 98. The protocol requires at least 100; this calculation does not pass the stated criterion."
           }
         }
       ],
@@ -1191,6 +1273,170 @@
           }
         ]
       }
+    },
+    {
+      "id": "vision-generative-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: создайте вариационный автоэнкодер изображений",
+        "en": "Practicum: train an image variational autoencoder"
+      },
+      "summary": {
+        "ru": "Проверьте Gaussian sampling и denoising, затем обучите маленький VAE на FashionMNIST.",
+        "en": "Verify Gaussian sampling and denoising, then train a tiny VAE on FashionMNIST."
+      },
+      "prerequisites": [
+        "vision-generative-evaluation"
+      ],
+      "blocks": [
+        {
+          "id": "vision-generative-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий порядок и проверка",
+            "en": "Workflow and verification"
+          },
+          "text": {
+            "ru": "В этом занятии вы изучите два численно проверяемых компонента визуальной генерации и обучите простую модель. Сначала вернитесь к уроку VAE, в котором скрытый код получается из параметров Gaussian. Для независимого упражнения вам дают μ, σ и фиксированное ε одинаковой длины. Вычислите новую выборку z=μ+σε поэлементно. Не используйте генератор случайных чисел в этой функции: тест проверяет арифметику репараметризации при заранее известном шуме. Вторая компонента этой же функции вычисляет KL диагонального Gaussian к стандартному нормальному prior. Проверьте, что при μ=0 и σ=1 KL равна нулю.\n\nСамостоятельная альтернатива относится к diffusion: восстановите оценку чистого значения по зашумлённому входу, предсказанному шуму и ᾱ. Сначала вычислите амплитудные коэффициенты как квадратные корни. Затем вычтите оценку шума из входа и разделите остаток на амплитуду сигнала. Нулевую ᾱ здесь не допускаем, поскольку исходная амплитуда не восстанавливается этой формулой. Это отдельный checkpoint одного вычисления, а не полноценный sampler.\n\nВ локальном примере ниже обучается компактный VAE на FashionMNIST — официальный учебник PyTorch с набором https://docs.pytorch.org/tutorials/beginner/basics/intro.html . Энкодер получает 784 пикселя, выдаёт среднее и логарифм дисперсии скрытого вектора, декодер возвращает 784 logits. Для BCE используйте эти logits непосредственно, входы ToTensor в диапазоне от нуля до единицы. Запустите цикл на устройстве или Colab; данные локальны, VPS не используется. Затем самостоятельно измените latent dimension и сравните validation reconstruction loss и KL. Сэмплируйте одинаковое число векторов из prior и визуализируйте все результаты без отбрасывания плохих.\n\nТри числовые задачи подготовят вас к разбору loss и шума. Отчёт должен отличать реконструкцию конкретного объекта от генерации из prior и не утверждать, что низкий loss означает хорошее визуальное качество. Полный проект курса посвящён отдельной диффузионной модели.",
+            "en": "In this practicum you verify two numerical components of visual generation and train a small model. Revisit the VAE lesson where latent code arises from Gaussian parameters. The independent exercise provides equal-length μ, σ and fixed ε. Compute z=μ+σε elementwise. Do not invoke a random generator here: tests verify reparameterization arithmetic under known noise. The second returned quantity is KL of a diagonal Gaussian against standard normal prior. Check that μ=0 and σ=1 yield zero KL.\n\nThe independent alternative concerns diffusion: reconstruct an estimated clean value from noisy input, predicted noise and ᾱ. First calculate amplitude coefficients as square roots. Subtract estimated noise from input and divide by signal amplitude. Exclude zero ᾱ because this formula cannot recover absent signal. This is a checkpoint of one computation, not a complete reverse sampler.\n\nThe local example below trains a compact VAE on FashionMNIST, used in the official PyTorch introduction https://docs.pytorch.org/tutorials/beginner/basics/intro.html . Its encoder takes 784 pixels, predicts latent mean and log variance, and decoder produces 784 logits. BCE expects these logits directly; ToTensor inputs lie between zero and one. Run locally or in Colab, not the platform VPS. Then independently change latent dimension and compare validation reconstruction loss and KL. Sample equal numbers of latent vectors from the prior and visualize all results, without dropping unsuccessful samples.\n\nThree numerical tasks prepare you to interpret loss and noise calculations. The report should distinguish reconstruction of a specific object from prior sampling, without claiming that a low loss guarantees good visual quality. The full course project concerns a separate diffusion model."
+          }
+        },
+        {
+          "id": "vision-generative-practicum-local-example",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "# LOCAL / Colab: PyTorch, torchvision, matplotlib\nimport torch\nfrom torch import nn\nfrom torch.utils.data import Subset,DataLoader\nfrom torchvision.datasets import FashionMNIST\nfrom torchvision.transforms import ToTensor\nimport matplotlib.pyplot as plt\ndata=FashionMNIST('data',train=True,download=True,transform=ToTensor())\nids=torch.randperm(len(data),generator=torch.Generator().manual_seed(43))\ntr,va=Subset(data,ids[:2000]),Subset(data,ids[2000:2400])\nclass VAE(nn.Module):\n    def __init__(self,z=8):\n        super().__init__()\n        self.encoder=nn.Sequential(nn.Linear(784,64),nn.ReLU())\n        self.mu=nn.Linear(64,z);self.logvar=nn.Linear(64,z)\n        self.decoder=nn.Sequential(nn.Linear(z,64),nn.ReLU(),nn.Linear(64,784))\n    def forward(self,x):\n        h=self.encoder(x.flatten(1));m=self.mu(h);v=self.logvar(h)\n        z=m+torch.exp(v/2)*torch.randn_like(m)\n        return self.decoder(z),m,v\ndef losses(model,x):\n    logits,m,v=model(x)\n    rec=nn.functional.binary_cross_entropy_with_logits(logits,x.flatten(1),reduction='none').sum(1).mean()\n    kl=.5*(m.square()+v.exp()-1-v).sum(1).mean()\n    return rec,kl\ntorch.manual_seed(12);model=VAE(8) # independent variant: 4\nopt=torch.optim.Adam(model.parameters(),lr=.001)\nfor _ in range(4):\n    model.train()\n    for x,_ in DataLoader(tr,batch_size=64,shuffle=True):\n        opt.zero_grad();r,k=losses(model,x);(r+k).backward();opt.step()\nmodel.eval()\nwith torch.no_grad():\n    torch.manual_seed(55)\n    totals=[0.,0.];n=0\n    for x,_ in DataLoader(va,batch_size=100):\n        r,k=losses(model,x);totals[0]+=float(r)*len(x);totals[1]+=float(k)*len(x);n+=len(x)\n    print('validation rec, KL',*[t/n for t in totals])\n    torch.manual_seed(56)\n    generated=model.decoder(torch.randn(16,model.mu.out_features)).sigmoid().reshape(16,28,28)\nfig,axes=plt.subplots(4,4)\nfor ax,image in zip(axes.flat,generated):\n    ax.imshow(image,cmap='gray',vmin=0,vmax=1);ax.axis('off')\nplt.show()\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Репараметризация и KL",
+          "en": "Reparameterization and KL"
+        },
+        "description": {
+          "ru": "latent(mu,sigma,eps), списки равной длины, sigma>0, верните (z list,KL scalar) к стандартному prior.",
+          "en": "latent(mu,sigma,eps), equal-length lists and sigma>0; return (z list, KL scalar) to standard prior."
+        },
+        "starter": "def latent(mu,sigma,eps):\n    raise NotImplementedError",
+        "solution": "import math\ndef latent(mu,sigma,eps):\n    z=[m+s*e for m,s,e in zip(mu,sigma,eps)]\n    kl=.5*sum(m*m+s*s-1-math.log(s*s) for m,s in zip(mu,sigma))\n    return z,kl",
+        "hint": {
+          "ru": "KL использует variance=sigma².",
+          "en": "KL uses variance=sigma²."
+        },
+        "explanation": {
+          "ru": "Шум влияет на z, но не на аналитическую KL.",
+          "en": "Noise affects z but not analytic KL."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Prior",
+              "en": "Prior"
+            },
+            "expression": "latent([0],[1],[2])==([2],0.0)"
+          },
+          {
+            "label": {
+              "ru": "Сдвиг",
+              "en": "Shift"
+            },
+            "expression": "latent([2],[1],[0])==([2],2.0)"
+          },
+          {
+            "label": {
+              "ru": "Две координаты",
+              "en": "Two dimensions"
+            },
+            "expression": "latent([1,2],[1,1],[2,-1])==([3,1],2.5)"
+          },
+          {
+            "label": {
+              "ru": "Масштаб",
+              "en": "Scale"
+            },
+            "expression": "latent([0],[2],[3])[0]==[6] and abs(latent([0],[2],[3])[1]-.5*(3-math.log(4)))<1e-9"
+          }
+        ],
+        "id": "vision-generative-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Оценка чистого x",
+          "en": "Estimated clean x"
+        },
+        "description": {
+          "ru": "clean_estimate(xt,eps,alpha_bar), равные длины, 0<alpha_bar≤1; верните список (xt−sqrt(1−alpha_bar)*eps)/sqrt(alpha_bar).",
+          "en": "clean_estimate(xt,eps,alpha_bar), matching lengths and 0<alpha_bar≤1; return list (xt−sqrt(1−alpha_bar)*eps)/sqrt(alpha_bar)."
+        },
+        "starter": "def clean_estimate(xt,eps,alpha_bar):\n    raise NotImplementedError",
+        "solution": "import math\ndef clean_estimate(xt,eps,alpha_bar):\n    a=math.sqrt(alpha_bar);b=math.sqrt(1-alpha_bar)\n    return [(x-b*e)/a for x,e in zip(xt,eps)]",
+        "hint": {
+          "ru": "Сначала вычислите корни.",
+          "en": "Calculate square roots first."
+        },
+        "explanation": {
+          "ru": "Истинный шум дал бы исходный x в этой алгебраической постановке.",
+          "en": "True noise recovers original x in this algebraic case."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Без шума",
+              "en": "No noise"
+            },
+            "expression": "clean_estimate([2,3],[9,9],1)==[2,3]"
+          },
+          {
+            "label": {
+              "ru": "Знак",
+              "en": "Signed"
+            },
+            "expression": "abs(clean_estimate([2],[-2],.64)[0]-4)<1e-8"
+          },
+          {
+            "label": {
+              "ru": "Две позиции",
+              "en": "Two pixels"
+            },
+            "expression": "all(abs(a-b)<1e-8 for a,b in zip(clean_estimate([1.4,.2],[1,-1],.64),[1,1]))"
+          },
+          {
+            "label": {
+              "ru": "Пустой список",
+              "en": "Empty"
+            },
+            "expression": "clean_estimate([],[],.5)==[]"
+          }
+        ],
+        "id": "vision-generative-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Откуда берётся z при генерации нового объекта VAE?",
+          "en": "Where does z come from when generating a new VAE sample?"
+        },
+        "choices": [
+          {
+            "ru": "Из заранее известного эталонного изображения",
+            "en": "From a known reference image"
+          },
+          {
+            "ru": "Из prior, например N(0,I)",
+            "en": "From prior such as N(0,I)"
+          },
+          {
+            "ru": "Из true label изображения",
+            "en": "From true class label"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "ru": "Новая выборка не требует исходного x.",
+          "en": "A new sample does not require source x."
+        }
+      }
     }
   ],
   "project": {
@@ -1205,16 +1451,40 @@
     },
     "steps": [
       {
-        "en": "Generate simple shape images with open synthetic labels.",
-        "ru": "Сгенерируйте простые изображения с синтетической разметкой."
+        "ru": "Проверьте checkpoint denoising_core на известных clean/noise и ᾱ=0 и отдельно ᾱ=1; затем создайте Python окружение с torch и diffusers, сохраните версии. При CPU уменьшите batch или число update, указав бюджет; не меняйте test.",
+        "en": "Check denoising_core with known clean/noise and alpha_bar=0 and separately alpha_bar=1; set up Python with torch and diffusers, record versions. On CPU reduce batch or update count and document budget; keep test fixed."
       },
       {
-        "en": "Train a small time-conditioned denoiser and implement a documented reverse scheduler based on DDPM.",
-        "ru": "Обучите временной denoiser и реализуйте документированное обратное расписание DDPM."
+        "ru": "Сгенерируйте изображения foreground=+1/background=−1: круг радиусом 2–5 и прямоугольник 4–9 px, центр внутри области. Сохраните ID, тип, маску и независимые шаблоны train/val/test; до обучения проверьте сетки по 8 примеров.",
+        "en": "Generate +1 foreground/−1 background images: circles radius 2–5 and rectangles 4–9 px, centered within valid bounds. Save IDs, types, masks and disjoint templates per split; view eight probes per split."
       },
       {
-        "en": "Report noise prediction error, diversity, provenance and failures.",
-        "ru": "Сообщите ошибку предсказания шума, разнообразие, происхождение и провалы."
+        "ru": "Настройте DDPMScheduler(num_train_timesteps=100,beta_schedule=\"squaredcos_cap_v2\",prediction_type=\"epsilon\",clip_sample=True). Проверьте ᾱ_0/ᾱ_last и согласуйте с prior N(0,1). Измерьте зашумление для фиксированных clean, ε и t; baseline — предсказывать нулевой шум.",
+        "en": "Configure DDPMScheduler(num_train_timesteps=100,beta_schedule=\"squaredcos_cap_v2\",prediction_type=\"epsilon\",clip_sample=True). Check alpha_bar endpoints and consistency with N(0,1) prior. Test corruption on fixed clean, ε and t; baseline predicts zero noise."
+      },
+      {
+        "ru": "Denoiser: x_t=(B,1,16,16), второй канал t/99, расширённый на сетку; Conv2d 2→16 k3,p1, ReLU, Conv16→16 k3,p1, ReLU, Conv16→1 k3,p1. Выход shape x_t. Проверьте один forward/backward.",
+        "en": "Denoiser input x_t=(B,1,16,16), second channel t/99 expanded over grid; Conv2d 2→16,k3,p1, ReLU, Conv16→16,k3,p1, ReLU, Conv16→1,k3,p1. Output shape equals x_t. Check one forward/backward."
+      },
+      {
+        "ru": "Каждый шаг: выбор train x₀, t∈{0,…,99}, ε~N(0,1), scheduler.add_noise, MSE предсказанного ε. Adam LR0,001, batch32, 1500 updates, seed1/2/3. Validation фиксированные t/noise; отдельно MSE t=0..24,25..49,50..74,75..99, сравнить zero baseline.",
+        "en": "Each step draws training x₀,t∈{0,…,99},ε~N(0,1), scheduler.add_noise and noise prediction MSE. Adam LR0.001,batch32,1500 updates,seeds1/2/3. Fixed validation t/noise; report MSE by t bins 0..24,25..49,50..74,75..99 against zero baseline."
+      },
+      {
+        "ru": "Сохраните выбранный checkpoint по validation MSE. Самплер: scheduler.set_timesteps(100); начните N(0,1) с фиксированными 16 seed, на каждом t вызовите ε-model и scheduler.step(...).prev_sample. Не передавайте clean target. Ablation 50 шагов с тем же набором начальных seed.",
+        "en": "Save selected checkpoint by validation MSE. Sampler: scheduler.set_timesteps(100); start N(0,1) from sixteen fixed seeds, for every t call epsilon model and scheduler.step(...).prev_sample. Do not pass clean targets. Ablate 50 steps with matching initial seeds."
+      },
+      {
+        "ru": "На validation сравните 100/50 шагов по MSE шума отдельно от визуального качества, времени и распределению площади foreground (порог final x>0), числу связных компонент, доле пустых масок и уникальности бинарных масок. Оценивайте все 16 seed, не выбирайте только удачные.",
+        "en": "On validation compare 100/50 steps using visual quality and runtime separately from noise prediction MSE; measure foreground area at final x>0, connected components, empty-mask fraction, and distinct binary masks. Assess all sixteen seeds, no cherry-picking."
+      },
+      {
+        "ru": "Выберите sampler по validation, один раз сравните histogram площади с test и зафиксируйте MSE шума на независимых test t/noise. Сгенерируйте дополнительно 32 новых seed, включите результаты с несколькими компонентами, пустыми и смазанными фигурами.",
+        "en": "Select sampler using validation, compare area histogram against test once and record noise MSE on independent test t/noise. Generate 32 additional fresh seeds, retaining multi-component, empty or blurry outputs."
+      },
+      {
+        "ru": "Приложите source, config, checkpoint, таблицу и grids. Опишите ограничения простой 16×16 модели и метрик, которые не устанавливают семантический класс фигуры точно. Если эксперимент не удался, сравните размеры t, noise schedule, loss и форма выхода; не обещайте визуальное качество.",
+        "en": "Deliver source, config, checkpoint, tables and grids. Explain limitations of a simple 16×16 model and metrics that do not establish exact semantic shape class. If training fails, review timestep inputs, schedule, loss and output shape rather than promising quality."
       }
     ],
     "exercise": {
@@ -1263,21 +1533,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Создайте минимум 256 изображений 16×16 с кругами/прямоугольниками и отдельные seed для train/test. Выберите 10 шагов синтетического noise schedule.",
-        "en": "Generate at least 256 16×16 circle/rectangle images with separate train/test seeds. Use a 10-step synthetic noise schedule."
+        "ru": "320 серых изображений 16×16, круги/прямоугольники с разными центрами и размерами; 160 каждого класса. Раздельные seed 42/43/44, split 192/64/64 по геометрическим шаблонам. Pixel scale [-1,1]. Локальный Python, NumPy, Pillow, matplotlib, PyTorch и diffusers; официальный DDPM scheduler https://huggingface.co/docs/diffusers/api/schedulers/ddpm; Colab при наличии GPU, VPS не используется.",
+        "en": "320 grayscale images 16×16 of circles/rectangles, varying centers and sizes; 160 each. Seeds 42/43/44, split 192/64/64 by template. Pixel range [-1,1]. Local Python, NumPy, Pillow, matplotlib, PyTorch and diffusers; official DDPM scheduler https://huggingface.co/docs/diffusers/api/schedulers/ddpm; Colab GPU optional, no VPS."
       },
       "deliverables": {
-        "ru": "Код прямого зашумления, маленький denoiser, график train/val MSE шума, обратный sampler и сетка фиксированных seed до/после обучения.",
-        "en": "Forward-noise code, tiny denoiser, train/val noise MSE, reverse sampler and fixed-seed before/after grid."
+        "ru": "Генератор и manifest, checkpoint прямого шума, denoiser.py, train/validation MSE по диапазонам t, собственный checkpoint, полный sampler, сетка фиксированных и новых seed, метрики площади/валидности/разнообразия, ablation числа шагов.",
+        "en": "Generator and manifest, forward-noise checkpoint, denoiser.py, train/validation noise MSE by timestep range, own checkpoint, full sampler, grids of fixed and new seeds, occupancy/validity/diversity metrics and step ablation."
       },
       "criteria": {
-        "ru": "Noise schedule и форма выхода проверены; обучение не видит test; отчитайте качество, разнообразие и неудачи. Не подбирайте только удачные сэмплы.",
-        "en": "Check schedule and output shapes; no test training; report quality/diversity/failures, do not cherry-pick."
+        "ru": "Checkpoint noise/MSE верен; scheduler train/sample одинаков по конфигурации, предсказываемый noise shape совпадает с x_t, ᾱ монотонно убывает и terminal достаточно близок к нулю для выбранного prior или несоответствие документировано. Test не используется для настройки; сетки всех фиксированных seed, метрики и провалы сохранены; полезная модель лучше нулевого noise baseline на validation, иначе диагностика.",
+        "en": "Noise/MSE checkpoint correct; train/sample scheduler config matched, predicted noise shape matches x_t, alpha_bar decreases and terminal value is sufficiently close to zero for chosen prior or mismatch documented. No test tuning; fixed-seed grids, metrics and failures retained; useful model beats zero-noise baseline on validation or diagnosis reported."
       },
       "lessons": [
         "vision-generative-diffusion",
+        "vision-generative-evaluation",
         "vision-generative-vae",
-        "vision-generative-gan"
+        "vision-generative-autoencoders"
       ]
     }
   }

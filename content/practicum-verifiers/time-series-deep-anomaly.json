@@ -1,0 +1,92 @@
+{
+  "lessonId": "time-series-deep-anomaly-practicum",
+  "mode": "local",
+  "title": {
+    "ru": "Итоговый практический эксперимент",
+    "en": "Final hands-on experiment"
+  },
+  "instructions": {
+    "ru": "Воспроизведите синтетический датчик по seed=42, сравните лаг-24, Ridge и при наличии PyTorch небольшую GRU. Заморозьте пороги до test. В отчёте сравните precision/recall, ложные тревоги и задержку обнаружения, а не только accuracy. Нужны NumPy, pandas, scikit-learn, matplotlib; PyTorch опционален.",
+    "en": "Reproduce seeded synthetic sensor, compare lag-24, Ridge and optionally a tiny GRU if PyTorch is available. Freeze thresholds before test. Compare precision/recall, false alarms and detection delay, not only accuracy. Requires NumPy, pandas, scikit-learn, matplotlib; PyTorch optional."
+  },
+  "starter": "import math,random\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom sklearn.linear_model import Ridge\nfrom sklearn.metrics import precision_score,recall_score\n\nrng=random.Random(42)\noriginal=np.array([30+4*math.sin(2*math.pi*t/24)+.01*t+rng.uniform(-.5,.5) for t in range(480)])\nlabels=np.array([int(t==420 or 444<=t<=450) for t in range(480)])\nvalues=original.copy()\nvalues[420]+=10;values[444:451]-=8\ntrain_ids=np.arange(24,320);val_ids=np.arange(320,400);test_ids=np.arange(400,480)\ndef windows(ids):return np.array([values[t-24:t] for t in ids])\ndef predict_linear(ids):\n    return model.predict(windows(ids))\nmodel=Ridge(alpha=1.0).fit(windows(train_ids),values[train_ids])\nmethods={'lag24':lambda ids:values[ids-24],'ridge':predict_linear}\n# Optional GRU fit: CPU, fixed seed; choose epoch count by validation MAE.\ntry:\n    import torch\n    from torch import nn\nexcept ImportError:\n    print('Optional GRU not run: PyTorch unavailable.')\nelse:\n    torch.manual_seed(42)\n    gru=nn.GRU(1,8,batch_first=True)\n    head=nn.Linear(8,1)\n    opt=torch.optim.Adam([*gru.parameters(),*head.parameters()],lr=.01)\n    def predict_gru(ids):\n        with torch.no_grad():\n            x=torch.tensor((windows(ids)-30)/4,dtype=torch.float32)[...,None]\n            return 30+4*head(gru(x)[0][:,-1]).squeeze(-1).numpy()\n    best=None\n    import copy\n    for epoch in range(1,21):\n        x=torch.tensor((windows(train_ids)-30)/4,dtype=torch.float32)[...,None]\n        y=torch.tensor((values[train_ids]-30)/4,dtype=torch.float32)\n        opt.zero_grad();loss=nn.functional.mse_loss(head(gru(x)[0][:,-1]).squeeze(-1),y)\n        loss.backward();opt.step()\n        score=float(np.mean(abs(values[val_ids]-predict_gru(val_ids))))\n        if best is None or score<best[0]:\n            best=(score,epoch,copy.deepcopy(gru.state_dict()),copy.deepcopy(head.state_dict()))\n    gru.load_state_dict(best[2]);head.load_state_dict(best[3])\n    methods['gru']=predict_gru\n    print('GRU epoch',best[1])\npred_val={name:f(val_ids) for name,f in methods.items()}\nvalidation_mae={name:float(np.mean(abs(values[val_ids]-p))) for name,p in pred_val.items()}\nselected=min(methods,key=lambda name:validation_mae[name])\nthresholds={name:float(np.quantile(abs(values[val_ids]-p),.95)) for name,p in pred_val.items()}\npred_test={name:f(test_ids) for name,f in methods.items()}\nflags={name:(abs(values[test_ids]-p)>thresholds[name]).astype(int) for name,p in pred_test.items()}\ntruth=labels[test_ids]\nfor name in methods:\n    hit=test_ids[(flags[name]==1)&(test_ids>=444)&(test_ids<=450)]\n    print(name,'validation MAE',validation_mae[name],'threshold',thresholds[name],\n      'precision',precision_score(truth,flags[name],zero_division=0),\n      'recall',recall_score(truth,flags[name],zero_division=0),\n      'persistent delay',int(hit[0]-444) if len(hit) else 'not detected',\n      'false alerts',int(np.sum((flags[name]==1)&(truth==0))))\ntable=pd.DataFrame({'id':test_ids,'actual':values[test_ids],'label':truth,\n                    'prediction':pred_test[selected],'flag':flags[selected]})\ntable['score']=abs(table.actual-table.prediction)\ntable.to_csv('sensor-evaluation.csv',index=False)\ntable.set_index('id')[['actual','prediction']].plot(title='Sensor and one-step forecast')\nplt.show()\ntable.set_index('id')['score'].plot(title='Residual scores');plt.axhline(thresholds[selected]);plt.axvspan(444,450,alpha=.2);plt.show()\n",
+  "validator": "actual=truth.astype(int).tolist();pred=flags[selected].astype(int).tolist()\nevidence={'train_ids':train_ids.tolist(),'val_ids':val_ids.tolist(),'test_ids':test_ids.tolist(),\n'y_true':actual,'y_pred':pred}\ncheck_threshold=float(np.quantile(abs(values[val_ids]-methods[selected](val_ids)),.95))\nresults={'chronological':bool(train_ids.max()<val_ids.min()<val_ids.max()<test_ids.min()),'test_count':len(truth),\n'positive_count':int(truth.sum()),'threshold_frozen':bool(np.isclose(thresholds[selected],check_threshold)),\n'flags_from_residuals':bool(np.array_equal(flags[selected],(abs(values[test_ids]-pred_test[selected])>check_threshold).astype(int))),\n'accuracy':float(np.mean(truth==flags[selected])),'selection_validation':selected==min(methods,key=lambda name:float(np.mean(abs(values[val_ids]-methods[name](val_ids)))))}\n",
+  "rules": [
+    {
+      "id": "train_val",
+      "label": {
+        "ru": "Обучение и validation не пересекаются",
+        "en": "Train and validation disjoint"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "val_ids"
+    },
+    {
+      "id": "chronological",
+      "label": {
+        "ru": "Границы строго хронологические",
+        "en": "Boundaries strictly chronological"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "test_count",
+      "label": {
+        "ru": "80 тестовых наблюдений",
+        "en": "80 test observations"
+      },
+      "kind": "exact",
+      "expected": 80
+    },
+    {
+      "id": "positive_count",
+      "label": {
+        "ru": "Восемь размеченных аномалий",
+        "en": "Eight labeled anomalies"
+      },
+      "kind": "exact",
+      "expected": 8
+    },
+    {
+      "id": "threshold_frozen",
+      "label": {
+        "ru": "Порог получен только из validation",
+        "en": "Threshold derived only from validation"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "flags_from_residuals",
+      "label": {
+        "ru": "Флаги согласованы с остатками и порогом",
+        "en": "Alerts match residuals and threshold"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "selection_validation",
+      "label": {
+        "ru": "Модель выбирается только по validation MAE",
+        "en": "Model selected only on validation MAE"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "accuracy",
+      "label": {
+        "ru": "Доля верных флагов пересчитана по меткам",
+        "en": "Alert accuracy recomputed from labels"
+      },
+      "kind": "accuracy",
+      "actual": "y_true",
+      "predicted": "y_pred",
+      "metric": "accuracy",
+      "tolerance": 1e-07
+    }
+  ]
+}

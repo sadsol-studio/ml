@@ -29,9 +29,19 @@
         "rl-advanced-preference",
         "rl-advanced-dpo"
       ]
+    },
+    {
+      "id": "rl-advanced-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "rl-advanced-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Advanced reinforcement learning",
     "ru": "Продвинутое обучение с подкреплением"
@@ -120,7 +130,7 @@
   "lessons": [
     {
       "id": "rl-advanced-offline",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Offline RL and coverage",
         "ru": "Offline RL и покрытие"
@@ -229,6 +239,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Create logs with counts [9,1,0] and rewards [3,1,0], compute frequencies and per-observed-action mean. Compare to counts [90,10,0]; note which uncertainty decreases and which remains. Run local offline bandit lab. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Создайте лог counts [9,1,0], суммы rewards [3,1,0], посчитайте частоты и среднее наблюдавшихся. Сравните counts [90,10,0]: где неопределённость падает, где сохраняется. Запустите локальный offline bandit lab. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-advanced-offline-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Покрытие поведения, неопределённость и оценка вне выборки",
+            "en": "Behavior coverage, uncertainty, and off-policy estimates"
+          },
+          "text": {
+            "ru": "**Фиксированный набор опыта.** Offline RL использует переходы, уже собранные некоторой стратегией поведения μ. Агент обучения не может немедленно запросить интересующий исход у среды. Это отличает offline постановку от off-policy алгоритма, который параллельно продолжает взаимодействовать с динамической средой. В offline задаче один и тот же набор можно переиспользовать для многих обновлений, но дополнительные обновления не создают новые независимые наблюдения. Поэтому качество итоговой стратегии зависит как от алгоритма, так и от покрытия исходного датасета.\n\n**Проверка покрытия.** Представим учебный маршрут с двумя состояниями X,Y и действиями L,R. В журнале для X имеется 80 переходов L и 20 переходов R, для Y — 25 переходов L и ни одного R. Наблюдаемые частоты поведения в X равны 0,8 и 0,2; в Y эмпирическая частота L=1. Данные дают некоторое основание сравнивать X,L и X,R, но не содержат прямой информации о Y,R. Если модель оценила Y,R как 12, а Y,L как 3, выбор максимума может направить агента к неизвестному действию. Такое значение получено экстраполяцией модели, а не наблюдаемым возвратом. Одна разумная диагностическая стратегия — отдельно сообщать оценку и число поддерживающих переходов. Порог минимальной поддержки, например 10 переходов, может ограничить выбор в учебной сравнительной политике. Однако это не универсальная гарантия: даже десять наблюдений могут не покрывать редкие исходы.\n\n**Importance sampling.** Для некоторых оценок можно использовать данные одной политики, чтобы переоценить ожидаемый результат другой. В простейшей одношаговой задаче вес записи равен π(a|s)/μ(a|s). Если поведение выбирает A с вероятностью 0,75, B с 0,25, а целевая политика — оба с 0,5, веса составят 2/3 для A и 2 для B. Редкие относительно целевой политики наблюдения получают больший вес. При μ(a|s)=0,π(a|s)>0 отношение не определено, поэтому метод не способен восстановить ожидание по полностью отсутствующему действию. В длинной траектории произведения отношений могут становиться крайне малыми или большими; это повышает дисперсию. Обрезание весов иногда уменьшает разброс ценой смещения оценки. Сравнение таких методов требует явных соглашений.\n\n**Консервативное оценивание.** Некоторые offline алгоритмы ограничивают отклонение политики от поведения или вводят пессимистичную поправку к предположительно неподдержанным Q. Цель состоит в уменьшении привлекательности необоснованно высоких оценок. Такая регуляризация отличается от обычного исследования: offline learner не выполняет неизвестное действие для получения новых данных. Слишком сильное ограничение может помешать улучшить поведение даже на хорошо представленных случаях; слишком слабое позволяет экстраполированным ошибкам доминировать.\n\n**Проверка результата.** Делите исходные переходы по целым эпизодам, чтобы связанные соседние состояния не оказались одновременно в обучающей и оценочной части. В учебном симуляторе отдельно измерьте возврат и частоту действий, не поддерживаемых набором. Offline метрика не является доказательством эффективности вне условий сбора. Для нового распределения начальных состояний может понадобиться дополнительная разрешённая оценка в безопасной учебной среде. Даже если фиксированный лог вырос в десять раз, действие с нулевой вероятностью поведения остаётся ненаблюдаемым.\n\n Проверяйте также, по какой версии поведения были собраны отдельные файлы переходов.",
+            "en": "**Fixed experience.** Offline RL uses transitions already collected under a behavior policy μ. The learner cannot immediately request a missing outcome from the environment. This differs from off-policy learning that continues interacting alongside training. A fixed dataset can support many updates, but additional optimizer steps do not create independent observations. Policy quality depends on both the algorithm and dataset coverage.\n\n**Coverage example.** Consider toy states X,Y and actions L,R. Logs have eighty X,L transitions and twenty X,R transitions; Y has twenty-five L transitions and none for R. Empirical X action proportions are 0.8 and 0.2; Y's observed L proportion is one. Evidence supports some comparisons at X but supplies no direct Y,R outcomes. If a model predicts Y,R=12 and Y,L=3, greedy selection may choose unsupported actions. Such a value is model extrapolation, not an observed return. Report estimates with supporting counts. A minimum support threshold, perhaps ten records in a teaching policy, can restrict selection, but cannot guarantee coverage of rare outcomes.\n\n**Importance sampling.** Some estimates reweight behavior data to evaluate a different policy. For a one-step task, weight=π(a|s)/μ(a|s). If behavior chooses A with probability 0.75 and B with 0.25, while target chooses both with 0.5, weights are 2/3 and 2. Actions underrepresented relative to the target receive greater weight. If μ is zero and π positive, the ratio is undefined; completely absent actions cannot be estimated through weighting. Products of ratios over long trajectories may be extremely small or large, increasing variance. Clipping can lower variance at the cost of bias. State the weighting convention explicitly.\n\n**Conservative evaluation.** Offline approaches may constrain policy deviation from behavior or penalize unsupported high action values. This reduces the attractiveness of unjustified predictions without executing unknown actions to gather evidence. Excessive conservatism may prevent useful improvements even on supported data; insufficient conservatism lets extrapolation error dominate.\n\n**Evaluation.** Split logs by complete episodes to avoid closely related neighboring transitions appearing in train and evaluation partitions. In a safe teaching simulator, assess return and unsupported-action frequency separately. Held-out log metrics do not establish performance outside the collection conditions. A new initial-state distribution may need additional permitted simulation evaluation. Increasing a fixed log collection tenfold still cannot reveal an action with zero behavior probability.\n\n Record behavior-policy provenance for each source. Different collection policies can make estimated importance ratios inappropriate. Preserve the original collection metadata."
           }
         }
       ],
@@ -344,7 +366,7 @@
     },
     {
       "id": "rl-advanced-model",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Model-based RL",
         "ru": "Model-based RL"
@@ -448,6 +470,18 @@
           "language": "python",
           "runtime": "local",
           "code": "import random\nfrom collections import defaultdict\nrng=random.Random(3)\ndef sample():\n    s=rng.randrange(5); a=rng.choice([-1,1])\n    actual=a if rng.random()<.8 else -a\n    return s,a,max(0,min(4,s+actual))\nobserved=defaultdict(list)\nfor _ in range(80):\n    s,a,n=sample();observed[s,a].append(n)\ntest=[sample() for _ in range(100)]\nerrors=[abs(sum(observed[s,a])/len(observed[s,a])-n) for s,a,n in test if observed.get((s,a))]\nprint('coverage',len(errors)/len(test),'MAE',sum(errors)/len(errors) if errors else None)\n"
+        },
+        {
+          "id": "rl-advanced-model-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Модель динамики, предсказание нескольких шагов и неопределённость",
+            "en": "Dynamics models, multistep prediction, and uncertainty"
+          },
+          "text": {
+            "ru": "**От перехода к обучающей паре.** Model-based RL выделяет отдельную функцию f, предсказывающую результат действия в состоянии. Если динамика детерминирована, её можно обучать по парам ((s,a),(s',r)), минимизируя ошибку состояния и награды. Если переходы случайны, одной точки предсказания недостаточно для выражения их распределения. Модель может предсказывать вероятности дискретных состояний или параметры распределения непрерывных величин. Выбор зависит от природы данных и способа последующего планирования. Например, средняя координата двух возможных положений необязательно является допустимым реальным состоянием.\n\n**Разобранная цепочка.** В безопасной одномерной модели состояние x∈[0,10], действие u∈{−1,+1}; истинное правило следующего состояния — clip(x+u,0,10). Простейший предиктор g(x,u)=x+u правилен для внутренних переходов, но ошибается на границе: при x=10,u=+1 предсказывает 11 вместо 10. Если обучающий набор содержит только положения от 2 до 8, низкая ошибка на нём не обнаружит эту проблему. Отложенные примеры должны включать границы важных областей и допустимых действий. В модели с явно заданным ограничением применение clip устраняет указанный тип ошибки. Однако не добавляйте произвольные физические правила только ради снижения метрики: ограничения должны соответствовать определению учебной среды.\n\n**Распространение ошибок.** Пусть истинное правило x_{t+1}=x_t+1, а модель предсказывает x_t+1,2. Из x0=0 после одного шага истинное значение 1, прогноз 1,2, ошибка 0,2. Если четыре раза применять модель к её собственным выходам, получим 4,8 вместо 4, ошибка 0,8. Когда динамика нелинейна или чувствительна к отклонениям состояния, рост может быть быстрее линейного. Напротив, в устойчивой системе часть ошибок может затухать. Поэтому одношаговая ошибка и ошибка многошагового rollout являются разными метриками. Для оценки второй стартуют из известного состояния и выполняют в модели заданную последовательность действий, не подменяя промежуточные прогнозы истинными значениями.\n\n**Случайная динамика и мультимодальность.** Пусть переход из A с равными вероятностями ведёт в состояния −1 и +1. Предиктор средней координаты 0 минимизирует ожидаемую квадратную ошибку, но это состояние никогда не возникает. Если награда нелинейно зависит от положения, подстановка средней координаты может дать неверную ожидаемую награду. Например, награда x² в обоих реальных исходах равна 1, а квадрат среднего 0 равен 0. Для такого планирования требуется распределение исходов и усреднение награды после каждого исхода. В непрерывных задачах используют сэмплирование из модели или другую аппроксимацию распределения.\n\n**Неопределённость и границы планирования.** Несколько независимо обученных моделей могут давать разные прогнозы на мало представленных входах. Разброс помогает диагностировать чувствительность к данным, но не является строгой вероятностной гарантией. Короткий горизонт уменьшает количество применений приближённой модели, а пересмотр плана после наблюдения позволяет исправить накопленное расхождение. Для оценки сравните одношаговую и многошаговую ошибку на отложенных последовательностях. Отдельно проверяйте соблюдение ограничений состояния, награды и терминальных правил. Задача агента не в том, чтобы найти траекторию, красиво предсказанную моделью, а в том, чтобы достигать цели в исходной учебной среде.\n\n**Масштаб ошибки.** Если состояние включает несколько координат с различными единицами, одна средняя квадратная ошибка способна скрыть важные признаки. Пусть модель ошибается на 0,2 в координате положения и 4 в числовом счётчике времени. Сумма квадратов равна 16,04, поэтому второй признак почти полностью определяет показатель, хотя 0,2 может иметь значение в узкой допустимой области для положения. Отдельно показывайте ошибки каждого признака или выбирайте обоснованные масштабы нормирования. Если модель прогнозирует одновременно состояние, награду и терминальный признак, для этих величин нужны разные метрики: ошибка регрессии награды, ошибка состояния, точность или качество вероятностной классификации завершения. Такое разделение даёт основание понять, какая часть модели наиболее мешает планированию. Сохраняйте исходные единицы измерения каждого признака при подготовке итоговой таблицы.",
+            "en": "**From transitions to supervised pairs.** Model-based RL fits or uses a separate predictor f for action outcomes. In deterministic dynamics, train on ((s,a),(s',r)) pairs to reduce state and reward prediction error. In stochastic dynamics, a point estimate is insufficient to represent the outcome distribution. The model can predict categorical state probabilities or parameters of a continuous distribution. The appropriate form depends on data and how planning uses it. A mean location between two possible outcomes need not be a valid environmental state.\n\n**Worked chain.** In a safe one-dimensional model, x∈[0,10], actions u∈{−1,+1}, and true transition clip(x+u,0,10). Predictor g(x,u)=x+u is correct in interior positions but predicts 11 rather than 10 at x=10,u=+1. A training set containing only positions two through eight will not expose this issue through its training loss. Held-out tests should cover relevant boundaries and allowed action combinations. A model using the specified clipping constraint removes this error. Introduce only constraints justified by the environment definition rather than adjusting rules solely to improve a metric.\n\n**Error propagation.** True rule is x_{t+1}=x_t+1, while the model predicts x_t+1.2. Starting at zero, one-step truth is 1 and prediction 1.2, error 0.2. Feeding the model's outputs back for four steps produces 4.8 instead of 4, error 0.8. Nonlinear or sensitive dynamics may amplify errors more quickly; stable dynamics may dampen them. One-step and multistep rollout errors are therefore distinct metrics. Evaluate the latter from a known start by applying a fixed action sequence to model predictions rather than repeatedly replacing intermediate predictions with truth.\n\n**Stochastic outcomes and multimodality.** A transition from A reaches −1 or +1 with equal probability. Mean predictor zero minimizes expected squared error but that state never occurs. A nonlinear reward x² equals one in either real outcome, while squaring the mean gives zero. Suitable planning must average reward over the outcome distribution, not simply apply nonlinear reward to an averaged prediction. Continuous approaches may sample from probabilistic models or approximate the distribution explicitly. This distinction also affects termination: averaging coordinates across terminal and continuing outcomes does not yield the probability of termination.\n\n**Uncertainty and planning limits.** Independently trained models may disagree on poorly covered inputs. Their disagreement can indicate data sensitivity but is not a strict calibrated guarantee. Short horizons limit repeated use of an approximate model, and replanning after an observation can correct accumulated discrepancy. Compare one-step and multistep errors on held-out sequences, and review state constraints, rewards, and terminal predicates separately. A learner's goal is not to find a trajectory predicted attractively by its model; it is to perform well in the original safe teaching environment.\n\n**Error scales.** If coordinates use different units, mean squared error may obscure important features. Position error 0.2 and counter error 4 yield squared total 16.04, dominated by the counter even if position error matters near a boundary. Report per-feature errors or justified scaling. If a model predicts state, reward and termination, evaluate distinct quantities: state regression, reward regression and termination classification or probability quality. This reveals which part of the learned model contributes most to planning errors."
+          }
         }
       ],
       "exercise": {
@@ -562,7 +596,7 @@
     },
     {
       "id": "rl-advanced-planning",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Planning and model-predictive control",
         "ru": "Планирование и MPC"
@@ -650,6 +684,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Enumerate left/right sequences of length 2 from position 2 in 0..4, goal 4 reward 1, gamma=.9. Score by explicit simulation, choose first action and replan from resulting position; compare horizon 1 and 2. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Переберите вправо/влево длины 2 из позиции 2 в 0..4, goal 4 reward 1,gamma=.9. Оцените симуляцией, выберите первый ход и перепланируйте; сравните горизонт 1 и2. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-advanced-planning-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Оценка последовательностей и причина перепланирования",
+            "en": "Evaluating sequences and why replanning matters"
+          },
+          "text": {
+            "ru": "**Фиксированный горизонт.** Планирование с известной моделью оценивает предполагаемые последовательности действий до фактического выполнения. В простейшем детерминированном случае для каждой последовательности вычисляем будущие состояния, награды, дисконтированную сумму и, при наличии, терминальную оценку V в конце горизонта. Если на каждом шаге k допустимых действий, полное перечисление последовательностей длины H имеет k^H вариантов. Например, три действия при горизонте пять дают 243 последовательности. Это быстро увеличивает стоимость поиска, поэтому используют ограниченные горизонты, эвристические оценки или методы оптимизации, не перебирающие каждую комбинацию.\n\n**Численный пример с ограничением состояния.** В учебной цепочке старт x=0, допустимые координаты 0–4, действия +1,+2, состояние ограничивается сверху четырьмя. Награда за вход в 4 равна 5 и завершает эпизод; иначе награда −1. Горизонт два, γ=0,8. Последовательность (+1,+1) достигает 2 и даёт −1−0,8=−1,8. (+1,+2) достигает 3 с той же суммой. (+2,+1) тоже достигает 3. (+2,+2) достигает 4 с возвратом −1+0,8·5=3. Planner предпочитает последний вариант. MPC выполняет лишь первый шаг +2, получает фактическое наблюдение и пересчитывает план. Если в безопасном случайном симуляторе результат первого шага оказался x=1 вместо x=2, первоначальная оставшаяся команда +2 ведёт лишь в 3. Перепланирование из x=1 может выбрать новую последовательность, учитывающую действительное состояние.\n\n**Терминальная ценность при коротком горизонте.** Когда цель лежит за пределами H, все рассмотренные планы могут иметь похожую краткосрочную награду. Для учёта дальнейших результатов добавляют γ^H V(s_H) к сумме H наблюдаемых или предсказанных наград, если последний шаг не терминальный. Например, две последовательности дают накопленные награды −2 и −1, а оценки их конечных состояний 6 и 2. При H=2, γ=0,5, их плановые оценки равны −2+0,25·6=−0,5 и −1+0,25·2=−0,5. Ошибочная оценка V способна изменить порядок кандидатов. Если цель уже достигнута, будущая ценность в стандартном соглашении нулевая.\n\n**Неопределённость модели.** В стохастической среде одну фиксированную последовательность можно оценивать по нескольким предсказанным исходам, усредняя их возвраты. Нельзя делать вид, что модель заранее знает, какой случайный результат произойдёт. План, рассчитанный на одном удачном сэмпле, может оказаться переоценённым. Ограничивайте выводы областью учебной модели, проверяйте долю допустимых состояний, качество прогнозов и фактический возврат исполнения. MPC не гарантирует достижение глобального оптимума за счёт одного лишь частого пересчёта: результат зависит от горизонта, пространства поиска и точности модели.\n\n**Практический контроль.** Сначала проверьте небольшой горизонт с полным перечислением, затем сравнивайте сокращённые методы по плановой оценке и наблюдаемому возврату. Записывайте первый выбранный ход, фактическое следующее состояние и изменение плана. Ошибки индексации горизонта или повторное начисление терминальной награды могут сделать один план необоснованно предпочтительным.\n\n**Отсечение завершённых ветвей.** При переборе длинных последовательностей часть кандидатов может достигать терминального состояния раньше фиксированного горизонта. Например, при H=4 один план заканчивается после двух шагов. Остальные предполагаемые действия нельзя учитывать как успешные переходы только для получения одинаковой длины массива. Используйте соглашение о поглощающем терминале с нулевыми дальнейшими наградами либо явно остановите суммирование. Это также сокращает число вычислений при переборе дерева: продолжения терминальной ветви одинаковы с точки зрения возврата. При расчёте стоимости поиска отдельно фиксируйте число рассмотренных кандидатов и число фактически вычисленных переходов модели. Два алгоритма могут рассмотреть одинаковое количество планов, но разное число предсказаний.",
+            "en": "**Fixed horizon.** Given a model, planning evaluates candidate sequences before executing them. In deterministic settings, simulate future states and rewards, compute discounted sum, and optionally add terminal value at the horizon. With k actions per step, exhaustive enumeration of sequences of length H has k^H candidates. Three actions over five steps yield 243 sequences. This grows quickly, motivating limited horizons, heuristic value estimates and search techniques that avoid considering every combination.\n\n**Worked constrained chain.** Start at x=0, positions 0–4, actions +1 and +2, clipped at four. Entering four gives reward 5 and terminates; otherwise reward −1. Horizon two, γ=0.8. (+1,+1) ends at two with return −1.8. (+1,+2) and (+2,+1) reach three with the same return. (+2,+2) reaches four with return −1+0.8·5=3. The planner prefers the last sequence. MPC executes only the first +2, observes what actually happened, and replans. If a safe stochastic simulator instead produced x=1, blindly executing the remaining +2 reaches only three. Replanning from x=1 can select a sequence accounting for the real observation.\n\n**Terminal value under short horizons.** A goal beyond H may leave considered sequences with similar short-term rewards. Add γ^H V(s_H) to the first H rewards for a nonterminal horizon state. If two sequences have accumulated discounted rewards −2 and −1 and terminal estimates 6 and 2, then H=2, γ=0.5 gives scores −0.5 and −0.5. An inaccurate V approximation may reorder candidate plans. After reaching a genuine terminal state, its future value is zero under the standard reward convention.\n\n**Model uncertainty.** In stochastic dynamics, evaluate a fixed sequence over several predicted outcomes, averaging resulting returns. Do not act as if the model knew which random outcome would occur. A plan selected from one lucky sample may be overvalued. Review allowable-state coverage, prediction accuracy and observed execution returns within the safe simulator. Frequent replanning does not guarantee global optimality: horizon, search method and model quality still determine results.\n\n**Practical checks.** Start with exhaustive enumeration over a tiny horizon, then compare restricted methods using estimated plan scores and observable returns. Record the chosen first move, actual successor and updated plan. Off-by-one horizon errors or repeated terminal rewards can make a candidate artificially attractive. Specify whether sequences that terminate early stop accumulating rewards and whether the terminal-value estimate applies after such termination.\n\n**Terminal branches.** When a candidate terminates before H, do not invent extra rewarding transitions to fill a fixed-length array. Stop summing or use the zero-reward absorbing-state convention. Report considered candidates and actual model predictions separately; terminal branches may require fewer computations."
           }
         }
       ],
@@ -765,7 +811,7 @@
     },
     {
       "id": "rl-advanced-multiagent",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Multi-agent toy games",
         "ru": "Игрушечные многоагентные игры"
@@ -853,6 +899,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: List all four outcomes for two players with actions 0/1. Against a partner choosing 1 with p=.75, compare expected reward for always0, always1 and uniform; then switch partner to p=.25 and reason about changed optimal action. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Перечислите четыре исхода игроков 0/1. Против партнёра с p(1)=.75 сравните ожидание always0, always1, uniform; затем p=.25 и объясните изменение лучшего действия. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-advanced-multiagent-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Совместные действия, соглашения и оценка с разными партнёрами",
+            "en": "Joint actions, conventions, and partner evaluation"
+          },
+          "text": {
+            "ru": "**Модель нескольких участников.** В многоагентной среде совместное действие представляет собой кортеж (a1,…,an) выбранных действий всех агентов. Закон переходов зависит от всего кортежа, а не только от решения одного агента. Награды могут быть общими для команды, различными, но совместимыми, или противоположными. В игрушечной задаче два робота выбирают направление движения ящика; общая цель достигается только при согласованном выборе. Если они двигаются в разные стороны, процесс не продвигается и команда получает меньшую награду. Такое описание задаёт задачи координации, а не правила эксплуатации каких-либо внешних систем.\n\n**Матрица выигрышей.** Рассмотрим простую игру двух участников с действиями L,R и общими наградами. Кортеж (L,L) даёт 4, (R,R) даёт 3, несовпадающие действия дают 0. Если партнёр всегда выбирает L, лучший ответ — L с наградой 4. Если партнёр всегда R, лучший ответ — R с наградой 3. При вероятности партнёра p выбирать L ожидаемая награда от L равна 4p, от R равна 3(1−p). Порог изменения лучшего ответа находится из 4p=3−3p; p=3/7≈0,429. При p=0,5 действие L даёт 2, R — 1,5. При p=0,2 L даёт 0,8, R — 2,4. Один и тот же агент должен менять выбор при изменении поведения партнёра, даже если физическое правило игры остаётся неизменным.\n\n**Стационарность и наблюдаемость.** Если второй участник во время обучения систематически меняет политику, видимое первым агентом распределение наград для одного действия тоже изменяется. У первого агента могут одновременно оказаться записи опыта из разных стадий обучения партнёра. Простая таблица Q, усредняющая все прежние награды как стационарные наблюдения, не отражает текущего распределения. Если доступна информация о поведении партнёра или общем состоянии, её можно использовать при обучении модели или критика. В других постановках агент видит только свою часть состояния и локальное наблюдение. Здесь важно отличать централизованное обучение с дополнительной информацией от децентрализованного исполнения, при котором каждый участник имеет лишь собственное наблюдение и разрешённую коммуникацию.\n\n**Распределение заслуги.** При общей награде команда знает успех, но не всегда понятно, какой индивидуальный выбор привёл к результату. Например, из двух решений один участник всегда делает согласованное действие, а второй периодически нарушает соглашение. Общая награда в неуспешном эпизоде падает для обоих. Методы централизованных критиков или моделирования совместных действий пытаются учитывать вклад разных участников при обновлении, но размер пространства совместных действий растёт быстро: при трёх действиях у каждого из четырёх игроков имеется 3⁴=81 комбинация. Для больших задач используют факторизацию или приближённые представления, сохраняя осознание ограничений модели.\n\n**Оценка переносимости соглашения.** Две обученные политики могут хорошо взаимодействовать друг с другом, но не с другим независимо обученным партнёром. Если одна пара согласовала L,L, а другая R,R, смешанная пара получит нулевую награду, хотя обе исходные пары были успешны. Поэтому оценку проводят не только с тем партнёром, с которым агент учился, но и с заранее заданным набором отложенных партнёрских стратегий. Отдельно показывают внутреннюю координацию и переносимость. Используйте матрицу результатов пар, фиксируйте начальные условия и несколько независимых запусков. Это позволяет отличить освоенное общее правило координации от случайного локального соглашения.\n\nВ конкурентной игре совместный выигрыш может быть неподходящей целевой метрикой. Например, если передача одного условного балла от A к B сохраняет их сумму, общая сумма остаётся неизменной при любых решениях. Для каждого участника показывают его собственный ожидаемый выигрыш и сравнивают с правилами задачи. В кооперативном сценарии наряду с общим возвратом полезно измерять долю согласованных действий, что выявляет механизм достижения результата.",
+            "en": "**Multi-agent model.** A joint action is a tuple (a1,…,an) chosen by several agents. The transition law depends on the whole tuple, not only one agent's decision. Rewards may be shared, different but compatible, or opposed. In a toy coordination task, two simulated robots select directions for a box. The team advances only when actions agree. Mismatched directions produce less progress and a lower shared reward. This is a harmless coordination model, not operation of external devices.\n\n**Payoff table.** Consider two agents choosing L or R with shared reward. (L,L) yields 4, (R,R) yields 3, and mismatches yield 0. If a partner always selects L, L is best response with reward 4. If the partner always chooses R, R is best with reward 3. If its probability of L is p, expected reward of L equals 4p and of R equals 3(1−p). Indifference solves 4p=3−3p, giving p=3/7≈0.429. At p=0.5, L is worth 2, R is worth 1.5. At p=0.2, L is worth 0.8 and R is worth 2.4. An individual's best decision changes with partner behavior even though game rules remain constant.\n\n**Stationarity and observability.** If the second participant changes its policy during joint learning, the first agent's apparent reward distribution also changes. Its replay may contain records obtained from multiple stages of partner training. A Q table treating all those rewards as stationary observations may misrepresent current outcomes. Where information about partner behavior or global state is available, it can be used by the model or critic. In other settings, each agent sees only local observations. Distinguish centralized training with additional context from decentralized execution, where a policy uses its own permitted observations and communication.\n\n**Credit assignment.** Shared reward identifies team success without always identifying the contribution of each decision. One participant may consistently follow a convention while another sometimes deviates, yet the team receives a shared failure reward. Centralized critics or joint-action representations can help estimate contributions. The joint action space grows rapidly: four agents with three actions each yield 3⁴=81 combinations. Larger tasks may need factorization or function approximation, with explicit representational limits.\n\n**Generalizing conventions.** Two agents trained together may cooperate well with each other but fail with independently trained partners. Suppose one pair converges to L,L and another R,R. A mixed pair obtains zero although each original pair was successful. Evaluate against both training partners and a predefined held-out set. Distinguish within-pair coordination from transferable coordination. Keep a matrix of pairwise returns, consistent starting conditions and multiple independent runs. This separates learned general rules from arbitrary local conventions.\n\nFor competitive games, aggregate payoff may be inappropriate. If a fictional point transfer from A to B preserves their sum, total payoff remains constant under all choices. Report each player's expected reward relative to the game objective. In cooperative games, coordination frequency can supplement shared return. Two policies can receive identical average reward while coordinating on different action combinations; this difference matters when mixing independently trained partners. Report partner-specific outcomes rather than only averaging them. Keep evaluation partners fixed before comparing results."
           }
         }
       ],
@@ -968,7 +1026,7 @@
     },
     {
       "id": "rl-advanced-preference",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Preference models and RLHF",
         "ru": "Модели предпочтений и RLHF"
@@ -1056,6 +1114,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Use harmless examples of math-help answers: one correct detailed, one correct concise, one wrong. Assign synthetic preference labels; compare probabilities for score pairs (2,1),(12,11),(1,2). Explain score-shift invariance and why actual labels matter. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Возьмите безвредные варианты математических объяснений: верное подробное, верное краткое, неверное. Назначьте синтетические preference метки; сравните вероятности (2,1),(12,11),(1,2). Объясните инвариантность сдвига и важность реальных меток. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-advanced-preference-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Парные оценки, неопределённость и прокси-награда",
+            "en": "Pairwise labels, uncertainty, and proxy reward"
+          },
+          "text": {
+            "ru": "**Что измеряет preference dataset.** Иногда качество ответа трудно выразить заранее заданной числовой наградой. Вместо этого респондент выбирает, какой из двух вариантов предпочтительнее в некотором контексте. Запись содержит условие x, варианты y1 и y2, выбранный вариант и, если есть, информацию о согласии респондентов. Такая метка не устанавливает абсолютную полезность ответа и не означает, что выбор одинаков во всех контекстах. Например, для одного запроса важна краткость, для другого — полнота объяснения. Если контекст не сохранить, модель может ошибочно воспринимать эти предпочтения как противоречивые.\n\n**Логистическая модель.** Пусть reward model выдаёт числа r1=r(x,y1),r2=r(x,y2). В модели Брэдли–Терри вероятность предпочтения первого равна σ(r1−r2). Если r1=2,r2=0, разность 2, вероятность σ(2)≈0,881. Если один и тот же ответ оценить как r1=12,r2=10, разность не изменится и вероятность останется 0,881. Поэтому наблюдения о парном предпочтении не определяют общий сдвиг наград. При выбранном первом варианте отрицательный логарифм вероятности равен −log σ(2)≈0,127. Если знак разности перепутать, получится вероятность 0,119 и loss около 2,127. Реализация должна сопоставлять знаки с порядком chosen/rejected, а не просто сортировать оценки от большего к меньшему, игнорируя метку.\n\n**Разногласия в разметке.** Предположим, одну пару независимо оценили пять человек: трое предпочли A, двое B. Если оставить только большинство, получится жёсткая метка A, но неопределённость исчезнет. Возможна мягкая целевая доля 3/5=0,6. Для вероятности предсказания p=0,8 средняя бинарная cross entropy равна −0,6log0,8−0,4log0,2≈0,778, а для p=0,6 ≈0,673. Вторая оценка лучше отражает эмпирическое распределение. Однако пять мнений также не устанавливают универсальное истинное предпочтение. При разметке полезно указывать инструкции респондентам, контекст, отсутствие ответа или ничью отдельно. Неполные пары нельзя автоматически заменять произвольным победителем.\n\n**Модельная награда и регуляризация.** В схеме RLHF можно обучить reward model по предпочтениям, затем оптимизировать языковую политику по её числовым оценкам. Полученная награда является прокси: она отражает ограниченное множество сравнений и допущения модели. Сильная оптимизация способна находить ответы, которым модель ставит высокий балл, но люди не считают их хорошими. Регуляризация относительно reference модели уменьшает чрезмерное изменение распределения ответов. Один подход добавляет штраф, пропорциональный KL divergence; коэффициент выбирают на согласованных валидационных данных.\n\n**Независимая оценка.** Для reward model разделяйте пары не только по ID ответа, но и по исходному запросу, иначе разные варианты одного prompt могут оказаться одновременно в обучении и тесте. Показывайте точность выбора на отложенных парах, cross entropy, согласие аннотаторов и ошибки по отдельным категориям запросов. После оптимизации языковой политики оценивайте уже сами ответы на независимых безобидных примерах, а не только внутренний score. Улучшение числовой прокси не доказывает полезности, безопасности или фактической корректности модели. Такие свойства требуют отдельных критериев и проверок.\n\n**Проверка вероятностной калибровки.** Accuracy по парным меткам оценивает только то, правильнее ли предсказанная сторона при выбранном пороге. Две модели могут одинаково часто попадать в большинство, но первая назначать вероятность 0,55, вторая 0,99. Если на похожих парах согласие респондентов невысоко, второй вариант чрезмерно уверен. Для калибровки группируют прогнозы по диапазонам вероятности и сравнивают среднюю предсказанную вероятность с наблюдаемой частотой выбора. При небольших группах частоты нестабильны, поэтому показывают число пар. Надёжная калибровка на одной категории запросов не переносится автоматически на другую. Дополнительно проверяйте порядок представления ответов: если всегда первым показывают один тип ответа, метки могут отражать позиционное предпочтение. Перемешивание порядка и сохранение исходного выбранного ответа помогает обнаружить такой эффект.",
+            "en": "**What preference data measures.** Direct numerical reward can be difficult to specify for answer quality. Instead, annotators indicate which of two alternatives is preferable within a context. Records contain prompt x, responses y1 and y2, chosen alternative, and possibly annotator agreement. A preference label establishes neither absolute utility nor universal preference independent of context. One query may favor brevity; another requires thorough explanation. Omitting context can make legitimate preferences appear contradictory.\n\n**Logistic model.** A reward model assigns scalars r1=r(x,y1),r2=r(x,y2). Under the Bradley–Terry model, preference probability for the first equals σ(r1−r2). If r1=2 and r2=0, difference is two and σ(2)≈0.881. Scores 12 and 10 yield the same probability. Pairwise observations therefore cannot identify a common shift of all rewards. With the first response labeled chosen, negative log likelihood equals −logσ(2)≈0.127. Reversing the difference produces probability 0.119 and loss about 2.127. Implementation must align chosen/rejected signs with labels rather than merely sort scores regardless of annotation.\n\n**Annotation disagreement.** Suppose five independent people compare one pair; three prefer A and two B. Keeping only majority gives hard label A but removes disagreement information. A soft empirical target is 3/5=0.6. For prediction p=0.8, mean binary cross entropy −0.6log0.8−0.4log0.2≈0.778; at p=0.6 it is about 0.673. The second better reflects observed preferences. Five people still do not establish universally true utility. Retain annotator instructions, prompt context, ties, and missing responses explicitly. Incomplete pairs must not receive arbitrary winners.\n\n**Proxy reward and regularization.** In RLHF, a reward model can be learned from preferences and then used to optimize language policy. Its score is a proxy, reflecting limited comparisons and modeling assumptions. Intensive optimization can discover answers scoring highly without being favored by people. Reference-policy regularization can limit excessive distribution change. One approach adds a penalty proportional to KL divergence; tune its coefficient on agreed validation data.\n\n**Independent evaluation.** Split comparison data by prompt rather than only individual response IDs, otherwise variations of one prompt can leak into train and test. Report held-out preference accuracy, cross entropy, annotator agreement, and errors by relevant prompt categories. After language-policy optimization, examine actual responses on independent harmless examples, not just internal reward scores. Better proxy reward does not prove usefulness, safety, or factual accuracy; each requires separate evaluation criteria. A useful failure analysis reviews disagreement examples and distinguishes labeling uncertainty from confidently incorrect model predictions.\n\n**Probability calibration.** Pairwise accuracy checks whether a predicted side matches the label at a threshold. Two models might predict the same majority choices with probabilities 0.55 and 0.99. If comparable pairs have modest annotator agreement, the latter may be overconfident. Group predictions into probability bands and compare average predicted probability with observed preference frequency, retaining sample counts because small bins are noisy. Calibration on one prompt category need not transfer to another. Check response presentation order as well: if one type is always shown first, labels may reflect positional preference. Randomized presentation with retained response identities helps diagnose this effect."
           }
         }
       ],
@@ -1171,7 +1241,7 @@
     },
     {
       "id": "rl-advanced-dpo",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "DPO and reference policies",
         "ru": "DPO и reference-стратегии"
@@ -1259,6 +1329,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: For chosen/rejected logp −2,−3 and reference −2,−2, compute DPO at beta .1,1,2. Swap pair order; compare each loss. Construct a case with zero relative margin and explain why loss stays log2. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: При chosen/rejected logp −2,−3 и reference −2,−2 вычислите DPO для beta .1,1,2. Поменяйте порядок, сравните. Создайте нулевой relative margin и объясните loss log2. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-advanced-dpo-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Относительная вероятность, reference и устойчивость вычисления",
+            "en": "Relative probabilities, reference, and numerical stability"
+          },
+          "text": {
+            "ru": "**Исходные данные.** Direct Preference Optimization использует размеченные пары ответов в контексте одного запроса x. Выбранный ответ y_w считается предпочтительным, отклонённый y_l — менее предпочтительным. Обучаемая политика πθ задаёт условные вероятности ответов, reference π_ref фиксирована и обычно представляет исходную модель. В стандартной DPO цели не требуется отдельно генерировать новые rollout во время каждого градиентного шага или обучать независимую reward model. Алгоритм можно представить как бинарную логистическую классификацию предпочтений, но признаки определяются логарифмическими вероятностями двух моделей.\n\n**Разность разностей.** Обозначим Δθ=logπθ(y_w|x)−logπθ(y_l|x), Δref аналогично. Margin m=Δθ−Δref показывает, насколько обучаемая политика улучшила относительное предпочтение по сравнению с reference. Потеря одной пары равна −logσ(βm)=softplus(−βm). Если m>0, предсказанное относительное предпочтение соответствует метке и loss ниже log2. При m=0 loss=log2≈0,693, даже если обе модели уже назначают chosen большую абсолютную вероятность. Например, log probabilities новой модели для chosen/rejected равны −3 и −5, а reference — −4 и −5. Δθ=2, Δref=1, m=1. При β=2, logit=2; вероятность σ(2)≈0,881; loss≈0,127. Если вместо разности разностей использовать только Δθ, будет другая цель, не DPO.\n\n**Сумма логарифмов по токенам.** Вероятность полного ответа обычно образуется произведением условных вероятностей каждого его токена. Логарифм превращает произведение в сумму, что уменьшает риск численного underflow. Например, если условные log probabilities токенов ответа равны −0,2,−0,5,−0,3, их сумма −1. При сравнении необходимо использовать одинаковое соглашение о том, какие токены входят в ответ, как обработано завершение и как исключён padding. Если случайно включить log probability токенов prompt для одной стороны, но не для другой, margin будет несопоставимым. Деление суммы на длину ответа также меняет стандартную цель; некоторые модификации используют нормировку длины, но их следует обозначать отдельно, а не считать обычной DPO безусловно.\n\n**Масштаб β и численная устойчивость.** При малом β изменение margin слабо влияет на логистический logit; при большом β даже небольшие разности могут создать насыщение. Производная loss по margin равна −βσ(−βm). При m=0 она равна −β/2. Например, β=0,4 даёт производную −0,2, а β=2 — −1. Это локальная чувствительность loss к margin, не гарантия пропорционального изменения параметров всей модели. Для больших значений аргумента вычисляйте softplus устойчивой реализацией, не напрямую log(1+exp(x)) при риске overflow. Reference значения остаются фиксированными; проверяйте, что их параметры не включены в оптимизатор.\n\n**Проверка эффекта.** Сравните исходную и обновлённую модели по независимому тестовому набору prompt, не использованных в обучении. Помимо loss предпочтений, анализируйте фактическую полезность ответов, корректность и качество по конкретным критериям. Увеличение относительного margin может возникнуть как при росте вероятности chosen, так и при уменьшении вероятности rejected, поэтому отдельно просматривайте обе составляющие. Низкая loss не гарантирует высокого качества генерации: модель могла чрезмерно подстроиться к стилю обучающей выборки. В учебном эксперименте используйте короткие безопасные пары с явным критерием, например точность математического ответа или ясность нейтрального объяснения.\n\n**Разделение выборки и численный контроль.** При составлении мини-батча все пары должны содержать один и тот же prompt для обеих сторон; если chosen из одного запроса случайно соединить с rejected другого, разность уже не описывает предпочтение заданного контекста. Проверьте порядок токенов и маску ответа. На маленьком тесте полезно вычислить loss дважды, поменяв chosen/rejected местами: margin должен изменить знак. При m=2, β=1 loss около 0,127; после перестановки m=−2, loss около 2,127. Это отдельный тест маркировки, не тест качества обученной модели. Если reference и обучаемая модель пока совпадают, все margins равны нулю, но градиент может быть ненулевым: reference фиксирована, обучаемые вероятности изменяются. Такое начальное состояние нормально для DPO.",
+            "en": "**Data.** Direct Preference Optimization uses labeled response pairs under the same prompt x. Chosen response y_w is preferable; rejected y_l is less preferable. Trainable policy πθ assigns conditional response probabilities, while fixed π_ref commonly represents the initial model. Standard DPO does not require generating fresh RL rollouts during each update or learning a separate reward model. Its objective resembles binary logistic classification, with logits derived from language-policy probabilities.\n\n**Difference of differences.** Let Δθ=logπθ(y_w|x)−logπθ(y_l|x), with analogous Δref. Margin m=Δθ−Δref measures how relative preference has changed from reference. Pair loss equals −logσ(βm)=softplus(−βm). When m>0, relative preference follows the label and loss is below log2. At m=0, loss is log2≈0.693 even if both policies already favor chosen in absolute terms. Suppose chosen/rejected log probabilities are −3 and −5 for new policy, and −4 and −5 for reference. Δθ=2, Δref=1, m=1. With β=2, logit=2, probability≈0.881 and loss≈0.127. Using Δθ alone instead would represent a different objective.\n\n**Token log probabilities.** Sequence probability is normally a product of conditional token probabilities; taking logs converts multiplication to summation, reducing underflow risk. For response token log probabilities −0.2,−0.5,−0.3, sequence log probability equals −1. Comparison requires a consistent convention for response tokens, sequence termination, and exclusion of padding. Including prompt-token log probabilities for one response but not another corrupts the margin. Dividing by length also modifies the standard objective; length-normalized variants should be identified explicitly rather than treated as unchanged DPO.\n\n**β and stable computation.** Small β gives weak logit sensitivity to margin; large β may produce saturation for smaller differences. Derivative with respect to margin is −βσ(−βm). At m=0, it equals −β/2: β=0.4 gives −0.2 and β=2 gives −1. This is local sensitivity, not a guarantee of proportional network-parameter changes. Use numerically stable softplus rather than directly evaluating log(1+exp(x)) for large arguments. Reference values remain fixed; ensure reference parameters are not included in the optimizer.\n\n**Evaluation.** Compare original and updated policies using independent held-out prompts. Alongside preference loss, assess actual response usefulness, correctness and task criteria. Relative margin can improve by raising chosen probability or lowering rejected probability, so inspect both components. Low loss does not establish high generation quality; a model may overfit annotation style. Start with harmless short pairs and an explicit requirement such as arithmetic accuracy or clarity of a neutral explanation.\n\n**Data pairing and numeric checks.** Each pair must compare responses to the same prompt. Combining chosen from one prompt and rejected from another would not represent a contextual preference. Check response-token masks and ordering. On a small test, compute loss before and after swapping chosen and rejected: margin must change sign. At m=2 and β=1, loss is about 0.127; after swapping, m=−2 gives about 2.127. This checks label orientation, not learned policy quality. When initial policy equals reference, margins are zero, but gradients need not be: reference remains fixed while trainable probabilities change. A zero initial margin is expected and does not imply that all training gradients vanish."
           }
         }
       ],
@@ -1371,6 +1453,163 @@
           }
         ]
       }
+    },
+    {
+      "id": "rl-advanced-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: ограниченные логи и модель",
+        "en": "Practicum: limited logs and a model"
+      },
+      "summary": {
+        "ru": "Оцените поддержку действий и проверьте прогнозы игрушечной модели.",
+        "en": "Evaluate action support and validate a toy model."
+      },
+      "prerequisites": [
+        "rl-advanced-dpo"
+      ],
+      "blocks": [
+        {
+          "id": "rl-advanced-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "План практической работы",
+            "en": "Practicum workflow"
+          },
+          "text": {
+            "ru": "На входе фиксированный учебный журнал бандита. Каждая запись содержит ID действия, полученную награду и вероятность этого действия при сборе. Наблюдаемые средние не равны известной истинной ценности: малая выборка случайна, а действие с нулём наблюдений вообще не имеет эмпирической оценки. Для первого задания требуется сохранить число наблюдений по каждому возможному действию и среднее только для посещённых. При отсутствии покрытия возвращайте None. Повторная обработка старого журнала не добавляет независимых наблюдений. Перечитайте урок offline RL и сравните покрытие с общей длиной лога.\n\nВторое задание использует безопасную одномерную математическую цепочку, которую нельзя отождествлять с реальной системой управления. Истинная динамика ограничивает координаты диапазоном [0,upper], а несовершенный предиктор игнорирует ограничение. Подайте последовательность действий в обе модели, вычисляя прогнозы рекурсивно. В таблице многошагового сравнения отражайте фактические и предсказанные координаты после каждого шага. Не подменяйте предсказанный предыдущий state истинным промежуточным наблюдением, иначе получится одношаговая, а не многошаговая ошибка.\n\nВ локальном блокноте создайте три журнала с тем же средним поведением, но разными seed. Проверьте greedy выбор при минимальном числе наблюдений три и поясните невозможность сравнения невидимого действия. Для цепочки добавьте старт на верхней границе и последовательность из четырёх действий. Вычислите MAE прогноза, сравните с ограниченным baseline и разберите влияние горизонта. Если выполняете MPC, оценивайте только короткие планы в этой учебной цепочке, после каждого первого шага пересчитывайте план. Сохраните таблицы, невидимые действия, средние по seed и ошибки модели. Укажите, что точность прогнозов на этих примерах не доказывает переносимость на произвольную динамику.",
+            "en": "The input is a fixed educational bandit log. Each record contains an action ID and observed reward. The observed mean is not a known true value: small samples vary and an action never observed has no empirical estimate. In the first exercise retain observation counts for each possible action and means only for visited actions. Return None when coverage is absent. Repeated processing of the existing log creates no independent measurements. Review offline RL and compare coverage against total log size.\n\nThe second exercise uses a harmless mathematical one-dimensional chain, not an operational control system. True dynamics clip coordinates to [0,upper], whereas an imperfect predictor ignores the bound. Feed an action sequence through both models recursively. Record actual and predicted positions after each step; never replace an intermediate predicted state with actual observations when computing multistep error, since that produces a one-step diagnostic instead.\n\nIn a local notebook construct three logs from the same behavior distribution using different seeds. Compare greedy choice with a minimum support count of three and explain why an unseen action cannot be ranked empirically. For the chain, include a start at the upper boundary and a sequence of four actions. Calculate prediction MAE, compare against a clipped baseline, and examine horizon influence. If extending to MPC, evaluate only short plans in this toy chain and replan after every first executed step. Save tables, unsupported actions, seed means, and model errors. Accuracy on these cases does not establish generalization to unknown dynamics."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "rl-advanced-practicum-exercise",
+        "title": {
+          "ru": "Таблица поддержки",
+          "en": "Support table"
+        },
+        "description": {
+          "ru": "summary(actions,records) получает допустимые action IDs и пары (action,reward); возвращает словарь action→(count,mean до 4 знаков или None).",
+          "en": "summary(actions,records) accepts allowed action IDs and (action,reward) pairs; returns action→(count,mean to 4 decimals or None)."
+        },
+        "starter": "def summary(actions,records):\n    pass\n",
+        "solution": "def summary(actions,records):\n    vals={a:[] for a in actions}\n    for a,r in records: vals[a].append(r)\n    return {a:(len(xs),round(sum(xs)/len(xs),4) if xs else None) for a,xs in vals.items()}\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "summary([\"A\",\"B\"],[(\"A\",1),(\"A\",0)])=={\"A\":(2,.5),\"B\":(0,None)}"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "summary([1,2],[(2,3)])=={1:(0,None),2:(1,3)}"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "summary([\"X\"],[])=={\"X\":(0,None)}"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "summary([\"A\"],[(\"A\",1),(\"A\",1),(\"A\",0)])=={\"A\":(3,.6667)}"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "rl-advanced-practicum-transfer",
+        "title": {
+          "ru": "Ошибка rollout",
+          "en": "Rollout error"
+        },
+        "description": {
+          "ru": "rollout(start,upper,actions) возвращает (список истинных координат, прогноз без clip, MAE до 4 знаков); массив actions непустой, старт в диапазоне.",
+          "en": "rollout(start,upper,actions) returns (true positions, unclipped predictions, MAE to four decimals); nonempty actions, valid start."
+        },
+        "starter": "def rollout(start,upper,actions):\n    pass\n",
+        "solution": "def rollout(start,upper,actions):\n    a=b=start\n    truth=[];pred=[]\n    for u in actions:\n        a=max(0,min(upper,a+u));b+=u\n        truth.append(a);pred.append(b)\n    return truth,pred,round(sum(abs(x-y) for x,y in zip(truth,pred))/len(actions),4)\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "rollout(4,5,[2,-1])==([5,4],[6,5],1)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "rollout(0,3,[-1,1])==([0,1],[-1,0],1)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "rollout(1,5,[1,1])==([2,3],[2,3],0)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "rollout(3,3,[1,1])==([3,3],[4,5],1.5)"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Что означает ноль наблюдений действия?",
+          "en": "What does zero action observations mean?"
+        },
+        "choices": [
+          {
+            "ru": "Его среднее неизвестно",
+            "en": "Its mean is unknown"
+          },
+          {
+            "ru": "Награда доказанно нулевая",
+            "en": "Reward proven zero"
+          },
+          {
+            "ru": "Оно всегда оптимально",
+            "en": "It is always optimal"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Данные отсутствуют.",
+          "en": "Evidence is absent."
+        }
+      }
     }
   ],
   "project": {
@@ -1385,24 +1624,36 @@
     },
     "steps": [
       {
-        "en": "Generate a fixed logged dataset with three bandit actions and record behavior probabilities.",
-        "ru": "Создайте фиксированный датасет бандита с тремя действиями и вероятностями стратегии поведения."
+        "ru": "Создайте неизменяемые CSV логов с seed, action, reward, behavior_prob. Для каждого размера и поведения зафиксируйте версии; истинные средние храните отдельно для симуляторной оценки, не используйте при формировании обученного выбора.",
+        "en": "Construct immutable log CSVs with seed, action, reward, behavior_prob. Record versions per size/behavior; keep true means separate for simulator evaluation, not learner selection."
       },
       {
-        "en": "Estimate per-action means and coverage, mark actions with missing observations as unknown.",
-        "ru": "Оцените средние по действиям и покрытие, пометьте действия без наблюдений как неизвестные."
+        "ru": "Посчитайте counts и средние только наблюдаемых действий, отметьте нулевой support. Выберите жадное действие среди наблюдаемых; отдельно повторите с порогом минимального counts=5. Если выбор невозможен, отметьте fallback.",
+        "en": "Calculate counts and means only for observed arms; mark zero support. Choose greedy among observed arms and repeat with minimum count threshold five. Report fallback if no selection is possible."
       },
       {
-        "en": "Compare constrained greedy selection with true simulator expectation across seeds and explain estimation limits.",
-        "ru": "Сравните ограниченный жадный выбор с истинным ожиданием симулятора по seed и объясните пределы оценки."
+        "ru": "Оцените по логам целевую поддержанную политику [0,5;0,5;0] через importance weights π/μ, сравните со средним прямых оценок и истинным ожиданием 0,45. Для [0;0;1] при нулевом μ явно отметьте расчёт невозможным.",
+        "en": "Estimate supported target [0.5,0.5,0] via importance weights π/μ; compare direct averages and true expectation 0.45. For [0,0,1] at zero μ mark evaluation undefined."
       },
       {
-        "en": "Generate a log with behavior probabilities [.9,.1,0] and true reward means [.2,.7,.9]. Keep the third arm unobserved in the fixed training log; never impute its reward as zero or as a confident estimate.",
-        "ru": "Сгенерируйте лог с вероятностями поведения [.9,.1,0] и истинными средними [.2,.7,.9]. Третий вариант не наблюдается в фиксированном train логе; не заменяйте награду нулём или уверенной оценкой."
+        "ru": "Сравните выбор по независимому симулятору на 200 новых испытаниях и аналитическим средним с behavior baseline, uniform-supported и истинным лучшим действием. Повторите логи разных размеров и coverage; покажите разброс.",
+        "en": "Evaluate choices on 200 new simulator trials and true means against behavior baseline, uniform-supported, and true best action. Repeat across log sizes and coverage; show variability."
       },
       {
-        "en": "Evaluate selected observed action on a separate seeded simulator against the true best arm and behavior mean .25. Repeat log sizes 50 and 500 and compare confidence; explain why increasing the log size cannot reveal an arm with zero behavior probability.",
-        "ru": "Оцените выбранное наблюдаемое действие в отдельном симуляторе по отношению к лучшему и baseline поведения .25. Повторите логи 50 и 500, сравните уверенность; объясните, почему рост лога не раскрывает действие с нулевой вероятностью поведения."
+        "ru": "Для цепочки сформируйте отдельные наблюдаемые переходы при x=1…4; сравните предиктор x+u с вариантом, соблюдающим clip, на границах 0,5, не включённых в обучающий набор.",
+        "en": "Create separate observed transitions at x=1…4; compare predictor x+u with clipping-constrained predictor on held-out boundaries 0,5."
+      },
+      {
+        "ru": "В цепочке назначьте цель x=5 с наградой 1, иначе 0; γ=0,9. Перебирайте планы H=2 и H=4 по обоим предикторам, соблюдая terminal. Исполняйте только первый ход на истинном симуляторе и перепланируйте.",
+        "en": "Set goal x=5 with reward 1, else 0; γ=0.9. Enumerate H=2 and H=4 plans under both predictors, respecting termination. Execute first action in true simulator and replan."
+      },
+      {
+        "ru": "Сравните ошибки прогноза на фиксированных последовательностях и наблюдаемый возврат из новых стартов 0,2,4 с random baseline. Разграничьте модельный прогноз и полученный return.",
+        "en": "Compare prediction error on fixed sequences and observed return at held-out starts 0,2,4 against random baseline. Distinguish modeled score from realized return."
+      },
+      {
+        "ru": "Сохраните таблицу support, графики разброса, код симуляторов, примеры неподдержанного действия. Выполните offline_summary как локальную проверку. Для других тем курса приложите небольшие решённые матрицу координации и DPO margin из уроков — не выдавайте их за промышленное RLHF.",
+        "en": "Save support table, variability plots, simulator code and unsupported-action example. Complete embedded offline_summary. For remaining course themes, attach a small solved coordination table and DPO margin from lessons; do not claim full production RLHF."
       }
     ],
     "exercise": {
@@ -1451,20 +1702,23 @@
     },
     "brief": {
       "data": {
-        "ru": "Сгенерируйте 1000 логов двух действий поведенческой политики p(A)=0.8,p(B)=0.2 с известными вероятностями награды; отдельно создайте лог, в котором B отсутствует.",
-        "en": "Generate 1000 behavior-policy logs with p(A)=0.8,p(B)=0.2 and known rewards; separately make a log with no B observations."
+        "ru": "Трёхрукий учебный Bernoulli-бандит, истинные средние [0,2;0,7;0,9], фиксированное поведение [0,9;0,1;0]. Для усиленного coverage второй набор поведения [0,6;0,3;0,1]. Логи 50,500,1000 переходов, seed 1…5. Отдельная безопасная цепочка x∈[0,5], x′=clip(x+u,0,5), u∈{−1,+1}.",
+        "en": "Toy three-arm Bernoulli bandit, true means [0.2,0.7,0.9], fixed behavior [0.9,0.1,0]. Additional coverage condition [0.6,0.3,0.1]. Logs of 50,500,1000 transitions, seeds 1…5. Separate harmless chain x∈[0,5], x′=clip(x+u,0,5), u∈{−1,+1}."
       },
       "deliverables": {
-        "ru": "Прямые оценки, counts, importance weighting при известных propensities, сравнение с истинной ожидаемой наградой симулятора, таблица разброса по seed.",
-        "en": "Direct estimates, counts, importance weighting with known propensities, true simulated policy reward and variation by seed."
+        "ru": "Фиксированные CSV логов, таблицы support и оценок, importance-weighted оценка только поддержанной политики, проверка на отдельном симуляторе; модель цепочки, таблицы одно-/многошаговой ошибки и MPC; отдельный понятный отчёт по ограничениям.",
+        "en": "Fixed logged CSV, support and estimate tables, importance-weighted evaluation only for supported policy, separate simulator validation; chain model, one/multistep error tables and MPC; clearly separated limitations report."
       },
       "criteria": {
-        "ru": "Для отсутствующего действия не подставляйте выдуманную награду; указывайте support и нестабильность весов; не экстраполируйте оценку без охвата.",
-        "en": "No invented reward for unsupported action; report coverage and weight instability; avoid extrapolating without support."
+        "ru": "Невидимый вариант не получает выдуманной оценки; обучающий лог не пополняется; равные протоколы по seed; weights и нулевой support показаны. MPC только математическая цепочка, исполнение первого хода и перепланирование; проверка границ и held-out стартов, не утверждать результаты вне симуляции.",
+        "en": "Never invent estimates for unseen arms; do not append to the training log; matched seed protocols; report weights and zero support. MPC only the harmless mathematical chain, execute first action and replan; boundary and held-out start checks; no claims outside simulation."
       },
       "lessons": [
         "rl-advanced-offline",
-        "rl-advanced-model"
+        "rl-advanced-model",
+        "rl-advanced-planning",
+        "rl-advanced-multiagent",
+        "rl-advanced-dpo"
       ]
     }
   }

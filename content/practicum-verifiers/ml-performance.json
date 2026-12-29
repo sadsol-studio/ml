@@ -1,0 +1,77 @@
+{
+  "lessonId": "ml-performance-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Полный контроль оптимизации",
+    "en": "Complete optimization acceptance"
+  },
+  "instructions": {
+    "ru": "Реализуйте assess(base,candidate,pairs,tolerance,min_speedup,max_p95). base/candidate — положительные времена мс, первое значение каждой серии прогрев; минимум по одному измерению после него. pairs — непустой список (эталон,кандидат) допустимого расхождения tolerance. Верните {\"baseline_median\":...,\"candidate_median\":...,\"candidate_p95\":...,\"speedup\":...,\"max_error\":...,\"gate\":\"ACCEPT\"/\"REVIEW\"}. p95 ближайшего ранга; speedup=отношение медиан. Если pairs пуст max_error=None и REVIEW. ACCEPT только непустые пары, max_error≤tol, speedup≥min_speedup и candidate_p95≤max_p95. Не удаляйте дополнительные значения и не меняйте входы.",
+    "en": "Implement assess(base,candidate,pairs,tolerance,min_speedup,max_p95). Positive timing series in ms with first warmup, at least one measured value. pairs=(reference,candidate), allowed difference tolerance. Return {\"baseline_median\":...,\"candidate_median\":...,\"candidate_p95\":...,\"speedup\":...,\"max_error\":...,\"gate\":\"ACCEPT\"/\"REVIEW\"}. Nearest-rank p95; speedup=median ratio. Empty pairs gives max_error=None and REVIEW. ACCEPT requires nonempty pairs, max_error≤tol, speedup≥min_speedup and candidate_p95≤max_p95. Do not remove other measurements or mutate inputs."
+  },
+  "exercise": {
+    "id": "ml-performance-practicum-final",
+    "title": {
+      "ru": "Полный контроль оптимизации",
+      "en": "Complete optimization acceptance"
+    },
+    "description": {
+      "ru": "Реализуйте assess(base,candidate,pairs,tolerance,min_speedup,max_p95). base/candidate — положительные времена мс, первое значение каждой серии прогрев; минимум по одному измерению после него. pairs — непустой список (эталон,кандидат) допустимого расхождения tolerance. Верните {\"baseline_median\":...,\"candidate_median\":...,\"candidate_p95\":...,\"speedup\":...,\"max_error\":...,\"gate\":\"ACCEPT\"/\"REVIEW\"}. p95 ближайшего ранга; speedup=отношение медиан. Если pairs пуст max_error=None и REVIEW. ACCEPT только непустые пары, max_error≤tol, speedup≥min_speedup и candidate_p95≤max_p95. Не удаляйте дополнительные значения и не меняйте входы.",
+      "en": "Implement assess(base,candidate,pairs,tolerance,min_speedup,max_p95). Positive timing series in ms with first warmup, at least one measured value. pairs=(reference,candidate), allowed difference tolerance. Return {\"baseline_median\":...,\"candidate_median\":...,\"candidate_p95\":...,\"speedup\":...,\"max_error\":...,\"gate\":\"ACCEPT\"/\"REVIEW\"}. Nearest-rank p95; speedup=median ratio. Empty pairs gives max_error=None and REVIEW. ACCEPT requires nonempty pairs, max_error≤tol, speedup≥min_speedup and candidate_p95≤max_p95. Do not remove other measurements or mutate inputs."
+    },
+    "starter": "def assess(base,candidate,pairs,tolerance,min_speedup,max_p95):\n    return None",
+    "solution": "import math,statistics\ndef assess(base,candidate,pairs,tolerance,min_speedup,max_p95):\n    a=sorted(base[1:]); b=sorted(candidate[1:])\n    bm=statistics.median(a); cm=statistics.median(b); p95=b[math.ceil(.95*len(b))-1]\n    speedup=bm/cm; error=max((abs(r-c) for r,c in pairs),default=None)\n    gate=\"ACCEPT\" if error is not None and error<=tolerance and speedup>=min_speedup and p95<=max_p95 else \"REVIEW\"\n    return {\"baseline_median\":bm,\"candidate_median\":cm,\"candidate_p95\":p95,\"speedup\":speedup,\"max_error\":error,\"gate\":gate}",
+    "hint": {
+      "ru": "Сортируйте только измеренные значения; проверяйте все три критерии.",
+      "en": "Sort only measured values; enforce all three criteria."
+    },
+    "explanation": {
+      "ru": "Ни скорость, ни качество в одиночку недостаточны.",
+      "en": "Neither speed nor quality alone suffices."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Полный допуск",
+          "en": "Complete pass"
+        },
+        "expression": "assess([200,40,44,42],[100,20,22,21],[(1,1)],0,2,22)=={\"baseline_median\":42,\"candidate_median\":21,\"candidate_p95\":22,\"speedup\":2.0,\"max_error\":0,\"gate\":\"ACCEPT\"}"
+      },
+      {
+        "label": {
+          "ru": "Хвост не пройден",
+          "en": "Tail failed"
+        },
+        "expression": "(lambda r:r[\"candidate_median\"]==10 and r[\"candidate_p95\"]==90 and r[\"gate\"]==\"REVIEW\")(assess([100,40,40,40],[100,10,10,90],[(2,2)],0,2,50))"
+      },
+      {
+        "label": {
+          "ru": "Ошибка результата",
+          "en": "Output error"
+        },
+        "expression": "assess([90,40],[80,10],[(5,7)],1,2,20)[\"gate\"]==\"REVIEW\""
+      },
+      {
+        "label": {
+          "ru": "Скорость не достигнута",
+          "en": "Speed not met"
+        },
+        "expression": "assess([90,40],[80,30],[(1,1)],0,2,100)[\"gate\"]==\"REVIEW\""
+      },
+      {
+        "label": {
+          "ru": "Нет пар",
+          "en": "No evaluation pairs"
+        },
+        "expression": "(lambda r:r[\"max_error\"] is None and r[\"gate\"]==\"REVIEW\")(assess([90,40],[80,20],[],0,2,100))"
+      },
+      {
+        "label": {
+          "ru": "Чётное число измерений",
+          "en": "Even measured count"
+        },
+        "expression": "(lambda r:r[\"baseline_median\"]==12 and r[\"candidate_median\"]==6)(assess([90,10,14],[80,4,8],[(1,1)],0,2,8))"
+      }
+    ]
+  }
+}

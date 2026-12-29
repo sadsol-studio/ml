@@ -20,9 +20,19 @@
         "ml-serving-containers",
         "ml-serving-canary"
       ]
+    },
+    {
+      "id": "ml-serving-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "ml-serving-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Model serving and deployment",
     "ru": "Инференс и развёртывание моделей"
@@ -99,7 +109,7 @@
         "en": "Implement make_batches(rows), returning a list of lists of at most three records: the first three, then the next three, and so on.",
         "ru": "Выберите режим инференса и разделите записи на последовательные партии без потери данных."
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [],
       "blocks": [
         {
@@ -185,6 +195,18 @@
           "text": {
             "en": "Compare batch, online and streaming deployment according to latency and data volume. Implement batching and preserve record order in the lesson exercises.",
             "ru": "Различите пакетную, онлайн- и потоковую обработку, сопоставив их с требованиями по времени ответа и объёму данных. В нашей практике реализуйте разбиение на партии и сохранение порядка записей."
+          }
+        },
+        {
+          "id": "ml-serving-modes-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Онлайн-инференс выдаёт ответ на отдельный запрос в пределах задержки, пакетный обрабатывает накопленный набор к установленному сроку, потоковый обрабатывает непрерывные события и учитывает время события. У потока возможны опоздания, дубликаты и сбои состояния, поэтому определяют правила дедупликации и границы окна. Выбор режима зависит от срока полезности прогноза, а не только скорости модели. Пакетная обработка позволяет эффективнее использовать устройства, но результат устаревает между обновлениями.\n\n**Пакетный прогноз к сроку.** При постоянной скорости это время вычисления; загрузка данных и очередь добавляются отдельно. В учебном примере исходные наблюдения таковы: объекты: 1800; объекты в минуту: 60. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a / b. Подстановка этих данных даёт 30. Порог для данного примера установлен заранее: не более 40. Следовательно, измерение удовлетворяет этому количественному условию. Отношение позволяет нормировать значение на единицу ресурса. Оно может быть больше единицы и не обязано лежать между нулём и ста. Указывайте размерность: секунды на объект отличаются от объектов в секунду, а отношение двух времён безразмерно. При делении на ноль вычисление неопределено. Если нужны целые неделимые единицы вместимости, результат округляют вниз, а количество необходимых пакетов — вверх. Нельзя сравнивать значения с обращёнными местами числителя и знаменателя. Когда условия изменяются с размером задачи, расчёт по средней скорости является оценкой, а не универсальной зависимостью. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Запас онлайн-ответа.** Оставшийся бюджет предназначен для сериализации и сети, а не для новых обязательств. В учебном примере исходные наблюдения таковы: лимит мс: 100; очередь мс: 12; инференс мс: 70. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − (b + c + …). Подстановка этих данных даёт 18. Порог для данного примера установлен заранее: не менее 15. Следовательно, измерение удовлетворяет этому количественному условию. Остаток бюджета рассчитывается вычитанием уже занятых ресурсов из общего предела. Он не является выделенным будущим ресурсом: дополнительные операции могут требовать запас или иметь собственные ограничения. Отрицательный результат означает превышение указанного бюджета, а не физически отрицательный ресурс. Для времени и памяти важно, учитывается ли пиковое либо среднее значение. Складывать компоненты можно только при корректном учёте перекрытия или одновременной жизни буферов. Сохраняйте предельное значение и значения отдельных компонентов; при неизвестном компоненте остаток не следует объявлять подтверждённым. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Дедупликация событий.** Повторы не увеличивают число уникальных объектов; сверяйте устойчивый идентификатор события. В учебном примере исходные наблюдения таковы: события получено: 1200; уникальные события: 1180. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 20. Порог для данного примера установлен заранее: не более 20. Следовательно, измерение удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Online inference responds to individual requests within a latency objective; batch processes an accumulated set by a deadline; streaming consumes ongoing events and considers event time. Streams encounter late data, duplication and state failure, requiring deduplication and window policies. Choose a mode according to prediction usefulness deadline, not merely model speed. Batching can improve utilization but predictions become stale between updates.\n\n**Batch completion deadline.** At steady throughput this is compute time; loading and queuing are separate. In a worked synthetic example, the observations are: items: 1800; items per minute: 60. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a / b. Substitution gives 30. The predefined threshold for this illustration is at most 40. Therefore the measurement satisfies this quantitative criterion. A ratio expresses a quantity per unit resource. It can exceed one and need not lie between zero and one hundred. State units: seconds per item and items per second differ, while a ratio of elapsed times is dimensionless. Division by zero is undefined. Round down when calculating indivisible capacity and up when calculating required batches. Do not compare results with numerator and denominator reversed. When conditions vary with task size, an estimate based on average throughput is not a universal scaling law. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Online response budget.** Remaining budget covers serialization and networking, not new promises. In a worked synthetic example, the observations are: limit ms: 100; queue ms: 12; inference ms: 70. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − (b + c + …). Substitution gives 18. The predefined threshold for this illustration is at least 15. Therefore the measurement satisfies this quantitative criterion. Budget headroom subtracts consumed resources from the total bound. It is not allocated future capacity: additional operations may need reserve or face separate constraints. Negative headroom means the specified budget is exceeded, not a physically negative resource. For time and memory distinguish peak and mean. Add components only under appropriate overlap or live-buffer accounting. Preserve total bound and individual component values; if one is unknown, headroom is not confirmed. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Stream deduplication.** Duplicates do not increase unique items; reconcile stable event IDs. In a worked synthetic example, the observations are: received events: 1200; unique events: 1180. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 20. The predefined threshold for this illustration is at most 20. Therefore the measurement satisfies this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
           }
         }
       ],
@@ -326,7 +348,7 @@
         "en": "Implement serve(x).",
         "ru": "Определите формат входа и ошибки сервиса с версионированной моделью."
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [
         "ml-serving-modes"
       ],
@@ -426,6 +448,18 @@
           "runtime": "browser",
           "code": "import math\nMODEL=(2,3,\"v1\")\ndef handle(body):\n    xs=body.get(\"values\") if isinstance(body,dict) else None\n    if not isinstance(xs,list) or not 1<=len(xs)<=32:\n        return 422,{\"error\":\"invalid batch\"}\n    if any(type(x) not in (int,float) or abs(x)>1e100 or not math.isfinite(x) for x in xs):\n        return 422,{\"error\":\"invalid value\"}\n    w,b,version=MODEL\n    return 200,{\"predictions\":[w*x+b for x in xs],\"version\":version}\nassert handle({\"values\":[]})[0]==422\nassert handle({\"values\":[True]})[0]==422\nassert handle({\"values\":[1]*33})[0]==422\nstatus,result=handle({\"values\":[0,1,2]})\nprint(status,result[\"version\"],result[\"predictions\"])",
           "expectedOutput": "200 v1 [3, 5, 7]"
+        },
+        {
+          "id": "ml-serving-api-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Контракт инференса задаёт форму запроса, диапазоны и версии, единицы ответа, коды ошибок и срок действия запроса. Сервер проверяет структуру до передачи модели. Ошибка валидации отличается от временной недоступности; повтор с тем же неверным входом не исправляет проблему. Идентификаторы запросов помогают сопоставить ответ и диагностический журнал без хранения лишнего содержимого. Версия ответа должна отражать версию реально использованного артефакта.\n\n**Ошибки валидации.** Отдельная доля ошибок клиента помогает локализовать проблемы контракта, но не измеряет качество модели. В учебном примере исходные наблюдения таковы: невалидные запросы: 16; все запросы: 800. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 2. Порог для данного примера установлен заранее: не более 3. Следовательно, измерение удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Корректность версий ответа.** Версия должна соответствовать фактическому артефакту, не только заявленной конфигурации. В учебном примере исходные наблюдения таковы: ответы с верным ID версии: 99; проверенные ответы: 100. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 99. Порог для данного примера установлен заранее: не менее 100. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Лимит формы батча.** Число элементов ограничивает объём работы; проверяйте также тип, диапазон и обязательность. В учебном примере исходные наблюдения таковы: строки: 8; признаки: 64. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b × …. Подстановка этих данных даёт 512. Порог для данного примера установлен заранее: не более 2048. Следовательно, измерение удовлетворяет этому количественному условию. Произведение применимо, если каждый множитель действительно повторяется одинаковое число раз или используется постоянный размер. Например, количество элементов умножается на объём каждого элемента; результат получает составную размерность. При неодинаковых элементах сумма индивидуальных размеров точнее, чем умножение на случайный типичный размер. Если множители являются независимыми измерениями, их разброс может усиливать неопределённость оценки. Нулевое наблюдение и отсутствующий множитель различаются: второй не позволяет выполнить расчёт. Для ограничения ресурса проверяйте также накладные расходы, которые не входят в идеализированное произведение. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Inference contracts define request shape, ranges and versions, response units, error codes and request lifetime. Servers validate structure before model execution. A validation error differs from temporary unavailability; retrying the same invalid input does not fix it. Request IDs correlate responses and diagnostic logs without retaining unnecessary contents. The returned model version should identify the actually used artifact.\n\n**Validation errors.** Client error rate helps locate contract problems but does not measure model quality. In a worked synthetic example, the observations are: invalid requests: 16; all requests: 800. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 2. The predefined threshold for this illustration is at most 3. Therefore the measurement satisfies this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Response version consistency.** Version must match the served artifact rather than merely declared configuration. In a worked synthetic example, the observations are: responses with correct version ID: 99; checked responses: 100. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 99. The predefined threshold for this illustration is at least 100. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Batch shape budget.** Element count limits work; also verify type, range and requiredness. In a worked synthetic example, the observations are: rows: 8; features: 64. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b × …. Substitution gives 512. The predefined threshold for this illustration is at most 2048. Therefore the measurement satisfies this quantitative criterion. A product assumes each repeated factor occurs the stated number of times or has a constant size. For example, item count times item size produces a composite unit. With heterogeneous items, adding individual sizes is more accurate than multiplying by an arbitrary typical size. When factors are measured quantities, variability may compound uncertainty. A zero observation differs from a missing factor, which prevents computation. For resource limits check overheads omitted by the idealized product. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
+          }
         }
       ],
       "exercise": {
@@ -587,7 +621,7 @@
         "en": "Implement summarize(latencies,completed,seconds).",
         "ru": "Измеряйте пропускную способность и хвост задержек запросов отдельно."
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [
         "ml-serving-api"
       ],
@@ -663,6 +697,18 @@
           "text": {
             "en": "Focus on the tradeoff between single-request latency, throughput and batching on accelerators. Calculate throughput and p95 in practice and compare latency reports.",
             "ru": "В лекции выделите компромисс между быстротой единственного запроса, пропускной способностью и пакетной обработкой на ускорителях. В задании рассчитайте пропускную способность и p95, затем сравните с отчётом задержек."
+          }
+        },
+        {
+          "id": "ml-serving-latency-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Задержка запроса включает очередь, преобразование данных, вычисление и передачу результата. Пропускная способность отражает количество завершённых элементов за единицу времени. Динамический batching может повысить throughput и ухудшить ожидание отдельных запросов: сбор группы занимает время. Средняя задержка скрывает редкие медленные случаи, поэтому применяют перцентили. P95 означает значение, ниже или на уровне которого лежит примерно 95% наблюдений по определённому способу вычисления; маленькая выборка нестабильна.\n\n**Хвост задержки.** Nearest-rank в малой выборке даёт максимум; это учебная иллюстрация, не устойчивый production p95. В учебном примере исходные наблюдения таковы: мс 1: 20; мс 2: 25; мс 3: 30; мс 4: 35; мс 5: 60. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: элемент с номером ceil(0,95 × n) в отсортированном ряду. Подстановка этих данных даёт 60. Порог для данного примера установлен заранее: не более 45. Следовательно, измерение не удовлетворяет этому количественному условию. Порядковая статистика определяется после сортировки всех наблюдений. Метод ближайшего ранга вычисляет целый номер элемента, начиная с единицы. Он не использует линейную интерполяцию; другие реализации могут давать другое значение. Для пяти наблюдений ceil(0,95 × 5)=5, поэтому p95 совпадает с максимумом; это следствие малого размера выборки, а не свойство p95 для всех наборов. Если измерения объединяют разные режимы нагрузки, полученный перцентиль может быть трудно интерпретировать. Храните необработанные значения, используемое соглашение и размер выборки. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Эффективность батча.** Считайте завершённые объекты, а не только принятые в очередь. В учебном примере исходные наблюдения таковы: обработанные объекты: 120; секунды: 4. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a / b. Подстановка этих данных даёт 30. Порог для данного примера установлен заранее: не менее 25. Следовательно, измерение удовлетворяет этому количественному условию. Отношение позволяет нормировать значение на единицу ресурса. Оно может быть больше единицы и не обязано лежать между нулём и ста. Указывайте размерность: секунды на объект отличаются от объектов в секунду, а отношение двух времён безразмерно. При делении на ноль вычисление неопределено. Если нужны целые неделимые единицы вместимости, результат округляют вниз, а количество необходимых пакетов — вверх. Нельзя сравнивать значения с обращёнными местами числителя и знаменателя. Когда условия изменяются с размером задачи, расчёт по средней скорости является оценкой, а не универсальной зависимостью. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Полная задержка.** Замер модели не заменяет время запроса; очереди существенны при нагрузке. В учебном примере исходные наблюдения таковы: ожидание мс: 18; вычисление мс: 32; выдача мс: 10. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b + …. Подстановка этих данных даёт 60. Порог для данного примера установлен заранее: не более 90. Следовательно, измерение удовлетворяет этому количественному условию. Сумма имеет смысл, только когда слагаемые выражены в совместимых единицах и не пересекаются в отношении учитываемого ресурса. Времена последовательных стадий складываются, а для параллельных стадий требуется учитывать перекрытие. При сложении объёмов памяти важно, удерживаются ли буферы одновременно. Количество уникальных записей разных групп складывается без повторного счёта. Суммарный бюджет не гарантирует выполнение каждого отдельного ограничения; итоговое решение может требовать дополнительных критериев. Поэтому полезно сохранить вклад каждого слагаемого, чтобы увидеть, какая составляющая определяет итог. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Request latency includes queueing, transformation, computation and output delivery. Throughput describes completed items per unit time. Dynamic batching may improve throughput while increasing per-request waiting because assembling a group takes time. Mean latency hides rare slow responses, motivating percentiles. P95 denotes a value at or below which about 95% of observations fall under a specific convention; small samples are unstable.\n\n**Tail latency.** Nearest-rank on a tiny sample gives the maximum; this illustrates the rule rather than a stable production p95. In a worked synthetic example, the observations are: ms 1: 20; ms 2: 25; ms 3: 30; ms 4: 35; ms 5: 60. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is item at ceil(0.95 × n) in the sorted series. Substitution gives 60. The predefined threshold for this illustration is at most 45. Therefore the measurement does not satisfy this quantitative criterion. An order statistic is defined after sorting all observations. Nearest rank gives an integer position counted from one. It does not interpolate; other implementations may produce another value. With five observations ceil(0.95 × 5)=5, so p95 equals maximum because of tiny sample size, not because that is universally true of p95. Pooling different workload modes can create an ambiguous percentile. Retain raw values, the convention and sample size. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Batch throughput.** Count completed items, not merely accepted work. In a worked synthetic example, the observations are: completed items: 120; seconds: 4. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a / b. Substitution gives 30. The predefined threshold for this illustration is at least 25. Therefore the measurement satisfies this quantitative criterion. A ratio expresses a quantity per unit resource. It can exceed one and need not lie between zero and one hundred. State units: seconds per item and items per second differ, while a ratio of elapsed times is dimensionless. Division by zero is undefined. Round down when calculating indivisible capacity and up when calculating required batches. Do not compare results with numerator and denominator reversed. When conditions vary with task size, an estimate based on average throughput is not a universal scaling law. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**End-to-end latency.** Model timing does not replace request timing; queues matter under load. In a worked synthetic example, the observations are: waiting ms: 18; compute ms: 32; output ms: 10. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b + …. Substitution gives 60. The predefined threshold for this illustration is at most 90. Therefore the measurement satisfies this quantitative criterion. A sum is meaningful when terms have compatible units and are nonoverlapping in the resource being counted. Sequential durations add; parallel durations require overlap analysis. When adding memory buffers, determine whether they are live concurrently. Counts of distinct groups add without double counting. A total budget does not ensure every individual constraint holds; additional gates may apply. Preserve the contribution of every term to identify what drives the total. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
           }
         }
       ],
@@ -804,7 +850,7 @@
         "en": "Implement approved(config), where user is a numeric user ID and memory_mb is the memory limit in megabytes.",
         "ru": "Проверьте учебную политику ограничения ресурсов контейнера перед запуском."
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [
         "ml-serving-latency"
       ],
@@ -872,6 +918,18 @@
           "text": {
             "en": "Observe how the model service and dependencies are packaged. In practice validate resource limits and non-root execution; no server deployment is required.",
             "ru": "Разберите упаковку модельного сервиса и его зависимостей в контейнер. В своих задачах проверьте контракт ресурсов и запуск без root; сам контейнер запускать на сервере не требуется."
+          }
+        },
+        {
+          "id": "ml-serving-containers-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Контейнерный образ описывает файловую систему и зависимости, контейнер представляет запущенный экземпляр этого образа. Неизменяемый идентификатор образа отличает проверенную сборку от перемещаемого тега. Конфигурацию и доступ к ресурсам задают отдельно. Лимиты памяти и процессора действуют на экземпляр, но фактическое потребление зависит от модели, численных библиотек и конкуренции. Малый образ ускоряет загрузку, однако вынос нужной библиотеки ради размера нарушает работоспособность.\n\n**Вместимость экземпляров.** Целый предел экземпляров округляют вниз; в данных кратное деление, но учитывают резерв хоста. В учебном примере исходные наблюдения таковы: оперативная память МБ: 4096; лимит экземпляра МБ: 512. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a / b. Подстановка этих данных даёт 8. Порог для данного примера установлен заранее: не менее 6. Следовательно, измерение удовлетворяет этому количественному условию. Отношение позволяет нормировать значение на единицу ресурса. Оно может быть больше единицы и не обязано лежать между нулём и ста. Указывайте размерность: секунды на объект отличаются от объектов в секунду, а отношение двух времён безразмерно. При делении на ноль вычисление неопределено. Если нужны целые неделимые единицы вместимости, результат округляют вниз, а количество необходимых пакетов — вверх. Нельзя сравнивать значения с обращёнными местами числителя и знаменателя. Когда условия изменяются с размером задачи, расчёт по средней скорости является оценкой, а не универсальной зависимостью. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Вес слоёв образа.** Сумма относится к указанным несжатым независимым слоям, не к сетевому трафику кешированного скачивания. В учебном примере исходные наблюдения таковы: база МБ: 100; библиотеки МБ: 240; приложение МБ: 50. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b + …. Подстановка этих данных даёт 390. Порог для данного примера установлен заранее: не более 550. Следовательно, измерение удовлетворяет этому количественному условию. Сумма имеет смысл, только когда слагаемые выражены в совместимых единицах и не пересекаются в отношении учитываемого ресурса. Времена последовательных стадий складываются, а для параллельных стадий требуется учитывать перекрытие. При сложении объёмов памяти важно, удерживаются ли буферы одновременно. Количество уникальных записей разных групп складывается без повторного счёта. Суммарный бюджет не гарантирует выполнение каждого отдельного ограничения; итоговое решение может требовать дополнительных критериев. Поэтому полезно сохранить вклад каждого слагаемого, чтобы увидеть, какая составляющая определяет итог. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Подтверждение образов.** Совпадение изменяемого тега не заменяет сверку неизменяемого идентификатора. В учебном примере исходные наблюдения таковы: экземпляры с ожидаемым digest: 19; экземпляры: 20. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 95. Порог для данного примера установлен заранее: не менее 100. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "A container image describes a filesystem and dependencies; a container is a running instance. An immutable image identifier distinguishes a verified build from a movable tag. Configuration and resource access are bound separately. Memory and CPU limits apply per instance, while actual use depends on the model, numerical libraries and contention. Smaller images may load faster, but removing a required library harms functionality.\n\n**Instance capacity.** Whole-instance capacity rounds down; inputs divide exactly here, but reserve host resources. In a worked synthetic example, the observations are: available memory MB: 4096; per-instance limit MB: 512. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a / b. Substitution gives 8. The predefined threshold for this illustration is at least 6. Therefore the measurement satisfies this quantitative criterion. A ratio expresses a quantity per unit resource. It can exceed one and need not lie between zero and one hundred. State units: seconds per item and items per second differ, while a ratio of elapsed times is dimensionless. Division by zero is undefined. Round down when calculating indivisible capacity and up when calculating required batches. Do not compare results with numerator and denominator reversed. When conditions vary with task size, an estimate based on average throughput is not a universal scaling law. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Image layer size.** Sum refers to stated independent uncompressed layers, not network transfer with cache. In a worked synthetic example, the observations are: base MB: 100; libraries MB: 240; application MB: 50. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b + …. Substitution gives 390. The predefined threshold for this illustration is at most 550. Therefore the measurement satisfies this quantitative criterion. A sum is meaningful when terms have compatible units and are nonoverlapping in the resource being counted. Sequential durations add; parallel durations require overlap analysis. When adding memory buffers, determine whether they are live concurrently. Counts of distinct groups add without double counting. A total budget does not ensure every individual constraint holds; additional gates may apply. Preserve the contribution of every term to identify what drives the total. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Image verification coverage.** Matching a movable tag does not replace an immutable identifier check. In a worked synthetic example, the observations are: instances with expected digest: 19; instances: 20. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 95. The predefined threshold for this illustration is at least 100. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
           }
         }
       ],
@@ -1020,7 +1078,7 @@
         "en": "Implement accept(errors,total,p95) to allow a trial rollout only when total>0, 0≤errors≤total, the error rate is at most 1%, and p95 is between 0 and 100 ms inclusive.",
         "ru": "Сформулируйте проверяемые условия расширения трафика новой версии."
       },
-      "minutes": 75,
+      "minutes": 125,
       "prerequisites": [
         "ml-serving-containers"
       ],
@@ -1096,6 +1154,18 @@
           "text": {
             "en": "Find the section about splitting traffic between model versions. In the canary exercise, reject expansion when error rates or p95 degrade.",
             "ru": "Найдите в лекции раздел про разделение трафика между версиями. Сопоставьте сравнение версий с условием canary: в практике не допускайте расширения трафика при ухудшении ошибок или p95."
+          }
+        },
+        {
+          "id": "ml-serving-canary-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Canary направляет ограниченную долю пользовательского трафика новой версии; shadow копирует запросы для сравнения, но не возвращает кандидатный ответ пользователю и не должен создавать повторные побочные действия. Метрики новой и текущей версии сравнивают на сопоставимых группах. Малое число запросов может скрыть редкие ошибки. Откат должен иметь порог и владельца, а прогресс выпуска подтверждается фактическими наблюдениями. Не изменяйте порог после получения неудобных результатов.\n\n**Размер canary.** Доля traffic показывает экспозицию, а не качество, и должна соответствовать плану. В учебном примере исходные наблюдения таковы: запросы кандидату: 80; все запросы: 1000. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 8. Порог для данного примера установлен заранее: не более 10. Следовательно, измерение удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Сравнение ошибок.** Сравнение разности долей допускает одинаковую метрику и сопоставимую нагрузку. В учебном примере исходные наблюдения таковы: ошибки кандидата, п.п.: 2.2; ошибки базы, п.п.: 1.5. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 0.7. Порог для данного примера установлен заранее: не более 1. Следовательно, измерение удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Проверка shadow.** Без корреляции пары невозможно сравнить результаты на одном входе. В учебном примере исходные наблюдения таковы: сопоставленные пары: 470; все зеркалированные записи: 500. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 94. Порог для данного примера установлен заранее: не менее 95. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Canary routes a limited share of user traffic to a candidate; shadow mirrors requests for comparison but does not deliver candidate output to users and should not duplicate side effects. Compare candidate and current metrics across comparable groups. Low request counts may miss rare failures. Rollback must have a threshold and owner, and rollout progress requires observed evidence. Avoid changing thresholds after inconvenient results.\n\n**Canary traffic fraction.** Traffic share measures exposure, not quality, and should match the plan. In a worked synthetic example, the observations are: candidate requests: 80; all requests: 1000. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 8. The predefined threshold for this illustration is at most 10. Therefore the measurement satisfies this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Error rate difference.** A proportional difference assumes matching metric definitions and comparable load. In a worked synthetic example, the observations are: candidate error rate pp: 2.2; baseline error rate pp: 1.5. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 0.7. The predefined threshold for this illustration is at most 1. Therefore the measurement satisfies this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Shadow comparison completeness.** Without pair correlation the outputs cannot be compared for identical inputs. In a worked synthetic example, the observations are: matched pairs: 470; all mirrored records: 500. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 94. The predefined threshold for this illustration is at least 95. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
           }
         }
       ],
@@ -1233,6 +1303,166 @@
           }
         ]
       }
+    },
+    {
+      "id": "ml-serving-practicum",
+      "kind": "practicum",
+      "title": {
+        "ru": "Локальная приёмка модели и canary",
+        "en": "Local serving and canary acceptance"
+      },
+      "summary": {
+        "ru": "Воспроизведите пакетный контракт и примите решение по синтетическим журналам.",
+        "en": "Reproduce batch contract and decide from synthetic logs."
+      },
+      "minutes": 125,
+      "prerequisites": [
+        "ml-serving-canary"
+      ],
+      "blocks": [
+        {
+          "id": "ml-serving-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Задача, данные и рабочий процесс",
+            "en": "Scenario, data and workflow"
+          },
+          "text": {
+            "ru": "Команда выпускает учебный локальный классификатор, который оценивает числовой признак нагрузки. Вход — список чисел от 0 до 100; функция predict_batch(values) возвращает один результат на значение в исходном порядке: score=0,01*x, class=1 при score≥0,6 и class=0 иначе. Для простоты возвращайте только целочисленные классы; при пустом списке результат []. Реальная модель чаще принимает тензоры и выдаёт оценки, но эта функция позволяет проверить контракт без инфраструктуры. Например вход [0,60,59,100] даёт [0,1,0,1]. Сверьте одиночные и пакетные вычисления, включая границу 60. Изменение порядка результатов считается ошибкой, даже если множество классов совпадает. Не изменяйте исходный список.\n\nТеперь рассмотрите предоставленный учебный журнал canary. Каждая запись окна содержит total, errors, latency_p95_ms. Для кандидата требуется непустой список окон, каждое total>0, error rate≤2% (errors/total) и p95≤100 мс. Решение PROMOTE только если все заданные окна удовлетворяют всем требованиям, иначе HOLD. Величины синтетические и не требуют запуска сервера, измерений внешней сети или нагрузки на чужие сервисы. Разберите окна (100,1,90), (150,3,100), (100,3,80): последнее не проходит по ошибкам, несмотря на задержку. Среднее по ошибкам не заменяет контроль каждого окна, а p95 одного окна нельзя усреднить в p95 всей выборки. Выполните две реализации и примените критерии к новым прикладным кейсам. В отчёте храните входы, классы и решение для каждого окна, отмечайте причины HOLD и какой повторный локальный контроль нужен. Порог относится к этому учебному протоколу, не к универсальному SLA. Продвижение модели означает предложение по данным стенда; фактический выпуск требует подтверждения владельца.",
+            "en": "A team releases a fictional local classifier for a numeric load feature. Input is list of numbers in [0,100]; predict_batch(values) returns one result per value in original order: score=0.01*x, class one when score≥0.6, else zero. Return integer classes only; empty list produces []. Real models commonly accept tensors and output scores, but this fixture tests a contract without infrastructure. Input [0,60,59,100] gives [0,1,0,1]. Reconcile single and batch evaluation including boundary 60. Reordering outputs is an error even if class multiset matches. Do not mutate input.\n\nReview supplied fictional canary log. Each window contains total,errors,latency_p95_ms. Acceptance requires nonempty windows, positive total per window, error rate≤2% and p95≤100 ms. PROMOTE only if all supplied windows satisfy both criteria, else HOLD. Values are synthetic, requiring no server, external network or load against others. Windows (100,1,90), (150,3,100), (100,3,80) have a failure in last window despite acceptable latency. Average error rate does not replace each-window checks; averaging p95 values does not establish global p95. Implement both functions and apply criteria to new cases. Record inputs, classes, per-window decision, HOLD reasons and required local retest. Threshold is fictional protocol, not universal SLA. Promotion is a recommendation from fixture evidence; actual release requires owner authorization. Record the exact version of the local reference."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "ml-serving-practicum-exercise",
+        "title": {
+          "ru": "Пакетный контракт",
+          "en": "Batch contract"
+        },
+        "description": {
+          "ru": "values — допустимые числа из [0,100]. Верните список классов по границе 60.",
+          "en": "values are valid numbers in [0,100]. Return class list at boundary 60."
+        },
+        "starter": "def predict_batch(values):\n    return None",
+        "solution": "def predict_batch(values):\n    return [int(v>=60) for v in values]",
+        "hint": {
+          "ru": "Сохраните порядок и размер.",
+          "en": "Preserve order and length."
+        },
+        "explanation": {
+          "ru": "Граница включена.",
+          "en": "Boundary inclusive."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "predict_batch([0,60,59,100])==[0,1,0,1]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "predict_batch([])==[]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "predict_batch([60])==[1]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "predict_batch([99,40,99])==[1,0,1]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "ml-serving-practicum-transfer",
+        "title": {
+          "ru": "Canary gate",
+          "en": "Canary gate"
+        },
+        "description": {
+          "ru": "windows содержит (total,errors,p95_ms), errors неотрицательны и ≤total. Верните PROMOTE или HOLD.",
+          "en": "windows contains (total,errors,p95_ms), nonnegative errors≤total. Return PROMOTE or HOLD."
+        },
+        "starter": "def canary(windows):\n    return \"\"",
+        "solution": "def canary(windows):\n    return \"PROMOTE\" if windows and all(t>0 and 100*e<=2*t and p<=100 for t,e,p in windows) else \"HOLD\"",
+        "hint": {
+          "ru": "Проверяйте каждое окно.",
+          "en": "Check each window individually."
+        },
+        "explanation": {
+          "ru": "Равенство порогу допустимо.",
+          "en": "Equality at threshold passes."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "canary([(100,2,100),(150,3,90)])==\"PROMOTE\""
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "canary([(100,1,110)])==\"HOLD\""
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "canary([(100,3,80)])==\"HOLD\""
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "canary([])==\"HOLD\""
+          },
+          {
+            "label": {
+              "ru": "Проверка 5",
+              "en": "Check 5"
+            },
+            "expression": "canary([(0,0,0)])==\"HOLD\""
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Одно окно p95=110, второе 70, ошибки допустимы. Что следует из данного протокола?",
+          "en": "One window p95=110, other 70, errors acceptable. What follows under protocol?"
+        },
+        "choices": [
+          {
+            "ru": "HOLD",
+            "en": "HOLD"
+          },
+          {
+            "ru": "PROMOTE по среднему p95",
+            "en": "PROMOTE using mean p95"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Каждое окно должно пройти порог.",
+          "en": "Every window must pass."
+        }
+      }
     }
   ],
   "project": {
@@ -1261,6 +1491,26 @@
       {
         "en": "Deliver code, tests, model version, reproduction steps and a rollback criterion.",
         "ru": "Подготовьте код, тесты, версию модели, инструкцию запуска и критерий отката."
+      },
+      {
+        "ru": "Опишите схему запроса и ответа, включая ошибки неверного входа, пустого списка и превышения размера. Создайте статические входные тесты до реализации.",
+        "en": "Document request and response schema, including invalid, empty and oversize input. Create fixed test cases before implementation."
+      },
+      {
+        "ru": "Выполните предсказание для [0,1,2] и сравните [3,5,7] с ручным ответом, затем повторите с дробями и отрицательными входами.",
+        "en": "Predict [0,1,2] and compare [3,5,7] manually, then repeat with fractions and negative inputs."
+      },
+      {
+        "ru": "Подготовьте вторую локальную версию v2 с новым коэффициентом, проверьте совместимость схемы ответа и отдельные эталоны для каждой версии.",
+        "en": "Prepare a second local version v2 with a changed coefficient; verify response schema compatibility and separate fixtures for both versions."
+      },
+      {
+        "ru": "На своём устройстве выполните серию фиксированных вызовов функции и измерьте p50/p95 времени без вывода персональных данных; укажите, что это локальные измерения, а не производственный SLA.",
+        "en": "On your device run a fixed series of function calls and measure p50/p95 without personal data; label as local measurement, not a production SLA."
+      },
+      {
+        "ru": "Оформите журнал выбора версии и проверьте ручное переключение обратно на v1 на известных входах.",
+        "en": "Record the version decision and test switching back to v1 on known inputs."
       }
     ],
     "exercise": {
@@ -1309,16 +1559,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Используйте модель y=2x+3 версии v1. Проверьте запрос [0,1,2], пустой, неполный, строковый, неконечный и пакет больше 32 значений.",
-        "en": "Model y=2x+3 version v1. Test [0,1,2], empty, missing, string, nonfinite and batches over 32."
+        "ru": "Используйте модель y=2x+3 версии v1. Проверьте запрос [0,1,2], пустой, неполный, строковый, неконечный и пакет больше 32 значений.\n\nПроводите работы только с локальным адаптером на учебном устройстве, тестовыми данными и фиктивными версиями модели. Для серии запросов используйте прямые вызовы локальной функции; HTTP-демонстрация из курса необязательна для числового сравнения.",
+        "en": "Model y=2x+3 version v1. Test [0,1,2], empty, missing, string, nonfinite and batches over 32.\n\nWork only with a local adapter on your learning device using fixtures and fictional model versions. For request series use direct local function calls; the course HTTP demonstration is optional for numerical comparisons."
       },
       "deliverables": {
-        "ru": "Чистая функция обрилитки запроса, локальный FastAPI сервис, тесты TestClient, описание JSON-контракта и реальные замеры задержки на выбранном нилире запросов.",
-        "en": "Pure request handler, local FastAPI service, TestClient tests, JSON contract and measured timings on a fixed request set."
+        "ru": "Чистая функция обрилитки запроса, локальный FastAPI сервис, тесты TestClient, описание JSON-контракта и реальные замеры задержки на выбранном нилире запросов.\n\nКод адаптера, схема входа и выхода, тесты обеих версий, локальная таблица задержек, README и понятный критерий возврата к v1.",
+        "en": "Pure request handler, local FastAPI service, TestClient tests, JSON contract and measured timings on a fixed request set.\n\nAdapter code, input/output schema, tests for both versions, local latency table, README and a concrete criterion for returning to v1."
       },
       "criteria": {
-        "ru": "Корректный ответ — 200, predictions [3,5,7], версия v1; неверный вход даёт ошибку 4xx без прогноза; порядок сохранён.",
-        "en": "Valid response 200, predictions [3,5,7], v1; invalid input gives 4xx without predictions; order preserved."
+        "ru": "Корректный ответ — 200, predictions [3,5,7], версия v1; неверный вход даёт ошибку 4xx без прогноза; порядок сохранён.\n\nНеверные значения не превращаются в прогноз. Все тесты корректного ввода возвращают точные значения; предыдущая версия проверяется отдельным набором.",
+        "en": "Valid response 200, predictions [3,5,7], v1; invalid input gives 4xx without predictions; order preserved.\n\nInvalid values do not become predictions. Valid input checks return exact values; previous version has its own test fixture."
       },
       "lessons": [
         "ml-serving-api"

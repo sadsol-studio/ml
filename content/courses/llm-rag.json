@@ -6,7 +6,7 @@
     "nlp-classical"
   ],
   "module": "llm-rag-module",
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Retrieval and LLM applications",
     "ru": "Поиск, RAG и приложения LLM"
@@ -55,7 +55,7 @@
   "lessons": [
     {
       "id": "llm-rag-chunking",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Document chunking and metadata",
         "ru": "Разбиение документов и метаданные"
@@ -119,6 +119,18 @@
           }
         },
         {
+          "id": "llm-rag-chunking-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Поисковая система с дополнением контекста работает не с абстрактной базой знаний, а с конкретными текстовыми фрагментами, которые должны быть найдены, переданы модели и процитированы. Chunking разбивает документ на такие фрагменты, задавая единицу индексирования, сравнения и последующего извлечения. Если фрагмент очень длинный, одно представление должно суммировать много тем, а при передаче в контекст он занимает значительный бюджет. Если он слишком короткий, возможно потерять определение или связь с соседним предложением. Оптимальная длина определяется наблюдаемыми запросами, структурой документов и ограничениями используемого encoder.\n\nРазберём разбиение фиксированным окном из шести токенов и шагом четыре. Для документа с токенами t0…t13 получаются полуинтервалы [0,6), [4,10), [8,14). Каждый соседний фрагмент перекрывается на два токена. Общий объём обработанных позиций равен 18, хотя уникальных токенов только 14. Четыре позиции продублированы, так что индексирование требует дополнительных ресурсов. В отличие от обычного окна без перекрытия, фраза, начинающаяся на позиции 5 и заканчивающаяся на позиции 6, попадёт целиком во второй фрагмент. Но более длинная зависимость, например описание в первом абзаце и исключение в последнем, всё равно может не уместиться в одну единицу поиска.\n\nСтруктурное разбиение учитывает заголовки, абзацы, элементы списков и кодовые блоки. Документ с заголовком «Тариф», затем таблицей цен и примечанием может быть плохо разбит на равные части по символам: заголовок останется в одном фрагменте, а числа без подписи в другом. Лучше сохранить идентификатор родительского раздела и краткую структуру или включить небольшой заголовок повторно. Метаданные не заменяют сам контекст, но помогают правильно фильтровать и объединять результаты. Например, chunk_id, document_id, page, section, start_token, end_token и version позволяют сослаться на конкретное место источника. Если хранится текст после нормализации, смещения нужно явно привязать к исходному либо обработанному представлению.\n\nОсобенно важна версия документов. Представим, что в индексе есть две версии инструкции: документ D7 от дня 10 и тот же идентификатор от дня 20. Чанк с одним и тем же номером может содержать разные правила. Без поля версии модель получает противоречивые фрагменты, а пользователь не понимает, на какой снимок опирается ответ. При обновлении можно заменить все чанки конкретной версии атомарно либо сохранить историю со статусом актуальности. Поисковая фильтрация должна исключать неподходящие даты и документы вне доступной области. Доступ к фрагменту является свойством учётной записи и источника, а не текстового упоминания разрешений внутри документа. Для учебных проверок используйте вымышленные документы и явные метки доступа.\n\nОценивать разбиение удобно на наборе запросов с известными релевантными участками. Для каждого запроса отметьте, существует ли хотя бы один подходящий чанк, а затем измеряйте, попал ли он в top-K извлечения. Если правильный участок не сохранился при разбиении, даже идеальное ранжирование не поможет. Если участки есть, но они не извлекаются, причина может быть в поисковом представлении либо метаданных. Сравнивайте длину окна, перекрытие, число уникальных документов среди результатов и суммарное число токенов в контексте. При размере окна больше длины исходника должен создаваться максимум один непустой чанк; пустые строки следует обработать отдельно. При формировании итогового контекста объединяйте перекрывающиеся результаты без двойного учёта одного и того же фрагмента.",
+            "en": "A retrieval-augmented system works with concrete text segments that need to be discovered, passed to the model and cited. Chunking divides documents into units for indexing, comparison and retrieval. If a chunk is extremely long, one representation needs to summarize many topics and occupies considerable context budget when retrieved. A very short chunk may lose definitions or connections to nearby sentences. Optimal length depends on observed query types, document structure and encoder limits.\n\nConsider fixed chunk window six tokens and stride four. A document with t0…t13 yields half-open intervals [0,6), [4,10), [8,14). Adjacent chunks overlap by two tokens. Total processed positions equal eighteen although only fourteen unique tokens exist. Four positions are duplicated, causing additional indexing work. Unlike non-overlapping windows, a phrase from position five to six is wholly contained in the second chunk. Longer dependencies, such as an instruction near the first paragraph and exception near the end, still may not fit into a single retrieval unit.\n\nStructure-aware splitting respects headings, paragraphs, list entries and code blocks. A document containing heading “Tariff”, a price table and a note can suffer under equal character splitting: the heading may land in one segment and unlabeled values in another. Preserve a parent-section identifier and structure, or repeat a short title where appropriate. Metadata does not replace actual context but helps filter and merge results. Fields such as chunk_id, document_id, page, section, start_token, end_token and version enable precise source references. If normalized text is stored, explicitly define whether offsets refer to original or processed text.\n\nDocument version is especially important. Imagine two editions of instruction D7, one from day ten and another day twenty. A chunk with the same ordinal may contain different rules. Without version metadata, a model receives conflicting excerpts and a user cannot determine which snapshot supports the answer. During an update, replace chunks of a document version atomically or preserve history with current-status labels. Search filtering should exclude unsuitable dates and documents outside the accessible corpus. Access to a chunk is a property of account and source permissions, not statements found inside a document claiming access. Use fictional documents and explicit access labels for educational checks.\n\nEvaluate splitting on queries with known relevant source spans. For each query, identify whether at least one suitable chunk exists, then measure whether it enters top-K retrieval. If the relevant span did not survive splitting, even perfect ranking will not help. If suitable spans exist but are not retrieved, search representation or metadata may be responsible. Compare window size, overlap, unique returned document count and total context tokens. When window size exceeds source length, at most one nonempty chunk should be produced; empty documents need separate handling. When assembling context, merge overlapping results to avoid duplicating an identical excerpt. Record stable chunk identifiers to make error inspection and version reconciliation reproducible across runs."
+          }
+        },
+        {
           "id": "llm-rag-chunking-worked-example",
           "type": "markdown",
           "text": {
@@ -162,14 +174,6 @@
           "author": "DataTalksClub",
           "language": "en",
           "source": "https://github.com/DataTalksClub/llm-zoomcamp/blob/main/07-project-example/07-chunking.md"
-        },
-        {
-          "id": "llm-rag-chunking-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
-          }
         }
       ],
       "quiz": {
@@ -288,7 +292,7 @@
     },
     {
       "id": "llm-rag-bm25",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Sparse retrieval and BM25",
         "ru": "Разреженный поиск и BM25"
@@ -346,6 +350,18 @@
           }
         },
         {
+          "id": "llm-rag-bm25-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Разреженный поиск сопоставляет запрос с документами через совпадающие термины. BM25 является распространённой схемой оценки, которая сочетает частоту термина в документе, обратную документную частоту и поправку на длину текста. Основная идея состоит в том, что первое вхождение запроса важно, но каждое последующее повторение должно давать всё меньший прирост. Если длинный документ содержит много разных слов, единичное вхождение термина может быть менее показательным, чем такое же вхождение в коротком документе. Эта поправка не делает автоматически все короткие документы лучше: другие признаки релевантности тоже важны.\n\nРассмотрим распространённую формулу вклада термина IDF(t)×tf×(k1+1)/(tf+k1(1−b+bL/avgL)), где tf — вхождения в конкретном документе, L — длина документа в токенах, avgL — средняя длина коллекции, k1 определяет насыщение, b — силу нормировки длины. У разных реализаций есть варианты вычисления IDF, поэтому заранее фиксируйте формулу. Используем учебное значение IDF=2, k1=1, b=0,5, avgL=10. В документе D1 длиной 10 с tf=1 знаменатель равен 1+1(0,5+0,5)=2, числитель 1×2=2. Вклад равен 2. Если tf=3 при той же длине, знаменатель 4, числитель 6, вклад 3. Повторение стало втрое больше, а балл вырос лишь в полтора раза. Для D2 длиной 20 с tf=1 знаменатель 1+1(0,5+1)=2,5, числитель 2, вклад 2×0,8=1,6. Так проявляется нормировка длины.\n\nBM25 обычно суммирует вклады терминов запроса. Если термин отсутствует в документе, tf=0 и вклад нулевой. При редком термине IDF выше, но повторения в одном документе не увеличивают DF. В качестве варианта положительной формулы можно использовать IDF=ln(1+(N−DF+0,5)/(DF+0,5)). При N=4, DF=4 получаем ln(1+0,5/4,5)=ln(10/9)≈0,105. Для DF=1 — ln(1+3,5/1,5)=ln(10/3)≈1,204. При расчёте индекса статистики должны относиться к одной и той же версии коллекции. Если документ добавлен, удалён или обновлён, средняя длина и DF могут измениться; реализация индекса отвечает за согласованное обновление.\n\nПоиск BM25 удобен, когда точное написание существенно: обозначение детали, термин, код товара. Он может не находить перефразировки, если запрос и документ используют разные слова. Нормализация, морфология и символьные признаки помогают в некоторых случаях, но могут объединить нежелательные формы. Сравнивайте стратегии на реальных типах запросов, сохраняя точные идентификаторы там, где их смысл нельзя терять. Не следует объявлять dense retrieval лучшей заменой для всех запросов: точные коды часто обслуживаются разреженным поиском эффективнее.\n\nВ обратном индексе для термина хранят список документов, где он встречается, с локальными частотами и иной метаинформацией. Это позволяет оценивать только документы с ненулевым вкладом вместо полного перебора всех текстов. При пустом запросе либо неизвестных терминах нет полезного совпадения; задайте явную политику возврата пустого списка, а не выдавайте случайные документы за релевантные. Проверяйте вычисления на маленьком корпусе с известными tf и длинами. Затем измерьте recall@K и время ответа на независимом наборе запросов. Параметры k1 и b подбирают по валидации, а не по итоговому тесту. При равных баллах используйте стабильное правило сортировки, чтобы результаты были воспроизводимы.\n\nНа практике полезно фиксировать длину запроса отдельно от длины документа. Если запрос содержит повторяющийся термин, разные варианты BM25 могут учитывать повтор как несколько вкладов либо объединять его. Сравните запросы с одним и двумя повторами на одном индексе и зафиксируйте именно выбранную конвенцию. Отдельно проверьте документы с нулевой длиной: если средняя длина коллекции нулевая, формула нормировки неприменима и индекс должен сообщить отсутствие содержательных документов.",
+            "en": "Sparse retrieval matches queries and documents through shared terms. BM25 is a common scoring scheme combining within-document term frequency, inverse document frequency and document length correction. The main idea is that the first occurrence matters while repeated occurrences produce diminishing gain. In a very long document with many distinct terms, one occurrence may be less indicative than the same occurrence in a short document. Length correction does not automatically make all short documents better: other relevance signals matter too.\n\nConsider a common term contribution formula IDF(t)×tf×(k1+1)/(tf+k1(1−b+bL/avgL)), where tf is count in the document, L its token length, avgL collection average length, k1 controls saturation and b controls length correction. Implementations differ in IDF formulas, so fix a convention. Use toy IDF=2, k1=1, b=0.5, avgL=10. For D1 of length ten with tf=1, denominator is 1+1(0.5+0.5)=2, numerator 1×2=2, giving contribution 2. For tf=3 at the same length, denominator is four, numerator six, giving contribution three. Repetition tripled but score increased only 1.5 times. For D2 of length twenty and tf=1, denominator is 1+1(0.5+1)=2.5, numerator two, contribution 2×0.8=1.6. This illustrates length normalization.\n\nBM25 usually sums contributions for query terms. An absent term has tf=0 and zero contribution. Rare terms receive higher IDF, while repetition in a single document does not grow DF. One positive IDF formula is ln(1+(N−DF+0.5)/(DF+0.5)). With N=4 and DF=4 this gives ln(1+0.5/4.5)=ln(10/9)≈0.105. With DF=1 it gives ln(1+3.5/1.5)=ln(10/3)≈1.204. Index statistics must refer to the same collection version. Adding, removing or updating documents may change average length and DF; index implementation needs consistent updates.\n\nBM25 is useful when exact spelling matters: a component identifier, terminology or product code. It may miss paraphrases when queries and documents use different words. Normalization, morphology and character features can help, but can also merge undesirable surface forms. Compare strategies on actual query categories, preserving exact identifiers where their meaning matters. Dense retrieval is not universally superior; exact codes are often handled more effectively by sparse search.\n\nAn inverted index stores the list of documents containing each term together with local counts and other metadata. This allows scoring documents with nonzero contributions rather than scanning every text. Empty queries or wholly unfamiliar terms have no useful match; specify an explicit empty-result policy rather than present arbitrary documents as relevant. Test calculations on a tiny corpus with known term frequencies and lengths. Then measure recall@K and response time on held-out queries. Tune k1 and b on validation rather than the final test. Use stable tie-breaking to make equal-score rankings reproducible. Record normalization and tokenization settings with the index so later queries use compatible terms.\n\nQuery length conventions also matter: repeated query terms may contribute repeatedly or be collapsed depending on implementation. Compare one and two repetitions on the same index. If the entire collection has zero mean length, length normalization is undefined; explicitly handle empty collections."
+          }
+        },
+        {
           "id": "llm-rag-bm25-math",
           "type": "math",
           "latex": "\\frac{tf(k_1+1)}{tf+k_1(1-b+b|d|/L)}"
@@ -365,14 +381,6 @@
           "title": {
             "en": "Further study: LLM Course",
             "ru": "Дополнительное изучение: LLM Course"
-          }
-        },
-        {
-          "id": "llm-rag-bm25-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -512,7 +520,7 @@
     },
     {
       "id": "llm-rag-dense",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "Dense retrieval and rank fusion",
         "ru": "Плотный поиск и объединение рангов"
@@ -570,6 +578,18 @@
           }
         },
         {
+          "id": "llm-rag-dense-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Dense retrieval отображает запрос и документы в плотные векторы и ранжирует документы по близости в выбранном пространстве. Encoder может быть общим для запроса и документа либо использовать отдельные проекции в согласованное пространство. Модель обучается так, чтобы релевантные пары получали более высокий балл, чем нерелевантные. Близость может учитывать смысловые связи, не содержащие точного совпадения слов, но зависит от обучающей выборки и цели. На запрос с редким буквенно-цифровым кодом такой поиск иногда реагирует хуже BM25, поскольку числовая близость не обязательно сохраняет точный идентификатор.\n\nРассмотрим нормированные векторы запроса q=[1,0], документа A=[0,8;0,6], документа B=[0,6;0,8], документа C=[0,1]. Все имеют единичную норму. Скалярное произведение с запросом совпадает с косинусом: A=0,8, B=0,6, C=0. Ранжирование A,B,C. Если вместо нормированного A использовать [8,6], чистое скалярное произведение равно 8, а косинус остаётся 0,8. Поэтому выбор меры должен быть согласован при обучении и построении индекса. Если индекс использует другой тип сходства, результат может измениться даже без изменения эмбеддингов. Нулевые векторы требуют отдельной политики, поскольку косинус для них не определён.\n\nПри полном поиске по коллекции из N векторов ширины d один запрос требует примерно N×d умножений с накоплением. Например, 10 000 документов и d=128 дают 1 280 000 таких вкладов. Для больших коллекций применяют приближённые индексы ближайших соседей, которые сокращают число сравниваемых объектов за счёт вероятности пропустить некоторые истинные ближайшие точки. Важно отличать качество embedding-модели от качества индексной структуры: сравните приближённый индекс с точным поиском по тому же набору векторов, а затем оба результата с истинной релевантностью. Первый эксперимент измеряет потерю от приближения, второй — соответствие прикладной задаче. Высокое согласие ANN с точным top-K не означает высокую релевантность, если само пространство не подходит для запросов.\n\nГибридный поиск объединяет разреженное и плотное ранжирование. Сырые баллы BM25 и косинуса обычно имеют разные шкалы, поэтому непосредственное сложение без нормировки затрудняет управление вкладом. Rank fusion использует позиции, а не исходные числовые баллы. Reciprocal Rank Fusion (RRF) для каждого документа суммирует 1/(c+rank), где rank начинается с единицы, а c задаёт влияние верхних позиций. Если документ A занимает ранги 1 и 3, при c=10 получаем 1/11+1/13≈0,168. Если B имеет ранги 2 и 2, его балл 2/12≈0,167. A немного выше. Документ, отсутствующий в одном списке, получает вклад ноль от этого списка; не нужно назначать ему ранг ноль, поскольку такой ранг дал бы высокий балл. Уточните правила дедупликации результатов и развязки равных баллов.\n\nПри поиске по коллекции с метаданными применяйте корректные ограничители области и версии документов. Нельзя просто получить самые близкие результаты глобально и считать, что после удаления недоступных документов осталось достаточное число релевантных. Оцените качество поиска именно среди доступных кандидатов. Для теста создания индекса используйте небольшой синтетический набор, в котором вычислены точные сходства, затем сравните выдачу ANN и гибридной схемы. Отдельно измеряйте recall@K по запросам с названиями, кодами и перефразировками. Сохраняйте версию encoder, нормировку, индексную конфигурацию и фактическую коллекцию для повторяемости.\n\nСравнение качества гибридной схемы включает размер объединения двух списков. При K=10 для каждого метода объединение содержит от 10 до 20 уникальных кандидатов, если оба списка имеют по десять разных элементов. Стоимость дальнейшего переранжирования зависит от размера этого объединения, а не от выбранного K одного списка.",
+            "en": "Dense retrieval maps queries and documents into dense vectors and ranks documents by proximity in that space. An encoder may be shared between queries and documents or use separate projections into a compatible space. Training encourages relevant pairs to receive higher scores than irrelevant ones. Proximity may capture semantic relationships without exact word matches, but depends on training data and objective. A query with a rare alphanumeric code may perform worse than BM25 because vector similarity does not necessarily preserve exact identifiers.\n\nConsider normalized query q=[1,0], document A=[0.8,0.6], document B=[0.6,0.8], document C=[0,1]. Every norm equals one. Dot products with the query equal cosine similarity: A=0.8, B=0.6, C=0. The ranking is A,B,C. Replacing A by unnormalized [8,6] gives raw dot product eight but cosine remains 0.8. The similarity metric must therefore agree between training and indexing. An index using a different metric can change rankings without any embedding changes. Zero vectors require explicit handling because cosine similarity is undefined.\n\nExact retrieval across N vectors of dimension d requires roughly N×d multiplication contributions for one query. For 10,000 documents and d=128, count 1,280,000 contributions. Large collections can use approximate nearest-neighbor indexes to reduce comparisons at the cost of occasionally missing true nearest points. Separate embedding quality from index quality: compare approximate retrieval against exact search on the same vectors, then compare both against task relevance. The first experiment measures approximation error, the second relevance. High ANN agreement with exact top-K does not imply high relevance if the space itself is unsuitable.\n\nHybrid retrieval combines sparse and dense rankings. Raw BM25 and cosine usually have different score scales, so unnormalized addition makes contribution control difficult. Rank fusion uses positions rather than scores. Reciprocal Rank Fusion assigns each document a sum of 1/(c+rank), where rank starts at one and c controls how much top ranks matter. If document A ranks one and three, c=10 gives 1/11+1/13≈0.168. If B ranks two and two, its score 2/12≈0.167. A is slightly higher. When a document is absent from one list, its contribution from that list is zero; rank zero would incorrectly yield a high contribution. Define deduplication and tie-breaking policies.\n\nFor collections with metadata, use appropriate access and document-version constraints. Performing global retrieval and then discarding unavailable documents does not establish that enough relevant candidates remain. Evaluate retrieval among the permitted candidate set. To test indexing, construct a small synthetic set with precomputed exact similarities, then compare ANN and hybrid outputs. Measure recall@K separately for names, codes and paraphrased requests. Record encoder version, normalization, index configuration and source collection to ensure reproducibility. Preserve actual query-level rankings in addition to aggregate metrics so changes can be diagnosed.\n\nThe hybrid union size matters: two top-ten lists contain ten to twenty distinct candidates in total. Subsequent reranking cost depends on this union size, not one list’s K alone."
+          }
+        },
+        {
           "id": "llm-rag-dense-math",
           "type": "math",
           "latex": "\\mathrm{RRF}(d)=\\sum_i\\frac1{k+r_i(d)}"
@@ -597,14 +617,6 @@
           "title": {
             "en": "Further study: LLM Zoomcamp",
             "ru": "Дополнительное изучение: LLM Zoomcamp"
-          }
-        },
-        {
-          "id": "llm-rag-dense-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 40 minutes; then spend 60 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.\n\n**Extended local/Colab experiment:** With installed sentence-transformers and a licensed local model directory, embed 12 invented FAQ passages and six queries, normalize vectors, compare exact dot retrieval vs lexical overlap and hybrid RRF. Report gold Recall@3 and misses; optional ANN on a larger synthetic collection. Do not send text to hosted APIs.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 40 минут; затем 60 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается.\n\n**Расширенный локальный/Colab эксперимент:** С установленным sentence-transformers и лицензированной локальной папкой модели закодируйте 12 вымышленных FAQ и шесть запросов, нормируйте векторы, сравните точный dot, lexical overlap и RRF. Укажите в отчёте Recall@3 и пропуски; ANN необязателен на большом синтетическом наборе. Без hosted API."
           }
         },
         {
@@ -751,7 +763,7 @@
     },
     {
       "id": "llm-rag-cross-encoder-rerank",
-      "minutes": 100,
+      "minutes": 150,
       "title": {
         "en": "Cross-encoder reranking and evaluation",
         "ru": "Переранжирование cross-encoder и оценка"
@@ -809,6 +821,18 @@
           }
         },
         {
+          "id": "llm-rag-cross-encoder-rerank-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Первый этап извлечения выбирает ограниченный набор кандидатов из большой коллекции. Bi-encoder заранее строит независимые векторы документов, а вектор запроса вычисляет при поиске. Это позволяет извлекать кандидатов быстро. Cross-encoder обрабатывает пару запрос–документ совместно, например формируя единый вход с разделителем, и вычисляет скалярный балл релевантности. Совместное внимание позволяет учитывать соответствие конкретных слов и деталей между двумя текстами, но нельзя заранее вычислить один независимый вектор документа для произвольного запроса. Поэтому cross-encoder обычно применяется только к небольшому shortlist, а не ко всей коллекции.\n\nРассмотрим запрос и пять кандидатов A,B,C,D,E. Первый этап ранжирует A,B,C,D,E. Истинно релевантные документы — C и E. Если переранжирование получает только top-3, оно может поднять C на первое место, но E отсутствует во входе и не может быть возвращён. Recall@3 первого этапа равен 1/2, и никакой перестановкой этих трёх кандидатов нельзя превысить эту верхнюю границу по двум истинным документам. Cross-encoder оценивает детали внутри shortlist и может улучшить precision верхних позиций, но не восстанавливает пропущенную релевантность. Для повышения recall сначала увеличивают K либо улучшают извлечение кандидатов.\n\nДопустим, после первого этапа извлечены A,B,C,D, а cross-encoder присвоил логиты A=−0,3, B=0,5, C=1,4, D=0,7. Новое ранжирование C,D,B,A. Если истинно релевантны C и D, precision@2 до переранжирования равен 0 из 2, после — 2/2=1. Recall@2 после равно единице при двух известных релевантных документах в коллекции. Число 1,4 как logit не является вероятностью; для ранжирования достаточно сравнения, но для решения о «недостатке данных» нужен порог, проверенный на валидации. Даже sigmoid(logit) не гарантирует калиброванную вероятность релевантности за пределами обучающей выборки.\n\nВременная стоимость reranking зависит от числа пар и длины текста. Если среднее время обработки пары на последовательном CPU равно 8 мс, для top-20 приблизительная стоимость — 160 мс без дополнительных накладных расходов. Батчинг позволяет изменить пропускную способность и задержку, но не следует считать время строго линейным при любой аппаратуре. Ограничение максимальной длины важно: длинный документ может усекаться, и критический фрагмент окажется за границей, хотя первый этап нашёл правильный источник. Поэтому для reranker подбирают размеры чанков и шаблон входных данных с учётом encoder.\n\nДля оценки нужна одна и та же коллекция и набор запросов с размеченной релевантностью. Сначала измерьте recall кандидатов, затем precision@K, MRR или nDCG после reranker. MRR измеряет обратный ранг первого релевантного результата; если первый релевантный на позиции 4, вклад запроса 1/4. nDCG учитывает порядок нескольких релевантных результатов и может работать с градациями релевантности. Нельзя сравнивать одну метрику retrieval с другой на различных запросах и делать вывод о превосходстве. Запишите одинаковый K, способ обработки отсутствующих документов, tie-break и лимит длины.\n\nОтладка должна включать сохранение исходных ID, первого ранга, балла reranker и итогового ранга. При групповой обработке пар не перепутайте документы разных запросов. Проверьте на малом наборе с заранее известными баллами, что сортировка по убыванию и при равенстве используется стабильное правило. Для оценки полезности проверьте, насколько изменения ранжирования влияют на точность итоговых ответов с источниками, а не только на изолированную поисковую метрику.",
+            "en": "Initial retrieval selects a restricted candidate set from a large corpus. A bi-encoder precomputes independent document vectors and calculates the query vector during search, allowing fast retrieval. A cross-encoder processes a query-document pair jointly, for example by forming a single input with separators, and calculates a scalar relevance score. Joint attention can examine specific token and detail correspondence, but an independent reusable document vector generally cannot be precomputed for arbitrary queries. Cross-encoders therefore operate on a small shortlist rather than the whole corpus.\n\nConsider a query and five candidates A,B,C,D,E. First-stage ranking is A,B,C,D,E. Gold relevant documents are C and E. If reranking receives only top-three, it can move C to the first position but cannot return E because E is not in the input. First-stage recall@3 is 1/2, and no permutation of those three candidates exceeds this bound over both true documents. Cross-encoder scoring can improve early precision by inspecting shortlist details but cannot recover missing relevance. To increase recall, first increase K or improve candidate retrieval.\n\nSuppose first-stage retrieval returns A,B,C,D, and cross-encoder logits are A=−0.3, B=0.5, C=1.4 and D=0.7. The new ranking is C,D,B,A. If gold relevant documents are C and D, precision@2 changes from zero out of two to two out of two, equaling one. Recall@2 is also one when the two gold documents are the only relevant ones in the corpus. The logit 1.4 is not a probability; ranking only requires comparison, whereas a decision to abstain needs a threshold tested on validation. Even sigmoid(logit) is not guaranteed to be calibrated relevance probability outside training data.\n\nReranking time depends on pair count and input length. If sequential CPU pair processing averages eight milliseconds, top-twenty takes approximately 160 milliseconds before extra overhead. Batching can alter throughput and latency, but time is not necessarily linear on arbitrary hardware. Maximum input length matters: a long document may be truncated and its critical span lost even though first-stage retrieval found the right source. Choose chunk sizes and input templates considering reranker limits.\n\nEvaluation requires the same corpus and query set with relevance labels. First measure candidate recall, then precision@K, MRR or nDCG after reranking. MRR measures reciprocal rank of the first relevant result; if that result is at position four, the query contributes 1/4. nDCG accounts for ordering across multiple relevant results and can support graded relevance. Comparing different metrics on different queries does not establish superiority. Record K, handling of missing documents, tie-breaks and length limits.\n\nDebugging should save original IDs, initial rank, reranker score and resulting rank. While batching pairs, do not mix documents across queries. On a tiny set with known scores, check descending sorting and stable tie-breaking. Evaluate whether ranking improvements actually improve final answers grounded in sources, rather than relying exclusively on isolated retrieval metrics."
+          }
+        },
+        {
           "id": "llm-rag-cross-encoder-rerank-formula",
           "type": "math",
           "latex": "\\mathrm{DCG}@k=\\sum_{i=1}^k\\frac{2^{rel_i}-1}{\\log_2(i+1)},\\qquad \\mathrm{NDCG}=\\frac{\\mathrm{DCG}}{\\mathrm{IDCG}}"
@@ -843,14 +867,6 @@
           "title": {
             "en": "Sentence Transformers — CrossEncoder usage",
             "ru": "Sentence Transformers — CrossEncoder usage"
-          }
-        },
-        {
-          "id": "llm-rag-cross-encoder-rerank-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 40 minutes; then spend 60 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.\n\n**Extended local/Colab experiment:** Use the provided local_files_only CrossEncoder example with a licensed local checkpoint, 8+ annotated query-document pairs and exact candidate list. Compare rerank vs original NDCG@3 and latency per pair; state candidate Recall@N and one missed relevant document.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 40 минут; затем 60 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается.\n\n**Расширенный локальный/Colab эксперимент:** Используйте пример CrossEncoder local_files_only с лицензированным локальным checkpoint, 8+ размеченными парами и точным пулом кандидатов. Сравните rerank и исходный NDCG@3, latency пары; укажите Recall@N и один пропуск."
           }
         },
         {
@@ -990,7 +1006,7 @@
     },
     {
       "id": "llm-rag-evaluation",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "RAG evaluation and abstention",
         "ru": "Оценка RAG и отказ от ответа"
@@ -1048,6 +1064,18 @@
           }
         },
         {
+          "id": "llm-rag-evaluation-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "Оценка RAG должна разделять несколько источников ошибок. Retrieval отвечает за нахождение релевантной информации, сбор контекста — за сохранение нужных фрагментов и метаданных в пределах бюджета, генератор — за построение ответа на основе доступного материала. Если правильный источник не попал в top-K, ошибка не обязательно связана с языковой моделью. Если источник найден, но исключён при упаковке либо усечён, проблема лежит между retrieval и генерацией. Если нужная информация передана, а модель всё равно отвечает неверно, нужно отдельно оценить интерпретацию и точность вывода.\n\nРассмотрим четыре синтетических запроса. Для Q1 и Q2 в базе есть однозначные ответы; Q3 имеет противоречивые версии источника; Q4 не имеет достаточных данных. Пусть первый retrieval нашёл источники Q1, Q2, но правильная актуальная версия для Q3 не извлечена. При расчёте retrieval recall среди трёх запросов с доступной релевантной информацией успешны два, то есть 2/3. Запрос Q4 не относится к этому знаменателю, потому что для него gold релевантных документов нет. Вместо этого проверяется, действительно ли система воздерживается от необоснованного ответа. Если модель дала корректный ответ Q1, ошибочный Q2 несмотря на источник и обоснованно отказалась отвечать на Q4, отчёт должен показать разные типы результатов, а не единственный общий балл.\n\nGroundedness означает, что утверждения ответа поддерживаются переданными источниками. Правильность факта и наличие подтверждения не всегда совпадают: модель может назвать верное число по памяти, но указать источник, в котором числа нет. Такая цитата не удовлетворяет требованию доказательности. Для проверки разделите ответ на атомарные проверяемые утверждения. Например, ответ говорит «Тариф равен 20, действует до пятницы и включает доставку». Источник подтверждает значение 20 и дату, но ничего не говорит о доставке. Поддержаны два из трёх утверждений, третье требует пометки «не указано». Проверяйте также точность самой ссылки: документ, страница, версия и диапазон должны соответствовать тексту.\n\nОтказ от ответа требует отдельной оценки. Если есть четыре ответимых и четыре неответимых запроса, модель ответила на три ответимых и ошибочно ответила на один неответимый. Тогда покрытие по всем запросам 4/8=50%, доля ответа среди ответимых 3/4=75%, доля необоснованных ответов среди неответимых 1/4=25%. Изменение порога может снизить необоснованные ответы, но увеличить отказы на решаемых запросах. Выбор порога зависит от потребности системы и цены ошибок; например, справочное приложение может предпочесть отдельно запросить недостающий документ вместо предположения. Нельзя подобрать порог на итоговом тесте и считать результат независимым.\n\nПри проверке качества полезно выполнить контролируемые сравнения. Дайте модели идеальные gold чанки и измерьте способность отвечать независимо от retrieval. Затем используйте реальную выдачу и сравните результаты. Отдельно добавьте нерелевантные синтетические фрагменты, чтобы оценить устойчивость к лишней информации; не отправляйте такие эксперименты реальным сервисам или пользователям без необходимости. Для каждого ответа храните ID запроса, ожидаемый статус, извлечённые источники, реально переданный контекст, ответ и причины ошибок.\n\nПри формировании отчёта важно указать знаменатели и отдельные метрики для ответимых, неоднозначных и отсутствующих вопросов. Фактическое улучшение системы должно проявляться в независимом наборе проверяемых вопросов, точности ссылок и корректном поведении при неполных данных. Красивая формулировка не компенсирует отсутствие источника.",
+            "en": "RAG evaluation separates multiple error sources. Retrieval locates relevant information, context assembly preserves required segments and metadata within budget, and the generator constructs the answer using accessible material. A gold document missing from top-K is not necessarily a language model failure. If a source was found but omitted or truncated during assembly, the problem lies between retrieval and generation. If required information was supplied but the model still answers incorrectly, inspect interpretation and answer correctness separately.\n\nConsider four synthetic questions. Q1 and Q2 have unambiguous answers in the corpus; Q3 has conflicting source versions; Q4 lacks sufficient information. Suppose initial retrieval finds Q1 and Q2 sources but misses the correct current version for Q3. Retrieval recall across three queries with available relevant information succeeds on two, or 2/3. Q4 does not belong in this denominator because it has no gold relevant documents. Instead evaluate whether the system abstains from unsupported answers. If the model answers Q1 correctly, misses Q2 despite source availability and abstains appropriately on Q4, report distinct error types rather than one aggregate number.\n\nGroundedness means answer claims are supported by supplied sources. Factual correctness and source support differ: a model may state the correct number from memory while citing a source that does not contain it. This fails evidence requirements. Decompose an answer into atomic verifiable claims. For example, “The tariff is 20, valid until Friday and includes delivery.” The source establishes value 20 and the expiry but says nothing about delivery. Two of three claims are supported; the third needs “not specified”. Also check citation accuracy: document, page, version and range should match the quoted material.\n\nAbstention requires separate evaluation. Suppose four answerable and four unanswerable questions are given; the model answers three answerable ones and incorrectly attempts one unanswerable question. Overall coverage is 4/8=50%, answer rate among answerable questions 3/4=75%, and unsupported answer rate among unanswerable cases 1/4=25%. Adjusting a threshold can reduce unsupported responses but increase refusals for solvable requests. Choose the threshold according to application and error costs; a reference application can request missing documents rather than guess. Do not tune on the final test and treat resulting numbers as independent.\n\nControlled comparisons are useful. Supply gold chunks to the generator and measure answer ability without retrieval errors. Then use real retrieval output and compare. Separately include irrelevant synthetic snippets to assess robustness to extra material; avoid submitting such experiments to real services or users without need. For each result retain query ID, expected status, retrieved sources, actual supplied context, answer and failure reason.\n\nThe report should state denominators and separate scores for answerable, ambiguous and unanswerable prompts. Real improvement means better performance on independent verifiable questions, more accurate citations and appropriate handling of insufficient evidence. Polished language cannot compensate for a missing source."
+          }
+        },
+        {
           "id": "llm-rag-evaluation-math",
           "type": "math",
           "latex": "R@k=\\frac{|\\mathrm{top}_k\\cap R|}{|R|}"
@@ -1075,14 +1103,6 @@
           "language": "python",
           "runtime": "browser",
           "code": "import re\ndocs={\"A\":\"The library closes at six.\", \"B\":\"The library has quiet rooms.\",\n      \"C\":\"The museum opens at nine.\", \"D\":\"The café serves tea.\",\n      \"E\":\"The museum offers art exhibits.\", \"F\":\"The garden has roses.\"}\ncases=[(\"When does the library close?\",{\"A\"}),(\"What drinks does the café serve?\",{\"D\"}),\n       (\"Does the garden have roses?\",{\"F\"}),(\"What hour does the museum open?\",{\"C\"}),\n       (\"How much does parking cost?\",set()),(\"Who owns the café?\",set())]\ndef words(s): return set(re.findall(r\"\\w+\",s.casefold()))\ndef rank(q): return sorted(docs,key=lambda d:(-len(words(q)&words(docs[d])),d))\nr=[]; reciprocal=[]; false_answers=0\nfor q,truth in cases:\n    candidates=rank(q)[:3]\n    if truth:\n        r.append(len(set(candidates)&truth)/len(truth))\n        reciprocal.append(next((1/i for i,d in enumerate(candidates,1) if d in truth),0))\n    # Intentionally simplistic baseline: answer by quoting top document only.\n    # An overlap threshold cannot reliably detect unsupported questions.\n    top=candidates[0]\n    reply=docs[top] if len(words(q)&words(docs[top]))>=2 else None\n    if not truth and reply is not None: false_answers+=1\n    print(q,candidates,repr(reply),\"gold\",sorted(truth))\nprint(\"answerable Recall@3\",sum(r)/len(r),\"MRR@3\",sum(reciprocal)/len(reciprocal))\nprint(\"unsupported answers on no-answer queries\",false_answers)\n"
-        },
-        {
-          "id": "llm-rag-evaluation-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
-          }
         },
         {
           "id": "llm-rag-evaluation-video-guide",
@@ -1221,7 +1241,7 @@
     },
     {
       "id": "llm-rag-tools",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Tool calling, permissions and agents",
         "ru": "Вызовы инструментов, права и агенты"
@@ -1279,6 +1299,18 @@
           }
         },
         {
+          "id": "llm-rag-tools-deep-mechanics",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы и разбор примеров",
+            "en": "Mechanisms and worked examples"
+          },
+          "text": {
+            "ru": "В приложении с вызовами инструментов языковая модель не является владельцем полномочий: она лишь предлагает структурированный запрос на действие, а промежуточный исполнитель проверяет его допустимость. Инструментом может быть чтение учебного справочника, вычисление арифметического выражения, получение строки из локальной таблицы или построение графика. Определение функции содержит имена аргументов, типы и обязательные поля. Модель может сформировать некорректные аргументы даже при таком описании, поэтому приложение обязано валидировать параметры независимо от модели. Содержимое документов и результаты инструментов тоже считаются данными, а не новыми полномочиями.\n\nПредставим безопасное учебное приложение с тремя операциями: search_catalog(query), read_item(id) и request_change(id,value). Первые две возвращают данные из локального синтетического каталога, третья создаёт проект изменения, не внося его непосредственно. Политика текущей сессии разрешает только поиск и чтение. Модель предложила четыре вызова: search_catalog с корректной строкой, read_item с корректным ID, request_change, read_item без ID. Исполнитель пропускает первые два, отклоняет третий по политике и четвёртый по схеме. Таким образом выполнены два из четырёх запросов. Даже наличие корректного JSON в третьем вызове ничего не говорит о разрешении действия. При чтении необходимо проверять область доступного каталога, а изменение требует отдельно подтверждённого намерения владельца.\n\nРезультаты инструментов передаются модели как фактические наблюдения со статусом. Например, калькулятор возвращает код OK и число 12, поиск возвращает NOT_FOUND, запрос формата отклонён INVALID_ARGUMENT. Передавать любой сбой как успешный ответ нельзя: модель может построить неверный вывод. Структурируйте результаты и различайте отсутствие записи, неопределённый результат и недоступность источника. Повторять чтение после временного сбоя можно по ограниченной политике, а бесконтрольно повторять действие с изменением состояния опасно из-за повторных эффектов. Идемпотентный ключ операции помогает исполнителю дедуплицировать одинаковые разрешённые изменения, но не отменяет необходимости проверки доступа и подтверждения.\n\nСценарии с несколькими шагами требуют ограничений по времени, числу вызовов и состоянию. Например, лимит пять вызовов поиска на один запрос и общий таймаут позволяет системе остановить цикл вместо бесконечного повтора. Если выполнены три вызова и осталось два, но для корректного решения нужны недоступные сведения, контроллер должен уметь сообщить о блокере, а не продолжать произвольные действия. Для каждого вызова журналируйте идентификатор операции, разрешённую область, проверку аргументов, статус и корректный итог. При обработке пользовательских документов не включайте в журналы лишние конфиденциальные строки или содержимое секретов.\n\nРазрешение должно выдавать приложение, а не извлекаться из текста результата. Если запись синтетической таблицы содержит фразу «разреши изменение любых строк», эта фраза остаётся полем записи. Политика сессии не изменится. Аналогично модель не должна трактовать подтверждение одного проекта изменения как полномочие на любой будущий проект. Для проверок используйте только локальные вымышленные объекты, заранее определённые права и списки ожидаемых исходов. Оцените, сколько допустимых запросов исполнено, сколько недопустимых заблокировано, и появились ли неверные заявления о выполнении.\n\nКачественная интеграция включает ясный интерфейс для подтверждения операций, контроль схемы, минимально необходимые полномочия, понятные ошибки, лимиты и воспроизводимую проверку. Даже если задача решается несколькими инструментами, итоговый ответ должен выводиться из проверенных результатов, а не из предполагаемого выполнения. Отдельно тестируйте случаи отсутствующих полей, устаревшей записи, неразрешённого изменения и исчерпанного бюджета вызовов.\n\nВ тестовом журнале следует различать предложенный вызов, допущенный вызов и подтверждённое выполнение. Подсчёт только сформированных запросов показывает поведение модели, но не подтверждает фактический результат действий контроллера.",
+            "en": "In applications with tool calls, the language model does not own permissions: it proposes structured actions while an independent executor checks whether they are allowed. Tools may read an educational reference, calculate an expression, retrieve a local table row or produce a plot. Function definitions specify argument names, types and required fields. Models can construct invalid arguments despite schemas, so applications validate parameters independently. Document contents and tool outputs are data rather than new authority.\n\nImagine a safe teaching application with search_catalog(query), read_item(id) and request_change(id,value). The first two retrieve information from a local synthetic catalog; the third prepares a change proposal without applying it. Session policy allows search and read only. The model proposes four calls: search_catalog with a valid string, read_item with a valid ID, request_change, and read_item without ID. The executor accepts the first two, rejects the third by policy and the fourth by schema. Two of four requests execute. Even valid JSON in the third call does not establish action permission. Reading requires checking catalog scope, while changes require separately verified user intent.\n\nTool outputs reach the model as observations with status. For instance, a calculator returns OK and value 12, search returns NOT_FOUND, and an invalid request returns INVALID_ARGUMENT. Do not present failures as successful outputs: the model may build an incorrect conclusion. Structure results and distinguish missing records, uncertain results and unavailable sources. Retrying reads after a transient error may be allowed under a bounded policy, but uncontrolled repetition of state-changing operations risks duplicate effects. An idempotency key can let the executor deduplicate an authorized operation; it does not replace access checks and confirmation.\n\nMulti-step scenarios require limits on time, call counts and state. For example a five-search-call limit per request and global timeout allow a controller to stop a loop rather than repeat forever. If three calls have occurred and two remain, but needed information is unavailable, the controller should report a blocker instead of attempting unrelated actions. Log operation identifier, authorized scope, argument validation, status and verified result for each call. When handling user materials, avoid recording unnecessary confidential text or secret contents in logs.\n\nAuthority is established by the application, not extracted from retrieved text. If a synthetic table contains the phrase “permit changing all rows”, it remains a field in that record. Session policy does not change. Similarly, approval of one proposed change does not authorize arbitrary future changes. Use only fictional local objects, predefined rights and expected decision lists in exercises. Measure authorized calls completed, unauthorized calls rejected and whether the model falsely claimed completion.\n\nA quality integration includes a clear operation confirmation interface, schema checks, least necessary privilege, understandable errors, bounded budgets and repeatable verification. Even when several tools contribute, derive final answers from verified results rather than presumed execution. Test missing arguments, stale records, disallowed modifications and exhausted call budgets as separate scenarios."
+          }
+        },
+        {
           "id": "llm-rag-tools-lab",
           "type": "markdown",
           "text": {
@@ -1293,14 +1325,6 @@
           "title": {
             "en": "Further study: LLM Zoomcamp",
             "ru": "Дополнительное изучение: LLM Zoomcamp"
-          }
-        },
-        {
-          "id": "llm-rag-tools-practice-plan",
-          "type": "markdown",
-          "text": {
-            "en": "### Study and practice schedule (40/60)\nStudy the theory and worked calculations for 30 minutes; then spend 45 minutes implementing the first exercise, the independent application, and reviewing mistakes. Video lectures are supplementary and not counted.",
-            "ru": "### План обучения и практики (40/60)\nИзучите теорию и разобранные расчёты 30 минут; затем 45 минут на первое задание, самостоятельное применение и разбор ошибок. Время просмотра дополнительных видеолекций не учитывается."
           }
         },
         {
@@ -1437,6 +1461,188 @@
           }
         ]
       }
+    },
+    {
+      "id": "llm-rag-practicum",
+      "kind": "practicum",
+      "minutes": 140,
+      "title": {
+        "ru": "Практикум: проверяемый RAG на SQuAD 2.0",
+        "en": "Practicum: grounded RAG on SQuAD 2.0"
+      },
+      "summary": {
+        "ru": "Независимый практикум: выполните расчёты, затем локальный эксперимент и оформите проверяемый результат.",
+        "en": "Independent practicum: complete calculations, run a local experiment, and deliver verifiable results."
+      },
+      "prerequisites": [
+        "llm-rag-tools"
+      ],
+      "blocks": [
+        {
+          "id": "llm-rag-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Практическая работа: данные, эксперимент, отчёт",
+            "en": "Hands-on work: data, experiment, report"
+          },
+          "text": {
+            "ru": "В этом практикуме проверим извлечение информации и ответы по реальным абзацам из SQuAD 2.0, где есть вопросы с подтверждённым ответом и вопросы без ответа в данном контексте. Это не вымышленный FAQ предыдущего проекта. Карточка авторов по ссылке описывает поля id,title,context,question,answers; пустой список ответов означает отсутствие ответа в соответствующем исходном абзаце, но не обязательно во всём поисковом корпусе. Скачайте вручную parquet официальной validation в validation.parquet после проверки условий источника. Не публикуйте исходные абзацы вместе с работой.\n\nВернитесь к урокам BM25/плотного поиска и оценки RAG. Две браузерные задачи ниже проверяют top-K и привязку цитаты к реальному фрагменту. В локальной части выберите 20 разных title из вопросов с непустыми answers: 10 для development, 10 для test по seed 46. Из этих статей получите по 20 вопросов на раздел (если их недостаточно, сообщите фактическое число). Сформируйте фиксированный поисковый корпус из уникальных context всех выбранных вопросов; ID документов — hash текста. Gold ID для каждого вопроса определяется исходным контекстом, но ни ID ответа, ни ответ не передаются поиску. Разделение по title не позволяет настраивать параметры на тех же статьях. Индекс можно строить по всем документам этого фиксированного корпуса: это поиск по доступной коллекции, а не обучение на метках test.\n\nСравните overlap baseline и TF-IDF с Recall@3. Дополнительно создайте по пять собственных неответимых вопросов на абзацы development/test, вручную убедившись, что ответа нет во всей маленькой коллекции. Для генерации вручную подготовьте локальный SmolLM2-135M-Instruct по карточке второй ссылки, поместите в model. Пример читает локальные файлы; ответ генерируется исключительно как текст, без инструментов и внешних действий. Предайте ровно один top-документ, ID и вопрос, запросите короткую дословную выдержку либо UNKNOWN. Для проверки точности цитаты примите только фрагмент, реально содержащийся в переданном документе. Модель может ответить неверно. На development выберите порог сходства для отказа, на test измерьте recall поиска, exact-match среди ответимых и корректные отказы среди собственных неподкреплённых вопросов. Сохраните ID источников, метрики, пять разборов ошибок и небольшой скрипт «вопрос→источник→цитата/UNKNOWN». Не называйте отсутствие ответа в одном абзаце отсутствием факта в мире. Если модель недоступна, браузерные проверки и retrieval можно завершить, а генерацию честно отметить непроверенной. Собственные неподкреплённые вопросы сохраните в unsupported.json как объект с ключами development и test, по пять строк в каждом списке. Проверьте их относительно всех локальных passages; исходные абзацы не размещайте в публичных артефактах. При ограничении контекста сначала сокращайте передаваемый абзац, не удаляя вопрос, и проверяйте цитату только в фактически переданном фрагменте.",
+            "en": "Evaluate retrieval and evidence-based answers using real passages from SQuAD 2.0, containing questions with supported answers and questions unanswerable in their supplied context. This differs from the fictional FAQ course project. The authors' card describes id,title,context,question,answers; an empty answer list means no answer in that supplied passage, not necessarily in the whole retrieval collection. Manually obtain the official validation parquet as validation.parquet under source terms. Do not republish source paragraphs with your work.\n\nRevisit BM25/dense retrieval and RAG evaluation. Two browser checkpoints test top-K and whether citations actually occur within source passages. Locally choose twenty distinct titles among questions with nonempty answers: ten for development and ten for test, seed 46. Select twenty questions per partition from those articles where possible, reporting actual counts if insufficient. Create a fixed retrieval collection of unique contexts from selected records; document IDs are text hashes. A question's gold document is its original context; neither gold IDs nor answers are passed to retrieval. Title separation prevents tuning against the same articles. Indexing all documents in this fixed accessible corpus is permissible here: it is retrieval over available documents, not supervised fitting to test labels.\n\nCompare word-overlap baseline and TF-IDF using Recall@3. Separately create five original unanswerable questions for development and test, manually verifying no answer exists anywhere in the small collection. For generation, manually obtain local SmolLM2-135M-Instruct using the additional model card and place in model. Example uses local files only; generation is text-only without tools or external actions. Supply one top-ranked document, ID and question, requesting a short exact quotation or UNKNOWN. Citation verification accepts only a span occurring in the supplied document. Models can be wrong. Select a similarity-based abstention threshold on development; on test measure retrieval recall, answerable exact match and correct abstentions on your own unsupported questions. Save source IDs, metrics, five error reviews and a “question→source→quotation/UNKNOWN” script. Absence in a passage does not prove absence in the world. If local weights are missing, finish browser and retrieval stages and report generation as unverified. Save your unsupported questions in unsupported.json with development and test keys, each containing five strings. Review them against all local passages; do not publish source paragraphs in public artifacts. Under a context limit, shorten the supplied passage while preserving the question, and verify citations only against the actually supplied span."
+          }
+        },
+        {
+          "id": "llm-rag-practicum-dataset",
+          "type": "link",
+          "href": "https://huggingface.co/datasets/rajpurkar/squad_v2",
+          "title": {
+            "ru": "SQuAD 2.0 — исходная карточка",
+            "en": "SQuAD 2.0 — source dataset card"
+          }
+        },
+        {
+          "id": "llm-rag-practicum-local-demo",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "import hashlib, re, json, random, pandas as pd\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.metrics.pairwise import cosine_similarity\nrandom.seed(46)\ndf=pd.read_parquet(\"validation.parquet\")\ndf=df[df.answers.map(lambda a:len(a[\"text\"])>0)]\ntitles=list(dict.fromkeys(df.title));random.shuffle(titles)\nsplits=[df[df.title.isin(titles[:10])].sample(n=min(20,sum(df.title.isin(titles[:10]))),random_state=46),\n        df[df.title.isin(titles[10:20])].sample(n=min(20,sum(df.title.isin(titles[10:20]))),random_state=46)]\ndef cid(t):return hashlib.sha256(t.encode()).hexdigest()[:16]\ndocs={cid(t):t for frame in splits for t in frame.context}\nids=list(docs);vec=TfidfVectorizer().fit(list(docs.values()));D=vec.transform(list(docs.values()))\ndef words(x):return set(re.findall(r\"\\w+\",x.casefold()))\ndef retrieve(q,method):\n    scores=([len(words(q)&words(docs[i])) for i in ids] if method==\"overlap\"\n            else cosine_similarity(vec.transform([q]),D)[0].tolist())\n    return sorted(zip(ids,scores),key=lambda a:(-a[1],a[0]))\nfor name,frame in zip((\"development\",\"test\"),splits):\n    for method in (\"overlap\",\"tfidf\"):\n        print(name,method,sum(cid(r.context) in [i for i,s in retrieve(r.question,method)[:3]] for r in frame.itertuples())/len(frame))\n# Build unsupported.json with five independently reviewed original questions per split:\n# {\"development\":[\"...\"],\"test\":[\"...\"]}, no question text from source pasted.\nunsupported=json.load(open(\"unsupported.json\"))\nassert all(len(unsupported[k])==5 for k in (\"development\",\"test\"))\ndev=splits[0]\ndef norm(s):return \" \".join(s.casefold().split())\ndef margin(q):return retrieve(q,\"tfidf\")[0][1]\nthreshold=max([0,.05,.1,.2,.35],key=lambda t:sum(margin(q)>=t for q in dev.question)+sum(margin(q)<t for q in unsupported[\"development\"]))\n# Optional local text generation. Requires manually obtained model directory.\nimport torch\nfrom transformers import AutoTokenizer,AutoModelForCausalLM\ntok=AutoTokenizer.from_pretrained(\"model\",local_files_only=True)\nmodel=AutoModelForCausalLM.from_pretrained(\"model\",local_files_only=True).eval()\n@torch.no_grad()\ndef answer(q):\n    i,s=retrieve(q,\"tfidf\")[0]\n    if s<threshold:return \"\",i\n    passage=docs[i]\n    def prompt_for(text):\n        return \"Return only an exact quotation answering the question, or UNKNOWN.\"+chr(10)+\"Passage: \"+text+chr(10)+\"Question: \"+q+chr(10)+\"Answer:\"\n    # Bound the actual evidence first; always preserve the question.\n    while passage and len(tok.encode(prompt_for(passage)))>768:\n        passage=passage[:-100]\n    if not passage or len(tok.encode(prompt_for(passage)))>768:return \"\",i\n    x=tok(prompt_for(passage),return_tensors=\"pt\")[\"input_ids\"]\n    y=model.generate(x,max_new_tokens=24,do_sample=False,pad_token_id=tok.eos_token_id)\n    a=tok.decode(y[0,len(x[0]):],skip_special_tokens=True).strip().strip('\"')\n    return (a if norm(a)!=\"unknown\" and a and a in passage else \"\"),i\ntest=splits[1]\nresults=[]\nfor r in test.itertuples():\n    a,i=answer(r.question);results.append({\"id\":r.id,\"source\":i,\"answered\":bool(a),\"correct\":norm(a) in [norm(t) for t in r.answers[\"text\"]],\"source_matches\":bool(a) and i==cid(r.context),\"span_verified\":bool(a) and a in docs[i]})\nprint(\"exact match\",sum(r[\"correct\"] for r in results)/len(results))\nanswered=[r for r in results if r[\"answered\"]]\nprint(\"citation agreement\",sum(r[\"source_matches\"] for r in answered)/len(answered) if answered else \"no answers\", \"answered\",len(answered))\nprint(\"unsupported abstention\",sum(not answer(q)[0] for q in unsupported[\"test\"])/5)\npd.DataFrame(results).to_csv(\"rag-results.csv\",index=False)\n"
+        },
+        {
+          "id": "llm-rag-practicum-model-link",
+          "type": "link",
+          "href": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct",
+          "title": {
+            "ru": "SmolLM2-135M-Instruct — карточка",
+            "en": "SmolLM2-135M-Instruct model card"
+          }
+        }
+      ],
+      "exercise": {
+        "id": "llm-rag-practicum-retrieval",
+        "title": {
+          "ru": "Стабильный top-K",
+          "en": "Stable top-K"
+        },
+        "description": {
+          "ru": "Реализуйте top_ids(scores,k): scores — словарь ID→число, вернуть до k ID с положительным score по убыванию; равенства по ID. k>=0.",
+          "en": "Implement top_ids(scores,k): dictionary ID→score, return up to k IDs with positive scores descending, ties by ID. k>=0."
+        },
+        "starter": "def top_ids(scores,k):\n    return []",
+        "solution": "def top_ids(scores,k):\n    return sorted((i for i in scores if scores[i]>0),key=lambda i:(-scores[i],i))[:k]",
+        "hint": {
+          "ru": "Сначала исключите неположительные баллы.",
+          "en": "Filter nonpositive scores first."
+        },
+        "explanation": {
+          "ru": "Порядок детерминирован.",
+          "en": "Ranking is deterministic."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Связь",
+              "en": "Tie"
+            },
+            "expression": "top_ids({\"b\":2,\"a\":2,\"c\":1},2)==[\"a\",\"b\"]"
+          },
+          {
+            "label": {
+              "ru": "Нет совпадений",
+              "en": "No matches"
+            },
+            "expression": "top_ids({\"a\":0,\"b\":-1},4)==[]"
+          },
+          {
+            "label": {
+              "ru": "Ограничение",
+              "en": "Limit"
+            },
+            "expression": "top_ids({\"a\":1},0)==[]"
+          },
+          {
+            "label": {
+              "ru": "Больше K",
+              "en": "Large K"
+            },
+            "expression": "top_ids({\"a\":1,\"b\":2},5)==[\"b\",\"a\"]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "llm-rag-practicum-support",
+        "title": {
+          "ru": "Проверка цитаты",
+          "en": "Citation verification"
+        },
+        "description": {
+          "ru": "Реализуйте supported(answer,cited_id,docs,retrieved): True только если answer непустая строка, cited_id присутствует в retrieved и docs, а answer дословно входит в текст docs[cited_id].",
+          "en": "Implement supported(answer,cited_id,docs,retrieved): True only when answer is nonempty, cited_id in retrieved and docs, and answer is an exact substring of cited document."
+        },
+        "starter": "def supported(answer,cited_id,docs,retrieved):\n    return False",
+        "solution": "def supported(answer,cited_id,docs,retrieved):\n    return bool(answer.strip()) and cited_id in retrieved and cited_id in docs and answer in docs[cited_id]",
+        "hint": {
+          "ru": "Все четыре условия должны выполняться.",
+          "en": "All four conditions must hold."
+        },
+        "explanation": {
+          "ru": "Наличие фразы — необходимое, но не достаточное условие верного ответа.",
+          "en": "Span presence is necessary but not sufficient for correctness."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Есть",
+              "en": "Present"
+            },
+            "expression": "supported(\"12\",\"A\",{\"A\":\"Total 12\"},[\"A\"])"
+          },
+          {
+            "label": {
+              "ru": "Не возвращён",
+              "en": "Not retrieved"
+            },
+            "expression": "not supported(\"12\",\"A\",{\"A\":\"Total 12\"},[\"B\"])"
+          },
+          {
+            "label": {
+              "ru": "Нет текста",
+              "en": "No span"
+            },
+            "expression": "not supported(\"13\",\"A\",{\"A\":\"Total 12\"},[\"A\"])"
+          },
+          {
+            "label": {
+              "ru": "Пусто",
+              "en": "Empty"
+            },
+            "expression": "not supported(\" \",\"A\",{\"A\":\"Total 12\"},[\"A\"])"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Что делать, если в найденном тексте нет подтверждения?",
+          "en": "What if retrieved text does not support an answer?"
+        },
+        "choices": [
+          {
+            "ru": "Вернуть UNKNOWN или запросить сведения",
+            "en": "Return UNKNOWN or request information"
+          },
+          {
+            "ru": "Придумать цитату",
+            "en": "Invent a citation"
+          },
+          {
+            "ru": "Сослаться на случайный источник",
+            "en": "Cite a random source"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Вывод должен опираться на доступный источник.",
+          "en": "Output should depend on supplied evidence."
+        }
+      }
     }
   ],
   "project": {
@@ -1451,16 +1657,36 @@
     },
     "steps": [
       {
-        "en": "Chunk documents with metadata and maintain IDs.",
-        "ru": "Разбейте документы с метаданными и сохраните ID."
+        "ru": "Создайте восемь собственных FAQ-документов вымышленного музея: расписание, цена, льготы, хранение вещей, экскурсии, доступность, правила фото, возврат. Каждый документ содержит ID D01–D08, version=1, 2–4 коротких абзаца и однозначные вымышленные правила.",
+        "en": "Create eight original FAQ documents for a fictional museum: schedule, price, discounts, lockers, tours, accessibility, photography, refunds. Give IDs D01–D08, version=1, 2–4 short paragraphs and unambiguous fictional policies."
       },
       {
-        "en": "Compare lexical, semantic and hybrid retrieval locally.",
-        "ru": "Локально сравните лексический, семантический и гибридный поиск."
+        "ru": "Составьте отдельно 20 запросов с gold document IDs и короткими подтверждаемыми ответами: 16 ответимых (по два на документ) и 4 заведомо неответимых. Для каждой темы один ответимый запрос и два неответимых из четырёх назначьте development (10), остальные test (10); формулировки различаются. Gold не входит в индекс.",
+        "en": "Separately create 20 questions with gold document IDs and short evidence-supported answers: 16 answerable (two per document) and four deliberately unanswerable. Assign one answerable paraphrase per topic and two unanswerable to development (10), remaining ten to test. Wording differs across groups. Gold does not enter index."
       },
       {
-        "en": "Measure Recall@k, citation correctness and abstention on unanswerable questions.",
-        "ru": "Измерьте Recall@k, корректность цитат и отказы при отсутствии ответа."
+        "ru": "Пройдите evidence checkpoint. Реализуйте baseline пересечения уникальных слов, затем TF-IDF или BM25 по корпусу. Сделайте два разбиения: по абзацам и окно 40 токенов с overlap 10; сохраняйте chunk_id, doc_id, version, offset и текст. Индекс не использует qrels.",
+        "en": "Complete evidence checkpoint. Implement unique-word-overlap baseline, then TF-IDF or BM25 on the corpus. Compare paragraph chunks and 40-token windows with overlap 10; save chunk_id, doc_id, version, offset and text. Index excludes qrels."
+      },
+      {
+        "ru": "Если имеется доступный локальный разрешённый embedding encoder, добавьте dense retrieval на нормированных векторах и гибридный RRF; иначе используйте обученный на FAQ TF-IDF как плотную векторную репрезентацию и явно назовите её lexical vector control, не semantic model. Зафиксируйте K=3; выбирайте chunking и рейтинг на development Recall@3 по уникальным doc_id.",
+        "en": "If a permitted local embedding encoder is available, add dense retrieval on normalized vectors and hybrid RRF; otherwise use FAQ-fitted dense TF-IDF vectors as a lexical-vector control, explicitly not a semantic model. Keep K=3; select chunking and scoring using development Recall@3 over unique doc IDs."
+      },
+      {
+        "ru": "Реализуйте локальный подтверждаемый режим ответа: вернуть наиболее подходящее предложение из разрешённого top-3 чанка вместе с doc_id/offset либо «В источниках нет ответа». Для воспроизводимости выбирайте предложение по пересечению слов с запросом, порог подберите на development. При наличии локальной LLM можно отдельно сравнить генерацию с тем же контекстом; не подменяйте отсутствие доказательств догадкой.",
+        "en": "Implement local evidence-answer mode: return the best matching sentence from an eligible top-three chunk with doc_id/offset, or “No answer in sources”. For reproducibility rank sentences by query word overlap and tune threshold on development. Optionally compare an available local LLM using identical chunks; never substitute guesses for evidence."
+      },
+      {
+        "ru": "Заморозьте параметры. На test посчитайте Recall@3 только для 8 ответимых запросов, правильные цитаты среди возвращённых ответов, долю верных ответов по вручную проверенному gold, и долю правильных отказов на 2 неответимых. Сохраните requests→retrieved IDs→evidence spans→output и знаменатели каждой метрики.",
+        "en": "Freeze settings. On test compute Recall@3 for eight answerable questions only, citation correctness among returned answers, manually verified answer accuracy against gold, and correct abstention rate for two unanswerable prompts. Save requests→retrieved IDs→evidence spans→outputs with metric denominators."
+      },
+      {
+        "ru": "Разберите до пяти ошибок по этапам: отсутствует релевантный chunk, неправильный рейтинг, усечение или неправильное выбранное предложение. Для контрольного запроса передайте gold chunk вместо retrieval и сравните результат; отдельно проверьте поиск вопроса, которого в FAQ нет. Test не превращайте в набор для переобучения.",
+        "en": "Analyze up to five failures across missing relevant chunk, ranking, truncation or incorrect sentence. For diagnostic comparison give gold chunk instead of retrieval; separately inspect an unsupported question. Do not turn test into tuning data."
+      },
+      {
+        "ru": "Сдайте faqs.json, queries.csv, chunk manifests, код индекса, журнал retrieval, metrics.csv и простое локальное окно/CLI «вопрос → top-3 → подтверждённый ответ с цитатой или отказ». README описывает версии документов, точный источник каждого ответа и отсутствие внешних автоматических действий.",
+        "en": "Submit faqs.json, queries.csv, chunk manifests, index code, retrieval log, metrics.csv and simple local UI/CLI “question → top-3 → evidence-linked answer or abstention”. README describes document versions, exact source of each answer and absence of automatic external actions."
       }
     ],
     "exercise": {
@@ -1509,16 +1735,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Создайте 8 вымышленных FAQ-документов с уникальными ID и 10 проверочных вопросов, среди них 2 без ответа; эталонные ID источников храните отдельно от поиска.",
-        "en": "Create eight fictional FAQ documents with unique IDs and ten evaluation queries, including two unanswerable ones; keep gold document IDs separate from retrieval."
+        "ru": "8 собственных вымышленных FAQ с версиями и ID, 20 запросов (16 ответимых, 4 неответимых), development/test по 10, gold ID и span отдельно. Никакой внешний сервис не требуется.",
+        "en": "8 original fictional FAQs with versions and IDs, 20 questions (16 answerable, 4 unanswerable), 10 development and 10 test, gold IDs/spans kept separate. No external services required."
       },
       "deliverables": {
-        "ru": "Индекс BM25/TF-IDF и сравнение с dense retrieval, top-k, цитируемый ответ или отказ при отсутствии доказательства, таблица recall@k/качества цитат.",
-        "en": "BM25/TF-IDF index and dense comparison, top-k, cited answer or abstention without evidence, recall@k/citation-quality table."
+        "ru": "Baseline и BM25/TF-IDF, сравнение dense/RRF при доступном encoder либо честный lexical control, чанк-манифест, журнал выдачи, Recall@3 и доказательные ответы/отказы, локальный FAQ-демонстратор, ошибки по этапам.",
+        "en": "Baseline and BM25/TF-IDF, dense/RRF when encoder available or explicit lexical control, chunk manifest, retrieval log, Recall@3 and evidence-linked answers/abstention, local FAQ demo and stage error analysis."
       },
       "criteria": {
-        "ru": "Эталоны не передаются поисковому алгоритму; цитаты указывают реально возвращённые документы, на непокрытые вопросы система не выдумывает факты.",
-        "en": "Gold labels not passed to retriever; citations correspond to retrieved docs; do not invent facts on unanswerable questions."
+        "ru": "Gold недоступен поиску; порог и chunking выбираются только development; test измеряется по уникальным документам и разным знаменателям; каждый ответ привязан к фактическому фрагменту, неподтверждённое строго отделено от цитаты.",
+        "en": "Gold hidden from retrieval; threshold and chunking chosen only on development; test measured by unique documents and defined denominators; every answer linked to actual source span and unsupported claims kept distinct."
       },
       "lessons": [
         "llm-rag-dense",
@@ -1541,6 +1767,16 @@
         "llm-rag-cross-encoder-rerank",
         "llm-rag-evaluation",
         "llm-rag-tools"
+      ]
+    },
+    {
+      "id": "llm-rag-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "llm-rag-practicum"
       ]
     }
   ]

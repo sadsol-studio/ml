@@ -30,9 +30,19 @@
         "deep-architectures-transformer",
         "deep-architectures-autoencoder"
       ]
+    },
+    {
+      "id": "deep-architectures-practicum",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "deep-architectures-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Deep neural architectures",
     "ru": "Архитектуры глубоких сетей"
@@ -131,7 +141,7 @@
   "lessons": [
     {
       "id": "deep-architectures-cnn",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Convolution",
         "ru": "Свёрточные сети"
@@ -217,6 +227,18 @@
           "text": {
             "en": "Output size is floor((N+2P−K)/S)+1 for ordinary dilation 1. Cross-correlation does not reverse the filter; flipping an asymmetric kernel changes signs.",
             "ru": "Размер выхода floor((N+2P−K)/S)+1 при dilation 1. Корреляция не переворачивает фильтр; переворот асимметричного ядра меняет знаки."
+          }
+        },
+        {
+          "id": "deep-architectures-cnn-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Каналы, свёрточные размеры и рецептивное поле",
+            "en": "Channels, convolution shapes, and receptive fields"
+          },
+          "text": {
+            "ru": "**Параметры ядра.** Для входа формы (B,C_in,H,W) стандартная двумерная свёртка с C_out выходными каналами хранит веса формы (C_out,C_in,K_h,K_w). Каждый выходной канал имеет собственный фильтр, который одновременно охватывает все входные каналы. Сумма выполняется по входным каналам и двум пространственным осям ядра; затем добавляется отдельное смещение этого выходного канала. При K_h=K_w=3, C_in=3 и C_out=8 число весов равно 8·3·3·3=216, при смещениях — 224 параметра. Пространственные размеры H,W и размер батча не влияют на число обучаемых скаляров. Они влияют на количество мест, в которых применяется один набор весов. Поэтому свёртка отличается от применения отдельного полносвязного слоя к каждой области с независимыми параметрами.\n\n**Численный расчёт.** Возьмём изображение одного канала [[1,0,2],[3,1,0],[2,4,1]] и ядро [[1,−1],[2,0]], без дополнения, stride 1. В позиции (0,0) окно [[1,0],[3,1]], оценка 1·1+0·(−1)+3·2+1·0=7. В (0,1) окно [[0,2],[1,0]], оценка 0−2+2=0. В (1,0) окно [[3,1],[2,4]], оценка 3−1+4=6. В (1,1) окно [[1,0],[4,1]], оценка 1−0+8=9. Результат [[7,0],[6,9]]. Если добавить bias=−2, каждый элемент уменьшится на два. Применение ReLU затем даст [[5,0],[4,7]]. Эта последовательность отдельно проверяет индексацию, использование bias и активацию.\n\n**Размер выхода и dilation.** Для пространственной оси при симметричном padding P, шаге S, размерах входа N и ядра K, dilation D эффективный охват ядра равен D(K−1)+1. Формула выхода floor((N+2P−D(K−1)−1)/S)+1. Например, N=11, K=3, D=2, P=1, S=2: эффективный охват 5, результат floor((11+2−5)/2)+1=5. Увеличение dilation увеличивает охват без добавления весов, но меняет используемые позиции. Объём вычислений зависит от размеров результата и числа каналов. Если окно оказывается больше дополненного входа, слой может быть неприменим.\n\n**Рецептивное поле.** Это область исходного входа, способная повлиять на одну пространственную координату глубокого представления. Два слоя 3×3 со stride 1 и без dilation дают рецептивное поле 5×5 вдали от границ, не 6×6. После слоя с stride 2 соседние выходы соответствуют позициям исходного входа через два пикселя, поэтому следующий слой с ядром 3 расширяет поле сильнее. Ведите два счётчика по оси: размер поля r и шаг между соседними выходами j. Начально r=1,j=1; для слоя с охватом k и stride s новое r=r+(k−1)j, j=j·s. Для двух слоёв с k=3, s=2 затем k=3, s=1 получаем r=3,j=2, затем r=7,j=2. Практически это объясняет, почему глубокий фильтр может реагировать на область крупнее собственного ядра.\n\n**Проверка.** Для каждого слоя заранее выписывайте форму выходной карты, параметры и ожидаемый охват. Используйте асимметричные ядра и значения, чтобы заметить перестановку координат или переворот. При изменении stride проверяйте поведение на непарных размерах входа: округление вниз может убрать последние позиции.\n\nПолезный диагностический случай для свёртки с несколькими входными каналами — изображение, в котором ненулевые значения находятся только в одном канале. Если выбрать простое ядро и независимо повторить расчёт для другого канала, можно обнаружить перестановку цветовых координат и ошибку суммирования. Учтите, что у стандартной группировки каждый выход не всегда связан со всеми каналами: grouped convolution делит входные и выходные каналы на группы. Тогда число входных каналов на фильтр уменьшается, а произвольный обмен информацией между группами требует других преобразований. Проверяйте значение groups в конфигурации отдельно от размера ядра.",
+            "en": "**Kernel parameters.** For input shape (B,C_in,H,W), standard two-dimensional convolution with C_out output channels has weights of shape (C_out,C_in,K_h,K_w). Each output channel has its own filter spanning all input channels. Summation covers input channels and both kernel axes, followed by a separate output-channel bias. With K_h=K_w=3, C_in=3 and C_out=8, there are 8·3·3·3=216 weights or 224 parameters with biases. Spatial dimensions and batch size do not change scalar parameter count; they change the number of places where the same weights are applied. This distinguishes convolution from separate dense layers with independent parameters for every area.\n\n**Worked calculation.** Use a single-channel image [[1,0,2],[3,1,0],[2,4,1]] and kernel [[1,−1],[2,0]], no padding and stride one. At (0,0), window [[1,0],[3,1]] gives 1·1+0·(−1)+3·2+1·0=7. At (0,1), [[0,2],[1,0]] gives 0−2+2=0. At (1,0), [[3,1],[2,4]] gives 3−1+4=6. At (1,1), [[1,0],[4,1]] gives 1−0+8=9. Output is [[7,0],[6,9]]. Adding bias −2 reduces each value by two. Applying ReLU subsequently produces [[5,0],[4,7]]. This checks indexing, bias and activation separately.\n\n**Output size and dilation.** Along one spatial axis with symmetric padding P, stride S, input N and kernel K, dilation D gives an effective kernel reach D(K−1)+1. Output size is floor((N+2P−D(K−1)−1)/S)+1. With N=11, K=3, D=2, P=1 and S=2, effective reach is five and output size floor((11+2−5)/2)+1=5. Increasing dilation expands coverage without more weights but changes sampled positions. Computation depends on output size and channel counts. If the window exceeds the padded input, the layer may not be applicable.\n\n**Receptive field.** This denotes the original input region capable of influencing one spatial coordinate of a deep representation. Two 3×3 layers with stride one and no dilation produce a 5×5 receptive field away from boundaries, not 6×6. After a stride-two layer adjacent outputs correspond to positions two pixels apart in the original input, so another 3-wide kernel expands the field by more. Track receptive field r and jump j between adjacent outputs along an axis. Initially r=1,j=1; a layer with effective kernel size k and stride s gives r_new=r+(k−1)j, j_new=j·s. For k=3,s=2 followed by k=3,s=1, we obtain r=3,j=2, then r=7,j=2. This explains why a deep filter can respond to an area larger than its own kernel.\n\n**Verification.** For each layer predict output shape, parameter count, and receptive field. Use asymmetric kernels and values to detect coordinate swaps or kernel flips. When changing stride, test odd input sizes: floor rounding may exclude final positions. These checks expose geometry errors before expensive training.\n\nFor a multi-channel convolution, test an input with nonzero values in only one channel. Repeat independently for another channel to detect color-axis swaps or summation mistakes. Grouped convolution restricts input channels per filter, so record groups independently of spatial kernel dimensions."
           }
         },
         {
@@ -355,7 +377,7 @@
     },
     {
       "id": "deep-architectures-rnn",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Recurrent neural networks",
         "ru": "Рекуррентные сети"
@@ -435,6 +457,18 @@
           "text": {
             "en": "Reset hidden state for unrelated sequences. If comparing batches, ensure padding is masked or last valid state selected. Long chains of small derivatives can weaken learning from distant inputs.",
             "ru": "Сбрасывайте hidden для независимых последовательностей. При батчах маскируйте padding или выбирайте последнее допустимое состояние. Цепочки малых производных ослабляют влияние дальних входов."
+          }
+        },
+        {
+          "id": "deep-architectures-rnn-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Развёрнутая рекурсия, размерности и градиенты во времени",
+            "en": "Unrolled recurrence, dimensions and temporal gradients"
+          },
+          "text": {
+            "ru": "**Тензорная форма.** Для RNN с входной шириной D и скрытой шириной H переход можно записать как h_t=tanh(W_x x_t+W_h h_{t−1}+b). В столбцовом соглашении W_x имеет форму (H,D), W_h — (H,H), b — (H,). Эти параметры не зависят от длины T последовательности. При D=4,H=3 число весов и одного смещения равно 12+9+3=24. Некоторые реализации используют два отдельных вектора смещения для входного и рекуррентного преобразования; для них число параметров больше на H. Проверьте контракт конкретного модуля. Если возвращаются все скрытые состояния для батча с batch_first=True, результат имеет форму (B,T,H). Последнее состояние имеет ширину H для каждой последовательности.\n\n**Развёрнутый пример.** Возьмём линейную учебную рекурсию h_t=0,25h_{t−1}+2x_t, начальное h₀=0, вход [1,0,2,0]. Получаем h₁=2, h₂=0,5, h₃=0,125+4=4,125, h₄=1,03125. Объект с последним x=0 не обязательно имеет нулевой выход, потому что состояние зависит от прошлого. Если поменять третий и четвёртый входы местами, последовательность [1,0,0,2] даст h₃=0,125, h₄=0,03125+4=4,03125. Те же числа в другом порядке дают иной итог. Это ключевое отличие временного перехода от простой суммы элементов.\n\n**Зависимость и производная.** Для линейной рекурсии h_t=a h_{t−1}+b x_t производная h_t по h_{t−1} равна a. Если loss зависит только от последнего состояния h_T, промежуточная чувствительность к h_k включает множитель a^{T−k}. При a=0,25 и T−k=3 это 1/64. Для tanh добавляется производная 1−h_t², ограничивающая градиент. В матричном случае множители становятся якобианами, и разные направления чувствительности меняются по-разному. Поэтому длинные зависимости трудны даже при малой ошибке последних прогнозов. В BPTT один параметр W_h используется на многих шагах, его градиент является суммой вкладов этих шагов. Не нужно создавать независимую матрицу весов для каждого времени, если требуется именно RNN с общими параметрами.\n\n**Батчи разной длины.** Пусть последовательности имеют длины 2 и 4; дополнение первой нулями до длины четыре не гарантирует сохранения последнего истинного состояния. Даже нулевой вход способен изменить состояние из-за рекуррентного множителя или смещения. Для классификации последовательности используют состояние на последней действительной позиции либо механизм, который учитывает длины. Если длина ноль, нужно заранее определить допустимость такого объекта и способ обработки.\n\n**Состояние между порциями.** При независимых записях начальное состояние обычно сбрасывают. При непрерывном длинном потоке может быть полезно переносить состояние между соседними фрагментами, но тогда порядок фрагментов и границы отдельных потоков должны сохраняться. Усечённое BPTT ограничивает глубину графа между фрагментами: численное состояние передаётся, а зависимость градиента через более ранние шаги обрывается. Это уменьшает память и ограничивает обучение очень дальним зависимостям. Случайное перемешивание фрагментов с переносом состояния смешивает независимые контексты. В практической проверке фиксируйте, как создано h₀, какие последовательности независимы, какие позиции являются дополнением и по каким состояниям вычисляется loss. Сравнивайте численный выход на коротких последовательностях до обучения.\n\nДля задач прогнозирования временных рядов разделение данных должно учитывать порядок: нельзя обучать модель на будущих интервалах, если оценивается способность предсказывать ещё неизвестные будущие значения. Если последовательность нарезана на перекрывающиеся окна, соседние окна содержат общие измерения. Разделяйте исходную линию времени до построения окон либо явно учитывайте их пересечение, чтобы близкие копии наблюдений не попали одновременно в train и test.",
+            "en": "**Tensor shape.** For an RNN with input width D and hidden width H, write h_t=tanh(W_x x_t+W_h h_{t−1}+b). In column convention W_x is (H,D), W_h (H,H), and b (H,). Parameters do not depend on sequence length T. At D=4,H=3, weight count with one bias is 12+9+3=24. Some implementations use separate biases for input and recurrent transformations, increasing parameter count by H. Check the specific module contract. Returning every hidden state for a batch_first=True batch yields shape (B,T,H). Final state has hidden width H for each sequence.\n\n**Worked unrolling.** Consider a linear educational recurrence h_t=0.25h_{t−1}+2x_t, initial h₀=0 and input [1,0,2,0]. We obtain h₁=2, h₂=0.5, h₃=0.125+4=4.125, h₄=1.03125. A zero final x does not imply zero output because state depends on history. Permuting the third and fourth inputs gives [1,0,0,2], h₃=0.125, h₄=0.03125+4=4.03125. The same numbers in another order produce a different result. This distinguishes a temporal transition from simply adding elements.\n\n**Dependencies and derivatives.** In a linear recurrence h_t=a h_{t−1}+b x_t, derivative of h_t with respect to h_{t−1} equals a. If loss depends only on h_T, sensitivity to h_k includes factor a^{T−k}. At a=0.25 and T−k=3 that is 1/64. Tanh adds its derivative 1−h_t², further restricting gradients. Matrix recurrence uses Jacobians, and directions change differently. Long dependencies are therefore difficult even when recent predictions are accurate. In BPTT the same W_h appears at many steps, and its gradient sums the contributions across them. Do not create independent matrices for each time when implementing a shared-parameter RNN.\n\n**Variable-length batches.** For sequences of length two and four, padding the first with zeros to length four does not guarantee preserving its last genuine state. Even zero input may change the state due to recurrence or bias. Sequence classification should use the state at the last valid position or a mechanism accounting for lengths. A zero-length object needs an explicit policy.\n\n**State between chunks.** Independent records normally reset initial state. A continuous long stream may benefit from carrying state across neighboring chunks, but preserve order and stream boundaries. Truncated BPTT restricts graph depth between chunks: numerical state carries forward while gradients across earlier steps are disconnected. This saves memory but limits learning very long dependencies. Shuffling chunks while carrying state mixes unrelated contexts. For practical checks specify initialization h₀, independent sequences, padding positions, and which states contribute to loss. Compare numerical results on short sequences before training. Check parameter sharing across repeated transitions separately from the correctness of one transition.\n\nWhen forecasting time series, preserve chronological evaluation. Overlapping windows share measurements, so split the original series before constructing windows or explicitly account for overlap to prevent leakage across training and evaluation."
           }
         },
         {
@@ -573,7 +607,7 @@
     },
     {
       "id": "deep-architectures-lstm",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "LSTM and GRU",
         "ru": "LSTM и GRU"
@@ -653,6 +687,18 @@
           "text": {
             "en": "Do not confuse forget with reset: forget=1 retains old memory. Inspect gate saturation and distinguish c from h; for batched PyTorch cells both states have the hidden width.",
             "ru": "Не путайте forget с reset: forget=1 сохраняет память. Проверьте насыщение гейтов и отличайте c от h; в PyTorch оба состояния имеют hidden width."
+          }
+        },
+        {
+          "id": "deep-architectures-lstm-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Внутренняя память, вентили и состояние по времени",
+            "en": "Cell memory, gates, and temporal state"
+          },
+          "text": {
+            "ru": "**Уравнения перехода.** В распространённой LSTM для каждого шага вычисляют четыре вектора ширины H. Forget gate f_t, input gate i_t и output gate o_t получают sigmoid и лежат между нулём и единицей. Кандидат g_t получает tanh и лежит между −1 и 1. Каждый зависит от текущего x_t и предыдущего h_{t−1} через свои обучаемые аффинные преобразования. Затем c_t=f_t⊙c_{t−1}+i_t⊙g_t, h_t=o_t⊙tanh(c_t). Знак ⊙ означает поэлементное умножение, а не матричное. Оба вектора h и c имеют одинаковую ширину, но выполняют разные функции. Прежняя память сохраняется пропорционально f, а новый кандидат добавляется пропорционально i. Это нелинейная рекурсия с управляемым потоком информации.\n\n**Разобранный скалярный пример.** Для одной координаты пусть c₀=0, на первом шаге f₁=0,8,i₁=0,5,g₁=0,6,o₁=1. Тогда c₁=0,3, h₁=tanh(0,3)≈0,291. На втором шаге f₂=0,9,i₂=0,1,g₂=−0,5,o₂=0,4. c₂=0,9·0,3−0,05=0,22; h₂=0,4·tanh(0,22)≈0,0866. Скрытый выход уменьшился сильнее, чем внутренняя память, потому что output gate стал меньше. Если поставить o₂ близко к нулю, c₂ остаётся прежним по формуле. Это демонстрирует, почему наблюдение одного h не полностью описывает содержимое памяти. Значения гейтов в примере заданы для простого расчёта, а в реальной сети получаются из аффинных преобразований и нелинейностей.\n\n**Параметры и объединённое вычисление.** Для D входных и H скрытых координат каждый из четырёх блоков имеет W_x формы (H,D), W_h формы (H,H) и свой bias формы (H,). При D=5,H=3 число параметров при одном bias на вентиль равно 4·(15+9+3)=108. Реализация может объединить это в весовые матрицы (4H,D) и (4H,H), а порядок блоков задаётся API. PyTorch LSTM обычно хранит отдельные bias для входной и скрытой части; в таком случае дополнительно потребуется 4H параметров. Объединение матриц не превращает четыре гейта в один: после умножения выход разделяется на соответствующие части.\n\n**Поток градиентов.** Прямая ветвь памяти от c_{t−1} к c_t умножает локальный вклад на f_t. При трёх последовательных f=0,9 прямой вклад множится на 0,9³=0,729. При f=0,2 трижды — на 0,008. Forget gate позволяет хранить часть сигнала дольше, но нельзя считать всю производную равной лишь этому произведению: сами гейты зависят от предыдущего скрытого состояния, и существуют дополнительные пути. Насыщение sigmoid при больших абсолютных предактивациях также уменьшает локальную производную гейтов. Инициализация и нормализация входов могут влиять на полезность механизма.\n\n**GRU.** У GRU отдельная память c отсутствует; используются скрытое состояние и вентили reset и update. Один вариант записи h_t=(1−z_t)⊙h_{t−1}+z_t⊙n_t, где n_t — кандидат, учитывающий reset. Тогда z, близкий к нулю, сохраняет старое состояние, а z, близкий к единице, выбирает новый кандидат. Некоторые источники используют противоположное соглашение для z, ამიტომ при чтении формулы нельзя опираться только на его название. GRU обычно имеет меньше обучаемых преобразований при одинаковой ширине. Выбор между GRU и LSTM должен учитывать качество и вычислительный бюджет. Для проверки вычислите шаг вручную с заданными гейтами, затем сравните форму обоих состояний, учтите длину последовательности и правило сброса между независимыми объектами.\n\nОтдельно проверьте, что начальное скрытое состояние и начальная память относятся к одному объекту батча. При сортировке последовательностей по длине нужно переставить связанные состояния согласованно. Если контейнер с памятью перенесён от другой последовательности, формально размерности будут правильными, но результат будет описывать чужой контекст. Для небольшого теста можно подготовить два объекта с различными начальными величинами и убедиться, что перестановка объектов вместе с состояниями лишь переставляет итоговые записи. При независимых последовательностях ожидается отсутствие взаимодействия через ось батча. Это проверяется отдельно от поведения временных гейтов.",
+            "en": "**Transition equations.** A common LSTM computes four H-wide vectors at each step. Forget gate f_t, input gate i_t and output gate o_t use sigmoid and lie between zero and one. Candidate g_t uses tanh, between −1 and 1. Each depends on current x_t and previous h_{t−1} through learned affine transforms. Then c_t=f_t⊙c_{t−1}+i_t⊙g_t and h_t=o_t⊙tanh(c_t). The symbol ⊙ denotes elementwise multiplication, not matrix multiplication. Vectors h and c have equal width but distinct functions. Former memory survives in proportion to f; the new candidate contributes in proportion to i. This gives nonlinear recurrence with a controlled information flow.\n\n**Worked scalar example.** For one coordinate let c₀=0; at the first step f₁=0.8,i₁=0.5,g₁=0.6,o₁=1. Then c₁=0.3 and h₁=tanh(0.3)≈0.291. At step two let f₂=0.9,i₂=0.1,g₂=−0.5,o₂=0.4. Now c₂=0.9·0.3−0.05=0.22, h₂=0.4·tanh(0.22)≈0.0866. Hidden output decreased more than internal memory because output gate became smaller. Setting o₂ near zero leaves c₂ governed by the same formula. Observing h alone therefore does not fully describe memory contents. Example gates are supplied for simple calculation; in a real network they arise from affine transformations and nonlinearities.\n\n**Parameters and combined computation.** With D input and H hidden coordinates each of four blocks has W_x of shape (H,D), W_h (H,H), and bias (H,). With D=5,H=3, parameter count under one bias per gate is 4·(15+9+3)=108. An implementation may combine them into matrices (4H,D) and (4H,H), with block order specified by its API. PyTorch LSTM normally keeps separate input and hidden biases, adding another 4H parameters. Combining matrices does not collapse four gates into one: their output is separated into blocks.\n\n**Gradient flow.** The direct memory path from c_{t−1} to c_t multiplies its local contribution by f_t. Three successive forget gates of 0.9 multiply the direct contribution by 0.9³=0.729. Three gates of 0.2 multiply it by 0.008. The forget gate allows some signals to persist longer, but the total derivative is not merely this product: gates depend on previous hidden state and create additional paths. Sigmoid saturation at large absolute preactivations also reduces gate derivatives. Initialization and input scale can affect the mechanism's usefulness.\n\n**GRU.** A GRU has no separate memory c; it uses hidden state with reset and update gates. One convention writes h_t=(1−z_t)⊙h_{t−1}+z_t⊙n_t, where n_t is a candidate affected by reset. Near-zero z retains previous state, while near-one z chooses the candidate. Some sources use the opposite z convention; interpret the formula rather than relying on the gate's name. GRU usually has fewer learned transformations at equal width. Choosing GRU versus LSTM requires assessing quality and computational budget. In practice calculate a step with supplied gates, then verify shapes of returned states, lengths, and reset policy for independent examples. Compare parameter formulas using the actual bias convention.\n\nEnsure initial hidden state and cell memory refer to the same batch object. If sequences are sorted by length, reorder associated states consistently. A small test with two distinct initial states verifies that permuting objects together with their states only permutes corresponding results, rather than mixing independent contexts."
           }
         },
         {
@@ -791,7 +837,7 @@
     },
     {
       "id": "deep-architectures-seq2seq",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Encoder-decoder sequence models",
         "ru": "Encoder-decoder для последовательностей"
@@ -871,6 +917,18 @@
           "text": {
             "en": "Check alignment: target at position i must not be the same token fed to that position. Ignore padding in loss. Free generation can accumulate mistakes even with low teacher-forced loss.",
             "ru": "Проверьте выравнивание: цель на позиции i не должна быть тем же токеном на входе. Игнорируйте padding в loss. Свободная генерация может накапливать ошибки при низком teacher-forced loss."
+          }
+        },
+        {
+          "id": "deep-architectures-seq2seq-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Выравнивание целей, декодирование и оценка последовательностей",
+            "en": "Target alignment, decoding, and sequence evaluation"
+          },
+          "text": {
+            "ru": "**Две последовательности.** У задачи encoder-decoder есть исходная последовательность длины S и целевая длины U. Они не обязаны совпадать. Энкодер превращает исходные токены в скрытое представление, а декодер строит условное распределение P(y_t|x,y_<t). Для дискретного словаря размера V на каждой целевой позиции нужен вектор V логитов. Если B объектов, целевой батч содержит U позиций, выход декодера имеет форму (B,U,V). Целевая матрица целых индексов имеет форму (B,U). Стык между моделью и функцией потерь должен соблюдать ось классов и маску допустимых токенов. При изменении длины источника длина цели может сохраниться или измениться, в зависимости от задачи.\n\n**Сдвиг для teacher forcing.** Пусть желаемая последовательность токенов [A,B,C,EOS]. Для обучающего входа decoder используем [BOS,A,B,C], а для target — [A,B,C,EOS]. На первом шаге decoder видит BOS и контекст источника, предсказывает A. На втором — предыдущий настоящий A и контекст, предсказывает B. Если случайно подать [A,B,C,EOS] одновременно как вход и цель на тех же позициях, модель сможет подглядывать предсказываемый токен; измеренный loss перестанет отражать способность порождать следующий токен. Сдвиг особенно важно проверять на короткой последовательности, для которой легко перечислить все позиции.\n\n**Дополнение и редукция.** Рассмотрим два объекта. Цель первого [A,B,EOS,PAD], второго [C,EOS,PAD,PAD]. В батче восемь позиций, но действительных целевых токенов пять. Предположим, индивидуальные потери первого по трём действительным токенам равны 0,2;0,8;0,5, второго — 0,4;0,6. Сумма 2,5, средняя потеря по настоящим позициям 0,5. Нельзя делить на восемь, если PAD должен быть исключён: получится 0,3125, что искажает смысл. Маска должна учитывать EOS как реальный целевой токен, иначе модель не получает нужный сигнал о завершении. В задачах с пустым целевым содержимым EOS может быть единственным действительным целевым токеном. Избегайте деления на ноль при отсутствии допустимых позиций.\n\n**Декодирование.** При инференсе первый шаг использует BOS, а дальше выбираемые моделью токены становятся следующим входом. Greedy decoding выбирает наиболее вероятный токен на каждом шаге. Это не всегда максимизирует вероятность всей последовательности. Например, на первом шаге A с вероятностью 0,6 и B с вероятностью 0,4. Если после A лучшая ветвь завершается с условной вероятностью 0,5, итоговая вероятность 0,3; после B завершение с вероятностью 0,9 даёт 0,36. Greedy выбирает A, хотя вторая последовательность имеет большую общую вероятность. Beam search удерживает несколько кандидатов и учитывает накопленный логарифм вероятности, но может увеличивать вычислительные затраты. Также важно задавать максимальную длину и условие остановки при EOS.\n\n**Оценка.** Teacher-forced loss показывает качество предсказания при правильной истории, но не обязательно качество свободной генерации. Измеряйте оба режима. Exact match означает полное совпадение последовательности; token accuracy сравнивает позиции и требует правила учёта длины. Для перевода или генерации текста возможны разные допустимые ответы, тогда точное совпадение с одной строкой слишком строго. Для задач преобразования форматов оно может быть вполне уместно. Оценивайте на отложенных исходных объектах, фиксируйте декодер, максимальную длину, словарь, параметры остановки и критерий. Полезно отдельно подсчитать слишком ранние и не завершившиеся последовательности. Они выявляют проблемы, которые средний teacher-forced loss может скрыть. В практике сначала верно реализуйте сдвиг и подсчёт настоящих токенов, затем сравнивайте стратегии декодирования при одной и той же модели.\n\nПри переносе словаря между энкодером и декодером уточните, действительно ли они используют одинаковые индексы токенов. Источник и цель могут иметь разные словари одинакового размера. Несовпадение кодировки BOS и EOS приведёт к неверному условию остановки, хотя формы модельных выходов не изменятся.",
+            "en": "**Two sequences.** An encoder-decoder task has source sequence length S and target length U, which need not match. The encoder transforms source tokens into hidden representations and decoder models conditional distribution P(y_t|x,y_<t). For vocabulary of size V each target position requires V logits. For B objects with U target positions, decoder outputs shape (B,U,V). Integer target index matrix has shape (B,U). The connection between model and loss must respect class axis and valid token mask. Depending on the task, changing source length can change or preserve target length.\n\n**Teacher-forcing shift.** Suppose desired tokens are [A,B,C,EOS]. Decoder training input is [BOS,A,B,C] while target is [A,B,C,EOS]. At the first step decoder sees BOS and source context, predicting A. At the second it sees actual previous A and context, predicting B. Accidentally providing [A,B,C,EOS] simultaneously as input and target at matching positions lets the model see the token it should predict; measured loss no longer represents next-token ability. Verify shifts on short sequences where all positions can be listed easily.\n\n**Padding and reduction.** Consider two objects. First target [A,B,EOS,PAD], second [C,EOS,PAD,PAD]. Eight positions contain five valid target tokens. Suppose individual losses of the first object's three valid tokens are 0.2,0.8,0.5 and second object's losses are 0.4,0.6. Sum equals 2.5 and mean over real positions equals 0.5. Do not divide by eight when PAD should be excluded; that produces 0.3125 and changes the meaning. The mask includes EOS as a valid target or the model receives no signal about termination. For empty target content, EOS may be the only valid token. Handle zero valid positions without division by zero.\n\n**Decoding.** At inference first input is BOS, then tokens selected by the model become its following inputs. Greedy decoding chooses the most probable token each step. It need not maximize whole sequence probability. For example, A at the first step has probability 0.6 and B has 0.4. If the best branch after A ends with conditional probability 0.5 its overall probability is 0.3; termination after B with 0.9 gives 0.36. Greedy chooses A although the second sequence has larger joint probability. Beam search retains several candidates and considers cumulative log probabilities but increases computational cost. Specify a maximum length and EOS stopping condition.\n\n**Evaluation.** Teacher-forced loss measures prediction with correct history, not necessarily free generation quality. Measure both regimes. Exact match requires full sequence equality; token accuracy compares positions and requires a length policy. Translation or text generation may admit several valid outputs, in which case exact match against a single string is too strict. For format conversion, it can be suitable. Evaluate on held-out source objects, record decoding method, maximum length, vocabulary, stop settings and criteria. Separately count early termination and sequences without termination. Such errors may be hidden by average teacher-forced loss. Establish correct shifting and real-token counting first, then compare decoding strategies using the same model. Keep evaluation inputs and desired outputs fixed to attribute changes to the decoding method.\n\nSource and target vocabularies may have equal size but distinct token-index assignments. Verify BOS and EOS identities for the decoder rather than assuming the encoder mapping also applies."
           }
         },
         {
@@ -994,7 +1052,7 @@
     },
     {
       "id": "deep-architectures-attention",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Scaled dot-product attention",
         "ru": "Attention со скалярным произведением"
@@ -1074,6 +1132,18 @@
           "text": {
             "en": "Softmax must normalize across the key positions, not features. Subtract the largest score before exp; an invalid mask of all positions creates an undefined distribution.",
             "ru": "Softmax нормирует по позициям ключей, не по признакам. Вычитайте max перед exp; маска всех позиций делает распределение неопределённым."
+          }
+        },
+        {
+          "id": "deep-architectures-attention-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Матрица оценок, маски и размерность значений",
+            "en": "Score matrices, masks, and value dimensions"
+          },
+          "text": {
+            "ru": "**Матричная запись.** Пусть Q содержит L_q запросов ширины d_k, K — L_k ключей той же ширины, V — L_k значений ширины d_v. Матрица оценок S=QKᵀ/√d_k имеет форму (L_q,L_k). Одна строка соответствует одному запросу, один столбец — ключу. Маска устанавливает допустимость отдельных пар запрос-ключ. После softmax по оси L_k каждая допустимая строка содержит веса с суммой единица. Умножение A V даёт форму (L_q,d_v). Следовательно, число выходных позиций определяется запросами, а ширина результата — значениями. Длины и ширины запросов, ключей и значений выполняют различные роли. Для батча добавляется ось B, а для multi-head также ось числа голов, не меняя назначения последних осей.\n\n**Пример.** Пусть один query q=(1,1), ключи k₁=(1,0), k₂=(0,1), k₃=(1,1), значения v₁=(2,0), v₂=(0,4), v₃=(6,2). Во всех случаях ширина ключа 2. Скалярные произведения равны 1,1,2, оценка третьего больше. Если маска запретила третий ключ, допустимые оценки одинаковы, после softmax веса (0,5;0,5;0), выход (1,2). Если разрешить третью позицию, она получит положительный вес больше каждого из двух остальных. Даже если третья позиция имеет большое значение v₃, вес определяется сходством q и k₃, а не числом координат v₃. Маска изменяет распределение по оставшимся ключам: запрещённый ключ исключается из нормировки, а не просто зануляется после неё.\n\n**Почему масштабирование помогает.** При приблизительно независимых координатах query и key с нулевым средним и единичной дисперсией их скалярное произведение складывает d_k слагаемых. Дисперсия суммы растёт примерно как d_k, а стандартное отклонение как √d_k. Деление на √d_k сохраняет типичный масштаб оценок. Без деления при больших d_k softmax может становиться чрезмерно концентрированным и чувствительным к небольшим изменениям. Предположение о независимости идеализировано: реальные обучаемые проекции могут иметь корреляции и иное распределение. Масштабирование является стандартной конструкцией, а не гарантией равномерных весов.\n\n**Два разных вида маски.** Padding mask исключает ключи, соответствующие дополненным токенам. Causal mask для позиции t запрещает чтение более поздних позиций при авторегрессионном обучении. Эти условия могут комбинироваться. Если запрос сам относится к padding-позиции, его выход часто не должен входить в loss; исключение ключей не обязательно автоматически исключает запросы. Когда допустимых ключей нет, математический softmax от всех −∞ неопределён. Реализация должна специально обработать такой случай по контракту, а не интерпретировать NaN как нормальный выход.\n\n**Диагностика.** Для маленького примера из двух запросов выпишите строку оценок, разрешённые столбцы и сумму весов. Проверьте, что изменение значений запрещённых ключей не влияет на выход данного запроса. Если маска предназначена для будущего, измените будущие токены и убедитесь в неизменности результата ранней позиции в одинаковом режиме. Это более содержательный тест, чем одна проверка формы. В отчёте также учитывайте, что высокий attention weight показывает распределение внутри данного слоя, но сам по себе не является полным причинным объяснением решения модели.\n\nПри построении cross-attention источник ключей и значений обычно один, но запросы поступают из декодера. Проверьте, что его маска имеет нужное число строк и столбцов даже при разных длинах источника и цели.",
+            "en": "**Matrix representation.** Let Q contain L_q queries of width d_k, K contain L_k keys of the same width, and V contain L_k values of width d_v. Score matrix S=QKᵀ/√d_k has shape (L_q,L_k). One row corresponds to a query and one column to a key. Masks determine permitted query-key pairs. Softmax over L_k yields weights summing to one in every valid row. Multiplication A V produces shape (L_q,d_v). Output position count is therefore determined by queries, and output width by values. Query, key and value lengths and widths serve different roles. Batch adds B, and multi-head attention also adds a head axis without changing the purpose of trailing axes.\n\n**Example.** Take query q=(1,1), keys k₁=(1,0), k₂=(0,1), k₃=(1,1), values v₁=(2,0), v₂=(0,4), v₃=(6,2). Key width is two. Dot products are 1,1,2, with a larger third score. If a mask prohibits the third key, permitted scores match; softmax weights are (0.5,0.5,0) and output is (1,2). Allowing the third position gives it a larger positive weight than either other key. Even when the third value is large, its attention weight is determined by q and k₃ similarity rather than the magnitude of v₃ coordinates. The mask changes normalization over remaining keys, rather than just zeroing the prohibited key after normalization.\n\n**Why scale helps.** For approximately independent, centered query and key coordinates of unit variance, their dot product sums d_k terms. Its variance grows approximately with d_k and standard deviation with √d_k. Dividing by √d_k preserves a typical score scale. Without division for large d_k, softmax can become excessively concentrated and sensitive to small changes. Independence is idealized: learned projections may have correlations and different distributions. Scaling is a standard design, not a guarantee of uniform weights.\n\n**Two types of mask.** A padding mask excludes keys corresponding to padding tokens. A causal mask prohibits a position t from reading later positions during autoregressive training. Combine them when necessary. If a query itself belongs to padding, its output often should not enter loss; masking keys does not automatically remove queries. With no permitted keys, mathematical softmax over all −∞ is undefined. Implementations require special handling under their contract rather than treating NaN as valid output.\n\n**Diagnostics.** For a tiny example with two queries write score rows, permitted columns, and weight sums. Verify that modifying values of prohibited keys does not change that query's output. For a causal mask, modify future tokens and confirm early outputs remain unchanged under equivalent execution mode. This is stronger than a shape test alone. A report should also distinguish high attention weights within one layer from a complete causal explanation of a model decision. Multiple heads and residual representations contribute independently to the final model result.\n\nCross-attention commonly uses decoder queries and encoder keys and values. Check mask shape when source and target lengths differ."
           }
         },
         {
@@ -1212,7 +1282,7 @@
     },
     {
       "id": "deep-architectures-transformer",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Transformer blocks",
         "ru": "Блоки Transformer"
@@ -1307,6 +1377,18 @@
           "text": {
             "en": "Mask conventions differ by library: our Boolean True signals visibility, while PyTorch TransformerEncoder mask True commonly signals blocked. Test future invariance rather than trusting shape alone.",
             "ru": "Соглашения масок различаются: здесь True означает видимость, а True маски PyTorch TransformerEncoder обычно блокировку. Проверяйте инвариантность к будущему, а не только форму."
+          }
+        },
+        {
+          "id": "deep-architectures-transformer-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Размерности блока, residual и стоимость внимания",
+            "en": "Block dimensions, residuals, and attention cost"
+          },
+          "text": {
+            "ru": "**Поток данных блока.** Рассмотрим последовательность эмбеддингов X формы (B,L,D), где D — ширина модели. В self-attention вход преобразуется обучаемыми матрицами в query, key и value. Типичная multi-head конфигурация с H головами использует ширину головы d=D/H, если D делится на H. После разбиения проекции имеют форму (B,H,L,d). Каждая голова формирует матрицу оценок (B,H,L,L) и вычисляет контекст (B,H,L,d). Объединение голов возвращает форму (B,L,D), затем применяется выходная проекция. Остаточная связь X+attention(X) требует одинаковых форм и сохраняет возможность прохода исходной информации. Она не увеличивает размерность результата так, как это делает конкатенация.\n\n**Число параметров.** Пусть D=64, H=4 и d=16. Если четыре матрицы проекций Q, K, V и выхода имеют размер D×D и используются без bias, количество весов равно 4·64²=16384. Feed-forward сеть обычно обрабатывает каждую позицию отдельно, например расширяет 64 координаты до 256, применяет нелинейность и возвращает 64. Без bias требуется 64·256+256·64=32768 весов. В сумме attention и FFN имеют 49152 веса, не считая нормализации и других частей архитектуры. Эти веса переиспользуются на всех L позициях. Увеличение L не меняет их количество, но меняет число скалярных операций и объём промежуточных активаций.\n\n**Квадратичность.** При L=128 одна полная матрица attention scores на голову содержит 16384 элемента. При L=256 — 65536, то есть в четыре раза больше. Для четырёх голов и батча из двух объектов наивное хранение score matrices при L=256 даст 2·4·65536=524288 скаляров. При float32 полезный объём этих массивов составляет 2097152 байта, или примерно 2,1 MB в десятичной системе. Реализации могут использовать вычислительные алгоритмы, которые не материализуют все матрицы в памяти одновременно, поэтому это не оценка полного реального пика памяти. Она показывает, почему увеличение длины последовательности требует контроля ресурсов.\n\n**Residual и нормализация.** Общую структуру можно организовать как pre-norm: U=X+Attention(Norm(X)), Y=U+FFN(Norm(U)). В post-norm схема иная: U=Norm(X+Attention(X)), Y=Norm(U+FFN(U)). Обе используют residual, но размещение нормализации влияет на поток градиентов и численное поведение. Внутри FFN преобразуются признаки позиции без непосредственного смешивания соседей; межпозиционное взаимодействие выполняется attention. Из этого следует, что если заменить attention независимым линейным слоем на позиции, не останется механизма обмена контекстом между ними при отсутствии других связей. Остаточное сложение требует равенства ширин, поэтому скрытое расширение FFN должно вернуться к D.\n\n**Позиция и видимость.** Self-attention без позиционной информации эквивариантно перестановкам входов: если переставить позиции одинаково, выход переставится. Позиционные представления позволяют учитывать порядок; разные схемы могут добавлять абсолютные эмбеддинги или учитывать относительные позиции. Каузальный decoder ограничивает доступ только прошлым и текущей позициями. Encoder часто использует двусторонний контекст. При соединении масок нужно проверять все допустимые пары запрос-ключ, включая padding. Если целевой токен не сдвинут относительно входа, одна каузальная маска не предотвращает прямую утечку текущей цели. Практическая проверка должна включать изменение только будущего токена, сравнение ранних выходов в eval и проверку сдвига целей. Отдельно выпишите формы Q,K,V, residual и FFN, чтобы отличать ошибку геометрии от нарушения видимости. Оценивайте модель на отложенных последовательностях, не делая вывод о качестве только из согласованных вычислительных форм. При эксперименте зафиксируйте также режим и параметры dropout, чтобы случайность не маскировала эффект изменения будущего токена.\n\nЕщё один параметр архитектуры связан с разбивкой проекций на головы. Если ширина модели делится на число голов, увеличение числа голов при фиксированной общей ширине уменьшает ширину каждой головы. При стандартных полных проекциях общее число их весов от этого не меняется. Однако количество матриц оценок и вычислительная реализация изменяются.",
+            "en": "**Block data flow.** Consider embedding sequence X of shape (B,L,D), where D is model width. In self-attention learned matrices transform inputs into queries, keys and values. A common multi-head configuration with H heads uses per-head width d=D/H when D is divisible by H. Splitting projections yields shape (B,H,L,d). Each head forms score matrix (B,H,L,L) and context (B,H,L,d). Combining heads restores shape (B,L,D), then an output projection is applied. Residual X+attention(X) requires equal shapes and lets original information flow through. It does not expand output dimension like concatenation.\n\n**Parameter calculation.** Let D=64,H=4,d=16. If Q, K, V and output projection matrices are D×D without bias, weight count is 4·64²=16384. A feed-forward network processes each position independently, for example expanding 64 coordinates to 256, applying a nonlinearity and returning to 64. Without biases this requires 64·256+256·64=32768 weights. Attention and FFN total 49152 weights, excluding normalization and other architecture parts. These weights are reused across all L positions. Increasing L does not change their count but changes computation and intermediate activation storage.\n\n**Quadratic cost.** At L=128 one full attention score matrix per head contains 16384 elements. At L=256 it contains 65536, four times as many. For four heads and a batch of two, naive storage of score matrices with L=256 uses 2·4·65536=524288 scalars. In float32 their raw storage is 2097152 bytes or approximately 2.1 decimal MB. Implementations can avoid materializing every matrix simultaneously, so this is not a full real peak-memory estimate. It explains why sequence length requires resource monitoring.\n\n**Residual and normalization.** A pre-norm structure has U=X+Attention(Norm(X)), Y=U+FFN(Norm(U)). Post-norm differs: U=Norm(X+Attention(X)), Y=Norm(U+FFN(U)). Both use residual connections, but normalization location affects gradient flow and numerical behavior. FFN transforms features of each position without directly combining neighbors; attention supplies inter-position interaction. Replacing attention with an independent linear transform of each position removes this information exchange in the absence of other connections. Residual addition requires matching widths, so FFN's expanded hidden representation must return to D.\n\n**Positions and visibility.** Self-attention without position information is permutation equivariant: consistently permuting inputs permutes outputs. Positional representations account for order; designs may add absolute embeddings or account for relative positions. A causal decoder attends only to past and current positions. An encoder often uses bidirectional context. Combined masks must verify all query-key pairs, including padding. Without shifted training targets, causal masking alone cannot prevent access to the very token being predicted. Practical verification should modify a future token only and compare early outputs in eval, while separately checking target shift. Write out shapes of Q,K,V, residual and FFN to distinguish geometry errors from visibility errors. Evaluate on held-out sequences rather than inferring model quality from successful shape calculations alone. Record implementation details if comparing memory or speed, because theoretically equivalent attention operations can use different intermediate buffers.\n\nHead configuration also matters. At fixed model width, increasing the number of equal-width heads decreases the feature width per head. Under ordinary dense projections the total projection parameter count remains the same, but the number of score matrices and computational implementation can change."
           }
         },
         {
@@ -1430,7 +1512,7 @@
     },
     {
       "id": "deep-architectures-autoencoder",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Autoencoders",
         "ru": "Автоэнкодеры"
@@ -1510,6 +1592,18 @@
           "text": {
             "en": "Distinguish sum and mean loss, otherwise comparisons across dimensions differ. An overly capable decoder may reconstruct anomalous data; select thresholds only on validation.",
             "ru": "Отличайте sum и mean loss, иначе сравнение размерностей неверно. Слишком мощный decoder может реконструировать аномалии; порог выбирайте только на validation."
+          }
+        },
+        {
+          "id": "deep-architectures-autoencoder-extended-mechanisms",
+          "type": "theory",
+          "heading": {
+            "ru": "Бутылочное горлышко, реконструкция и калибровка порога",
+            "en": "Bottleneck, reconstruction, and threshold calibration"
+          },
+          "text": {
+            "ru": "**Постановка.** Автоэнкодер состоит из кодировщика E и декодера D. Для объекта x∈R^n вычисляется z=E(x)∈R^m, затем реконструкция x̂=D(z)∈R^n. Меньшая размерность m может ограничивать объём информации, проходящей через код, однако этого недостаточно для строгого заявления о сжатии в битах: числа могут иметь разные форматы и сохраняться с дополнительным описанием. Архитектура, шум, регуляризация и обучающие данные вместе определяют, какие свойства восстанавливаются. В линейном автоэнкодере с квадратичной потерей и подходящими ограничениями оптимальное подпространство связано с PCA, но нелинейные сети могут строить более сложные представления.\n\n**Разобранный искусственный вариант.** Пусть объект x=(a,b,c), обученный кодировщик выдаёт z=(a+b)/2, а декодер x̂=(z,z,0). Для x=(2,4,1) код равен 3, реконструкция (3,3,0), ошибки по координатам (1,−1,−1), сумма квадратов 3, MSE=1. Для x=(4,4,0) код равен 4, реконструкция совпадает с входом, ошибка ноль. Из этой постановки видно, что сеть хорошо восстанавливает объекты, где a=b и c=0, а не все возможные значения R³. Если измеряемая третья координата имеет важный смысл, модель теряет эту информацию. Можно увеличивать ширину z, но это обычно увеличивает ёмкость и может облегчать тривиальное копирование.\n\n**Роль функции потерь.** MSE при одинаковом масштабе признаков сильнее штрафует большие отклонения: ошибка 4 даёт вклад 16, ошибка 1 — вклад 1. При MAE вклады равны 4 и 1. Выбор зависит от нужной чувствительности к выбросам. Для изображения, нормированного в [0,1], выход и loss должны быть согласованы с диапазоном. Если декодер выдаёт логиты и используется функция, включающая sigmoid, не добавляйте её повторно при расчёте потерь. Для разных размерностей mean MSE усредняет по указанным осям: сумму квадратов нельзя сравнивать между объектами разной длины, не учитывая число элементов.\n\n**Оценка отклонений.** Автоэнкодер, обученный на нормальных наблюдениях, может давать повышенную ошибку для отличающихся объектов. Но высокая ошибка реконструкции не доказывает конкретный класс аномалии. Она может происходить из-за другого диапазона, шума, неисправности предобработки или неизвестной закономерности. Для постановки порога формируем скоры на validation и выбираем правило с заданной долей ложных срабатываний или на основе доступных отмеченных аномалий. Например, для пяти фиксированных validation scores [0,1;0,2;0,2;0,4;0,8] порог 0,4 со строгим правилом >0,4 отмечает один объект из пяти. При ≥0,4 отметит два. Значение порога и знак сравнения должны быть записаны заранее. Это не обеспечивает 20% или 40% срабатываний на любом новом наборе: распределение может измениться.\n\n**Контроль измерений.** Сравните реконструкции на известных простых входах, затем на отложенных объектах. Оцените среднюю ошибку, распределение ошибок и отдельные группы. Для сжатия дополнительно измеряйте фактический объём кодированного представления и способ восстановления. Для роли извлекателя признаков используйте downstream-задачу, не только reconstruction loss. Для обнаружения аномалий сравнивайте показатели precision и recall, если есть разметка, и долю срабатываний на обычных объектах. Если разметки нет, ограничьте вывод диагностическим скором. Не настраивайте порог на test и затем не представляйте его результат как независимое измерение качества. В отчёте фиксируйте нормализацию входов, формат кода, функцию потерь, порог и набор для его выбора. Это помогает выяснить причину различий между экспериментами и поддерживает воспроизводимость. При сравнении разных размерностей кода учитывайте точность хранения чисел и потенциальную стоимость сохранения дополнительных параметров декодера. Это отдельная часть бюджета.\n\nЕсли вход содержит признаки в разных единицах, MSE может преимущественно отражать ошибку признака с самым большим числовым диапазоном. Например, сумма квадратов ошибок яркости и температуры в исходных единицах не имеет автоматически полезного общего смысла. Для выбора масштаба нормализации опирайтесь на требования задачи и тренировочные статистики.",
+            "en": "**Formulation.** An autoencoder consists of encoder E and decoder D. For x∈R^n compute z=E(x)∈R^m and reconstruction x̂=D(z)∈R^n. Lower dimensional m can restrict information passing through the code, but is insufficient to establish bit-level compression: numbers may have different formats and additional descriptions. Architecture, noise, regularization and training data jointly determine recovered properties. A linear autoencoder with squared loss and suitable assumptions relates its optimal subspace to PCA, while nonlinear networks can build more complex representations.\n\n**Worked artificial example.** Let x=(a,b,c), encoded z=(a+b)/2, decoder x̂=(z,z,0). For x=(2,4,1), code equals three, reconstruction (3,3,0), coordinate errors (1,−1,−1), squared error sum three and MSE one. For x=(4,4,0), code equals four and reconstruction agrees exactly, giving zero error. The network reconstructs objects with a=b and c=0 well, rather than all of R³. If the third feature matters, this representation loses its information. Increasing code width generally increases capacity and can facilitate trivial copying.\n\n**Loss role.** With equally scaled features, MSE penalizes large deviations more strongly: error four contributes sixteen and error one contributes one. MAE contributes four and one respectively. Choice depends on desired sensitivity to outliers. For images normalized to [0,1], output and loss must be aligned with that range. If the decoder emits logits and loss includes sigmoid, do not apply it again during loss calculation. For different dimensionalities mean MSE reduces over specified axes: squared sums cannot be directly compared across objects of different lengths without accounting for element counts.\n\n**Deviation assessment.** An autoencoder trained on normal observations may produce larger reconstruction errors for different examples. But high reconstruction error does not prove a specific anomaly class. It can reflect another range, noise, broken preprocessing or an unknown pattern. Choose a threshold from validation scores using an agreed false-alert rate or available labeled anomalies. For example, five validation scores [0.1,0.2,0.2,0.4,0.8] and strict threshold >0.4 flag one of five objects. Using ≥0.4 flags two. Threshold and inequality convention must be recorded in advance. This does not establish the same 20% or 40% flagging rate on every new dataset: distributions may change.\n\n**Measurement.** Compare reconstructions on known simple inputs and then held-out objects. Assess mean error, error distribution and individual groups. For compression also measure actual encoded storage and reconstruction method. For representation learning use downstream tasks beyond reconstruction loss. For anomaly detection assess precision and recall when labels exist and alert prevalence in normal data. Without labels, restrict conclusions to a diagnostic score. Do not tune thresholds on test and then claim an independent estimate. Reports should identify input normalization, code format, loss, threshold and selection dataset. This supports reproduction and helps explain differences among experiments. Distinguish dimensional compression from storage compression whenever numerical representations or auxiliary metadata differ. Include the cost of any extra decoder metadata in an actual storage budget.\n\nWhen input features have different units, MSE may mostly reflect the feature with the largest numerical range. Choose normalization or explicit weighting according to application requirements and training statistics. Verify errors of separate feature groups before interpreting the combined score."
           }
         },
         {
@@ -1645,6 +1739,170 @@
           }
         ]
       }
+    },
+    {
+      "id": "deep-architectures-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: пространственный и временной операторы",
+        "en": "Practicum: spatial and temporal operators"
+      },
+      "summary": {
+        "ru": "Реализуйте свёрточный отклик и последовательность состояний, затем соберите маленькую GRU.",
+        "en": "Implement convolution responses and a state sequence, then construct a small GRU."
+      },
+      "prerequisites": [
+        "deep-architectures-autoencoder"
+      ],
+      "blocks": [
+        {
+          "id": "deep-architectures-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Рабочий порядок и проверка",
+            "en": "Workflow and verification"
+          },
+          "text": {
+            "ru": "Сначала вспомните различие между размером ядра и числом его применений. Для valid корреляции выходная область содержит все позиции, на которых окно целиком помещается во входе. В первом упражнении вы получите маленькое двумерное изображение и произвольное прямоугольное ядро. Считайте каждую позицию взвешенной суммой, не переворачивая ядро. Напишите внешний цикл по координатам результата и внутренний по координатам фильтра. Перед автоматической проверкой вычислите первый элемент вручную на несимметричном окне. Проверьте результат на двух строках с разными значениями. Важно не заменить свёртку простым поэлементным произведением массивов одинаковой формы.\n\nВторое самостоятельное упражнение переносит ту же привычку отслеживания состояний во временную задачу. У вас есть последовательность чисел, начальная память и линейное правило обновления. Возвращайте все полученные скрытые состояния в правильном порядке, не включайте начальное состояние в выход. Сравните две последовательности с одинаковыми элементами в разном порядке, чтобы увидеть смысл рекуррентной связи.\n\nЛокальный пример ниже создаёт 80 синтетических последовательностей из нулей и единиц. Метка сообщает совпадение первого и последнего бита. Модель применяет GRU с общей матрицей перехода, затем берёт последнее состояние для классификации. Перед обучением проверьте формы входа, состояния и logits. Запустите пример и отдельно напишите baseline, который выдаёт наиболее частую метку train. Измените ширину состояния с восьми на четыре в отдельном запуске; сохраняйте тот же split и одинаковую продолжительность тренировки.\n\nВ трёх самостоятельных задачах рассчитайте выходные размеры, состояния и число параметров. Итоговый отчёт различает проверку скалярной рекурсии и фактическое обучение GRU, не обещая качества на реальных текстах. Сохраните таблицу метрик и укажите, почему малый набор может дать нестабильный результат.",
+            "en": "Recall the difference between kernel size and number of applications. For valid correlation the output contains all positions where the complete window fits inside the input. In the first exercise you receive a small two-dimensional image and arbitrary rectangular kernel. Calculate each position as a weighted sum without flipping the kernel. Use outer loops for output coordinates and inner loops for filter coordinates. Before running automated checks compute the first element by hand on an asymmetric window. Verify output over two rows with different values. Do not substitute elementwise multiplication of same-shaped arrays for convolution.\n\nThe independent second exercise transfers state tracking to a temporal task. Given a sequence of numbers, initial memory and a linear transition rule, return all resulting hidden states in order, excluding initial state. Compare sequences containing the same elements in different orders to see why recurrence matters.\n\nThe local example creates 80 synthetic bit sequences. The label indicates equality of first and final bit. A GRU uses shared transition parameters, then classifies from final state. Before training inspect input, hidden and logit shapes. Execute and write a separate majority-class baseline from training labels. Change state width from eight to four in another run while preserving the split and training duration.\n\nIn three standalone tasks calculate output sizes, state values and parameter count. The report distinguishes verification of scalar recurrence from actual GRU learning, making no claims about natural-language performance. Save measurement table and explain why the small dataset can produce variable results. This practicum gives a miniature architecture implementation and verification experience before the broader course comparison."
+          }
+        },
+        {
+          "id": "deep-architectures-practicum-local-example",
+          "type": "code",
+          "language": "python",
+          "runtime": "local",
+          "code": "# LOCAL: PyTorch CPU\nimport torch\nfrom torch import nn\ntorch.manual_seed(40)\nx=torch.randint(0,2,(80,6,1)).float()\ny=(x[:,0,0]==x[:,-1,0]).float().reshape(-1,1)\nperm=torch.randperm(80,generator=torch.Generator().manual_seed(41))\ntr,va=perm[:60],perm[60:]\nclass Model(nn.Module):\n    def __init__(self,width):\n        super().__init__()\n        self.rnn=nn.GRU(1,width,batch_first=True)\n        self.head=nn.Linear(width,1)\n    def forward(self,x):\n        states,last=self.rnn(x)\n        return self.head(states[:,-1])\ntorch.manual_seed(42)\nmodel=Model(8) # run separately with 4\nopt=torch.optim.Adam(model.parameters(),lr=.01)\nprint('logits shape',model(x[:3]).shape)\nfor _ in range(120):\n    opt.zero_grad()\n    loss=nn.functional.binary_cross_entropy_with_logits(model(x[tr]),y[tr])\n    loss.backward();opt.step()\nmodel.eval()\nwith torch.no_grad():\n    print('validation accuracy',float(((model(x[va])>=0)==y[va].bool()).float().mean()))\n"
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Valid корреляция",
+          "en": "Valid correlation"
+        },
+        "description": {
+          "ru": "corr(image,kernel) для прямоугольных матриц, kernel не больше image, без переворота; верните вложенные списки.",
+          "en": "corr(image,kernel) for rectangular matrices, kernel fits input, no flip; return nested lists."
+        },
+        "starter": "def corr(image,kernel):\n    raise NotImplementedError",
+        "solution": "def corr(image,kernel):\n    h,w=len(image),len(image[0]);kh,kw=len(kernel),len(kernel[0])\n    return [[sum(image[y+a][x+b]*kernel[a][b] for a in range(kh) for b in range(kw)) for x in range(w-kw+1)] for y in range(h-kh+1)]",
+        "hint": {
+          "ru": "Размер valid = input−kernel+1.",
+          "en": "Valid size = input−kernel+1."
+        },
+        "explanation": {
+          "ru": "Суммируйте только совпадающее окно.",
+          "en": "Sum only the aligned window."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Асимметрия",
+              "en": "Asymmetric"
+            },
+            "expression": "corr([[1,2,3],[4,5,6]],[[1,-1]])==[[-1,-1],[-1,-1]]"
+          },
+          {
+            "label": {
+              "ru": "Один элемент",
+              "en": "One element"
+            },
+            "expression": "corr([[1,2],[3,4]],[[2]])==[[2,4],[6,8]]"
+          },
+          {
+            "label": {
+              "ru": "Полное окно",
+              "en": "Full window"
+            },
+            "expression": "corr([[1,2],[3,4]],[[1,1],[1,1]])==[[10]]"
+          },
+          {
+            "label": {
+              "ru": "Вертикальный фильтр",
+              "en": "Vertical kernel"
+            },
+            "expression": "corr([[2,5],[1,3]],[[1],[-1]])==[[1,2]]"
+          }
+        ],
+        "id": "deep-architectures-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Развёртка рекурсии",
+          "en": "Unroll recurrence"
+        },
+        "description": {
+          "ru": "states(xs,a,b,h0) выполняет h=a*h+b*x, возвращает все новые состояния.",
+          "en": "states(xs,a,b,h0) applies h=a*h+b*x, returns all new states."
+        },
+        "starter": "def states(xs,a,b,h0):\n    raise NotImplementedError",
+        "solution": "def states(xs,a,b,h0):\n    h=h0;out=[]\n    for x in xs:\n        h=a*h+b*x\n        out.append(h)\n    return out",
+        "hint": {
+          "ru": "Обновляйте h по одному x.",
+          "en": "Update h one x at a time."
+        },
+        "explanation": {
+          "ru": "Каждый шаг получает предыдущее состояние.",
+          "en": "Each step uses previous state."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Нулевая память",
+              "en": "Zero memory"
+            },
+            "expression": "states([2,0,4],.5,1,0)==[2.0,1.0,4.5]"
+          },
+          {
+            "label": {
+              "ru": "Начальное состояние",
+              "en": "Initial state"
+            },
+            "expression": "states([0,0],.5,1,8)==[4.0,2.0]"
+          },
+          {
+            "label": {
+              "ru": "Пустой вход",
+              "en": "Empty input"
+            },
+            "expression": "states([],1,1,2)==[]"
+          },
+          {
+            "label": {
+              "ru": "Множитель входа",
+              "en": "Input coefficient"
+            },
+            "expression": "states([1,2],1,2,1)==[3,7]"
+          }
+        ],
+        "id": "deep-architectures-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Почему последний нулевой x не гарантирует нулевой h?",
+          "en": "Why does zero final x not imply zero h?"
+        },
+        "choices": [
+          {
+            "ru": "Состояние зависит и от прошлого h",
+            "en": "State also depends on previous h"
+          },
+          {
+            "ru": "Параметры всегда нулевые",
+            "en": "Parameters always zero"
+          },
+          {
+            "ru": "Последовательность не имеет порядка",
+            "en": "Sequence has no order"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Рекурсия переносит прошлую информацию.",
+          "en": "Recurrence carries information from the past."
+        }
+      }
     }
   ],
   "project": {
@@ -1659,24 +1917,36 @@
     },
     "steps": [
       {
-        "en": "Generate seeded binary sequences; labels indicate whether the first and last tokens match.",
-        "ru": "Сгенерируйте бинарные последовательности с seed; метка говорит, совпадают ли первый и последний токены."
+        "ru": "Решите checkpoint одномерного causal attention; измените будущий value, убедитесь, что более ранний выход не меняется. Установите PyTorch на локальной машине или Colab и зафиксируйте версию.",
+        "en": "Solve scalar causal attention checkpoint; modify a future value and verify earlier output remains unchanged. Set up PyTorch locally or Colab and record version."
       },
       {
-        "en": "Build RNN and transformer baselines using only final state; hold the split fixed.",
-        "ru": "Соберите RNN и transformer, используя конечное состояние; зафиксируйте разбиение."
+        "ru": "Генерируйте уникальные записи, балансируйте классы и сохраните ID split. В baseline majority применяется только частота train; второй baseline — Linear(16,1) на исходных битах, BCEWithLogitsLoss.",
+        "en": "Generate unique records, balance classes, and save split IDs. Majority uses train frequencies only; second baseline Linear(16,1) on raw bits, BCEWithLogitsLoss."
       },
       {
-        "en": "Compare accuracy, parameter counts and scaling with sequence length; record failures.",
-        "ru": "Сравните accuracy, число параметров и масштабирование по длине; зафиксируйте неудачи."
+        "ru": "GRU: Embedding(2,16), GRU(input_size=16, hidden_size=16, batch_first=True), Linear(16,1) от последнего состояния. Проверьте формы (B,16,16) и (B,1), метки float B×1.",
+        "en": "GRU: Embedding(2,16), GRU(input_size=16, hidden_size=16,batch_first=True), Linear(16,1) on last state. Verify shapes (B,16,16), (B,1), float targets B×1."
       },
       {
-        "en": "Use fixed-length sequences of binary tokens length 8–32 and target first==last. Split generated seeds by train/validation/test; verify class balance. Use token embedding, recurrent last state or transformer final token, and identical binary cross entropy logits loss.",
-        "ru": "Используйте бинарные последовательности длины 8–32 и цель first==last. Разделите seed генерации на train/validation/test, проверьте баланс. Используйте embedding, конечное состояние RNN или последний токен transformer и одинаковый BCEWithLogits."
+        "ru": "Transformer: Embedding(2,16), синусоидальная позиция до длины 32, один TransformerEncoderLayer d_model=16,nhead=2,dim_feedforward=32,batch_first=True, causal mask и голова на последнем токене. На фиксированном входе измените будущие токены; сравните прежние выходы в eval.",
+        "en": "Transformer: Embedding(2,16), sinusoidal positions through length 32, one TransformerEncoderLayer d_model=16,nhead=2,dim_feedforward=32,batch_first=True, causal mask and last-token head. Change future tokens and check earlier outputs in eval."
       },
       {
-        "en": "Check shapes (B,T,D), output (B,1), baseline chance ≈50%; compare accuracy by sequence length and train/validation gaps. For transformer verify causal mask by altering future tokens and comparing earlier outputs.",
-        "ru": "Проверьте формы (B,T,D), выход (B,1), baseline около 50%; сравните accuracy по длинам и train/validation gap. Для transformer проверьте causal mask изменением будущих токенов и сравнением предыдущих выходов."
+        "ru": "Обучите обе сети и linear baseline Adam LR=0,003, batch 32, до 40 эпох или равного числа update; сравнивайте validation BCE/accuracy, сохраняйте seed 1,2,3 и число параметров.",
+        "en": "Train both networks and linear baseline with Adam LR=0.003, batch 32, up to 40 epochs or matched update count; compare validation BCE/accuracy, record seeds 1,2,3 and parameter counts."
+      },
+      {
+        "ru": "Ablation: отключите позиционные признаки в Transformer при том же бюджете. На validation измените только первый бит, пересчитайте истинный y и долю изменившихся прогнозов. Сравните времена и ошибки.",
+        "en": "Ablate positions in Transformer with same budget. On validation flip only first bit, recompute true y and measure changed predictions. Compare runtimes and errors."
+      },
+      {
+        "ru": "Зафиксируйте выбранную конфигурацию, однократно измерьте test длины 16; GRU/Transformer дополнительно проверьте новые длины 8 и 32 без переобучения. Linear baseline на новых длинах не применим — пометьте N/A.",
+        "en": "Freeze selected configuration, evaluate length-16 test once; additionally assess GRU/Transformer at lengths 8 and 32 without retraining. Linear baseline is not applicable to new lengths; mark N/A."
+      },
+      {
+        "ru": "Передайте код и таблицу с seed, количеством параметров, точностью по длинам, ошибками и измеренным временем на одной машине. Вывод различает свойства учебной зависимости и реального моделирования последовательностей.",
+        "en": "Deliver code and table of seeds, parameters, length-wise accuracy, errors and matched-machine runtime. Distinguish learning the synthetic dependency from real sequence modeling."
       }
     ],
     "exercise": {
@@ -1725,21 +1995,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Сгенерируйте 900 последовательностей длины 16 из четырёх символов: метка зависит от первого и последнего символов. Разбейте 540/180/180 с одинаковыми seed для RNN и Transformer.",
-        "en": "Generate 900 length-16 sequences over four symbols whose label depends on first and last symbols. Split 540/180/180 with matched seeds for RNN and Transformer."
+        "ru": "900 уникальных бинарных последовательностей длины 16, 450 каждого класса; y=1 если первый и последний токены совпадают, иначе 0. Генератор seed 42; split 540/180/180 стратифицирован по y, уникальность по всей последовательности. Для стресс-оценки отдельные 120 новых последовательностей длины 8 и 32 с seed 91,92. Локальный Python, PyTorch CPU/Colab.",
+        "en": "900 unique binary sequences of length 16, 450 per class; y=1 when first and last tokens match, else 0. Generator seed 42; stratified 540/180/180 split with whole-sequence uniqueness. Stress evaluation: 120 new sequences each of length 8 and 32 with seeds 91,92. Local Python, PyTorch CPU/Colab."
       },
       "deliverables": {
-        "ru": "Код генератора, простой baseline, RNN/GRU и маленький Transformer, формы тензоров, параметры, кривые обучения, таблица на test.",
-        "en": "Generator, simple baseline, RNN/GRU and tiny Transformer, tensor shapes, parameters, training curves and test table."
+        "ru": "CSV или JSONL последовательностей/ID, генератор, контроль causal attention, линейный baseline, GRU, мини-Transformer, конфигурации, графики, таблица accuracy/время/параметры, результаты изменения раннего токена.",
+        "en": "Sequence CSV/JSONL and IDs, generator, causal attention check, linear baseline, GRU, tiny Transformer, configs, curves, accuracy/runtime/parameter table, early-token perturbation results."
       },
       "criteria": {
-        "ru": "Контракт маски и формы logits проверяются; обе модели получают одни и те же примеры и бюджет; отдельный тест меняет ранний токен и анализирует прогноз.",
-        "en": "Test masking and logit shapes; matched data and budget; separately change an early token and analyze the prediction."
+        "ru": "Уникальные последовательности между split, logits (B,1), для GRU порядок временных шагов корректен, для Transformer тест маски выполнен. Сравнение при одинаковом бюджете; test после validation. Протокол успешности включает преимущество над majority baseline либо документированную диагностику, без приписывания реального языкового понимания.",
+        "en": "Disjoint unique sequences, logits (B,1), correct GRU time ordering and Transformer mask verification. Matched budget; test after validation. Report improvement over majority baseline or documented diagnosis, without claiming natural-language understanding."
       },
       "lessons": [
-        "deep-architectures-transformer",
+        "deep-architectures-rnn",
         "deep-architectures-lstm",
-        "deep-architectures-autoencoder"
+        "deep-architectures-attention",
+        "deep-architectures-transformer"
       ]
     }
   }

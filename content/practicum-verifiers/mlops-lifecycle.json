@@ -1,0 +1,77 @@
+{
+  "lessonId": "mlops-lifecycle-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Полный отбор модели и drift gate",
+    "en": "Complete model selection and drift gate"
+  },
+  "instructions": {
+    "ru": "Реализуйте lifecycle(runs,baseline,current). runs=(ID,version,MAE,checks_pass). Утверждена D2, MAE≤3, checks_pass строго True. При равенстве MAE выбирайте меньший ID. Оконные счётчики неотрицательны, равной длины с положительной суммой. TV=0,5Σ|p_i−q_i|. Верните {\"chosen\":ID либо None,\"tv\":число,\"gate\":\"PROMOTE\"/\"REVIEW\"}. PROMOTE только при допустимой версии и TV≤0,15 (допуск округления 1e-12), иначе REVIEW. Это решение учебного стенда, не фактическая смена версии.",
+    "en": "Implement lifecycle(runs,baseline,current). runs=(ID,version,MAE,checks_pass), approved D2, MAE≤3, checks_pass strictly True. Tie MAE by smaller ID. Counts nonnegative, same length and positive total. TV=0.5Σ|p_i−q_i|. Return {\"chosen\":ID or None,\"tv\":number,\"gate\":\"PROMOTE\"/\"REVIEW\"}. PROMOTE only with eligible run and TV≤0.15 (1e-12 floating tolerance), otherwise REVIEW. Fictional gate, not actual deployment."
+  },
+  "exercise": {
+    "id": "mlops-lifecycle-practicum-final",
+    "title": {
+      "ru": "Полный отбор модели и drift gate",
+      "en": "Complete model selection and drift gate"
+    },
+    "description": {
+      "ru": "Реализуйте lifecycle(runs,baseline,current). runs=(ID,version,MAE,checks_pass). Утверждена D2, MAE≤3, checks_pass строго True. При равенстве MAE выбирайте меньший ID. Оконные счётчики неотрицательны, равной длины с положительной суммой. TV=0,5Σ|p_i−q_i|. Верните {\"chosen\":ID либо None,\"tv\":число,\"gate\":\"PROMOTE\"/\"REVIEW\"}. PROMOTE только при допустимой версии и TV≤0,15 (допуск округления 1e-12), иначе REVIEW. Это решение учебного стенда, не фактическая смена версии.",
+      "en": "Implement lifecycle(runs,baseline,current). runs=(ID,version,MAE,checks_pass), approved D2, MAE≤3, checks_pass strictly True. Tie MAE by smaller ID. Counts nonnegative, same length and positive total. TV=0.5Σ|p_i−q_i|. Return {\"chosen\":ID or None,\"tv\":number,\"gate\":\"PROMOTE\"/\"REVIEW\"}. PROMOTE only with eligible run and TV≤0.15 (1e-12 floating tolerance), otherwise REVIEW. Fictional gate, not actual deployment."
+    },
+    "starter": "def lifecycle(runs,baseline,current):\n    return None",
+    "solution": "def lifecycle(runs,baseline,current):\n    candidates=[(mae,rid) for rid,version,mae,passed in runs if version==\"D2\" and mae<=3 and passed is True]\n    chosen=min(candidates)[1] if candidates else None\n    a=sum(baseline);b=sum(current)\n    tv=.5*sum(abs(x/a-y/b) for x,y in zip(baseline,current))\n    return {\"chosen\":chosen,\"tv\":tv,\"gate\":\"PROMOTE\" if chosen is not None and tv<=.15+1e-12 else \"REVIEW\"}",
+    "hint": {
+      "ru": "Фильтруйте запуски до сравнения MAE, нормируйте окна независимо.",
+      "en": "Filter runs before comparing MAE; normalize windows separately."
+    },
+    "explanation": {
+      "ru": "Доступность кандидата и сравнение распределений проверяются отдельно.",
+      "en": "Candidate eligibility and distribution comparison are independent."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Фильтрация версии и gate",
+          "en": "Version filter and gate"
+        },
+        "expression": "lifecycle([(\"A\",\"D1\",1,True),(\"B\",\"D2\",2.8,True),(\"C\",\"D2\",2.1,False)],[20,80],[40,160])=={\"chosen\":\"B\",\"tv\":0.0,\"gate\":\"PROMOTE\"}"
+      },
+      {
+        "label": {
+          "ru": "Сигнал drift",
+          "en": "Drift signal"
+        },
+        "expression": "(lambda r:r[\"chosen\"]==\"A\" and abs(r[\"tv\"]-.2)<1e-10 and r[\"gate\"]==\"REVIEW\")(lifecycle([(\"A\",\"D2\",2,True)],[60,40],[40,60]))"
+      },
+      {
+        "label": {
+          "ru": "Ничья",
+          "en": "Tie"
+        },
+        "expression": "lifecycle([(\"B\",\"D2\",3,True),(\"A\",\"D2\",3,True)],[1,1],[2,2])[\"chosen\"]==\"A\""
+      },
+      {
+        "label": {
+          "ru": "Нет допустимого",
+          "en": "No eligible run"
+        },
+        "expression": "lifecycle([(\"A\",\"D2\",3.01,True)],[1,1],[1,1])=={\"chosen\":None,\"tv\":0.0,\"gate\":\"REVIEW\"}"
+      },
+      {
+        "label": {
+          "ru": "Граница TV",
+          "en": "TV boundary"
+        },
+        "expression": "(lambda r:abs(r[\"tv\"]-.15)<1e-10 and r[\"gate\"]==\"PROMOTE\")(lifecycle([(\"A\",\"D2\",1,True)],[50,50],[35,65]))"
+      },
+      {
+        "label": {
+          "ru": "Нестрогий тип флага не подходит",
+          "en": "Flag type strict"
+        },
+        "expression": "lifecycle([(\"A\",\"D2\",1,1)],[1],[1])[\"chosen\"] is None"
+      }
+    ]
+  }
+}

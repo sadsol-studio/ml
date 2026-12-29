@@ -1,0 +1,77 @@
+{
+  "lessonId": "ml-serving-practicum",
+  "mode": "browser",
+  "title": {
+    "ru": "Полная локальная проверка canary",
+    "en": "Complete local canary gate"
+  },
+  "instructions": {
+    "ru": "Реализуйте evaluate(values,reference,windows). valid values из [0,100], class=1 при x≥60, иначе 0. reference — список ожидаемых классов той же длины. windows=(total,errors,p95), errors 0..total. В окне допустимы total>0, 100·errors/total≤2, p95≤100. Верните {\"classes\":[…],\"mismatches\":число несовпадений,\"failed_windows\":число окон вне правила,\"gate\":\"PROMOTE\"/\"HOLD\"}. PROMOTE при непустых values, windows и нулевых несовпадениях/нарушениях. Только локальные синтетические данные.",
+    "en": "Implement evaluate(values,reference,windows). Valid values in [0,100], class 1 for x≥60, else 0. reference expected class list of same length. windows=(total,errors,p95), errors 0..total. Require total>0, 100·errors/total≤2 and p95≤100 in each window. Return {\"classes\":[…],\"mismatches\":number,\"failed_windows\":number,\"gate\":\"PROMOTE\"/\"HOLD\"}. PROMOTE only nonempty values/windows with zero mismatches and failures. Local synthetic data only."
+  },
+  "exercise": {
+    "id": "ml-serving-practicum-final",
+    "title": {
+      "ru": "Полная локальная проверка canary",
+      "en": "Complete local canary gate"
+    },
+    "description": {
+      "ru": "Реализуйте evaluate(values,reference,windows). valid values из [0,100], class=1 при x≥60, иначе 0. reference — список ожидаемых классов той же длины. windows=(total,errors,p95), errors 0..total. В окне допустимы total>0, 100·errors/total≤2, p95≤100. Верните {\"classes\":[…],\"mismatches\":число несовпадений,\"failed_windows\":число окон вне правила,\"gate\":\"PROMOTE\"/\"HOLD\"}. PROMOTE при непустых values, windows и нулевых несовпадениях/нарушениях. Только локальные синтетические данные.",
+      "en": "Implement evaluate(values,reference,windows). Valid values in [0,100], class 1 for x≥60, else 0. reference expected class list of same length. windows=(total,errors,p95), errors 0..total. Require total>0, 100·errors/total≤2 and p95≤100 in each window. Return {\"classes\":[…],\"mismatches\":number,\"failed_windows\":number,\"gate\":\"PROMOTE\"/\"HOLD\"}. PROMOTE only nonempty values/windows with zero mismatches and failures. Local synthetic data only."
+    },
+    "starter": "def evaluate(values,reference,windows):\n    return None",
+    "solution": "def evaluate(values,reference,windows):\n    classes=[int(v>=60) for v in values]\n    mismatches=sum(a!=b for a,b in zip(classes,reference))\n    failed=sum(not(t>0 and 100*e<=2*t and p<=100) for t,e,p in windows)\n    return {\"classes\":classes,\"mismatches\":mismatches,\"failed_windows\":failed,\"gate\":\"PROMOTE\" if values and windows and not mismatches and not failed else \"HOLD\"}",
+    "hint": {
+      "ru": "Сопоставьте классы по порядку; каждое окно проверяется независимо.",
+      "en": "Match classes by order; every window assessed independently."
+    },
+    "explanation": {
+      "ru": "Работоспособность цепочки и наблюдения canary обязательны.",
+      "en": "Functional parity and canary evidence mandatory."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Границы классов и окон",
+          "en": "Class and window boundaries"
+        },
+        "expression": "evaluate([0,60,59,100],[0,1,0,1],[(100,2,100)])=={\"classes\":[0,1,0,1],\"mismatches\":0,\"failed_windows\":0,\"gate\":\"PROMOTE\"}"
+      },
+      {
+        "label": {
+          "ru": "Различие классов",
+          "en": "Output mismatch"
+        },
+        "expression": "evaluate([90,10],[0,0],[(100,0,10)])=={\"classes\":[1,0],\"mismatches\":1,\"failed_windows\":0,\"gate\":\"HOLD\"}"
+      },
+      {
+        "label": {
+          "ru": "Ошибка окна",
+          "en": "Window failure"
+        },
+        "expression": "evaluate([80],[1],[(100,3,80),(100,0,101)])=={\"classes\":[1],\"mismatches\":0,\"failed_windows\":2,\"gate\":\"HOLD\"}"
+      },
+      {
+        "label": {
+          "ru": "Ноль событий",
+          "en": "Zero observations"
+        },
+        "expression": "evaluate([60],[1],[(0,0,0)])[\"failed_windows\"]==1"
+      },
+      {
+        "label": {
+          "ru": "Нет окон",
+          "en": "No windows"
+        },
+        "expression": "evaluate([0],[0],[])[\"gate\"]==\"HOLD\""
+      },
+      {
+        "label": {
+          "ru": "Нет функциональных наблюдений",
+          "en": "No functional evidence"
+        },
+        "expression": "evaluate([],[],[(100,0,1)])[\"gate\"]==\"HOLD\""
+      }
+    ]
+  }
+}

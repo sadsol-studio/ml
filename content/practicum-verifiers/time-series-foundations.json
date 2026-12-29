@@ -1,0 +1,93 @@
+{
+  "lessonId": "time-series-foundations-practicum",
+  "mode": "local",
+  "title": {
+    "ru": "Итоговый практический эксперимент",
+    "en": "Final hands-on experiment"
+  },
+  "instructions": {
+    "ru": "Используйте встроенный ряд Mauna Loa из statsmodels. Запустите обе базовые модели и проверьте даты, пропуски, выбор по validation и три крупнейших ошибки. Потребуются statsmodels, pandas, NumPy, matplotlib. Изучите таблицу и объясните, почему случайное разбиение здесь неприменимо.",
+    "en": "Use the built-in Mauna Loa series from statsmodels. Run both baselines and examine dates, missing values, validation selection and three largest residuals. Requires statsmodels, pandas, NumPy, matplotlib. Explain why random splitting is inappropriate."
+  },
+  "starter": "import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport statsmodels.api as sm\n\ndata=sm.datasets.co2.load_pandas().data.sort_index()['co2']\nassert data.index.is_monotonic_increasing and data.index.is_unique\nn=len(data); a,b=int(n*.7),int(n*.85)\ntrain,val,test=data.iloc[:a],data.iloc[a:b],data.iloc[b:]\n# At time t only observations strictly before t are available.\ncombined=pd.concat({'actual':data,'last':data.ffill().shift(1),'seasonal':data.shift(52)},axis=1)\nvalidation=combined.loc[val.index].dropna()\ntesting=combined.loc[test.index].dropna()\nassert len(validation) and len(testing)\nmethods=['last','seasonal']\ndef scores(frame):\n    return {name:{'mae':float((frame.actual-frame[name]).abs().mean()),\n                  'rmse':float(np.sqrt(((frame.actual-frame[name])**2).mean()))}\n            for name in methods}\nvalidation_metrics=scores(validation)\nselected=min(methods,key=lambda m:validation_metrics[m]['rmse'])\ntest_metrics=scores(testing)\nprint('Validation',validation_metrics,'selected',selected,'Test',test_metrics)\nprint('Excluded test dates',len(test)-len(testing))\ntesting.assign(prediction=testing[selected]).to_csv('weekly-co2-forecasts.csv',index_label='date')\ntesting[['actual',*methods]].plot(title='Weekly CO2 forecasts')\nplt.show()\nprint('Largest residuals:',(testing.actual-testing[selected]).abs().nlargest(3))\n",
+  "validator": "def dates(x):return [str(t.date()) for t in x.index]\nactual=testing.actual.astype(float).tolist()\npred=testing[selected].astype(float).tolist()\nevidence={'train_ids':dates(train),'val_ids':dates(val),'test_ids':dates(test),'y_true':actual,'y_pred':pred}\n# Independently reconstruct one-step and 52-week predictions from observed data.\nreconstructed_last=[]\nfor day in testing.index:\n    history=data.loc[data.index<day].dropna()\n    reconstructed_last.append(float(history.iloc[-1]))\nreconstructed_seasonal=[float(data.loc[day-pd.Timedelta(weeks=52)]) for day in testing.index]\nresults={'chronological':bool(train.index.max()<val.index.min()<val.index.max()<test.index.min()),\n'common_rows':bool(testing.notna().all().all() and testing.index.isin(test.dropna().index).all()),\n'last_causal':bool(np.allclose(reconstructed_last,testing['last'])),\n'seasonal_exact':bool(np.allclose(reconstructed_seasonal,testing['seasonal'])),\n'selected_validation':selected==min(methods,key=lambda m:float(np.mean((validation.actual-validation[m])**2))),\n'mse':float(np.mean((testing.actual-testing[selected])**2))}\n",
+  "rules": [
+    {
+      "id": "train_val",
+      "label": {
+        "ru": "Train и validation не пересекаются",
+        "en": "Train and validation disjoint"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "val_ids"
+    },
+    {
+      "id": "val_test",
+      "label": {
+        "ru": "Validation и test не пересекаются",
+        "en": "Validation and test disjoint"
+      },
+      "kind": "disjoint",
+      "left": "val_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "chronological",
+      "label": {
+        "ru": "Хронологические границы сохранены",
+        "en": "Chronological boundaries preserved"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "common_rows",
+      "label": {
+        "ru": "Только реальные измерения и общие даты",
+        "en": "Only genuine observations and matching dates"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "last_causal",
+      "label": {
+        "ru": "Последнее наблюдение действительно из прошлого",
+        "en": "Last observation really precedes target"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "seasonal_exact",
+      "label": {
+        "ru": "Сезонное наблюдение ровно 52 недели назад",
+        "en": "Seasonal value exactly 52 weeks earlier"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "selected_validation",
+      "label": {
+        "ru": "Модель выбрана по validation RMSE",
+        "en": "Model selected by validation RMSE"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "mse",
+      "label": {
+        "ru": "MSE пересчитана из реальных прогнозов",
+        "en": "MSE recomputed from forecasts"
+      },
+      "kind": "mse",
+      "actual": "y_true",
+      "predicted": "y_pred",
+      "metric": "mse",
+      "tolerance": 1e-07
+    }
+  ]
+}

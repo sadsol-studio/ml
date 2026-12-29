@@ -1,0 +1,338 @@
+{
+  "id": "cv-engineer-pixel-labels",
+  "role": "cv-engineer",
+  "level": "foundation",
+  "title": {
+    "ru": "Оценка разметки изображений",
+    "en": "Image labeling assessment"
+  },
+  "brief": {
+    "ru": "Сравните пиксельные маски модели и разметчика на маленькой сетке. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare model and annotator pixel masks on a small grid. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Сравните пиксельные маски модели и разметчика на маленькой сетке.\nCompare model and annotator pixel masks on a small grid.",
+      "localized": {
+        "ru": "Сравните пиксельные маски модели и разметчика на маленькой сетке. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare model and annotator pixel masks on a small grid. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: truth",
+        "en": "Input: truth"
+      },
+      "content": "truth = [[1, 1, 0], [1, 0, 0], [0, 0, 1]]",
+      "preview": {
+        "kind": "matrix",
+        "values": [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: pred",
+        "en": "Input: pred"
+      },
+      "content": "pred = [[1, 0, 0], [1, 1, 0], [0, 0, 1]]",
+      "preview": {
+        "kind": "matrix",
+        "values": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Пиксели 1 — передний план. IoU=TP/(TP+FP+FN), Dice=2TP/(2TP+FP+FN).\nPixel 1 is foreground. IoU=TP/(TP+FP+FN), Dice=2TP/(2TP+FP+FN).",
+      "localized": {
+        "ru": "Пиксели 1 — передний план. IoU=TP/(TP+FP+FN), Dice=2TP/(2TP+FP+FN).",
+        "en": "Pixel 1 is foreground. IoU=TP/(TP+FP+FN), Dice=2TP/(2TP+FP+FN)."
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\npixels: Number of pixels?\nforeground: Reference foreground?\ntp: TP?\nfp: FP?\nfn: FN?\ntn: TN?\niou: Foreground IoU?\ndice: Foreground Dice?",
+      "localized": {
+        "ru": "Переменные результата:\npixels: Число пикселей?\nforeground: Положительных в эталоне?\ntp: TP?\nfp: FP?\nfn: FN?\ntn: TN?\niou: IoU положительного класса?\ndice: Dice положительного класса?",
+        "en": "Result variables:\npixels: Number of pixels?\nforeground: Reference foreground?\ntp: TP?\nfp: FP?\nfn: FN?\ntn: TN?\niou: Foreground IoU?\ndice: Foreground Dice?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "pixels",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число пикселей?",
+            "en": "Number of pixels?"
+          },
+          "expected": "9",
+          "feedback": {
+            "ru": "Проверьте вычисление pixels: len(y). Для этих данных результат 9.",
+            "en": "Review pixels: len(y). On these data the result is 9."
+          }
+        },
+        {
+          "id": "foreground",
+          "kind": "number",
+          "prompt": {
+            "ru": "Положительных в эталоне?",
+            "en": "Reference foreground?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление foreground: sum(y). Для этих данных результат 4.",
+            "en": "Review foreground: sum(y). On these data the result is 4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "tp",
+          "kind": "number",
+          "prompt": {
+            "ru": "TP?",
+            "en": "TP?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление tp: tp0. Для этих данных результат 3.",
+            "en": "Review tp: tp0. On these data the result is 3."
+          }
+        },
+        {
+          "id": "fp",
+          "kind": "number",
+          "prompt": {
+            "ru": "FP?",
+            "en": "FP?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление fp: fp0. Для этих данных результат 1.",
+            "en": "Review fp: fp0. On these data the result is 1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "fn",
+          "kind": "number",
+          "prompt": {
+            "ru": "FN?",
+            "en": "FN?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление fn: fn0. Для этих данных результат 1.",
+            "en": "Review fn: fn0. On these data the result is 1."
+          }
+        },
+        {
+          "id": "tn",
+          "kind": "number",
+          "prompt": {
+            "ru": "TN?",
+            "en": "TN?"
+          },
+          "expected": "4",
+          "feedback": {
+            "ru": "Проверьте вычисление tn: tn0. Для этих данных результат 4.",
+            "en": "Review tn: tn0. On these data the result is 4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "iou",
+          "kind": "number",
+          "prompt": {
+            "ru": "IoU положительного класса?",
+            "en": "Foreground IoU?"
+          },
+          "expected": "0.6",
+          "feedback": {
+            "ru": "Проверьте вычисление iou: round(tp0/(tp0+fp0+fn0),4). Для этих данных результат 0.6.",
+            "en": "Review iou: round(tp0/(tp0+fp0+fn0),4). On these data the result is 0.6."
+          }
+        },
+        {
+          "id": "dice",
+          "kind": "number",
+          "prompt": {
+            "ru": "Dice положительного класса?",
+            "en": "Foreground Dice?"
+          },
+          "expected": "0.75",
+          "feedback": {
+            "ru": "Проверьте вычисление dice: round(2*tp0/(2*tp0+fp0+fn0),4). Для этих данных результат 0.75.",
+            "en": "Review dice: round(2*tp0/(2*tp0+fp0+fn0),4). On these data the result is 0.75."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Покажите маски и подсчёт TP/FP/FN/TN; сравните IoU и Dice. Укажите, какие пиксели стоит дополнительно проверить при пересмотре разметки.",
+    "en": "Show both masks and TP/FP/FN/TN counts; compare IoU and Dice. Identify pixels worth reviewing during annotation quality checks."
+  },
+  "exercise": {
+    "id": "cv-engineer-pixel-labels-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: pixels, foreground, tp, fp, fn, tn, iou, dice. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: pixels, foreground, tp, fp, fn, tn, iou, dice. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "truth = [[1, 1, 0], [1, 0, 0], [0, 0, 1]]\npred = [[1, 0, 0], [1, 1, 0], [0, 0, 1]]\n\n# TODO: implement the requested computations.\npixels = None  # Number of pixels?\nforeground = None  # Reference foreground?\ntp = None  # TP?\nfp = None  # FP?\nfn = None  # FN?\ntn = None  # TN?\niou = None  # Foreground IoU?\ndice = None  # Foreground Dice?\n",
+    "solution": "truth = [[1, 1, 0], [1, 0, 0], [0, 0, 1]]\npred = [[1, 0, 0], [1, 1, 0], [0, 0, 1]]\ny=[v for r in truth for v in r];p=[v for r in pred for v in r]\ntp0=sum(a==b==1 for a,b in zip(y,p));fp0=sum(a==0 and b==1 for a,b in zip(y,p));fn0=sum(a==1 and b==0 for a,b in zip(y,p));tn0=sum(a==b==0 for a,b in zip(y,p))\npixels = len(y)\nforeground = sum(y)\ntp = tp0\nfp = fp0\nfn = fn0\ntn = tn0\niou = round(tp0/(tp0+fp0+fn0),4)\ndice = round(2*tp0/(2*tp0+fp0+fn0),4)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Число пикселей?",
+          "en": "Number of pixels?"
+        },
+        "expression": "abs(pixels - 9) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Положительных в эталоне?",
+          "en": "Reference foreground?"
+        },
+        "expression": "abs(foreground - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "TP?",
+          "en": "TP?"
+        },
+        "expression": "abs(tp - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "FP?",
+          "en": "FP?"
+        },
+        "expression": "abs(fp - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "FN?",
+          "en": "FN?"
+        },
+        "expression": "abs(fn - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "TN?",
+          "en": "TN?"
+        },
+        "expression": "abs(tn - 4) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "IoU положительного класса?",
+          "en": "Foreground IoU?"
+        },
+        "expression": "abs(iou - 0.6) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Dice положительного класса?",
+          "en": "Foreground Dice?"
+        },
+        "expression": "abs(dice - 0.75) < 0.0001"
+      }
+    ]
+  }
+}

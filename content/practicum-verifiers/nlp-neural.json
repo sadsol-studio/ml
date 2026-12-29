@@ -1,0 +1,94 @@
+{
+  "lessonId": "nlp-neural-practicum",
+  "mode": "local",
+  "title": {
+    "ru": "Проверка итогового эксперимента",
+    "en": "Final experiment verification"
+  },
+  "instructions": {
+    "ru": "Локально обучите GRU и биграммную модель на TinyStories, сравните PPL на одном test. Проверка повторно измерит обе модели. Не публикуйте тексты корпуса.",
+    "en": "Train GRU and bigram model locally on TinyStories; compare PPL on identical test. Verification measures both again. Do not publish corpus texts."
+  },
+  "starter": "import copy, math, pandas as pd, torch\nfrom collections import Counter\nfrom torch import nn\ntorch.manual_seed(42)\ndef sample(path,n):\n    df=pd.read_parquet(path)\n    return [(i,\" \".join(str(t).split())[:100]) for i,t in df.sample(n=n,random_state=42).text.items()]\ndef unique(rows,seen):\n    out=[]\n    for idx,t in rows:\n        if t and t not in seen:out.append((idx,t));seen.add(t)\n    return out\nseen=set()\na=unique(sample(\"train.parquet\",120),seen)\ntr,dev=a[:100],a[100:]\nte=unique(sample(\"validation.parquet\",40),seen)\nassert tr and dev and te\nvocab={c:i+3 for i,c in enumerate(sorted(set(\"\".join(t for _,t in tr))))}\nV=len(vocab)+3\ndef seq(t):return [0]+[vocab.get(c,2) for c in t]+[1]\ncounts=Counter((u,v) for _,t in tr for u,v in zip(seq(t),seq(t)[1:]))\ntotals=Counter()\nfor (u,v),c in counts.items():totals[u]+=c\ndef baseline(rows):\n    n=loss=0\n    for _,t in rows:\n        s=seq(t)\n        for u,v in zip(s,s[1:]):\n            loss-=math.log((counts[u,v]+1)/(totals[u]+V));n+=1\n    return loss/n\nclass GRU(nn.Module):\n    def __init__(self):\n        super().__init__();self.emb=nn.Embedding(V,12);self.rnn=nn.GRU(12,24,batch_first=True);self.out=nn.Linear(24,V)\n    def forward(self,x):return self.out(self.rnn(self.emb(x))[0])\nmodel=GRU();opt=torch.optim.Adam(model.parameters(),lr=.01)\ndef evaluate(rows,training=False):\n    model.train(training);total=n=0\n    with torch.set_grad_enabled(training):\n        for _,t in rows:\n            s=torch.tensor(seq(t));x=s[:-1][None];y=s[1:]\n            loss=nn.functional.cross_entropy(model(x)[0],y,reduction=\"sum\")\n            if training:opt.zero_grad();(loss/len(y)).backward();opt.step()\n            total+=loss.item();n+=len(y)\n    return total/n\nbest=None\nfor epoch in range(4):\n    train_loss=evaluate(tr,True);val_loss=evaluate(dev)\n    if best is None or val_loss<best[0]:best=(val_loss,copy.deepcopy(model.state_dict()))\n    print(epoch,train_loss,val_loss)\nmodel.load_state_dict(best[1])\nprint(\"size\",len(tr),len(dev),len(te),\"PPL\",math.exp(baseline(te)),math.exp(evaluate(te)))\ntorch.save({\"weights\":model.state_dict(),\"vocab\":vocab},\"char_gru.pt\")\n",
+  "validator": "\nimport math, hashlib\ncounts_test=sum(len(seq(t))-1 for _,t in te)\nvocab_chars=set(vocab); actual_chars=set(''.join(t for _,t in tr))\nppl_base=math.exp(baseline(te));ppl_gru=math.exp(evaluate(te))\ndef dig(rows):return [hashlib.sha256(t.encode()).hexdigest() for _,t in rows]\nevidence={'train_ids':dig(tr),'dev_ids':dig(dev),'test_ids':dig(te)}\nresults={'target_count':counts_test,'vocab_train_only':vocab_chars==actual_chars,'baseline_ppl':ppl_base,'gru_ppl':ppl_gru,\n'output_shape':list(model(torch.tensor(seq(te[0][1])[:-1])[None]).shape)==[1,len(seq(te[0][1]))-1,V]}\n",
+  "rules": [
+    {
+      "id": "train_dev",
+      "label": {
+        "ru": "Train и development без дублей",
+        "en": "Train and development no duplicates"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "dev_ids"
+    },
+    {
+      "id": "train_test",
+      "label": {
+        "ru": "Train и test без дублей",
+        "en": "Train and test no duplicates"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "dev_test",
+      "label": {
+        "ru": "Development и test без дублей",
+        "en": "Development and test no duplicates"
+      },
+      "kind": "disjoint",
+      "left": "dev_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "target_count",
+      "label": {
+        "ru": "Число действительных целей",
+        "en": "Valid target count"
+      },
+      "kind": "range",
+      "min": 1,
+      "max": 4040
+    },
+    {
+      "id": "vocab_train_only",
+      "label": {
+        "ru": "Алфавит обучен только на train",
+        "en": "Alphabet fitted on train only"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "baseline_ppl",
+      "label": {
+        "ru": "Конечная PPL baseline",
+        "en": "Finite baseline PPL"
+      },
+      "kind": "range",
+      "min": 1,
+      "max": 1000000000000.0
+    },
+    {
+      "id": "gru_ppl",
+      "label": {
+        "ru": "Конечная PPL GRU",
+        "en": "Finite GRU PPL"
+      },
+      "kind": "range",
+      "min": 1,
+      "max": 1000000000000.0
+    },
+    {
+      "id": "output_shape",
+      "label": {
+        "ru": "Выход по каждому токену и символу словаря",
+        "en": "Output per target and vocabulary symbol"
+      },
+      "kind": "exact",
+      "expected": true
+    }
+  ]
+}

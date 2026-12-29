@@ -1,0 +1,334 @@
+{
+  "id": "audio-engineer-signal-sampling",
+  "role": "audio-engineer",
+  "level": "foundation",
+  "title": {
+    "ru": "Дискретизация сигнала",
+    "en": "Signal sampling"
+  },
+  "brief": {
+    "ru": "Оцените размер и частотную границу числовой записи сигнала. Работа только с условными отсчётами, без генерации аудио. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Evaluate size and frequency limits of a numerical signal record, without generating audio. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Оцените размер и частотную границу числовой записи сигнала. Работа только с условными отсчётами, без генерации аудио.\nEvaluate size and frequency limits of a numerical signal record, without generating audio.",
+      "localized": {
+        "ru": "Оцените размер и частотную границу числовой записи сигнала. Работа только с условными отсчётами, без генерации аудио. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Evaluate size and frequency limits of a numerical signal record, without generating audio. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: sample_rate",
+        "en": "Input: sample_rate"
+      },
+      "content": "sample_rate = 16000"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: seconds",
+        "en": "Input: seconds"
+      },
+      "content": "seconds = 3"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: channels",
+        "en": "Input: channels"
+      },
+      "content": "channels = 1"
+    },
+    {
+      "id": "A05",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: bits_per_sample",
+        "en": "Input: bits_per_sample"
+      },
+      "content": "bits_per_sample = 16"
+    },
+    {
+      "id": "A06",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: frame_ms",
+        "en": "Input: frame_ms"
+      },
+      "content": "frame_ms = 25"
+    },
+    {
+      "id": "A07",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: hop_ms",
+        "en": "Input: hop_ms"
+      },
+      "content": "hop_ms = 10"
+    },
+    {
+      "id": "A08",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "PCM без контейнера, 16 бит на отсчёт; кадр с полным покрытием, padding не используется.\nRaw PCM, 16 bits per sample; count only fully covered frames, no padding.",
+      "localized": {
+        "ru": "PCM без контейнера, 16 бит на отсчёт; кадр с полным покрытием, padding не используется.",
+        "en": "Raw PCM, 16 bits per sample; count only fully covered frames, no padding."
+      }
+    },
+    {
+      "id": "A09",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nsamples: Samples in one channel?\nnyquist: Nyquist frequency, Hz?\nbytes_count: Raw PCM size, bytes?\nframe_size: Samples per frame?\nhop_size: Hop in samples?\noverlap: Overlap samples?\nnum_frames: Complete frames without padding?\nbytes_frame: Bytes per frame?",
+      "localized": {
+        "ru": "Переменные результата:\nsamples: Число отсчётов одного канала?\nnyquist: Частота Найквиста, Гц?\nbytes_count: Размер PCM без заголовка, байт?\nframe_size: Отсчётов в кадре?\nhop_size: Шаг между кадрами в отсчётах?\noverlap: Перекрытие в отсчётах?\nnum_frames: Полных кадров без дополнения?\nbytes_frame: Размер одного кадра, байт?",
+        "en": "Result variables:\nsamples: Samples in one channel?\nnyquist: Nyquist frequency, Hz?\nbytes_count: Raw PCM size, bytes?\nframe_size: Samples per frame?\nhop_size: Hop in samples?\noverlap: Overlap samples?\nnum_frames: Complete frames without padding?\nbytes_frame: Bytes per frame?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "samples",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число отсчётов одного канала?",
+            "en": "Samples in one channel?"
+          },
+          "expected": "48000",
+          "feedback": {
+            "ru": "Проверьте вычисление samples: sample_count. Для этих данных результат 48000.",
+            "en": "Review samples: sample_count. On these data the result is 48000."
+          }
+        },
+        {
+          "id": "nyquist",
+          "kind": "number",
+          "prompt": {
+            "ru": "Частота Найквиста, Гц?",
+            "en": "Nyquist frequency, Hz?"
+          },
+          "expected": "8000.0",
+          "feedback": {
+            "ru": "Проверьте вычисление nyquist: sample_rate/2. Для этих данных результат 8000.0.",
+            "en": "Review nyquist: sample_rate/2. On these data the result is 8000.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "bytes-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размер PCM без заголовка, байт?",
+            "en": "Raw PCM size, bytes?"
+          },
+          "expected": "96000",
+          "feedback": {
+            "ru": "Проверьте вычисление bytes_count: sample_count*channels*bits_per_sample//8. Для этих данных результат 96000.",
+            "en": "Review bytes_count: sample_count*channels*bits_per_sample//8. On these data the result is 96000."
+          }
+        },
+        {
+          "id": "frame-size",
+          "kind": "number",
+          "prompt": {
+            "ru": "Отсчётов в кадре?",
+            "en": "Samples per frame?"
+          },
+          "expected": "400",
+          "feedback": {
+            "ru": "Проверьте вычисление frame_size: frame_samples. Для этих данных результат 400.",
+            "en": "Review frame_size: frame_samples. On these data the result is 400."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "hop-size",
+          "kind": "number",
+          "prompt": {
+            "ru": "Шаг между кадрами в отсчётах?",
+            "en": "Hop in samples?"
+          },
+          "expected": "160",
+          "feedback": {
+            "ru": "Проверьте вычисление hop_size: hop_samples. Для этих данных результат 160.",
+            "en": "Review hop_size: hop_samples. On these data the result is 160."
+          }
+        },
+        {
+          "id": "overlap",
+          "kind": "number",
+          "prompt": {
+            "ru": "Перекрытие в отсчётах?",
+            "en": "Overlap samples?"
+          },
+          "expected": "240",
+          "feedback": {
+            "ru": "Проверьте вычисление overlap: frame_samples-hop_samples. Для этих данных результат 240.",
+            "en": "Review overlap: frame_samples-hop_samples. On these data the result is 240."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "num-frames",
+          "kind": "number",
+          "prompt": {
+            "ru": "Полных кадров без дополнения?",
+            "en": "Complete frames without padding?"
+          },
+          "expected": "298",
+          "feedback": {
+            "ru": "Проверьте вычисление num_frames: 1+(sample_count-frame_samples)//hop_samples. Для этих данных результат 298.",
+            "en": "Review num_frames: 1+(sample_count-frame_samples)//hop_samples. On these data the result is 298."
+          }
+        },
+        {
+          "id": "bytes-frame",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размер одного кадра, байт?",
+            "en": "Bytes per frame?"
+          },
+          "expected": "800",
+          "feedback": {
+            "ru": "Проверьте вычисление bytes_frame: frame_samples*channels*bits_per_sample//8. Для этих данных результат 800.",
+            "en": "Review bytes_frame: frame_samples*channels*bits_per_sample//8. On these data the result is 800."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Запишите расчёт размера записи, частотной границы, окна и hop. Объясните потери при понижении частоты и влияние padding на счётчик кадров.",
+    "en": "Report record size, frequency limit, frame and hop. Explain downsampling loss and how padding affects frame count."
+  },
+  "exercise": {
+    "id": "audio-engineer-signal-sampling-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: samples, nyquist, bytes_count, frame_size, hop_size, overlap, num_frames, bytes_frame. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: samples, nyquist, bytes_count, frame_size, hop_size, overlap, num_frames, bytes_frame. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "sample_rate = 16000\nseconds = 3\nchannels = 1\nbits_per_sample = 16\nframe_ms = 25\nhop_ms = 10\n\n# TODO: implement the requested computations.\nsamples = None  # Samples in one channel?\nnyquist = None  # Nyquist frequency, Hz?\nbytes_count = None  # Raw PCM size, bytes?\nframe_size = None  # Samples per frame?\nhop_size = None  # Hop in samples?\noverlap = None  # Overlap samples?\nnum_frames = None  # Complete frames without padding?\nbytes_frame = None  # Bytes per frame?\n",
+    "solution": "sample_rate = 16000\nseconds = 3\nchannels = 1\nbits_per_sample = 16\nframe_ms = 25\nhop_ms = 10\nsample_count=sample_rate*seconds;frame_samples=sample_rate*frame_ms//1000;hop_samples=sample_rate*hop_ms//1000\nsamples = sample_count\nnyquist = sample_rate/2\nbytes_count = sample_count*channels*bits_per_sample//8\nframe_size = frame_samples\nhop_size = hop_samples\noverlap = frame_samples-hop_samples\nnum_frames = 1+(sample_count-frame_samples)//hop_samples\nbytes_frame = frame_samples*channels*bits_per_sample//8\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Число отсчётов одного канала?",
+          "en": "Samples in one channel?"
+        },
+        "expression": "abs(samples - 48000) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Частота Найквиста, Гц?",
+          "en": "Nyquist frequency, Hz?"
+        },
+        "expression": "abs(nyquist - 8000.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Размер PCM без заголовка, байт?",
+          "en": "Raw PCM size, bytes?"
+        },
+        "expression": "abs(bytes_count - 96000) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Отсчётов в кадре?",
+          "en": "Samples per frame?"
+        },
+        "expression": "abs(frame_size - 400) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Шаг между кадрами в отсчётах?",
+          "en": "Hop in samples?"
+        },
+        "expression": "abs(hop_size - 160) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Перекрытие в отсчётах?",
+          "en": "Overlap samples?"
+        },
+        "expression": "abs(overlap - 240) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Полных кадров без дополнения?",
+          "en": "Complete frames without padding?"
+        },
+        "expression": "abs(num_frames - 298) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Размер одного кадра, байт?",
+          "en": "Bytes per frame?"
+        },
+        "expression": "abs(bytes_frame - 800) < 0.0001"
+      }
+    ]
+  }
+}

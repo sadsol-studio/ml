@@ -1,0 +1,332 @@
+{
+  "id": "forecasting-engineer-rolling-window",
+  "role": "forecasting-engineer",
+  "level": "intermediate",
+  "title": {
+    "ru": "Скользящие окна проверки",
+    "en": "Rolling-window validation"
+  },
+  "brief": {
+    "ru": "Оцените прогноз на трёх последовательных контрольных окнах и не используйте будущие значения. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Evaluate forecasts on three sequential holdout windows without using future values. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Оцените прогноз на трёх последовательных контрольных окнах и не используйте будущие значения.\nEvaluate forecasts on three sequential holdout windows without using future values.",
+      "localized": {
+        "ru": "Оцените прогноз на трёх последовательных контрольных окнах и не используйте будущие значения. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Evaluate forecasts on three sequential holdout windows without using future values. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: actual",
+        "en": "Input: actual"
+      },
+      "content": "actual = [[10, 12], [14, 16], [9, 8]]",
+      "preview": {
+        "kind": "matrix",
+        "values": [
+          [
+            10,
+            12
+          ],
+          [
+            14,
+            16
+          ],
+          [
+            9,
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: pred",
+        "en": "Input: pred"
+      },
+      "content": "pred = [[9, 11], [16, 15], [11, 12]]",
+      "preview": {
+        "kind": "matrix",
+        "values": [
+          [
+            9,
+            11
+          ],
+          [
+            16,
+            15
+          ],
+          [
+            11,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Signed residual = actual−pred. Отрицательный знак означает завышенный прогноз.\nSigned residual = actual−pred; negative means overprediction.",
+      "localized": {
+        "ru": "Signed residual = actual−pred. Отрицательный знак означает завышенный прогноз.",
+        "en": "Signed residual = actual−pred; negative means overprediction."
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nwindows: Window count?\nwindow1_mae: Window 1 MAE?\nwindow2_mae: Window 2 MAE?\nwindow3_mae: Window 3 MAE?\noverall_mae: Overall MAE?\nbias: Mean signed residual actual−pred?\nworst: Worst window number (1-based)?\nover_predictions: Count predictions above actual?",
+      "localized": {
+        "ru": "Переменные результата:\nwindows: Число окон?\nwindow1_mae: MAE окна 1?\nwindow2_mae: MAE окна 2?\nwindow3_mae: MAE окна 3?\noverall_mae: MAE по всем наблюдениям?\nbias: Средний signed residual actual−pred?\nworst: Номер худшего окна (с 1)?\nover_predictions: Сколько прогнозов выше actual?",
+        "en": "Result variables:\nwindows: Window count?\nwindow1_mae: Window 1 MAE?\nwindow2_mae: Window 2 MAE?\nwindow3_mae: Window 3 MAE?\noverall_mae: Overall MAE?\nbias: Mean signed residual actual−pred?\nworst: Worst window number (1-based)?\nover_predictions: Count predictions above actual?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "windows",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число окон?",
+            "en": "Window count?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление windows: len(actual). Для этих данных результат 3.",
+            "en": "Review windows: len(actual). On these data the result is 3."
+          }
+        },
+        {
+          "id": "window1-mae",
+          "kind": "number",
+          "prompt": {
+            "ru": "MAE окна 1?",
+            "en": "Window 1 MAE?"
+          },
+          "expected": "1.0",
+          "feedback": {
+            "ru": "Проверьте вычисление window1_mae: maes[0]. Для этих данных результат 1.0.",
+            "en": "Review window1_mae: maes[0]. On these data the result is 1.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "window2-mae",
+          "kind": "number",
+          "prompt": {
+            "ru": "MAE окна 2?",
+            "en": "Window 2 MAE?"
+          },
+          "expected": "1.5",
+          "feedback": {
+            "ru": "Проверьте вычисление window2_mae: maes[1]. Для этих данных результат 1.5.",
+            "en": "Review window2_mae: maes[1]. On these data the result is 1.5."
+          }
+        },
+        {
+          "id": "window3-mae",
+          "kind": "number",
+          "prompt": {
+            "ru": "MAE окна 3?",
+            "en": "Window 3 MAE?"
+          },
+          "expected": "3.0",
+          "feedback": {
+            "ru": "Проверьте вычисление window3_mae: maes[2]. Для этих данных результат 3.0.",
+            "en": "Review window3_mae: maes[2]. On these data the result is 3.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "overall-mae",
+          "kind": "number",
+          "prompt": {
+            "ru": "MAE по всем наблюдениям?",
+            "en": "Overall MAE?"
+          },
+          "expected": "1.8333",
+          "feedback": {
+            "ru": "Проверьте вычисление overall_mae: round(sum(map(abs,flat))/len(flat),4). Для этих данных результат 1.8333.",
+            "en": "Review overall_mae: round(sum(map(abs,flat))/len(flat),4). On these data the result is 1.8333."
+          }
+        },
+        {
+          "id": "bias",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средний signed residual actual−pred?",
+            "en": "Mean signed residual actual−pred?"
+          },
+          "expected": "-0.8333",
+          "feedback": {
+            "ru": "Проверьте вычисление bias: round(sum(flat)/len(flat),4). Для этих данных результат -0.8333.",
+            "en": "Review bias: round(sum(flat)/len(flat),4). On these data the result is -0.8333."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "worst",
+          "kind": "number",
+          "prompt": {
+            "ru": "Номер худшего окна (с 1)?",
+            "en": "Worst window number (1-based)?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление worst: maes.index(max(maes))+1. Для этих данных результат 3.",
+            "en": "Review worst: maes.index(max(maes))+1. On these data the result is 3."
+          }
+        },
+        {
+          "id": "over-predictions",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько прогнозов выше actual?",
+            "en": "Count predictions above actual?"
+          },
+          "expected": "3",
+          "feedback": {
+            "ru": "Проверьте вычисление over_predictions: sum(x<0 for x in flat). Для этих данных результат 3.",
+            "en": "Review over_predictions: sum(x<0 for x in flat). On these data the result is 3."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Представьте ошибки контрольных окон и общее смещение. Укажите худший период, объясните разницу абсолютной ошибки и signed residual, предложите следующий временной тест.",
+    "en": "Report holdout window errors and overall bias. Identify worst period, distinguish absolute and signed error, propose a subsequent temporal test."
+  },
+  "exercise": {
+    "id": "forecasting-engineer-rolling-window-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: windows, window1_mae, window2_mae, window3_mae, overall_mae, bias, worst, over_predictions. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: windows, window1_mae, window2_mae, window3_mae, overall_mae, bias, worst, over_predictions. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "actual = [[10, 12], [14, 16], [9, 8]]\npred = [[9, 11], [16, 15], [11, 12]]\n\n# TODO: implement the requested computations.\nwindows = None  # Window count?\nwindow1_mae = None  # Window 1 MAE?\nwindow2_mae = None  # Window 2 MAE?\nwindow3_mae = None  # Window 3 MAE?\noverall_mae = None  # Overall MAE?\nbias = None  # Mean signed residual actual−pred?\nworst = None  # Worst window number (1-based)?\nover_predictions = None  # Count predictions above actual?\n",
+    "solution": "actual = [[10, 12], [14, 16], [9, 8]]\npred = [[9, 11], [16, 15], [11, 12]]\ndef errors(y,p):return [a-b for a,b in zip(y,p)]\ne=[errors(y,p) for y,p in zip(actual,pred)]\nmaes=[sum(map(abs,z))/len(z) for z in e]\nflat=[v for z in e for v in z]\nwindows = len(actual)\nwindow1_mae = maes[0]\nwindow2_mae = maes[1]\nwindow3_mae = maes[2]\noverall_mae = round(sum(map(abs,flat))/len(flat),4)\nbias = round(sum(flat)/len(flat),4)\nworst = maes.index(max(maes))+1\nover_predictions = sum(x<0 for x in flat)\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Число окон?",
+          "en": "Window count?"
+        },
+        "expression": "abs(windows - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "MAE окна 1?",
+          "en": "Window 1 MAE?"
+        },
+        "expression": "abs(window1_mae - 1.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "MAE окна 2?",
+          "en": "Window 2 MAE?"
+        },
+        "expression": "abs(window2_mae - 1.5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "MAE окна 3?",
+          "en": "Window 3 MAE?"
+        },
+        "expression": "abs(window3_mae - 3.0) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "MAE по всем наблюдениям?",
+          "en": "Overall MAE?"
+        },
+        "expression": "abs(overall_mae - 1.8333) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Средний signed residual actual−pred?",
+          "en": "Mean signed residual actual−pred?"
+        },
+        "expression": "abs(bias - -0.8333) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Номер худшего окна (с 1)?",
+          "en": "Worst window number (1-based)?"
+        },
+        "expression": "abs(worst - 3) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сколько прогнозов выше actual?",
+          "en": "Count predictions above actual?"
+        },
+        "expression": "abs(over_predictions - 3) < 0.0001"
+      }
+    ]
+  }
+}

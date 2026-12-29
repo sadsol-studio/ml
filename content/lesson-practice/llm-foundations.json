@@ -1,0 +1,835 @@
+{
+  "llm-foundations-bpe": [
+    {
+      "title": {
+        "ru": "Учет частоты",
+        "en": "Weighted pair count"
+      },
+      "brief": {
+        "ru": "Две копии [x,y,x] и три [x,y,z], объединяем по частоте.",
+        "en": "Two copies [x,y,x] and three [x,y,z]; merge by frequency."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько вхождений пары x,y?",
+            "en": "Occurrences of pair x,y?"
+          },
+          "explanation": {
+            "ru": "2+3.",
+            "en": "2+3."
+          },
+          "expected": "5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Укажите первое правило и получившиеся последовательности.",
+            "en": "State first rule and resulting sequences."
+          },
+          "explanation": {
+            "ru": "xy: две [xy,x] и три [xy,z].",
+            "en": "xy: two [xy,x] and three [xy,z]."
+          }
+        }
+      ],
+      "id": "llm-foundations-bpe-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Перекрытие пар",
+        "en": "Overlapping pairs"
+      },
+      "brief": {
+        "ru": "Последовательность [a,a,a,a,a]. Правило aa, неперекрывающийся проход слева направо.",
+        "en": "Sequence [a,a,a,a,a]. Rule aa, non-overlapping left-to-right pass."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число токенов после прохода?",
+            "en": "Number of tokens after pass?"
+          },
+          "explanation": {
+            "ru": "[aa,aa,a].",
+            "en": "[aa,aa,a]."
+          },
+          "expected": "3"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему число слияний 2, а исходных соседних пар 4?",
+            "en": "Why two merges but four initial adjacent pairs?"
+          },
+          "explanation": {
+            "ru": "Перекрывающиеся пары не могут одновременно заменить общую позицию.",
+            "en": "Overlapping pairs cannot simultaneously replace a shared position."
+          }
+        }
+      ],
+      "id": "llm-foundations-bpe-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Размер словаря",
+        "en": "Vocabulary size"
+      },
+      "brief": {
+        "ru": "Изначально 8 базовых символов, 6 слияний создают 6 новых разных символов.",
+        "en": "Initially 8 base symbols, 6 merges create 6 distinct symbols."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размер словаря после обучения?",
+            "en": "Vocabulary size after training?"
+          },
+          "explanation": {
+            "ru": "8+6.",
+            "en": "8+6."
+          },
+          "expected": "14"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему исходные символы следует сохранить?",
+            "en": "Why retain base symbols?"
+          },
+          "explanation": {
+            "ru": "Они нужны для новых последовательностей без слияний.",
+            "en": "They represent new sequences without merges."
+          }
+        }
+      ],
+      "id": "llm-foundations-bpe-applied-3"
+    }
+  ],
+  "llm-foundations-tokenizers-lab": [
+    {
+      "title": {
+        "ru": "Доля UNK",
+        "en": "UNK proportion"
+      },
+      "brief": {
+        "ru": "4 документа имеют суммарно 80 содержательных токенов, 8 UNK находятся в двух документах.",
+        "en": "4 documents contain 80 total content tokens; 8 UNKs appear in two documents."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Процент UNK среди содержательных токенов?",
+            "en": "UNK percentage among content tokens?"
+          },
+          "explanation": {
+            "ru": "8/80×100.",
+            "en": "8/80×100."
+          },
+          "expected": "10"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Доля документов с хотя бы одним UNK?",
+            "en": "Fraction of documents with any UNK?"
+          },
+          "explanation": {
+            "ru": "2/4=50%.",
+            "en": "2/4=50%."
+          }
+        }
+      ],
+      "id": "llm-foundations-tokenizers-lab-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Лимит",
+        "en": "Length limit"
+      },
+      "brief": {
+        "ru": "Два маркера BOS/EOS и 7 содержательных токенов. Лимит 8 позиций.",
+        "en": "Two BOS/EOS markers and 7 content tokens. Limit 8 positions."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "На сколько позиций превышен лимит?",
+            "en": "How many positions exceed limit?"
+          },
+          "explanation": {
+            "ru": "7+2−8.",
+            "en": "7+2−8."
+          },
+          "expected": "1"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что нужно проверить при усечении?",
+            "en": "What should be verified during truncation?"
+          },
+          "explanation": {
+            "ru": "Сторону усечения и сохранение обязательных маркеров.",
+            "en": "Truncation side and preservation of required markers."
+          }
+        }
+      ],
+      "id": "llm-foundations-tokenizers-lab-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Токены на символ",
+        "en": "Tokens per character"
+      },
+      "brief": {
+        "ru": "Корпус содержит 300 кодовых точек, токенизируется в 120 содержательных токенов.",
+        "en": "Corpus contains 300 code points, encoded as 120 content tokens."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "tokens/character?",
+            "en": "Tokens per character?"
+          },
+          "explanation": {
+            "ru": "120/300.",
+            "en": "120/300."
+          },
+          "expected": "0.4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Объясните, почему этот показатель не является метрикой понимания языка.",
+            "en": "Why does this not measure language understanding?"
+          },
+          "explanation": {
+            "ru": "Он оценивает длину представления.",
+            "en": "It measures representation length."
+          }
+        }
+      ],
+      "id": "llm-foundations-tokenizers-lab-applied-3"
+    }
+  ],
+  "llm-foundations-objectives": [
+    {
+      "title": {
+        "ru": "Токенная потеря",
+        "en": "Token loss"
+      },
+      "brief": {
+        "ru": "Вероятность каждого из 4 истинных токенов равна 0,25.",
+        "en": "Probability of each of 4 true tokens equals 0.25."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Перплексия?",
+            "en": "Perplexity?"
+          },
+          "explanation": {
+            "ru": "exp(−ln0,25)=4.",
+            "en": "exp(−ln0.25)=4."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Как изменится PPL при 8 токенах с теми же вероятностями?",
+            "en": "What changes with 8 tokens at same probabilities?"
+          },
+          "explanation": {
+            "ru": "PPL остаётся 4; средняя потеря та же.",
+            "en": "PPL stays 4; mean loss unchanged."
+          }
+        }
+      ],
+      "id": "llm-foundations-objectives-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Маскирование потерь",
+        "en": "Loss masking"
+      },
+      "brief": {
+        "ru": "NLL действительных токенов [1,2,3], два PAD игнорируются.",
+        "en": "Valid token NLL [1,2,3], two PAD ignored."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя NLL?",
+            "en": "Mean NLL?"
+          },
+          "explanation": {
+            "ru": "6/3.",
+            "en": "6/3."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему нельзя делить на 5?",
+            "en": "Why not divide by 5?"
+          },
+          "explanation": {
+            "ru": "PAD исключены из целевого множества.",
+            "en": "PAD excluded from target set."
+          }
+        }
+      ],
+      "id": "llm-foundations-objectives-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Сдвиг",
+        "en": "Target shift"
+      },
+      "brief": {
+        "ru": "BOS A B C D EOS, предсказывается следующий токен.",
+        "en": "BOS A B C D EOS, predict next token."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число целевых позиций?",
+            "en": "Target position count?"
+          },
+          "explanation": {
+            "ru": "6−1.",
+            "en": "6−1."
+          },
+          "expected": "5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Назовите правильную цель после C.",
+            "en": "State correct target after C."
+          },
+          "explanation": {
+            "ru": "D.",
+            "en": "D."
+          }
+        }
+      ],
+      "id": "llm-foundations-objectives-applied-3"
+    }
+  ],
+  "llm-foundations-gpt": [
+    {
+      "title": {
+        "ru": "Таблица модели",
+        "en": "Model table"
+      },
+      "brief": {
+        "ru": "V=200,d=12, output-таблица отдельная, без bias.",
+        "en": "V=200,d=12, separate output table, no bias."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма параметров двух таблиц?",
+            "en": "Combined table parameters?"
+          },
+          "explanation": {
+            "ru": "2×200×12.",
+            "en": "2×200×12."
+          },
+          "expected": "4800"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Что изменится при weight tying?",
+            "en": "What changes with weight tying?"
+          },
+          "explanation": {
+            "ru": "Останется одна таблица 2400 параметров.",
+            "en": "One table of 2400 parameters remains."
+          }
+        }
+      ],
+      "id": "llm-foundations-gpt-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Параметры блока",
+        "en": "Block weights"
+      },
+      "brief": {
+        "ru": "d=8, MLP inner=16, четыре attention-проекции 8×8, два MLP веса, без bias.",
+        "en": "d=8, MLP inner=16, four 8×8 attention projections, two MLP matrices, no biases."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число весов в одном блоке?",
+            "en": "Weights per block?"
+          },
+          "explanation": {
+            "ru": "4×64+8×16+16×8.",
+            "en": "4×64+8×16+16×8."
+          },
+          "expected": "512"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сколько для трёх одинаковых независимых блоков?",
+            "en": "How many for three identical independent blocks?"
+          },
+          "explanation": {
+            "ru": "1536.",
+            "en": "1536."
+          }
+        }
+      ],
+      "id": "llm-foundations-gpt-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Логиты словаря",
+        "en": "Vocabulary logits"
+      },
+      "brief": {
+        "ru": "Логиты [0,ln2,ln2,ln5].",
+        "en": "Logits [0,ln2,ln2,ln5]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вероятность ID 3 (индексы с нуля)?",
+            "en": "Probability of ID 3 (zero-indexed)?"
+          },
+          "explanation": {
+            "ru": "5/(1+2+2+5).",
+            "en": "5/(1+2+2+5)."
+          },
+          "expected": "0.5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему логиты не суммируются как вероятности?",
+            "en": "Why are logits not summed as probabilities?"
+          },
+          "explanation": {
+            "ru": "Сначала экспоненты и нормировка softmax.",
+            "en": "Exponentiate and normalize via softmax first."
+          }
+        }
+      ],
+      "id": "llm-foundations-gpt-applied-3"
+    }
+  ],
+  "llm-foundations-sampling": [
+    {
+      "title": {
+        "ru": "Нормировка top-k",
+        "en": "Top-k normalization"
+      },
+      "brief": {
+        "ru": "Распределение [0,4;0,3;0,2;0,1], k=2.",
+        "en": "Distribution [0.4,0.3,0.2,0.1], k=2."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Оставшаяся масса до нормировки?",
+            "en": "Retained mass before normalization?"
+          },
+          "explanation": {
+            "ru": "0,4+0,3.",
+            "en": "0.4+0.3."
+          },
+          "expected": "0.7"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Запишите две нормированные вероятности.",
+            "en": "Write both normalized probabilities."
+          },
+          "explanation": {
+            "ru": "4/7 и 3/7.",
+            "en": "4/7 and 3/7."
+          }
+        }
+      ],
+      "id": "llm-foundations-sampling-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Порог top-p",
+        "en": "Top-p threshold"
+      },
+      "brief": {
+        "ru": "Вероятности отсортированы [0,45;0,25;0,2;0,1], p=0,7, равенство достаточно.",
+        "en": "Sorted probabilities [0.45,0.25,0.2,0.1], p=0.7; equality sufficient."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько токенов остаётся?",
+            "en": "How many tokens remain?"
+          },
+          "explanation": {
+            "ru": "0,45+0,25=0,7.",
+            "en": "0.45+0.25=0.7."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Как изменится ответ при p=0,8?",
+            "en": "How changes at p=0.8?"
+          },
+          "explanation": {
+            "ru": "Три, масса 0,9.",
+            "en": "Three, mass 0.9."
+          }
+        }
+      ],
+      "id": "llm-foundations-sampling-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Температура",
+        "en": "Temperature"
+      },
+      "brief": {
+        "ru": "Два логита ln9 и 0; температура 2.",
+        "en": "Two logits ln9 and 0; temperature 2."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вероятность первого токена после softmax?",
+            "en": "First-token probability after softmax?"
+          },
+          "explanation": {
+            "ru": "√9/(√9+1)=3/4.",
+            "en": "√9/(√9+1)=3/4."
+          },
+          "expected": "0.75"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сравните с T=1.",
+            "en": "Compare with T=1."
+          },
+          "explanation": {
+            "ru": "0,9 при T=1, распределение более острое.",
+            "en": "0.9 at T=1, sharper distribution."
+          }
+        }
+      ],
+      "id": "llm-foundations-sampling-applied-3"
+    }
+  ],
+  "llm-foundations-context": [
+    {
+      "title": {
+        "ru": "Бюджет окна",
+        "en": "Context budget"
+      },
+      "brief": {
+        "ru": "Лимит 256, вход с маркерами 190.",
+        "en": "Limit 256, input including markers 190."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Максимальное число новых позиций?",
+            "en": "Maximum new positions?"
+          },
+          "explanation": {
+            "ru": "256−190.",
+            "en": "256−190."
+          },
+          "expected": "66"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Как проверить, помещается ли ответ на 80 токенов?",
+            "en": "How to check whether an 80-token answer fits?"
+          },
+          "explanation": {
+            "ru": "190+80=270, превышение 14.",
+            "en": "190+80=270, exceeds by 14."
+          }
+        }
+      ],
+      "id": "llm-foundations-context-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Доля padding",
+        "en": "Padding overhead"
+      },
+      "brief": {
+        "ru": "Длины 3,5,7,5. Padding до 7.",
+        "en": "Lengths 3,5,7,5. Pad to 7."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число PAD позиций?",
+            "en": "PAD position count?"
+          },
+          "explanation": {
+            "ru": "4×7−20.",
+            "en": "4×7−20."
+          },
+          "expected": "8"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Каково использование батча?",
+            "en": "Batch utilization?"
+          },
+          "explanation": {
+            "ru": "20/28≈71,4%.",
+            "en": "20/28≈71.4%."
+          }
+        }
+      ],
+      "id": "llm-foundations-context-applied-2"
+    },
+    {
+      "title": {
+        "ru": "Перекрытие окон",
+        "en": "Window overlap"
+      },
+      "brief": {
+        "ru": "Окна [0,6) и [4,10). Каждый токен нужен в отчёте один раз.",
+        "en": "Windows [0,6) and [4,10). Each token should count once."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число повторяющихся позиций?",
+            "en": "Number of repeated positions?"
+          },
+          "explanation": {
+            "ru": "4 и 5.",
+            "en": "4 and 5."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Как избежать двойного счёта?",
+            "en": "How to avoid counting twice?"
+          },
+          "explanation": {
+            "ru": "Явно выбрать один результат для каждого целевого индекса.",
+            "en": "Explicitly select one result per target index."
+          }
+        }
+      ],
+      "id": "llm-foundations-context-applied-3"
+    }
+  ],
+  "llm-foundations-practicum": [
+    {
+      "title": {
+        "ru": "Словарь",
+        "en": "Vocabulary"
+      },
+      "brief": {
+        "ru": "Базовых 256 байтов, 4 маркера, добавили 48 разных merge ID.",
+        "en": "256 base bytes, 4 markers, 48 unique merge IDs added."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число токенов словаря?",
+            "en": "Vocabulary size?"
+          },
+          "expected": "308",
+          "explanation": {
+            "ru": "256+4+48.",
+            "en": "256+4+48."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему сохраняются байтовые ID?",
+            "en": "Why preserve byte IDs?"
+          },
+          "explanation": {
+            "ru": "Новые строки могут не содержать выученных слияний.",
+            "en": "New strings may have no learned merges."
+          }
+        }
+      ],
+      "id": "llm-foundations-practicum-applied-1"
+    },
+    {
+      "title": {
+        "ru": "Целевые окна",
+        "en": "Target windows"
+      },
+      "brief": {
+        "ru": "11 входных ID с BOS/EOS, размер окна целей 4.",
+        "en": "11 IDs including BOS/EOS, target window size 4."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Количество окон?",
+            "en": "Number of windows?"
+          },
+          "expected": "3",
+          "explanation": {
+            "ru": "10 целей: 4+4+2.",
+            "en": "10 targets: 4+4+2."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Сколько целей всего?",
+            "en": "Total targets?"
+          },
+          "explanation": {
+            "ru": "10.",
+            "en": "10."
+          }
+        }
+      ],
+      "id": "llm-foundations-practicum-applied-2"
+    },
+    {
+      "title": {
+        "ru": "NLL",
+        "en": "NLL"
+      },
+      "brief": {
+        "ru": "В двух окнах NLL sums 6 и 3, целей 4 и 2.",
+        "en": "Two windows NLL sums 6 and 3, target counts 4 and 2."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя NLL?",
+            "en": "Mean NLL?"
+          },
+          "expected": "1.5",
+          "explanation": {
+            "ru": "(6+3)/(4+2).",
+            "en": "(6+3)/(4+2)."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "written",
+          "prompt": {
+            "ru": "Почему окно не является единицей PPL?",
+            "en": "Why not treat each window as PPL unit?"
+          },
+          "explanation": {
+            "ru": "PPL считается по реальным целевым токенам.",
+            "en": "PPL is per valid target token."
+          }
+        }
+      ],
+      "id": "llm-foundations-practicum-applied-3"
+    }
+  ]
+}

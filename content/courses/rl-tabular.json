@@ -29,9 +29,19 @@
         "rl-tabular-sarsa",
         "rl-tabular-qlearning"
       ]
+    },
+    {
+      "id": "rl-tabular-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "rl-tabular-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Tabular reinforcement learning",
     "ru": "Табличное обучение с подкреплением"
@@ -80,7 +90,7 @@
   "lessons": [
     {
       "id": "rl-tabular-dp",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Dynamic programming",
         "ru": "Динамическое программирование"
@@ -166,6 +176,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Start [0,0,0], run four evaluate calls with gamma=.8, tabulate all values and max change. Repeat gamma=.5; compare starting state values to analytic gamma. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Начните [0,0,0], четыре evaluate при gamma=.8, запишите значения и max change. Повторите gamma=.5; сравните start с аналитической gamma. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-tabular-dp-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Матрица переходов, точность и стоимость прохода",
+            "en": "Transition matrices, accuracy and sweep cost"
+          },
+          "text": {
+            "ru": "**Планирование без выборок.** Динамическое программирование использует полную известную модель. Для каждой пары состояния и действия перечисляют исходы с вероятностями и немедленными наградами. В отличие от обучения по наблюдаемым переходам, вычисление ожидаемого backup не зависит от того, какой конкретный исход реализуется в симуляции. Например, если вероятность перехода к терминалу равна 0,25, а вероятность возвращения в рабочее состояние равна 0,75, алгоритм использует обе ветви с соответствующими весами, а не случайно выбирает одну. Это позволяет отдельно изучать ошибки приближения ценности и ошибки знания модели.\n\n**Две таблицы или одна.** Пусть известна цепочка из состояний A,B,C и терминала T. Каждый переход детерминирован: A→B награда 2, B→C награда −1, C→T награда 8. Политика не имеет выбора, γ=0,5. При нулевой инициализации первый синхронный проход даёт V1(A)=2, V1(B)=−1, V1(C)=8. На втором проходе V2(A)=2+0,5·(−1)=1,5; V2(B)=−1+0,5·8=3; V2(C)=8. На третьем V3(A)=2+0,5·3=3,5. После этого все значения согласованы. Если обновлять одну таблицу в порядке C,B,A, тот же итог получится уже в первом проходе. В порядке A,B,C потребуется несколько проходов. Синхронный метод с отдельной таблицей удобен для воспроизводимости, а in-place часто быстрее, но требует явного порядка обновления. Нельзя сравнивать промежуточные значения этих методов как обязательные совпадения.\n\n**Линейная система.** Для фиксированной политики можно построить матрицу Pπ и вектор rπ. Для маленькой системы с известными переходами решение уравнения (I−γPπ)V=rπ даёт значения без многократных проходов. Это полезный эталон для проверки итеративной реализации. Однако непосредственное решение плотной системы для N состояний в общем случае требует порядка N³ операций и хранения N² элементов. В разреженной модели каждое состояние связано лишь с несколькими следующими, поэтому проход по спискам переходов может быть заметно дешевле. Стоимость одного прохода пропорциональна числу записей о возможных переходах, учитываемых политикой. Полный список переходов не обязательно представлять квадратной матрицей.\n\n**Допуск и интерпретация ошибки.** Для γ<1 оператор оценки сжимает расстояние между таблицами в норме максимума. Если величина максимального изменения за проход равна Δ, то ошибка новой таблицы относительно неподвижной точки не превосходит γΔ/(1−γ), при точной известной модели и синхронном backup. Например, при γ=0,9 и Δ=0,01 оценка ошибки не более 0,09. Поэтому один и тот же допуск изменения означает разную возможную точность при различных γ. Для завершения важно ограничить число проходов и сообщать фактическую невязку, если требуемая точность не достигнута.\n\nПри оценке фиксированной политики проверяйте, что сумма вероятностей её действий равна единице и каждое распределение исходов корректно. Ошибка веса одной ветви влияет на все её предшествующие состояния. На небольшой учебной цепочке ручная проверка первых двух проходов выявляет неправильную индексацию наград или случайное использование новой таблицы вместо старой. После успешного теста можно увеличивать размеры модели.\n\nВ конечной задаче с обязательным завершением дисконт γ=1 иногда допустим, однако приведённая оценка сжатия тогда неприменима. Например, если в детерминированной цепочке есть конец и нет циклов, обход в обратном порядке позволяет получить точные значения за один проход. В модели с циклом и положительной наградой при γ=1 суммарная ценность может быть бесконечной. Поэтому прежде чем запускать универсальное решение, изучите структуру исходной задачи.",
+            "en": "**Planning without samples.** Dynamic programming assumes a known model. For each state-action pair, enumerate its outcomes, probabilities and immediate rewards. Unlike learning from observed transitions, the exact expected backup does not depend on which outcome happens to occur in a simulation. If a transition terminates with probability 0.25 and returns to a working state with probability 0.75, use both branches with their respective weights rather than sampling one. This separates errors from value approximation from errors in model knowledge.\n\n**Two tables or one.** Consider deterministic transitions A→B with reward 2, B→C with reward −1, and C→T with reward 8. T is terminal, γ=0.5, and there is only one available action per nonterminal state. With zero initialization, the first synchronous sweep gives V1(A)=2, V1(B)=−1, V1(C)=8. The second gives V2(A)=1.5, V2(B)=3, V2(C)=8. The third gives V3(A)=3.5; the table is then consistent. If the same table is updated in place in order C,B,A, these final values arise in one sweep. Order A,B,C requires more sweeps. Separate synchronous tables aid reproducibility; in-place often accelerates propagation but needs an explicit order. Intermediate values of these implementations need not coincide.\n\n**Linear system.** For a fixed policy, construct Pπ and rπ. In a small known system, solve (I−γPπ)V=rπ directly to establish reference values for the iterative implementation. However, solving a general dense system of N states may take order N³ operations and N² storage. In sparse models, each state connects to only a few successors, so sweeping adjacency lists may be cheaper. A sweep's cost scales with the number of transition entries considered under the policy. No square matrix is inherently required.\n\n**Tolerance and meaning of error.** For γ<1, the evaluation operator contracts distance between value tables in maximum norm. With maximum sweep change Δ, the error in the updated table is bounded by γΔ/(1−γ) for exact synchronous evaluation of the known model. At γ=0.9 and Δ=0.01, the error bound is 0.09. Identical stopping tolerances thus give different possible errors for different discounts. Limit sweep counts as well and report the actual residual if the target accuracy is not reached.\n\nCheck that policy action probabilities sum to one and each outcome distribution is valid. A wrong branch weight propagates into predecessor values. On a tiny chain, compare the first two iterations with hand calculations to reveal reward indexing mistakes or accidental use of an updated table. Only then enlarge the model.\n\nA finite terminating task can sometimes use γ=1, but the stated contraction bound then does not apply. Acyclic deterministic chains can be solved by visiting states in reverse order; positive-reward cycles with γ=1 may produce infinite total return."
           }
         }
       ],
@@ -281,7 +303,7 @@
     },
     {
       "id": "rl-tabular-value-iteration",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Value and policy iteration",
         "ru": "Value iteration и policy iteration"
@@ -374,6 +396,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Action A gives deterministic reward 2. B gives reward 8 with p=.2 and 0 otherwise. Add successor value 4 to the zero-reward outcome, gamma=.5; compute both backups and choose. Repeat gamma=0. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: A даёт детерминированно 2; B — 8 с p=.2, иначе 0. Добавьте next value 4 нулевому исходу, gamma=.5; посчитайте backup и выберите. Повторите gamma=0. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-tabular-value-iteration-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Сравнение двух алгоритмов и оценка жадности",
+            "en": "Comparing algorithms and evaluating greediness"
+          },
+          "text": {
+            "ru": "**Работа по шагам.** Value iteration — последовательное применение оптимального оператора Беллмана к оценке V. На каждом состоянии перебирают разрешённые действия, для каждого усредняют r+γV(s') по известному распределению исходов, затем выбирают максимум. Это не требует хранения промежуточной политики, хотя результат удобно извлечь после окончания обновлений. Policy iteration начинает с некоторой политики, вычисляет её V, затем для каждой строки выбирает действие с наибольшим ожидаемым возвратом при дальнейшей старой политике. После улучшения повторяют оценку уже новой политики. При точной оценке каждого шага в стандартном конечном дисконтированном случае улучшение не ухудшает величины V. Хорошее понимание различий важно: первый алгоритм постепенно улучшает оптимальную ценность, второй чередует две задачи.\n\n**Пример с изменением решения.** Пусть A предлагает действие exit с наградой 3 и немедленным завершением или действие move, которое даёт 0 и приводит в B. B может только завершиться с наградой 10. При γ=0,5 и начальной таблице из нулей первый value iteration backup в A выбирает exit: оценки действий 3 и 0. В B вычисляется 10. Во втором синхронном проходе move получает 5 и становится предпочтительнее exit. Окончательная таблица V(A)=5,V(B)=10. Политика, выбирающая exit из A, после точной оценки имеет V(A)=3,V(B)=10. Её жадное улучшение обнаруживает move с ценностью первого действия 5, после чего оценка новой политики подтверждает новую величину V(A)=5. В данном маленьком примере обе процедуры дают одинаковый результат, но последовательность вычислений различается.\n\n**Цена одной итерации.** Оба метода для конечной модели требуют перебора действий и исходов; policy evaluation может дополнительно выполнять множество проходов для достижения заданной точности. Подсчитывать только число внешних итераций при сравнении скорости недостаточно. Например, если value iteration сделала 30 полных проходов, а policy iteration три улучшения с десятью оценочными проходами каждое, стоимость в единицах вычислений может быть сопоставимой, хотя счётчик внешнего цикла отличается в десять раз. Возможен промежуточный вариант — modified policy iteration, где оценка выполняется заданным ограниченным числом проходов, а затем стратегия улучшается. Это компромисс между стоимостью внутренней оценки и частотой пересмотра выбора действий.\n\n**Практический критерий результата.** После остановки извлеките greedy политику из окончательной оценки: для каждого состояния заново вычислите ожидаемые значения действий. Стабилизация первых индексов argmax при ранней инициализации сама по себе недостаточна, потому что ценности поздних переходов ещё могли не распространиться. Равные максимумы требуют явной договорённости: например, сохраняйте прежнее действие при равенстве, чтобы policy iteration не меняла одинаково хорошие стратегии без пользы. Докажите прохождение маленького примера, затем сравните методы по невязке Беллмана и числу вычисленных ожидаемых backup. Это позволяет оценивать результат планирования, а не только внешний вид таблицы или время одного цикла.\n\nДля больших таблиц полезно хранить не только итоговую ценность, но и максимальное изменение за каждый проход. Например, при γ=0,5 изменения 10, 5, 2,5 согласуются с геометрическим уменьшением верхней границы; изменения не обязаны совпадать с этой последовательностью, если разные состояния определяют максимум. График невязки позволяет увидеть темп сходимости и выбор момента остановки.",
+            "en": "**Procedure.** Value iteration repeatedly applies the Bellman optimality operator. At each state, enumerate allowed actions, average r+γV(s') over each action's known outcome distribution, and take the maximum. A permanent intermediate policy is unnecessary, though a policy can be extracted when updates finish. Policy iteration starts with a policy, evaluates its V, and chooses each state's action with greatest expected value assuming the old policy is followed thereafter. Then evaluate the changed policy. Under standard finite discounted assumptions and exact evaluation, policy improvement does not decrease state values. Value iteration gradually improves estimates of optimal values, whereas policy iteration alternates two tasks.\n\n**A changing decision.** A offers exit, with reward 3 and immediate termination, or move, with reward 0 and successor B. B has one action terminating with reward 10. At γ=0.5 and zero initialization, the first value iteration backup for A prefers exit: action values 3 and 0. B becomes 10. In the second synchronous sweep, move has value 5 and becomes preferable. Final values are V(A)=5,V(B)=10. A policy exiting from A has exact value V(A)=3,V(B)=10. Greedy improvement discovers move's first-action value 5, and evaluation of the improved policy confirms V(A)=5. These methods produce the same solution in this small example but use different computation sequences.\n\n**Cost per iteration.** Both algorithms enumerate known actions and outcomes; policy evaluation may require multiple sweeps before meeting its accuracy target. Counting outer iterations alone is insufficient for runtime comparison. Thirty value-iteration sweeps versus three policy improvements with ten evaluation sweeps each may have similar computational budgets, despite a tenfold difference in outer-loop counts. Modified policy iteration performs a limited number of evaluation sweeps before improving the policy. This trades inner evaluation cost against improvement frequency.\n\n**Practical result checking.** After stopping, extract a greedy policy using the final value estimates: recompute each action's expected value. Stable argmax indices during early initialization alone do not establish numerical convergence; delayed consequences may not have propagated. Ties need an explicit convention, such as retaining the previous maximizer to avoid pointless policy switching. Test a tiny example first, then compare the approaches using Bellman residuals and numbers of computed backups. That measures planning quality rather than appearance of the value table or timing of an isolated loop.\n\nTrack maximum value change rather than only final values in larger tables. With γ=0.5, changes 10, 5, 2.5 are consistent with geometric decay of the bound, but actual changes need not follow it exactly as different states determine the maximum. A residual graph reveals progress and supports a defensible stopping point."
           }
         }
       ],
@@ -489,7 +523,7 @@
     },
     {
       "id": "rl-tabular-mc",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Monte Carlo estimation",
         "ru": "Метод Монте-Карло"
@@ -577,6 +611,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Use returns [−1,0,4,7], update from mean 0 and old count 0, compare final with direct mean. Repeat reversed order; final mean matches but intermediate estimates differ. Examine variance by reporting min/max. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Возвраты [−1,0,4,7], обновляйте от mean 0 и old count 0, сравните с прямым средним. Повторите в обратном порядке; итог одинаков, промежуточные разные. Запишите min/max. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-tabular-mc-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Оценка возвратов по выборке: статистика, посещения и контроль",
+            "en": "Sample returns: statistics, visits, and control"
+          },
+          "text": {
+            "ru": "**Оценивание по завершённым эпизодам.** Метод Монте-Карло использует наблюдаемые возвраты без необходимости знать вероятности переходов. При фиксированной политике агент собирает независимые эпизоды или достаточно представительное множество траекторий, а для каждого посещённого состояния связывает G_t с соответствующим моментом. Среднее возвратов — оценка математического ожидания, которое выражает V^π. Если политика во время сбора заметно изменяется, возвраты от разных стратегий больше нельзя просто считать выборкой из одного распределения. Сохраняйте номер или параметры политики при сборе данных, чтобы интерпретировать результат.\n\n**First-visit и every-visit на одном примере.** Пусть γ=1, эпизод состоит из состояний A,B,A,T и наград [1,2,3]. Возвраты перед переходами равны G0=6,G1=5,G2=3. First-visit оценка A из этого эпизода использует 6, а B — 5. Every-visit добавляет для A оба возврата, 6 и 3, поэтому среднее A равно 4,5. Последний терминал имеет нулевое будущее и не является ещё одним выполненным действием. Обратите внимание: «первое» посещение отсчитывается от начала эпизода, а не от момента обратного прохода по наградам. Если вычисляете G с конца и сразу добавляете первое встретившееся состояние, то получите last-visit вместо first-visit. Сначала найдите индексы первых посещений или вычислите массив возвратов, затем отбирайте нужные элементы.\n\n**Инкрементальная оценка и неопределённость.** Для n наблюдений среднее M_n обновляется по формуле M_n=M_{n−1}+(x_n−M_{n−1})/n. Если ранее было три возврата со средним 4, а новый равен 8, четвёртая оценка равна 4+(8−4)/4=5. Проверка через сумму: предыдущее суммарное значение 12, после добавления 20, делим на 4. Хранение среднего и числа наблюдений экономит память. Вместе с ними можно оценивать дисперсию, используя второй накопительный момент или численно устойчивый алгоритм Уэлфорда. Это помогает сравнить надёжность двух состояний. Средняя оценка 5 по двум траекториям менее убедительна, чем такая же оценка по сотням независимых траекторий с малым разбросом. Повторные посещения внутри одного эпизода могут зависеть друг от друга: нельзя автоматически трактовать их как независимые наблюдения для статистических интервалов.\n\n**Переход к управлению.** Для улучшения политики полезно оценивать Q(s,a), а не только V(s): необходимо наблюдать возвраты после разных действий в одном и том же состоянии. Если поведение никогда не выбирает действие B в A, сведения о его ценности отсутствуют независимо от числа посещений A. Стратегия исследования обеспечивает покрытие; например, epsilon-soft задаёт положительную вероятность всех разрешённых действий. При известных конечных предпосылках существуют гарантии сходимости, но короткий эксперимент сам по себе их не демонстрирует.\n\n**Границы применимости.** MC требует завершённого возврата. Для эпизодов с внешним лимитом нужно заранее решить, является ли усечение частью цели; нельзя автоматически считать ненаблюдаемую часть нулевой при задаче с продолжением. В длинных эпизодах возвраты могут иметь большой разброс, поэтому алгоритму необходимо много данных. Если эпизод ещё идёт, метод без bootstrapping не располагает полным целевым возвратом для ранних решений. Позднее TD будет использовать оценку будущего вместо ожидания полного эпизода.\n\n**Неравномерное число наблюдений.** Не усредняйте средние значения нескольких партий без учёта размера выборки. Пусть одна партия содержит два возврата со средним 7, другая восемь со средним 3. Общее среднее составляет (2·7+8·3)/10=3,8, а не (7+3)/2=5. При объединении независимых запусков отдельно храните число наблюдений и суммарные возвраты. Если наблюдения принадлежат разным политикам, даже правильное взвешивание не превращает их в оценку одной политики. Для сравнения стратегий можно проводить отдельные оценки на одинаковом распределении начальных состояний, показывая число эпизодов и разброс. Это особенно важно, если одна стратегия чаще посещает определённое состояние и тем самым создаёт больше данных для его оценки. Сравнение средних без указания происхождения вводит в заблуждение.",
+            "en": "**Learning from completed episodes.** Monte Carlo uses observed returns without needing transition probabilities. For a fixed policy, collect independent episodes or a representative set of trajectories and associate each visited state with its return G_t. The sample average estimates expected return V^π. If the policy changes substantially during collection, returns generated by different policies cannot simply be interpreted as draws from one distribution. Retain policy version or parameters when collecting evidence.\n\n**First-visit and every-visit.** Let γ=1. One episode contains states A,B,A,T and rewards [1,2,3]. Returns before transitions are G0=6,G1=5,G2=3. First-visit uses 6 for A and 5 for B. Every-visit includes both A returns, 6 and 3; their average is 4.5. The final terminal state has zero future reward and is not another performed action. First visit is defined from the episode's beginning, not the direction of backward return calculation. Computing returns in reverse and taking the first state encountered would produce last-visit instead. Find first-visit indices separately or calculate all returns before selecting them.\n\n**Incremental estimation and uncertainty.** Mean M_n satisfies M_n=M_{n−1}+(x_n−M_{n−1})/n. Suppose three prior returns have mean 4 and a fourth equals 8. The new estimate is 4+(8−4)/4=5. Check by summing: previous total 12 plus 8 gives 20, divided by four. Keeping the mean and observation count saves memory. Variance can also be estimated with a second moment or numerically stable Welford update. An average of 5 from two trajectories provides less evidence than the same average from hundreds of independent low-variance trajectories. Repeated visits within an episode may be correlated, so do not automatically treat all visits as independent when constructing statistical intervals.\n\n**Transition to control.** To improve policy, estimate Q(s,a) rather than V alone: outcomes of alternative actions at the same state are needed. If behavior never chooses B in A, its value remains unknown even after many visits to A. Exploration improves coverage; an epsilon-soft behavior assigns positive probability to every available action. Convergence guarantees depend on stated finite-model and sampling assumptions, not merely completion of a short experiment.\n\n**Boundaries.** MC requires completed returns. If episodes are stopped by an external limit, decide whether truncation belongs to the objective; unseen future rewards cannot silently be declared zero in continuing tasks. Long episodes can yield high-variance targets and large data requirements. Before termination, pure MC lacks the full target for earlier decisions. Temporal-difference methods will instead use a future-value estimate without waiting for the end of the trajectory.\n\n**Unequal sample counts.** Do not average batch means without accounting for the number of observations. If one batch contains two returns with mean 7 and another eight with mean 3, their pooled mean is (2·7+8·3)/10=3.8, not (7+3)/2=5. Store counts and sums when merging independent collections. When observations come from different policies, even properly weighted averages do not establish one policy's value. Compare policies on an identical starting-state distribution and report episode counts and variability. A policy visiting some states more frequently changes the amount of available evidence for those states."
           }
         }
       ],
@@ -692,7 +738,7 @@
     },
     {
       "id": "rl-tabular-td",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Temporal difference learning",
         "ru": "Обучение по временным разностям"
@@ -788,6 +834,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: For v=2, reward=1,next=6,gamma=.5, test alpha 0,.25,1. Then repeat successor 0 as a terminal case. Verify sign of TD error and distinguish the target from final value. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: При v=2,reward=1,next=6,gamma=.5 протестируйте alpha 0,.25,1. Затем future=0 как terminal. Проверьте знак TD error, отличите цель от результата обновления. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-tabular-td-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Цель по временной разности, шаг обучения и накопление ошибки",
+            "en": "Temporal-difference targets, learning rates and error propagation"
+          },
+          "text": {
+            "ru": "**От возврата к оценке.** TD(0) формирует одношаговую цель Y=R_{t+1}+γV(S_{t+1}). Она использует наблюдаемую награду, но дополняет её текущим приближением будущего возврата. Разность δ=Y−V(S_t) называется временной разностью, или TD error. Обновление V(S_t) ← V(S_t)+αδ можно понимать как перемещение оценки на часть расхождения между прежним значением и одношаговой целью. Если δ положительна, оценка возрастает; если отрицательна — уменьшается. Величина α задаёт долю этого изменения. Это не коэффициент дисконта: γ управляет вкладом будущего, а α — скоростью адаптации текущей оценки.\n\n**Разобранная последовательность обновлений.** Дана цепочка X→Y→T с наградами 0 и 4, γ=0,9, α=0,5. Начальные V(X)=0,V(Y)=0. В первом эпизоде при переходе X→Y одношаговая цель равна нулю, поэтому V(X) не меняется. Затем переход Y→T имеет цель 4, потому что терминальная будущая ценность нулевая. V(Y) становится 2. Во втором эпизоде первый переход даёт Y=0+0,9·2=1,8, δ=1,8, V(X)=0,9. Второй переход обновляет V(Y) до 3. После следующих эпизодов информация о награде постепенно переносится в предшествующее состояние. В идеальной модели истинные значения 3,6 и 4 соответственно. В отличие от MC, который использует полный наблюдаемый возврат сразу после окончания каждого эпизода, TD переносит оценку через соседние состояния. На первом посещении X целевая оценка ещё не содержит знания о награде 4.\n\n**Шаг обучения и шум.** Если один и тот же целевой результат y постоянен, серия обновлений с неизменным α сокращает ошибку в (1−α) раз на каждом шаге. Например, оценка 0 при y=10 и α=0,2 после одного шага становится 2, после второго 3,6. При α=1 она сразу совпадает с текущей целью, но в случайной среде цель может сильно колебаться. Оценка при постоянном α будет быстрее реагировать на изменения распределения, но сохранит шум. Уменьшающийся шаг обучения взвешивает ранние и поздние наблюдения иначе; конкретные гарантии сходимости требуют предпосылок о посещениях и последовательностях шагов. Не переносите гарантию для стационарной табличной задачи на произвольную нейронную модель.\n\n**Границы и завершения.** При естественном терминале целевая оценка содержит только награду. При внешнем усечении, если исходная задача продолжалась бы, может сохраняться вклад будущей ценности из последнего доступного наблюдения. Нельзя использовать вместо него начальное состояние следующего эпизода после reset. В журнале проверки полезно отдельно записывать S_t, R, S_{t+1}, терминальный признак, V старое, target и результат обновления. Это помогает обнаружить неправильное использование индексов и знака ошибки.\n\n**Значение bootstrapping.** TD совмещает выборочный случайный переход с собственным приближением ценности. Отдельная цель не является несмещённой оценкой истинного возврата, если V ещё неточна. Однако последовательные обновления при подходящих условиях способны приблизиться к правильной таблице. MC не использует приближение будущего, но его полные возвраты часто имеют более высокую дисперсию. Сравнивайте методы при одинаковой политике и числе собранных взаимодействий, а не по одной удачной траектории.\n\nДля табличного обновления необязательно хранить всю последовательность прошлых оценок, но история target и δ полезна для отладки. Если ошибка остаётся большой в одном состоянии, проверьте посещаемость следующего состояния: его ценность может оставаться близкой к инициализации. Различайте отсутствие данных и математическую сходимость.",
+            "en": "**From return to estimate.** TD(0) constructs Y=R_{t+1}+γV(S_{t+1}), combining observed immediate reward with the current estimate of future return. The temporal difference is δ=Y−V(S_t). Updating V(S_t) ← V(S_t)+αδ moves the estimate partway toward its new target. Positive δ raises the estimate, negative δ lowers it. α controls how much to adapt. It differs from γ, which determines the importance of future rewards rather than update speed.\n\n**Worked sequence.** Consider X→Y→T with rewards 0 and 4, γ=0.9, α=0.5, and V(X)=V(Y)=0. In the first episode, X→Y has target zero, leaving V(X) unchanged. Y→T has target 4 because terminal future value is zero, so V(Y) becomes 2. In episode two, X→Y produces target 0+0.9·2=1.8, δ=1.8, and V(X)=0.9. The next update makes V(Y)=3. Later episodes propagate reward information backward. True values in the model are 3.6 and 4. Monte Carlo uses observed complete returns after an episode; TD propagates an estimate through successor states. During the first visit to X, that estimate does not know about reward 4.\n\n**Learning rate and noise.** For a constant target y, repeated updates using α shrink the error by factor 1−α each time. Starting at zero with y=10 and α=0.2 produces 2 and then 3.6. At α=1, the estimate immediately equals its current target, but stochastic targets can fluctuate widely. Constant α adapts to distribution changes while retaining noise. Decreasing step sizes weight observations differently; convergence guarantees require assumptions on visitation and step-size sequences. Do not apply a tabular stationary-model guarantee to arbitrary neural approximators.\n\n**Boundaries and endings.** At natural termination, the target contains reward only. External truncation may still permit bootstrapping from the last available observation when the underlying task would continue. Never replace that observation with the starting state of the next reset episode. A useful debugging record includes S_t, reward, successor, termination flag, old V, target, and updated value. This exposes time-index and error-sign mistakes.\n\n**Bootstrapping.** TD combines a random sampled transition with its own value approximation. A target need not be an unbiased observation of true return when V is inaccurate. Nevertheless, suitable repeated updates can approach a correct table. Monte Carlo avoids future-value approximation, but its complete returns often have greater variance. Compare both under the same policy and number of interactions rather than using a single favorable trajectory.\n\nTable updates need not store every historical estimate, but target and error histories support debugging. A persistent large error can reflect poorly observed successor states whose value remains close to initialization. Distinguish lack of evidence from mathematical convergence before attributing slow progress to a small learning rate."
           }
         }
       ],
@@ -903,7 +961,7 @@
     },
     {
       "id": "rl-tabular-sarsa",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "SARSA",
         "ru": "SARSA"
@@ -991,6 +1049,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: For current Q=1,reward=0,nextQ=[2,8],gamma=.5,alpha=.5, compare updates when chosen next action is 0 versus1. Compare with Q-learning target and discuss epsilon exploration. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: При Q=1,reward=0,nextQ=[2,8],gamma=.5,alpha=.5 сравните next action 0 и1. Сравните с целью Q-learning и обсудите epsilon exploration. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-tabular-sarsa-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Связь поведения со следующим действием и цена исследования",
+            "en": "Behavior, next action, and exploration cost"
+          },
+          "text": {
+            "ru": "**Кортеж перехода.** SARSA использует пять элементов: S_t,A_t,R_{t+1},S_{t+1},A_{t+1}. Последний элемент принципиально отличается от максимума по всем возможным действиям. Это фактическое действие, выбранное текущим правилом поведения в новом состоянии. Цель равна R+γQ(S',A'), а изменение Q(S,A) пропорционально разности с этой целью. После выбора следующего действия желательно сохранить его и действительно выполнить на следующем шаге, вместо повторной независимой выборки из обновлённой политики. Так запись перехода будет отражать состоявшееся поведение.\n\n**Численный пример нескольких обновлений.** Пусть агент находится в A, выбрал действие go и получил награду 1, после чего перешёл в B. Для B оценки hold=2 и leave=6, политика случайно выбирает hold. Пусть прежняя Q(A,go)=4, γ=0,5, α=0,2. Цель равна 1+0,5·2=2, ошибка −2, новая оценка 3,6. Если повторный аналогичный переход при прежних значениях B выберет leave, цель станет 1+0,5·6=4, ошибка относительно новой оценки 0,4, обновление даст 3,68. Различие целей вызвано последующими действиями, а не изменением немедленной награды. По мере сбора эпизодов оценка отражает распределение выбора, включая последствия исследования.\n\n**Усреднение следующего действия.** При известной стохастической политике можно заменить случайную оценку Q(S',A') на среднее по вероятностям действий в новом состоянии. Это вариант Expected SARSA. В примере выше пусть политика выбирает hold с вероятностью 0,25 и leave с 0,75. Средняя будущая оценка составляет 0,25·2+0,75·6=5. Цель Expected SARSA равна 1+0,5·5=3,5. Относительно исходной Q(A,go)=4 новая оценка при α=0,2 равна 3,9. Усреднение устраняет случайность выбора следующего действия из цели при фиксированной таблице и известной политике, но не устраняет случайность перехода между состояниями или награды.\n\n**On-policy и изменение политики.** Во время обучения epsilon-greedy поведение часто постепенно становится более жадным. Это изменяет ожидаемые оценки, поскольку будущие решения становятся другими. SARSA в такой постановке улучшает политику одновременно с оценкой её поведения. Для оценки окончательной политики после обучения заранее определите, сохраняется ли ε или используется жадная стратегия без исследования; результаты этих двух режимов могут отличаться. При стандартной конечной задаче существуют условия GLIE: исследование охватывает пары состояния и действия бесконечно часто, а политика в пределе становится жадной. Это теоретическое условие, а не требование буквально бесконечного эксперимента в учебной среде.\n\n**Ошибки реализации.** Обновлять нужно только посещённую пару S,A. Если следующий переход терминальный, у него нет следующего действия и цель равна R. Отдельно храните сведения об усечении и не заменяйте границу эпизода случайным новым стартом. Наконец, сравните SARSA и Q-learning на одной фиксированной записи с одним и тем же r и теми же next Q: если следующее действие не максимизирует Q, их цели должны различаться. Если они всегда совпадают, проверьте, не потерялась ли роль фактически выбранного A'.\n\nСлучайное исследование особенно заметно в состояниях с сильно различающимися оценками действий. Например, при Q=0 и 10 равномерный выбор даёт среднее 5, а жадный — 10. Если π выбирает лучшее действие с вероятностью 0,9, среднее составляет 9. Поэтому сохранение большого ε меняет обучаемые ценности, даже когда все остальные настройки одинаковы. При α=0 изменения прекращаются независимо от стратегии; если действия в новом состоянии имеют равные значения, различия возможных SARSA целей временно исчезают. На отладочном примере выбирайте неравные значения, чтобы тест действительно различал алгоритмы.",
+            "en": "**Transition tuple.** SARSA uses S_t,A_t,R_{t+1},S_{t+1},A_{t+1}. The final element differs fundamentally from the maximum over possible actions. It is the next action actually chosen by the current behavior policy. Target R+γQ(S',A') yields an update proportional to its difference from Q(S,A). Retain the selected next action and perform it on the following step rather than independently resampling from an updated policy. The transition record should reflect realized behavior.\n\n**Worked updates.** The agent chooses go in A, receives reward 1, and arrives at B. B has estimates hold=2 and leave=6, but policy samples hold. Starting Q(A,go)=4, γ=0.5 and α=0.2, target=1+0.5·2=2, error=−2, and updated Q=3.6. If a later equivalent transition with unchanged B values samples leave, its target is 4; error relative to 3.6 is 0.4, producing updated Q=3.68. Different targets result from subsequent actions rather than changed immediate reward. Across episodes the estimate reflects the decision distribution, including exploration consequences.\n\n**Averaging next action.** With known stochastic policy probabilities, replace sampled Q(S',A') by their policy-weighted average. This variant is called Expected SARSA. In the example, suppose hold probability is 0.25 and leave probability 0.75. Expected future value is 0.25·2+0.75·6=5. Target is 1+0.5·5=3.5. Starting from original Q(A,go)=4, its update with α=0.2 is 3.9. Averaging removes target randomness due to next-action selection under a fixed known policy and table, but not randomness of observed transitions or rewards.\n\n**On-policy changes.** Epsilon-greedy behavior may gradually become more greedy during training. That changes expected values as subsequent behavior changes. SARSA can improve the policy while evaluating it. When evaluating a final policy, decide whether ε remains active or whether behavior becomes greedy; these modes can yield different returns. Under standard finite assumptions, GLIE conditions require infinitely repeated coverage of state-action pairs and a policy approaching greediness in the limit. That is a theoretical condition, not a claim that a short teaching experiment demonstrates convergence.\n\n**Implementation traps.** Update only the observed S,A pair. A true terminal transition has no next action, so target equals R. Keep truncation information separately and do not substitute an unrelated reset start. Compare SARSA and Q-learning on the same fixed transition with identical r and next Q values. If the recorded next action is not a maximizer, their targets must differ. If they always coincide, check whether the implementation lost the role of sampled A'.\n\nExploration matters especially where alternative action values differ greatly. With Q values 0 and 10, uniform selection averages 5, while greedy selection yields 10. Probability 0.9 on the better action gives expected value 9. Keeping ε large thus changes learned values even when other settings match. A debugging example should use unequal action values so the test can distinguish algorithms."
           }
         }
       ],
@@ -1106,7 +1176,7 @@
     },
     {
       "id": "rl-tabular-qlearning",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Q-learning and exploration",
         "ru": "Q-learning и исследование"
@@ -1209,6 +1279,18 @@
           "text": {
             "en": "**50-minute study plan: 20 minutes theory (40%) and 30 minutes practice (60%).** Theory timing: 8 minutes for concepts/notation, 7 minutes to reproduce the worked calculation on paper, 5 minutes for diagnostics and quiz. Watch the optional lecture separately.\n\n**Practice, 15 minutes — browser:** read the function contract; calculate its provided worked example by hand; write the missing implementation before opening the solution; run checks, then change an input and explain the result. These tests validate the concept, not a trained model.\n\n**Independent transfer, 15 minutes:** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Manually propagate reward 1 backward through a three-state chain with alpha=1,gamma=.9, updating last transition first. Run local Q-learning lab, compare learned right-action values to exact ones and record effect of random tie-breaking. Save your commands, numerical outputs and one observation in lesson notes. If a task requires PyTorch, run it locally or in Colab, not in the browser Python runtime.",
             "ru": "**План на 50 минут: 20 минут теория (40%) и 30 минут практика (60%).** В теории: 8 минут на понятия и обозначения, 7 минут на воспроизведение разбора на бумаге, 5 минут на диагностику и квиз. Дополнительное видео смотрите за пределами этого времени.\n\n**Практика, 15 минут — браузер:** прочтите контракт функции; вручную посчитайте разобранный пример; реализуйте пропущенную часть до просмотра решения; запустите проверки, затем измените один вход и объясните результат. Проверки подтверждают понятие, а не обученную модель.\n\n**Самостоятельный перенос, 15 минут:** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Вручную перенесите награду 1 назад по трёхсостоянийной цепочке при alpha=1,gamma=.9, начиная с последнего перехода. Запустите Q-learning lab, сравните правые Q с точными и запишите влияние случайных ничьих. Сохраните команды, численные результаты и одно наблюдение в заметках урока. Если нужен PyTorch, запускайте локально или в Colab, не в браузерном Python."
+          }
+        },
+        {
+          "id": "rl-tabular-qlearning-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Цель оптимальности отдельно от поведения",
+            "en": "Separating the optimality target from behavior"
+          },
+          "text": {
+            "ru": "**Разделение двух политик.** Off-policy означает, что стратегия, генерирующая наблюдения, может отличаться от стратегии, возвращаемые значения которой оцениваются. При Q-learning поведение выбирает действие, например по epsilon-greedy, но целевая величина после наблюдённого перехода использует максимум среди действий в новом состоянии. Так алгоритм приближает уравнение оптимальности, даже когда опыт собирается исследовательским поведением. При этом необходимо иметь достаточное покрытие: высокую точность Q для действия, которое никогда не выполнялось, ждать нельзя.\n\n**Подробный расчёт.** Пусть Q(A,move)=2, выбранный переход приводит в B с наградой −1. В B оценки x=4,y=8,z=5; поведение выбирает z. При γ=0,75 и α=0,4 цель Q-learning равна −1+0,75·8=5. TD-ошибка 5−2=3, новое значение 2+0,4·3=3,2. SARSA на тех же данных использует Q выбранного z=5, цель −1+0,75·5=2,75 и обновляет значение до 2,3. Q-learning не требует выбора y в фактически наблюдаемом эпизоде, чтобы использовать текущую оценку этого действия в целевой величине. Однако сама оценка y должна откуда-то получить информацию, обычно из других переходов.\n\n**Максимум шумных оценок.** Даже если каждое приближённое значение действия в среднем корректно, максимум шумных значений может быть завышен относительно максимума истинных значений. Для иллюстрации возьмём два действия с одинаковой истинной ценностью 0, независимые оценки которых принимают значения −1 и +1 с равной вероятностью. Четыре равновероятных пары: (−1,−1),(−1,+1),(+1,−1),(+1,+1). Максимумы равны −1,+1,+1,+1, их ожидаемое значение 0,5. Максимум истинных ценностей равен 0. Это эффект выбора максимума, а не ошибка выполнения арифметики. Он особенно важен при аппроксимации и редких наблюдениях. Double Q-learning и его нейросеточные варианты разделяют выбор действия и его оценивание с целью уменьшить соответствующее смещение; идея будет подробно разобрана позднее.\n\n**Инициализация, покрытие и окончательная оценка.** Если все оценки равны нулю, детерминированный argmax при равенствах может систематически выбирать одно действие. Случайный выбор среди максимумов или ε обеспечивает разнообразие, но не гарантирует достижение всех состояний, когда динамика сложная. Отслеживайте количества посещений пар отдельно от значений Q. В небольшом конечном MDP с подходящими условиями повторного покрытия, ограниченными наградами, γ<1 и подходящей последовательностью α алгоритм сходится к Q*. Условия не заменяются произвольным числом эпизодов. Для учебной проверки известной модели сравните после обучения таблицу с эталоном динамического программирования, если он доступен.\n\nПри оценке зафиксируйте Q и выберите действия по явно заданному режиму, например полностью жадному с согласованным разрешением равенства. Не обновляйте таблицу по оценочным эпизодам. Сохраняйте средний возврат, долю достижения цели и число оценочных эпизодов. Даже одинаковый итоговый возврат может скрывать разные модели поведения, особенно когда награда плохо различает длину маршрута. Дополните итог проверкой нескольких начальных состояний.\n\n**Повторное использование переходов.** В табличном Q-learning можно вручную применить обновление к одному и тому же предоставленному переходу несколько раз. Если следующая таблица постоянна, последовательность приближает записанную одношаговую цель, но не создаёт новой информации о распределении случайных исходов. Например, при цели 6, первой оценке 0 и α=0,5 после двух обновлений будет 4,5. Это не два независимых наблюдения среды. Учёт уникальных взаимодействий особенно важен при сравнении алгоритмов, использующих разное число обновлений на одну собранную запись. Повторное использование опыта способно экономить взаимодействия, но чрезмерное повторение узкой выборки не заменяет покрытие разных действий и исходов.",
+            "en": "**Two policies.** Off-policy means that the behavior generating observations can differ from the policy whose return is being estimated. In Q-learning, behavior may choose epsilon-greedy actions, while the target after a sampled transition takes the maximum over successor actions. This approaches the optimality equation despite exploratory behavior. Adequate coverage is essential: an action that is never taken cannot be expected to have an accurate estimate.\n\n**Worked example.** Q(A,move)=2. A selected transition reaches B with reward −1. At B, estimated x=4,y=8,z=5; behavior selects z. With γ=0.75 and α=0.4, Q-learning target is −1+0.75·8=5. Error is 5−2=3; updated Q equals 3.2. SARSA on identical data uses sampled z=5, target −1+0.75·5=2.75, and updated value 2.3. Q-learning does not require executing y in this episode to use its existing estimate in the target. However, that estimate ultimately needs information, usually from other transitions.\n\n**Maximum of noisy estimates.** Even when each estimated action value is unbiased, the maximum of noisy estimates can overestimate the maximum true value. Consider two actions with true value zero and independent estimates taking values −1 or +1 with equal probability. Four equally likely pairs have maxima −1,+1,+1,+1, whose mean is 0.5. The true maximum equals zero. This is an effect of maximization, not arithmetic error. It matters with approximation and sparse observations. Double Q-learning and neural variants separate action selection and evaluation to reduce this bias; later lessons will develop that idea.\n\n**Initialization, coverage, and final evaluation.** If all values start at zero, deterministic tie-breaking may consistently choose one action. Random tie-breaking or ε introduces exploration, but cannot ensure visits to every state in complex dynamics. Track counts per state-action pair independently from Q. In finite stationary tasks, suitable repeated coverage, bounded rewards, γ<1, and appropriate learning-rate sequences support convergence to Q*. These assumptions are not replaced by choosing an arbitrary episode count. In a tiny known model, compare the learned table against a dynamic-programming reference when available.\n\nDuring evaluation, freeze Q and choose under an explicit policy, for example greedy with agreed tie-breaking. Do not further train from evaluation episodes. Report average return, goal success rate, and number of evaluation episodes. Identical aggregate return can conceal different behavior, especially when rewards do not distinguish path lengths. Evaluate from several initial states.\n\n**Reusing transitions.** Manually repeating a Q-learning update on one supplied transition approaches its fixed target if the successor table remains unchanged, but does not provide new evidence about stochastic outcomes. With target 6, initial estimate zero and α=0.5, two updates give 4.5. Those are not two independent environment observations. Track unique interactions when comparing methods using different update counts per stored transition."
           }
         }
       ],
@@ -1321,6 +1403,163 @@
           }
         ]
       }
+    },
+    {
+      "id": "rl-tabular-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: планирование и TD",
+        "en": "Practicum: planning and TD"
+      },
+      "summary": {
+        "ru": "Сопоставьте известный эталон и разные табличные цели.",
+        "en": "Compare a known reference and distinct tabular targets."
+      },
+      "prerequisites": [
+        "rl-tabular-qlearning"
+      ],
+      "blocks": [
+        {
+          "id": "rl-tabular-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "План практической работы",
+            "en": "Practicum workflow"
+          },
+          "text": {
+            "ru": "В этой работе известна детерминированная линия 0…n−1, два действия к соседним клеткам, границы обрезают движение. Вход в последнюю клетку даёт 1 и завершает эпизод. Остальные награды равны нулю. Начальные оценки нулевые. Выполните value iteration синхронно, используя на каждом проходе старую таблицу. Терминал всегда имеет нулевую будущую ценность. Выберите максимум по двум действиям, не меняя правила среды. Обратитесь к урокам динамического программирования и value iteration.\n\nПеред кодированием выпишите первые два прохода для четырёх клеток при γ=0,5. Награда сначала распространяется к соседней с целью позиции, затем дальше влево. Проверьте ноль проходов и один проход. Сопоставьте точные значения с возвратами кратчайших путей и укажите число проходов, потребовавшихся для согласованной таблицы. Для эксперимента увеличьте число клеток и объясните эффект горизонта.\n\nВо второй части вычислите два независимых одиночных обновления Q из одной старой величины. SARSA использует выбранное следующее действие, Q-learning — максимум следующего ряда. При истинном терминале обе цели содержат одну награду, поэтому пустой список successor не читается. Проверьте случай, когда поведение выбирает не максимальное действие, и случай α=0. В локальном блокноте соберите небольшие серии переходов для обоих алгоритмов на той же линии; сравните результаты при одинаковом числе взаимодействий и трёх seed. Оцените frozen greedy на новых стартах без обновлений таблицы и exploration. Сохраните ошибки относительно oracle, возвраты и число усечённых эпизодов. Для каждого метода предъявите все запуски, а не только успешный.",
+            "en": "The environment is a deterministic line 0…n−1, two neighboring actions, with clipped boundaries. Entering the final cell produces one and terminates; all other rewards are zero. Values start at zero. Apply synchronous value iteration using the complete previous table for every sweep. Terminal future value remains zero. Maximize over two actions without changing the environment. Review dynamic programming and value iteration.\n\nBefore coding trace the first two sweeps for four cells at γ=0.5. Reward information reaches the neighboring position before more distant cells. Test zero and one sweep. Compare exact values to shortest-path returns and record the number of sweeps needed for consistency. Increase the number of cells in a separate example to examine horizon effects.\n\nThe second exercise computes two independent single Q updates using the same original estimate. SARSA uses the selected successor action, while Q-learning maximizes over successor values. At true termination both targets are immediate reward only, so an empty successor list is never accessed. Check a nongreedy behavior action and α=0. In a local notebook collect small transition series for both algorithms on the same line, matching interactions and three seeds. Evaluate frozen greedy policies from new initial cells without table changes or exploration. Save errors relative to oracle, returns and truncated episode counts. Include every run for both methods, not only the best. Separate computation correctness from experimental policy quality; a successful short experiment is not a proof of general convergence."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "rl-tabular-practicum-exercise",
+        "title": {
+          "ru": "Синхронные проходы",
+          "en": "Synchronous sweeps"
+        },
+        "description": {
+          "ru": "sweep(n,gamma,steps) возвращает таблицу V до 4 знаков после steps синхронных проходов, n>=2. Линия 0…n−1; вход в цель даёт 1, иначе 0.",
+          "en": "sweep(n,gamma,steps) returns V to 4 decimals after steps synchronous sweeps, n>=2. Line 0…n−1, goal reward 1, otherwise zero."
+        },
+        "starter": "def sweep(n,gamma,steps):\n    pass\n",
+        "solution": "def sweep(n,gamma,steps):\n    v=[0.0]*n\n    for _ in range(steps):\n        old=v[:]\n        for s in range(n-1):\n            ns=[max(0,s-1),min(n-1,s+1)]\n            v[s]=max(1 if k==n-1 else gamma*old[k] for k in ns)\n    return [round(x,4) for x in v]\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "sweep(4,.5,0)==[0,0,0,0]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "sweep(4,.5,1)==[0,0,1,0]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "sweep(4,.5,2)==[0,.5,1,0]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "sweep(4,.5,3)==[.25,.5,1,0]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "rl-tabular-practicum-transfer",
+        "title": {
+          "ru": "Два обновления",
+          "en": "Two updates"
+        },
+        "description": {
+          "ru": "updates(old,r,nextq,next_action,terminal,alpha,gamma) возвращает (SARSA Q, Q-learning Q) независимо из old, 4 знака. При terminal список может быть пустым.",
+          "en": "updates(old,r,nextq,next_action,terminal,alpha,gamma) returns (SARSA Q, Q-learning Q) independently from old to 4 decimals. Terminal list may be empty."
+        },
+        "starter": "def updates(old,r,nextq,next_action,terminal,alpha,gamma):\n    pass\n",
+        "solution": "def updates(old,r,nextq,next_action,terminal,alpha,gamma):\n    ys=r if terminal else r+gamma*nextq[next_action]\n    yq=r if terminal else r+gamma*max(nextq)\n    return round(old+alpha*(ys-old),4),round(old+alpha*(yq-old),4)\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "updates(2,1,[2,6],0,False,.5,.5)==(2,3)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "updates(0,4,[],None,True,.5,.9)==(2,2)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "updates(-1,0,[4,2],0,False,1,.5)==(2,2)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "updates(5,-2,[-3,-1],0,False,0,.9)==(5,5)"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Когда цели SARSA и Q-learning могут различаться?",
+          "en": "When can SARSA and Q-learning targets differ?"
+        },
+        "choices": [
+          {
+            "ru": "A′ не максимизирует Q",
+            "en": "A′ is not a Q maximizer"
+          },
+          {
+            "ru": "Всегда на terminal",
+            "en": "Always at terminal"
+          },
+          {
+            "ru": "При одинаковой цели",
+            "en": "When targets match"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "SARSA оценивает фактическое следующее действие.",
+          "en": "SARSA uses actual next action."
+        }
+      }
     }
   ],
   "project": {
@@ -1335,24 +1574,32 @@
     },
     "steps": [
       {
-        "en": "Build a small grid with states, legal actions, reward and finite episode cap.",
-        "ru": "Создайте сетку с состояниями, действиями, наградой и пределом длины эпизода."
+        "ru": "Заимствуйте проверенный Grid или напишите эквивалентный; перечислите переходы всех состояний и вычислите oracle value iteration до max residual<1e−6. Получите Q* из модели.",
+        "en": "Reuse verified Grid or equivalent; enumerate transitions and compute value iteration oracle until max residual<1e−6. Derive Q* from model."
       },
       {
-        "en": "Train both methods and compare against value iteration baseline.",
-        "ru": "Обучите оба метода и сравните с baseline value iteration."
+        "ru": "Проверьте одно ручное updating у обоих методов на переходе без terminal, где фактически выбранное A′ не является максимумом, затем проверьте истинный terminal и truncation.",
+        "en": "Test a hand-calculated nonterminal update with nongreedy chosen A′ for both algorithms, then true termination and truncation."
       },
       {
-        "en": "Report learning curves and greedy evaluation returns over held-out seeds.",
-        "ru": "Представьте кривые обучения и возвраты жадной оценки на отложенных seed."
+        "ru": "Инициализируйте Q нулями, α=0,1, ε линейно от 1,0 до 0,1 за первые 3000 переходов, далее 0,1. При равных Q выбирайте случайно среди максимумов и фиксируйте seed.",
+        "en": "Initialize Q to zero, α=0.1, decay ε linearly from 1.0 to 0.1 over first 3000 transitions, then fix at 0.1. Randomize ties with recorded seeds."
       },
       {
-        "en": "Use the same maze and reward rules as the RL foundations project. Add one optional adjacent cell with −1 penalty, specify transitions exactly; perform value iteration as oracle before Q-learning/SARSA.",
-        "ru": "Используйте лабиринт и правила награды из RL foundations. Добавьте одну соседнюю клетку со штрафом −1, задайте переходы точно; выполните value iteration как oracle до Q-learning/SARSA."
+        "ru": "Обучите обоих агентов на 6000 переходах, записывая эпизоды, counts(s,a), ε и snapshot Q каждые 500 переходов. Не сравнивайте по числу эпизодов, если их длины различны.",
+        "en": "Train each for 6000 transitions; log episodes, counts(s,a), ε and Q snapshots every 500 transitions. Do not compare only episode counts when lengths differ."
       },
       {
-        "en": "Train by equal environment-step budgets (not equal epochs), maintain epsilon exploration and randomized ties. Evaluate greedy policies with exploration disabled on separate episode seeds; compare start value error against oracle and success/cap rates.",
-        "ru": "Обучайте по равным бюджетам шагов среды (не эпох), сохраняйте epsilon exploration и случайный выбор при равенстве. Оценивайте greedy без exploration на других seed; сравните ошибку start value с oracle и доли успехов/лимитов."
+        "ru": "Зафиксируйте таблицы, отключите exploration и обновления; оцените greedy на стартовой клетке и двух новых стартах с одинаковым протоколом, включив uniform random baseline и oracle greedy.",
+        "en": "Freeze tables, disable exploration and updates; evaluate greedy at original and two held-out starts using same protocol, with random baseline and oracle greedy."
+      },
+      {
+        "ru": "Посчитайте MAE Q по нетерминальным state-action pairs относительно oracle, долю посещённых пар, return и успех/cap по seed. Постройте кривые по взаимодействиям; отдельно объясните SARSA при exploration.",
+        "en": "Compute Q MAE versus oracle over nonterminal state-action pairs, fraction visited, return and success/cap by seed. Plot against interactions; explain SARSA under exploration separately."
+      },
+      {
+        "ru": "Предъявите CSV, таблицы Q*, Q_SARSA, Q_Qlearning и воспроизводимый локальный запуск. Выполните learn как встроенную проверку отдельного обновления; не выдавайте короткое обучение за доказанную сходимость.",
+        "en": "Deliver CSV, Q*, Q_SARSA and Q_Qlearning tables and reproducible local run. Complete embedded learn as an update checkpoint; avoid treating short training as proof of convergence."
       }
     ],
     "exercise": {
@@ -1401,20 +1648,21 @@
     },
     "brief": {
       "data": {
-        "ru": "Возьмите одну сетку из предыдущего проекта, фиксированные seed 1,2,3, одинаковые 300 эпизодов, ε и расписание. Сравните SARSA и Q-learning.",
-        "en": "Use the previous grid, seeds 1,2,3, matched 300 episodes, ε schedule and exploration budget; compare SARSA and Q-learning."
+        "ru": "Сетка 3×3 из RL foundations: цель (2,2), старт (0,0), границы остаются на месте, награда 1 при входе в цель, иначе 0; γ=0,9, cap=20. Одинаковый бюджет 6000 переходов на алгоритм и seed 1,2,3; удерживаемые старты (0,2),(2,0).",
+        "en": "3×3 grid from RL foundations: goal (2,2), start (0,0), boundaries stay, reward 1 on goal entry otherwise 0; γ=0.9, cap=20. Matched budget of 6000 transitions per algorithm and seed 1,2,3; held-out starts (0,2),(2,0)."
       },
       "deliverables": {
-        "ru": "Две таблицы Q, code тренировочного цикла, greedy политика, график среднего возврата и длины эпизода по seed.",
-        "en": "Two Q tables, training loop, greedy policy, average return and episode-length curves by seed."
+        "ru": "Эталон V*, Q* через value iteration, локальные SARSA/Q-learning, тесты TD target, таблицы Q, CSV и графики качества по шагам среды; результаты frozen-greedy evaluation для обучающих и удерживаемых стартов.",
+        "en": "Oracle V*, Q* via value iteration, local SARSA/Q-learning, TD-target tests, Q tables, step-based learning curves and CSV; frozen greedy results at training and held-out starts."
       },
       "criteria": {
-        "ru": "Никакого bootstrap из terminal; SARSA использует реально выбранное следующее действие, Q-learning — максимум. Оценка без exploration на одинаковой серии стартов.",
-        "en": "No bootstrap on terminal; SARSA uses actual next action, Q-learning max; evaluate greedily on matched starts."
+        "ru": "Нулевая target future при настоящем terminal, внешнее усечение сохраняет последний successor для bootstrap; SARSA использует выбранное A′; Q-learning использует max. Равный budget/schedule, ≥100 оценочных эпизодов на старт и seed, отчёт всех seed, ошибка относительно oracle без заявления гарантии сходимости.",
+        "en": "No future bootstrap on true termination; external truncation retains actual successor for bootstrap; SARSA uses chosen A′, Q-learning uses max. Match budget/schedule, ≥100 evaluation episodes per start and seed; include all seeds and oracle errors without convergence guarantees."
       },
       "lessons": [
-        "rl-tabular-qlearning",
-        "rl-tabular-td"
+        "rl-tabular-value-iteration",
+        "rl-tabular-sarsa",
+        "rl-tabular-qlearning"
       ]
     }
   }

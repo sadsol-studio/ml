@@ -3,7 +3,8 @@
   "direction": "mathematics",
   "requires": [
     "linear-algebra",
-    "calculus"
+    "calculus",
+    "calculus-ml-tools"
   ],
   "module": "optimization-module",
   "modules": [
@@ -23,9 +24,19 @@
         "optimization-newton",
         "optimization-constraints"
       ]
+    },
+    {
+      "id": "optimization-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "optimization-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Optimization for ML",
     "ru": "Оптимизация для ML"
@@ -54,7 +65,7 @@
   "lessons": [
     {
       "id": "optimization-loss-landscape",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Objective functions and loss landscapes",
         "ru": "Целевые функции и поверхности потерь"
@@ -131,6 +142,18 @@
           }
         },
         {
+          "id": "optimization-loss-landscape-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Параметры, поверхность потерь и масштаб ошибки",
+            "en": "Parameters, loss surface, and error scale"
+          },
+          "text": {
+            "ru": "Функция потерь превращает поведение модели в численную задачу. Важно отличать потерю одного примера ℓ(ŷ,y) от целевой функции по набору данных J(w)=Σℓ(ŷᵢ,yᵢ)/N. Вторая зависит от параметров w, поскольку сами прогнозы изменяются при обновлении параметров. При наличии регуляризации к средним потерям добавляется штраф, например λ||w||². Это изменяет оптимум даже при фиксированной выборке. Гиперпараметр λ определяет компромисс между соответствием наблюдениям и величиной параметров. Его выбирают по валидации, а не подгоняют к тестовому ответу.\n\nРазберём скалярную модель ŷ=w·x на двух объектах x=(1,2), цели y=(3,5). Цель с квадратичной ошибкой равна ((w−3)²+(2w−5)²)/2. При w=0 значение равно (9+25)/2=17; при w=2 оно равно (1+1)/2=1; при w=3 равно (0+1)/2=0,5. Раскроем скобки: J(w)=(5w²−26w+34)/2. Производная 5w−13 равна нулю при w=13/5=2,6. Кривизна постоянная и положительная, поэтому это минимум на всей числовой прямой. Подстановка даёт остатки −0,4 и 0,2, потерю (0,16+0,04)/2=0,1. Значения в отдельных точках позволили увидеть приближение к минимуму, но только вычисление производной доказало точное положение минимума в данном примере.\n\nМасштаб потерь имеет значение. Если измерять цель в сантиметрах вместо метров, та же абсолютная ошибка в новых единицах увеличится в 100 раз. Квадратичная потеря вырастет в 10000 раз, если прогноз и цель пересчитаны согласованно. Отсюда не следует, что качество модели ухудшилось: изменились единицы. Для отчёта полезно вычислять метрики на исходной шкале и фиксировать преобразования. При наличии нескольких параметров поверхность потерь можно представлять сечениями: менять два параметра, фиксируя остальные. Такое изображение иллюстрирует локальную геометрию, но не обязательно отражает структуру всей задачи. В многомерной модели разные направления могут иметь сильно различную кривизну и длину шага. Если несколько моделей обучались на разных наборах данных, значения их обучающих потерь нельзя сравнивать как честное соревнование без общего протокола. Общая тестовая выборка используется после выбора модели и настроек; до этого сравнение ведут на валидационном наборе.",
+            "en": "A loss function turns model behavior into a numerical objective. Distinguish one-example loss ℓ(ŷ,y) from dataset objective J(w)=Σℓ(ŷᵢ,yᵢ)/N. The latter depends on parameter w because predictions change as parameters update. Regularization adds another penalty to mean loss, for example λ||w||². This changes the optimum even with fixed data. Hyperparameter λ determines the tradeoff between fitting observations and parameter magnitude. Select it using validation rather than test outcomes.\n\nConsider scalar model ŷ=w·x on two objects x=(1,2) with targets y=(3,5). Its quadratic objective is ((w−3)²+(2w−5)²)/2. At w=0 it is (9+25)/2=17; at w=2, (1+1)/2=1; at w=3, (0+1)/2=0.5. Expanding gives J(w)=(5w²−26w+34)/2. Its derivative 5w−13 vanishes at w=13/5=2.6. Curvature is positive and constant, so this is a minimum on the real line. Substitution gives residuals −0.4 and 0.2, loss (0.16+0.04)/2=0.1. Evaluating individual points suggested approach toward a minimum, but the derivative computation established its exact location in this example.\n\nLoss scale matters. If the target is measured in centimeters rather than meters, the same absolute error is multiplied by 100. Squared loss grows by 10,000 if both prediction and target are consistently converted. This does not imply worse model quality: units changed. Report metrics in original units and document transformations. With multiple parameters, visualize loss slices by varying two while holding others fixed. Such images illustrate local geometry but not necessarily the entire landscape. In high-dimensional models different directions can have very different curvature and useful step scales. Distinct training samples prevent direct loss comparison without a shared evaluation protocol. Select using validation before a final test."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -163,14 +186,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nFocus on the loss function as a surface of adjustable parameters, not on neural-network architecture. Plot the loss for weights 0,1,2,3 in the simple regression and find the best finite candidate. Gradient-based updates are covered later.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВыделите функцию потерь как поверхность изменяемых параметров, а не архитектуру нейросети. Постройте ошибку весов 0,1,2,3 в простой регрессии и найдите лучшего конечного кандидата. Градиентные шаги разбираются позже.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -293,7 +308,7 @@
     },
     {
       "id": "optimization-convex",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Convexity and objective functions",
         "ru": "Выпуклость и целевые функции"
@@ -384,6 +399,18 @@
           }
         },
         {
+          "id": "optimization-convex-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Положительная кривизна и единственность минимума",
+            "en": "Positive curvature and uniqueness"
+          },
+          "text": {
+            "ru": "Выпуклость на выпуклой области означает, что интерполяция двух параметров не даёт значение выше линейной интерполяции двух значений функции. Для дважды дифференцируемой скалярной функции на интервале достаточным условием выпуклости является f''(w)≥0 для всех точек интервала. Строго положительная вторая производная обеспечивает строгую выпуклость на интервале, но обратное утверждение неверно: w⁴ строго выпукла, хотя в нуле её вторая производная равна нулю. В многомерном случае аналогичную роль играет положительная полуопределённость Гессиана — для любого направления d значение dᵀHd неотрицательно.\n\nПусть f(x,y)=x²+4y². Гессиан равен diag(2,8), а направленная кривизна dᵀHd=2d₁²+8d₂² положительна для любого ненулевого d. Точка с нулевым градиентом равна (0,0), она является единственным минимумом. Теперь рассмотрим g(x,y)=x². Гессиан diag(2,0) положительно полуопределён, функция выпукла. Но при x=0 любое y даёт минимальное значение ноль, следовательно минимум не единственный. Это значит, что выпуклость не гарантирует однозначность найденных параметров. В модели регрессии такое может происходить при дублирующихся признаках или недоопределённом наборе уравнений.\n\nДля невыпуклой функции нулевой градиент означает стационарную точку, а не автоматически минимум. Например, h(x,y)=x²−y² имеет нулевой градиент в начале координат. Вдоль оси x значение возрастает, вдоль оси y убывает. Это седловая точка. Чтобы не принимать её за минимум, проверяйте кривизну или значения в соседних направлениях.\n\nВыпуклость зависит также от допустимой области. Неравенство между двумя точками имеет смысл только когда весь отрезок между ними входит в область. Если область невыпукла, даже простая квадратичная функция может иметь разные изолированные допустимые минимумы. Прежде чем применять вывод о глобальности локального минимума, убедитесь, что и функция, и допустимое множество соответствуют предпосылкам. Для обучения на конечных данных эти свойства относятся к сформулированной целевой функции, а не автоматически к качеству на новых данных. Ещё одно конструктивное свойство выпуклости: сумма выпуклых функций с неотрицательными коэффициентами выпукла. Поэтому среднее квадратичных потерь и добавленная выпуклая регуляризация сохраняют выпуклость линейной регрессии. Если же коэффициент перед регуляризацией отрицателен, прежнее рассуждение неприменимо, и цель может стать неограниченной снизу. Проверяйте знаки коэффициентов до запуска оптимизатора.",
+            "en": "Convexity on a convex domain means interpolating two parameter vectors yields a value no greater than the corresponding interpolation of their function values. For a twice differentiable scalar function on an interval, f''(w)≥0 throughout the interval suffices for convexity. Strictly positive second derivative ensures strict convexity there, but the converse need not hold: w⁴ is strictly convex although its second derivative vanishes at zero. In multiple dimensions the analogous property is positive semidefiniteness of the Hessian: dᵀHd is nonnegative for every direction d.\n\nLet f(x,y)=x²+4y². Its Hessian is diag(2,8), so directional curvature dᵀHd=2d₁²+8d₂² is positive for any nonzero d. The only stationary point is (0,0), the unique minimum. Now consider g(x,y)=x². Its Hessian diag(2,0) is positive semidefinite, so g is convex. However any y at x=0 gives minimum value zero: the minimizer is not unique. Convexity does not guarantee unique parameters. Regression can exhibit this with duplicated features or underdetermined equations.\n\nFor a nonconvex function a zero gradient indicates a stationary point, not automatically a minimum. For example h(x,y)=x²−y² has zero gradient at the origin. Along x values increase, along y values decrease. This is a saddle point. Check curvature or values in neighboring directions rather than mistaking it for a minimum.\n\nConvexity also depends on the feasible domain. The inequality between two points is meaningful only when their entire connecting segment belongs to that domain. On a nonconvex feasible set even a simple quadratic function may have isolated local minima. Before applying the local-to-global minimum result, confirm assumptions on both objective and domain. In finite-data training these properties belong to the formulated objective rather than automatically to future-data performance. Nonnegative weighted sums of convex functions are convex. Convex regularization preserves convexity of linear least squares; a negative penalty weight invalidates that argument and may make the objective unbounded below."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -416,14 +443,6 @@
           "title": {
             "en": "University reference and further study",
             "ru": "Университетский источник для углубления"
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -539,7 +558,7 @@
     },
     {
       "id": "optimization-gd",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Gradient descent and learning rate",
         "ru": "Градиентный спуск и скорость обучения"
@@ -630,6 +649,18 @@
           }
         },
         {
+          "id": "optimization-gd-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Скорость обучения и условие устойчивости",
+            "en": "Learning rate and stability condition"
+          },
+          "text": {
+            "ru": "В градиентном спуске обновление w_{t+1}=w_t−ηg_t использует локальную производную g_t и положительную скорость обучения η. Для квадратичной цели f(w)=a(w−c)²/2 при a>0 производная равна a(w−c). Обозначим ошибку положения e_t=w_t−c. Тогда e_{t+1}=e_t−ηa e_t=(1−ηa)e_t. Эта простая формула позволяет понять поведение алгоритма без перебора. При 0<ηa<1 знак ошибки сохраняется, а модуль уменьшается. При 1<ηa<2 знак меняется на каждом шаге, но модуль всё равно уменьшается. Когда ηa=2, модуль остаётся постоянным, а при ηa>2 он растёт. Условие сходимости для такой точной квадратичной модели — |1−ηa|<1.\n\nРазберём f(w)=2(w−3)², откуда a=4, c=3. Начальное значение w₀=1, ошибка −2. При η=0,1 множитель равен 0,6; следовательно e₁=−1,2, w₁=1,8; e₂=−0,72, w₂=2,28. Потеря уменьшается с 8 до 2,88, затем до 1,0368. Если выбрать η=0,4, множитель становится −0,6: w₁=4,2, w₂=2,28. Траектория пересекает минимум, однако модуль ошибки уменьшается с той же скоростью. При η=0,6 получаем множитель −1,4: w₁=5,8, затем w₂=−0,92, и расстояние до минимума растёт. Наблюдение уменьшения потерь в одном запуске не гарантирует сходимость при другом масштабе задачи.\n\nДля многомерной квадратичной цели с разной кривизной по координатам один общий η должен учитывать наиболее крутое направление. Например, при f(x,y)=x²+10y² кривизны равны 2 и 20; для η=0,1 первая ошибка умножается на 0,8, вторая на −1, поэтому одна уменьшается, а другая совершает незатухающие колебания. Использование меньшего шага стабилизирует обе координаты, но может замедлить движение по пологому направлению. Масштабирование признаков и предварительное обусловливание помогают сделать направления сопоставимее.\n\nГрадиент — локальная информация, и за пределами квадратичной модели постоянное значение кривизны уже не предполагается. Именно поэтому на практике график loss и признаки неустойчивости наблюдают в ходе обучения, а параметры подбирают на валидации. Критериями остановки могут служить ограничение числа шагов, малое изменение цели, величина градиента при подходящих предпосылках или ухудшение валидационной метрики. Один маленький шаг не всегда означает близость к минимуму: скорость обучения тоже может быть очень мала. Для ручной диагностики удобно строить таблицу с колонками t, w_t, J(w_t), g_t и величиной обновления ηg_t. В квадратичном примере можно проверить, что отношение соседних ошибок действительно постоянно. В более общей задаче градиент иногда меняется резко, поэтому отношение не постоянно. Отдельно регистрируйте отложенную метрику, потому что уменьшение обучающей цели может сосуществовать с ухудшением качества на новых данных. Не меняйте одновременно скорость обучения, размер пакета и модель в одном сравнении, если хотите оценить влияние каждого фактора. Сохраняйте также начальные значения параметров.",
+            "en": "Gradient descent updates w_{t+1}=w_t−ηg_t using local derivative g_t and positive learning rate η. For quadratic objective f(w)=a(w−c)²/2 with a>0, derivative is a(w−c). Write position error as e_t=w_t−c. Then e_{t+1}=e_t−ηa e_t=(1−ηa)e_t. This simple formula explains behavior without trial and error. For 0<ηa<1, error keeps its sign and magnitude shrinks. For 1<ηa<2, sign alternates while magnitude shrinks. At ηa=2, magnitude remains constant, and when ηa>2 it grows. The convergence condition for this exact quadratic model is |1−ηa|<1.\n\nConsider f(w)=2(w−3)², so a=4, c=3. Start w₀=1, error −2. At η=0.1, multiplier 0.6 yields e₁=−1.2, w₁=1.8; e₂=−0.72, w₂=2.28. Loss decreases from 8 to 2.88, then 1.0368. With η=0.4, multiplier becomes −0.6: w₁=4.2, w₂=2.28. The trajectory crosses the minimizer while error shrinks at the same rate. At η=0.6, multiplier −1.4 yields w₁=5.8 then w₂=−0.92, increasing distance to the minimizer. Observing decrease in one run does not guarantee convergence at a different problem scale.\n\nFor a multivariate quadratic objective with different directional curvatures, a common η must account for the steepest direction. For f(x,y)=x²+10y², curvatures are 2 and 20; with η=0.1 the first error multiplies by 0.8 and the second by −1. The first shrinks, but the second oscillates indefinitely. A smaller step stabilizes both, possibly slowing progress along the shallow direction. Feature scaling and preconditioning can make directions better balanced.\n\nA gradient is local information; outside quadratic models curvature need not be constant. Practically monitor loss curves and signs of instability during training, and tune settings via validation. Stopping criteria may include step budget, small objective changes, gradient magnitude under appropriate conditions, or deteriorating validation metrics. A small update alone need not imply proximity to a minimum: learning rate may simply be tiny. A useful diagnostic table records t, w_t, J(w_t), g_t, and update ηg_t. For the quadratic example consecutive error ratios are constant. For general objectives gradients may change abruptly. Track validation metrics separately because lower training loss can coincide with worse generalization. Avoid changing learning rate, batch size, and model simultaneously if estimating each factor influence."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -667,14 +698,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nFocus on the direction of the gradient, learning rate and iterative weight update. Work through w=1 with target3, then compare stable and unstable trajectories in the independent exercise. The earlier 3Blue1Brown visualization can also be revisited.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВыделите направление градиента, скорость обучения и повторяющееся обновление веса. Разберите w=1 при цели3, затем сравните устойчивую и неустойчивую траектории в самостоятельном задании. Можно вернуться к прежней визуализации 3Blue1Brown.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -790,7 +813,7 @@
     },
     {
       "id": "optimization-sgd",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "SGD and mini-batches",
         "ru": "SGD и мини-пакеты"
@@ -881,6 +904,18 @@
           }
         },
         {
+          "id": "optimization-sgd-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Мини-пакеты как оценка полного градиента",
+            "en": "Mini-batches as estimates of the full gradient"
+          },
+          "text": {
+            "ru": "Пусть целевая функция равна среднему потерь N примеров. Её градиент — среднее индивидуальных градиентов gᵢ. Метод полного градиента использует все N примеров на каждом обновлении. Стохастический подход вместо этого выбирает один пример или мини-пакет и вычисляет среднее его градиентов. При равномерном случайном отборе и фиксированных параметрах математическое ожидание оценки равно полному градиенту. Это не означает, что каждый отдельный шаг совпадает с полным спуском. Величина расхождения зависит от разнообразия примеров и размера пакета.\n\nПусть четыре примера в текущей точке дали скалярные градиенты (−2,0,4,6). Полный градиент равен 8/4=2. Если разбить их на пакеты A=(−2,0) и B=(4,6), градиенты пакетов равны −1 и 5. Их среднее равно 2, потому что пакеты одинакового размера. При learning rate 0,1 и θ=5 воображаемые независимые шаги из одной и той же точки дают 5,1 и 4,5. Полный шаг даёт 4,8. Среднее двух воображаемых результатов равно 4,8, но в реальном обучении пакеты применяются последовательно: второй градиент вычисляется уже в новой точке и может отличаться. Поэтому два шага SGD в общем случае не эквивалентны одному полному шагу с усреднённой скоростью.\n\nЕсли размер последнего пакета меньше, при агрегации потерь или градиентов полного набора нужно учитывать его фактическое число элементов. Например, пакеты из 8 и 2 объектов имеют средние градиенты 3 и 8. Полное среднее (8·3+2·8)/10=4, а не 5,5. В обычном SGD каждый пакет имеет собственное обновление; если ваша цель — в точности получить полный градиент через накопление, взвешивайте суммы по числу наблюдений. При наличии масок используйте число валидных токенов или элементов.\n\nПорядок данных имеет значение. Последовательные блоки одного класса могут давать систематически различающиеся направления градиента; перемешивание уменьшает такой порядок, если выборка допускает перемешивание. Для временных задач не меняйте протокол разделения на обучение и проверку ради случайности. Одна эпоха обычно означает проход через обучающий набор, а не один шаг оптимизатора. Сравнивать кривые обучения между разными batch size следует по числу обработанных примеров или заранее определённому бюджету, а не только по номеру обновления.",
+            "en": "Let an objective be the mean loss over N examples. Its gradient is the mean of individual gradients gᵢ. Full gradient descent uses all N examples for each update. Stochastic methods select one example or a mini-batch and calculate its mean gradient. With uniform random sampling and fixed parameters, the expected estimate equals the full gradient. This does not mean any individual update matches full gradient descent. Variation depends on example heterogeneity and batch size.\n\nSuppose four examples at the current point have scalar gradients (−2,0,4,6). Full gradient equals 8/4=2. Split into A=(−2,0) and B=(4,6), with means −1 and 5. Their average is 2 because batch sizes are equal. At learning rate 0.1 and θ=5, hypothetical independent updates from the same point give 5.1 and 4.5. Full update gives 4.8. Their average is 4.8, but actual training applies batches sequentially: the second gradient is computed at updated parameters and may differ. Thus two SGD steps are generally not equivalent to one full-gradient step with an averaged learning rate.\n\nWhen the final batch is smaller, aggregation of losses or gradients over the full dataset must reflect its actual size. Batches of 8 and 2 objects with means 3 and 8 have overall mean (8·3+2·8)/10=4, not 5.5. In ordinary SGD each batch has its own update; if exact full-gradient accumulation is intended, weight sums by observation count. With masks use the count of eligible tokens or elements.\n\nData order matters. Consecutive single-class blocks may give systematically different gradient directions; shuffling reduces ordering effects where sample structure permits it. For temporal tasks do not alter the training-validation split merely to introduce randomness. One epoch usually denotes a training dataset pass, not one optimizer step. Compare learning curves at different batch sizes by processed example count or predefined budget rather than update number alone."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -893,14 +928,6 @@
           "title": {
             "en": "University reference and further study",
             "ru": "Университетский источник для углубления"
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         },
         {
@@ -1036,7 +1063,7 @@
     },
     {
       "id": "optimization-momentum",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Momentum",
         "ru": "Моментум"
@@ -1127,6 +1154,18 @@
           }
         },
         {
+          "id": "optimization-momentum-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Память градиентов и переходный процесс",
+            "en": "Gradient memory and transient dynamics"
+          },
+          "text": {
+            "ru": "В методе моментума нужно различать несколько распространённых соглашений. Например, скорость v_t=βv_{t−1}+g_t и параметр w_{t+1}=w_t−ηv_t. Альтернативное соглашение v_t=βv_{t−1}+(1−β)g_t формирует экспоненциально сглаженное среднее. Эти две записи похожи по идее, но масштабы накопленного состояния отличаются. Нельзя переносить learning rate из одного соглашения в другое без учёта коэффициента (1−β). Всегда проверяйте конкретное определение в задаче или библиотеке. В этом примере будем использовать сглаженное среднее.\n\nЕсли v₀=0, после первого градиента 10 при β=0,8 получаем v₁=0,2·10=2. После второго такого же градиента v₂=0,8·2+0,2·10=3,6. Если третий градиент меняет знак и равен −10, то v₃=0,8·3,6+0,2·(−10)=0,88. Несмотря на отрицательный текущий градиент, сглаженное значение ещё положительно. Это показывает инерцию накопленных направлений. При η=0,1 и начальном w₀=5 три обновления дают w₁=4,8, w₂=4,44, w₃=4,352. Мы рассматриваем заданную последовательность градиентов, а не утверждаем, что конкретная функция имеет такой градиент в этих точках.\n\nМожно разложить историю: v_t=(1−β)Σ_{k=1}^t β^{t−k}g_k при нулевом старте. Для постоянного градиента g получаем v_t=(1−β^t)g, поэтому первоначальное состояние меньше постоянного градиента по модулю и постепенно приближается к нему. Чем ближе β к единице, тем медленнее забываются старые градиенты. Это полезно при случайном шуме мини-пакетов, но при резкой смене направления накопленное состояние может задержать реакцию. При β=0 состояние совпадает с текущим градиентом.\n\nВ геометрии вытянутой долины градиент иногда колеблется между противоположными направлениями в крутой координате, сохраняя направление в пологой. Сглаживание может ослабить колебания и усилить согласованный тренд, но не гарантирует отсутствие перелёта через минимум. Высокая скорость обучения и высокий моментум могут сделать траекторию неустойчивой. Оценивайте совместно масштаб обновлений, значения потерь и динамику градиентов, а не только скорость первых нескольких шагов. При возобновлении обучения из контрольной точки сохраняйте состояние оптимизатора вместе с параметрами. Для практического сравнения зафиксируйте один и тот же начальный параметр, последовательность мини-пакетов и число обработанных примеров. Сохраняйте отдельно текущий градиент и сглаженную скорость: по одному параметру трудно установить, почему шаг направлен против текущей производной. Например, если β=0,9 и скорость перед обновлением равна 5, после двух нулевых градиентов она станет 4,05, а не исчезнет мгновенно. В данных с длинными участками малых градиентов такое состояние продолжает влиять на перемещение. Если сбросить скорость при восстановлении контрольной точки, первая траектория после перезапуска уже не воспроизведёт исходную. Для честного анализа сохраните также номер шага и состояние генератора случайного порядка.",
+            "en": "Momentum has several common conventions. One uses velocity v_t=βv_{t−1}+g_t and parameter update w_{t+1}=w_t−ηv_t. Another uses v_t=βv_{t−1}+(1−β)g_t, an exponentially smoothed mean. The ideas are related, but accumulated-state scales differ. Do not transfer learning rates between conventions without accounting for factor (1−β). Check the exact definition in your problem or library. Here use the smoothed mean.\n\nWith v₀=0, first gradient 10 and β=0.8 give v₁=0.2·10=2. A second identical gradient yields v₂=0.8·2+0.2·10=3.6. If the third gradient reverses to −10, v₃=0.8·3.6+0.2·(−10)=0.88. Despite the negative current gradient, its smoothed value remains positive: previous directions have inertia. For η=0.1 and w₀=5 the three updates produce w₁=4.8, w₂=4.44, w₃=4.352. This is a supplied gradient sequence, not a claim that a specific objective has those values at the obtained points.\n\nExpanding history gives v_t=(1−β)Σ_{k=1}^t β^{t−k}g_k with zero initial state. For constant g, v_t=(1−β^t)g, so magnitude initially falls below the constant gradient and gradually approaches it. The closer β is to one, the longer old gradients are remembered. This helps with mini-batch noise, but abrupt direction changes may trigger delayed responses. At β=0 state equals current gradient.\n\nIn an elongated valley, gradients may alternate in a steep coordinate while maintaining direction in a shallow one. Smoothing can reduce oscillation and reinforce consistent direction but does not guarantee avoidance of overshoot. High learning rate plus momentum can destabilize optimization. Consider update scale, losses, and gradient dynamics rather than only initial progress. When resuming a checkpoint retain optimizer state alongside parameters. For practical comparison, hold initialization, mini-batch order, and processed example count fixed. Save current gradient and velocity separately: parameter values alone cannot establish why a step opposes the current derivative. For β=0.9 and pre-update velocity 5, two zero gradients leave 4.05 rather than instant disappearance. On long stretches of small gradients this state still affects motion. Clearing velocity at checkpoint restoration breaks trajectory reproducibility. Retain step number and data-order random generator state as well."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1159,14 +1198,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nFocus on momentum and the accumulated update direction in this longer training lecture. Compare the convention used there with ours (v=βv+g and subtract ηv), and follow the exact convention in our exercises. Compute three velocity updates and implement the supplied-gradient trace before continuing to adaptive methods in the next lesson.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВыделите моментум и накопленное направление шага в этой длинной лекции. Сравните соглашение автора с нашим (v=βv+g и вычитание ηv), а в заданиях используйте точно наше соглашение. Вычислите три обновления скорости и реализуйте траекторию по заданным градиентам до перехода к адаптивным методам на следующем уроке.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1282,7 +1313,7 @@
     },
     {
       "id": "optimization-adam",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Adam and adaptive steps",
         "ru": "Adam и адаптивные шаги"
@@ -1373,6 +1404,18 @@
           }
         },
         {
+          "id": "optimization-adam-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Коррекция начального смещения и масштаб координат",
+            "en": "Bias correction and coordinate scales"
+          },
+          "text": {
+            "ru": "Adam хранит два состояния для каждой координаты параметров. Первое оценивает экспоненциально сглаженный градиент m_t=β₁m_{t−1}+(1−β₁)g_t. Второе оценивает экспоненциально сглаженный квадрат градиента v_t=β₂v_{t−1}+(1−β₂)g_t². Квадрат вычисляется покоординатно, а не как скалярное произведение всего градиента. Отсюда у разных параметров могут быть разные масштабы обновлений. Инициализация m₀=v₀=0 создаёт начальное смещение; Adam исправляет его делением на 1−β₁ᵗ и 1−β₂ᵗ соответственно. После этого обновляет параметр через отношение m̂_t/(sqrt(v̂_t)+ε) и learning rate.\n\nВозьмём упрощённый первый шаг с двумя координатами g=(2,8), β₁=0,9, β₂=0,99. Тогда m=(0,2;0,8), v=(0,04;0,64). Коррекция даёт m̂=(2,8), v̂=(4,64). Если ε пренебрежимо мало, отношение каждой координаты равно единице. При η=0,01 обе координаты получают изменение −0,01, хотя исходные градиенты отличались в четыре раза. Это не означает, что последующие шаги будут одинаковы: m и v зависят от разной истории каждой координаты. При отрицательном первом градиенте знак отношения отрицательный, поэтому шаг идёт в противоположном направлении.\n\nРассмотрим вторую координату при β₁=β₂=0,5 и последовательности g₁=2, g₂=−2. После второго шага m=−0,5, v=3; исправленные оценки m̂=−2/3 и v̂=4. Поэтому отношение приблизительно −1/3, а не −1. История знака частично компенсировала текущий градиент, но квадрат остался положительным и сохраняет информацию о масштабе изменения.\n\nПараметр ε предотвращает деление на ноль и важен для численной устойчивости. Если градиенты совсем малы, ε может заметно менять масштаб шага; поэтому утверждение об инвариантности Adam к масштабированию градиента всегда имеет условия. Также состояние момента необходимо сохранять при возобновлении обучения, иначе восстановленные параметры продолжат движение с совершенно новой историей. Вариант AdamW применяет weight decay отдельно от адаптивного градиента; это не равнозначно простому добавлению L2 к функции потерь в Adam. При выборе оптимизатора фиксируйте параметры, регуляризацию и бюджет, а вывод делайте по проверочному качеству и стабильности нескольких запусков. Для диагностики запишите показатели m̂, v̂ и фактическое обновление по одной координате. Сравнение только градиента с learning rate не раскрывает истинный размер шага. При наличии крупного скачка градиента второй момент может долго оставаться большим, уменьшая дальнейшие обновления. Это особенно заметно, когда β₂ близок к единице.",
+            "en": "Adam maintains two states per parameter coordinate. The first estimates exponentially smoothed gradient m_t=β₁m_{t−1}+(1−β₁)g_t. The second estimates exponentially smoothed squared gradient v_t=β₂v_{t−1}+(1−β₂)g_t². Squaring is elementwise rather than a dot product of the gradient. Thus different parameters may receive updates at different scales. Starting m₀=v₀=0 introduces initial bias; Adam corrects it by dividing by 1−β₁ᵗ and 1−β₂ᵗ respectively. It then updates parameters using m̂_t/(sqrt(v̂_t)+ε) and the learning rate.\n\nConsider a simplified first step with gradient g=(2,8), β₁=0.9, β₂=0.99. Then m=(0.2,0.8), v=(0.04,0.64). Bias correction yields m̂=(2,8), v̂=(4,64). If ε is negligible, both ratios equal one. With η=0.01 both coordinates change by −0.01 despite gradients differing fourfold. This does not guarantee future updates match: each coordinate has a separate m and v history. A negative first gradient gives a negative ratio, so movement is in the opposite direction.\n\nConsider a coordinate with β₁=β₂=0.5 and gradients g₁=2, g₂=−2. After step two m=−0.5 and v=3; corrected estimates m̂=−2/3 and v̂=4. The ratio is approximately −1/3 rather than −1. Sign history partially cancels the current gradient but squared magnitude remains positive and records update scale.\n\nParameter ε prevents zero division and supports numerical stability. When gradients are tiny, ε may appreciably affect update magnitude, so claims about gradient scaling invariance need assumptions. Moment state must also be saved when resuming; otherwise the restored parameters move with a new history. AdamW applies weight decay separately from adaptive gradients; this is not equivalent to adding an L2 penalty to Adam's objective. When choosing optimizers record settings, regularization, and budget, then evaluate validation quality and stability over several runs. Log corrected moments and actual update for a coordinate: gradient and learning rate alone cannot determine step size. A spike may keep the second moment large and suppress later updates, especially with β₂ near one."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1405,14 +1448,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nThis is the same recording used for momentum. Now focus on its discussion of first and second moment history, per-coordinate scaling and Adam. Apply our stated bias-correction convention; compute m̂=4,v̂=16 for the first gradient4, then test first-step scaling of several coordinates.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nЭта запись уже использовалась для моментума. Сейчас выделите историю первого и второго моментов, покоординатный масштаб и Adam. Используйте наше указанное соглашение коррекции смещения: m̂=4,v̂=16 для первого градиента4, затем проверьте масштаб первого шага нескольких координат.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1528,7 +1563,7 @@
     },
     {
       "id": "optimization-newton",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Second-order methods",
         "ru": "Методы второго порядка"
@@ -1619,6 +1654,18 @@
           }
         },
         {
+          "id": "optimization-newton-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Квадратичная модель, направление и стоимость",
+            "en": "Quadratic approximation, direction, and cost"
+          },
+          "text": {
+            "ru": "Метод Ньютона строит локальное квадратичное приближение функции около текущей точки w. Для малого шага s это f(w+s)≈f(w)+gᵀs+sᵀHs/2, где g — градиент, H — Гессиан. Если H положительно определён, квадратичная модель имеет единственный минимум при Hs=−g. Вектор s задаёт направление и масштаб шага с учётом локальной кривизны. В реальной нелинейной задаче квадратичное приближение хорошо только достаточно близко к точке, поэтому полный шаг не всегда уменьшает исходную функцию.\n\nПусть f(x,y)=x²+4y²−2x−16y. Градиент g=(2x−2,8y−16), Гессиан H=diag(2,8). Из начала координат g=(−2,−16). Решим диагональную систему 2s₁=2, 8s₂=16: s=(1,2), новый параметр (1,2). Градиент стал нулевым. Для точной квадратичной функции это глобальный минимум за один шаг. Сравните со спуском из начала при η=0,1: получаем (0,2;1,6); в крутом направлении сделали большее абсолютное перемещение, но обе координаты не достигли оптимума. Ньютон делит компоненты на соответствующую кривизну, а градиентный спуск использует один общий масштаб.\n\nВ невыпуклых задачах Гессиан может иметь отрицательные собственные числа или быть вырожденным. Для f(x)=−x² производная −2x и кривизна −2 создают шаг Ньютона к нулю, но ноль максимум. Следовательно нельзя принимать малый градиент и решение системы за гарантию хорошей точки. Демпфирование добавляет λI к H, чтобы изменить кривизну модели; для заданного λ необходимо проверить пригодность направления и уменьшение фактической цели. Поиск длины шага или область доверия ограничивают движение, когда приближение плохо соответствует настоящей поверхности.\n\nСтоимость метода важна для больших моделей. Плотный Гессиан для d параметров содержит d² элементов, а прямое решение линейной системы может быть дорогим. При миллионе параметров даже хранение полной матрицы непрактично. Квазиньютоновские методы приближают кривизну по истории градиентов, методы с произведением Гессиана на вектор могут работать без явного хранения всей матрицы. Выбор зависит от размерности, вычислительного бюджета и точности локальных оценок. Не делайте вывод о превосходстве оптимизатора только по числу итераций: стоимость шага может сильно различаться. Для контроля вычислений полезен знак скалярного произведения между градиентом g и предложенным направлением s. В случае положительно определённого H и ненулевого градиента выполняется gᵀs=−sᵀHs<0, поэтому достаточно малый шаг вдоль s уменьшает цель. Если в численной задаче знак получился положительным, проверьте Гессиан, решатель и предпосылки. Даже отрицательный знак не доказывает, что выбранный полный шаг уменьшит нелинейную цель; значение следует проверить непосредственно.",
+            "en": "Newton's method builds a local quadratic model near current position w. For small step s, f(w+s)≈f(w)+gᵀs+sᵀHs/2, where g is gradient and H Hessian. With positive definite H the quadratic model has a unique minimizer satisfying Hs=−g. Step s accounts for local curvature in both direction and magnitude. In a nonlinear problem the approximation is only locally accurate, so the full step need not reduce the original objective.\n\nLet f(x,y)=x²+4y²−2x−16y. Gradient g=(2x−2,8y−16), Hessian H=diag(2,8). At the origin g=(−2,−16). Solve diagonal equations 2s₁=2 and 8s₂=16: s=(1,2), new position (1,2). Gradient is zero. For this exact quadratic objective, one step achieves the global minimum. Compare gradient descent from zero at η=0.1: it produces (0.2,1.6); in the steeper direction displacement is larger, yet neither coordinate reaches the optimum. Newton divides by corresponding curvature; gradient descent uses one common scale.\n\nIn nonconvex problems Hessian may have negative eigenvalues or be singular. For f(x)=−x², derivative −2x and curvature −2 create a Newton step toward zero, but zero is a maximum. Therefore neither small gradient nor a solved system guarantees a good point. Damping adds λI to H to modify model curvature; check resulting direction and actual-objective decrease for any chosen λ. Line search or trust regions restrict movement when approximation poorly describes the real surface.\n\nMethod cost matters for large models. A dense Hessian of d parameters contains d² entries, and direct solution of the linear system can be expensive. For a million parameters storing the complete matrix is impractical. Quasi-Newton methods approximate curvature using gradient history; Hessian-vector product methods can operate without explicitly storing the full matrix. Choice depends on dimension, compute budget, and accuracy of local estimates. Do not conclude one optimizer is superior from iteration count alone because per-step costs can differ greatly. Check gᵀs: for positive definite H and nonzero gradient, gᵀs=−sᵀHs<0, so a sufficiently small step descends. This does not guarantee decrease at full nonlinear step; evaluate the objective directly."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1651,14 +1698,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nFocus on the Newton direction and why curvature changes the step; the advanced analysis can be saved for later. Solve the scalar quadratic with and without damping, then implement the diagonal multivariable approximation. Do not assume every Hessian is safely invertible.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВыделите направление Ньютона и влияние кривизны на шаг; углублённый анализ можно отложить. Решите скалярную квадратичную задачу с демпфированием и без него, затем реализуйте диагональное многомерное приближение. Не предполагайте, что любой гессиан безопасно обращается.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1774,7 +1813,7 @@
     },
     {
       "id": "optimization-constraints",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Constrained optimization and Lagrange multipliers",
         "ru": "Условная оптимизация и множители Лагранжа"
@@ -1865,6 +1904,18 @@
           }
         },
         {
+          "id": "optimization-constraints-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Допустимость, границы и проекция",
+            "en": "Feasibility, boundaries, and projection"
+          },
+          "text": {
+            "ru": "Ограничение равенства h(w)=0 задаёт поверхность допустимых параметров. Метод Лагранжа вводит дополнительную переменную λ и условие ∇f+λ∇h=0: в оптимуме при подходящих предпосылках градиент цели не имеет компоненты вдоль допустимых касательных направлений. В отличие от обычного спуска, нулевой градиент самой f не требуется: сила ограничения препятствует движению в направлении её уменьшения вне допустимого множества. Проверка найденного решения обязательно включает подстановку в исходное равенство, а не только систему стационарных уравнений.\n\nРассмотрим задачу распределить веса w₁,w₂ так, чтобы сумма равнялась 1, а квадрат расстояния до цели (0,9;0,7) был минимален. Лагранжиан L=(w₁−0,9)²+(w₂−0,7)²+λ(w₁+w₂−1). Условия 2(w₁−0,9)+λ=0 и 2(w₂−0,7)+λ=0 показывают, что из обеих координат вычитается одна и та же величина λ/2. Исходная сумма 1,6 превышает требуемую на 0,6, значит λ/2=0,3. Получаем (0,6;0,4), обе координаты неотрицательны, а цель равна 0,09+0,09=0,18. Это проекция на прямую суммы единица; в данном случае точка одновременно относится к симплексу.\n\nЕсли добавить требование wᵢ≥0 и исходная цель (−0,3;1,1), проекция только на равенство даёт (−0,2;1,2), что нарушает неотрицательность. Минимум на допустимом отрезке лежит в ближайшей граничной точке (0,1). Для нелинейных ограничений подобная проверка границ особенно важна. Простая нормализация делением на сумму не является общей евклидовой проекцией: она сохраняет отношения, тогда как проекция минимизирует расстояние.\n\nВ итеративной условной оптимизации можно сделать шаг по градиенту и затем спроецировать результат в допустимую область. Это сохраняет ограничения после каждого полного обновления, если проекция реализована правильно. Однако выбор проекции зависит от геометрии множества: для интервала достаточно ограничения значения границами, для симплекса требуется совместный расчёт координат. В итоговом отчёте отдельно указывайте значение цели и проверку допустимости.",
+            "en": "An equality constraint h(w)=0 defines a feasible parameter surface. Lagrange's method adds variable λ and stationarity condition ∇f+λ∇h=0: under appropriate assumptions the objective gradient has no component along feasible tangent directions at an optimum. Unlike ordinary unconstrained descent, the objective gradient itself need not vanish: the constraint prevents motion reducing it outside the feasible set. Verify a solution by substituting into the original constraint, rather than only the stationary equations.\n\nConsider distributing weights w₁,w₂ so their sum is 1 and squared distance from target (0.9,0.7) is minimized. Lagrangian L=(w₁−0.9)²+(w₂−0.7)²+λ(w₁+w₂−1). Conditions 2(w₁−0.9)+λ=0 and 2(w₂−0.7)+λ=0 show the same offset λ/2 is subtracted from both coordinates. Initial sum 1.6 exceeds the requirement by 0.6, so λ/2=0.3. Result (0.6,0.4) is nonnegative, objective 0.09+0.09=0.18. This is projection onto the sum-one line and also belongs to the simplex.\n\nIf we additionally require wᵢ≥0 and use target (−0.3,1.1), equality-only projection gives (−0.2,1.2), violating nonnegativity. The feasible segment's minimizer lies at nearest boundary point (0,1). Checking boundaries is particularly important for nonlinear constraints. Normalization by dividing by the sum is not a general Euclidean projection: it preserves ratios rather than minimizing distance.\n\nIterative constrained optimization can perform a gradient step then project into the feasible set. This maintains constraints after each complete update when projection is correctly implemented. Projection depends on set geometry: clipping to bounds suffices for an interval, whereas a simplex requires joint coordinate calculation. Report objective and feasibility separately."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1897,14 +1948,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nWatch how a constraint changes the set of feasible directions and how Lagrange multipliers enforce equality. Draw the line x+y=6 with circular level sets; compute the equal-offset projection in our practice and generalize to an arbitrary requested sum.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nПроследите, как ограничение меняет допустимые направления и как множители Лагранжа обеспечивают равенство. Нарисуйте прямую x+y=6 и круговые линии уровня; вычислите проекцию одинаковым смещением в практике и обобщите на произвольную заданную сумму.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -2024,6 +2067,169 @@
           }
         ]
       }
+    },
+    {
+      "id": "optimization-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: спуск в вытянутой квадратичной долине",
+        "en": "Practicum: descent in an elongated quadratic valley"
+      },
+      "summary": {
+        "ru": "Измерьте траектории и сравните устойчивость шагов для двух параметров.",
+        "en": "Measure trajectories and compare update stability with two parameters."
+      },
+      "prerequisites": [
+        "optimization-constraints"
+      ],
+      "blocks": [
+        {
+          "id": "optimization-practicum-guide-1",
+          "type": "theory",
+          "heading": {
+            "ru": "Целевая функция",
+            "en": "Objective function"
+          },
+          "text": {
+            "ru": "Зададим f(x,y)=(x−2)²+10(y+1)² и начальную точку (0,0). Вспомните уроки о выпуклости, градиентном спуске и Ньютоне. Минимум находится в (2,−1), где f=0. Начальная потеря 4+10=14. Градиент (2(x−2),20(y+1)) в начале равен (−4,20). В направлении y функция имеет гораздо большую кривизну; одна скорость должна работать на двух масштабах. При eta=0,05 первый шаг даёт x=0,2,y=−1; потеря 3,24. При eta=0,15 первый шаг даёт x=0,6,y=−3; потеря 1,96+40=41,96. В этом примере увеличение скорости не всегда ускоряет оптимизацию. Для eta=0,05 множитель ошибки y равен нулю; x ещё меняется. Проверьте, что график потерь может скрывать сходимость отдельного параметра, поэтому таблица координат тоже нужна.",
+            "en": "Define f(x,y)=(x−2)²+10(y+1)² and initial point (0,0). Review convexity, gradient descent and Newton lessons. Minimum is (2,−1), where f=0. Initial loss is 4+10=14. Initial gradient (2(x−2),20(y+1)) is (−4,20). The y direction has much larger curvature; one learning rate must accommodate both scales. At eta=0.05 the first update gives x=0.2,y=−1; loss 3.24. At eta=0.15 the first update gives x=0.6,y=−3; loss 1.96+40=41.96. A larger rate does not always speed optimization. With eta=0.05 the y error multiplier is zero while x still evolves. Loss plot can hide convergence of an individual parameter, so the coordinate trace is also needed."
+          }
+        },
+        {
+          "id": "optimization-practicum-guide-2",
+          "type": "theory",
+          "heading": {
+            "ru": "Траектория",
+            "en": "Trace"
+          },
+          "text": {
+            "ru": "Реализуйте step(x,y,eta) с одновременным обновлением из старых x,y, затем trace на n=20 шагов, включая начальную точку. Сравните eta=0,01,0,05,0,09,0,15. Запишите таблицу x,y,f на шагах 0,1,2,5,10,20. При слишком большом шаге y колеблется с ростом амплитуды. Выведите независимую проверку: ошибка координаты x−2 умножается на 1−2eta, а y+1 на 1−20eta. Устойчивый шаг требует модуля обоих множителей меньше единицы. Это точное правило именно для данной квадратичной функции, не универсальный критерий для любой нейросети.",
+            "en": "Implement step(x,y,eta) using simultaneous updates from old x,y, then trace n=20 steps including the initial point. Compare eta=0.01,0.05,0.09,0.15. Tabulate x,y,f at steps 0,1,2,5,10,20. With excessive step size y oscillates with increasing amplitude. Derive an independent check: coordinate error x−2 multiplies by 1−2eta and y+1 by 1−20eta. Stability requires both factor magnitudes below one. This is exact only for this quadratic, not a universal criterion for arbitrary neural networks."
+          }
+        },
+        {
+          "id": "optimization-practicum-guide-3",
+          "type": "theory",
+          "heading": {
+            "ru": "Ньютон и диагностика",
+            "en": "Newton and diagnostics"
+          },
+          "text": {
+            "ru": "Гессиан диагональный, H=(2,20) по диагонали. Метод Ньютона использует разные масштабы по координатам: x_new=x−g_x/2, y_new=y−g_y/20. Для этой задачи он попадает в минимум за один шаг; сравните результат с траекторией GD. Постройте график потери по шагам или таблицу с отдельно отмеченным случаем расходимости. Проверьте eta=0, n=0 и начальную точку минимума. Для диагональных элементов ноль нельзя делить напрямую; в рассматриваемой задаче оба положительны. Объясните, почему метод второго порядка здесь точен, но это не значит, что он всегда выгоднее: в крупных задачах вычисление и обращение гессиана может быть дорогим.",
+            "en": "The Hessian is diagonal with entries (2,20). Newton uses separate coordinate scales: x_new=x−g_x/2, y_new=y−g_y/20. For this objective it reaches the minimum in one update; compare with the GD trace. Plot loss by iteration or a table explicitly marking the divergent case. Test eta=0, n=0 and a start at the minimum. Zero diagonal entries cannot be divided by directly; both are positive in this problem. Explain why the second-order method is exact here but not always preferable: computing and inverting Hessians can be expensive in large problems."
+          }
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Один шаг GD",
+          "en": "One GD update"
+        },
+        "description": {
+          "ru": "Верните обновлённые (x,y) для заданной функции.",
+          "en": "Return updated (x,y) for the stated objective."
+        },
+        "starter": "def step(x,y,eta):\n    return None",
+        "solution": "def step(x,y,eta):\n    return (x-eta*2*(x-2),y-eta*20*(y+1))",
+        "hint": {
+          "ru": "Градиент вычисляется от старой точки.",
+          "en": "Compute gradient at the old point."
+        },
+        "explanation": {
+          "ru": "Каждая координата обновляется с общим eta.",
+          "en": "Coordinates update with shared eta."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "step(0,0,.05)==(.2,-1)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "step(2,-1,.15)==(2,-1)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "step(1,1,0)==(1,1)"
+          }
+        ],
+        "id": "optimization-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Траектория потерь",
+          "en": "Loss trace"
+        },
+        "description": {
+          "ru": "Верните начальную и n последующих потерь для f(x,y).",
+          "en": "Return initial and n subsequent losses for f(x,y)."
+        },
+        "starter": "def trace(x,y,eta,n):\n    return None",
+        "solution": "def trace(x,y,eta,n):\n    out=[(x-2)**2+10*(y+1)**2]\n    for i in range(n):\n        x,y=x-eta*2*(x-2),y-eta*20*(y+1)\n        out.append((x-2)**2+10*(y+1)**2)\n    return out",
+        "hint": {
+          "ru": "Сохраните начальную потерю до цикла.",
+          "en": "Store initial loss before looping."
+        },
+        "explanation": {
+          "ru": "Длина списка n+1.",
+          "en": "List length is n+1."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "trace(0,0,.05,0)==[14]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "abs(trace(0,0,.05,1)[1]-3.24)<1e-9"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "trace(2,-1,.15,3)==[0,0,0,0]"
+          }
+        ],
+        "id": "optimization-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Почему eta=0,15 неустойчива?",
+          "en": "Why is eta=0.15 unstable?"
+        },
+        "choices": [
+          {
+            "ru": "Множитель ошибки y равен −2.",
+            "en": "The y error multiplier equals −2."
+          },
+          {
+            "ru": "Потому что минимум отрицателен.",
+            "en": "Because the minimum is negative."
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Модуль множителя 2>1.",
+          "en": "Multiplier magnitude 2>1."
+        }
+      }
     }
   ],
   "project": {
@@ -2038,16 +2244,36 @@
     },
     "steps": [
       {
-        "en": "Record objective value at the initial weight and after each update.",
-        "ru": "Запишите значение цели вначале и после каждого шага."
+        "ru": "Задайте f(w)=(w−3)², производные g=2(w−3), h=2 и минимум w=3. Для всех алгоритмов начните с w=0, запишите первую потерю 9.",
+        "en": "Set f(w)=(w−3)², derivatives g=2(w−3), h=2 and minimum w=3. Initialize all optimizers at w=0 and record initial loss 9."
       },
       {
-        "en": "Run GD with a stable and an unstable rate; repeat for momentum and Adam using lesson code.",
-        "ru": "Запустите GD с устойчивой и неустойчивой скоростью; повторите для моментума и Adam по коду уроков."
+        "ru": "Вручную сделайте первые два шага GD с eta=0,1: w=0,6 и 1,08; вычислите потери. Затем выведите правило для ошибки w−3 после обновления: (1−2eta)(w−3).",
+        "en": "Manually do two GD updates with eta=0.1: w=0.6 and 1.08; calculate losses. Then derive recurrence for error w−3 after an update: (1−2eta)(w−3)."
       },
       {
-        "en": "Explain oscillation, overshoot and final loss relative to Newton’s exact quadratic update.",
-        "ru": "Объясните колебания, перелёт минимума и финальную ошибку относительно точного квадратичного шага Ньютона."
+        "ru": "Используйте checkpoint trace и расширьте сбор истории: сохраните пары (w,f(w)) до и после каждого шага. Сравните GD eta=0,1; 0,5; 1,1 за 20 обновлений.",
+        "en": "Use checkpoint trace and extend history to save (w,f(w)) before and after every step. Compare GD eta=0.1,0.5,1.1 for 20 updates."
+      },
+      {
+        "ru": "Реализуйте momentum по формуле урока v=β*v+g, w=w−eta*v, начальное v=0, β=0,8, eta=0,1. Сохраните также v.",
+        "en": "Implement momentum from the lesson v=β*v+g, w=w−eta*v, initial v=0, β=0.8, eta=0.1. Store v too."
+      },
+      {
+        "ru": "Реализуйте Adam с m=v=0, β1=0,9, β2=0,999, eps=10⁻⁸, eta=0,1; номер шага начинается с 1 для поправки смещения. Для baseline сравните один шаг Ньютона w−g/h.",
+        "en": "Implement Adam with m=v=0, β1=0.9, β2=0.999, eps=10⁻⁸, eta=0.1; step index starts at 1 for bias correction. Compare one Newton update w−g/h as a baseline."
+      },
+      {
+        "ru": "Составьте таблицу шагов 0…20 для всех методов и график потерь от числа шагов (или таблицу контрольных шагов 0,1,2,5,10,20). Отдельно сравните w с минимумом 3.",
+        "en": "Create a table of steps 0…20 for all methods and a loss-versus-step plot (or table at steps 0,1,2,5,10,20). Separately compare w with minimum 3."
+      },
+      {
+        "ru": "Для проверки momentum при β=0 должен повторить GD с той же eta; при n=0 trace содержит только исходную потерю. При точном минимуме и нулевом состоянии все алгоритмы оставляют w=3.",
+        "en": "As checks, momentum with β=0 must match GD at the same eta; n=0 trace contains the initial loss only. At the exact minimum and zero optimizer state all algorithms preserve w=3."
+      },
+      {
+        "ru": "Объясните расходящиеся колебания GD при eta=1,1, устойчивую скорость при eta=0,1 и точный шаг при eta=0,5. Сравните momentum/Adam по фактическим данным без предположения, что они всегда быстрее.",
+        "en": "Explain divergent GD oscillation at eta=1.1, stable rate at eta=0.1 and exact step at eta=0.5. Compare momentum/Adam using observed data, without assuming they are always faster."
       }
     ],
     "exercise": {
@@ -2089,21 +2315,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Возьмите f(w)=(w-3)^2, начальное w=0 и 20 шагов. Сравните GD с lr=0.1, 0.5, 1.1, затем momentum и Adam по изученным формулам.",
-        "en": "Use f(w)=(w-3)^2, w=0 and 20 steps. Compare GD with lr=0.1,0.5,1.1, then momentum and Adam from the lessons."
+        "ru": "f(w)=(w−3)², w=0, 20 шагов, GD с eta 0,1;0,5;1,1, momentum beta=0,8 и eta=0,1; Adam beta1=0,9,beta2=0,999,eps=1e−8,eta=0,1; Ньютон без демпфирования.",
+        "en": "f(w)=(w−3)², w=0, 20 steps, GD eta 0.1,0.5,1.1, momentum beta=0.8,eta=0.1; Adam beta1=0.9,beta2=0.999,eps=1e−8,eta=0.1; undamped Newton."
       },
       "deliverables": {
-        "ru": "Код оптимизаторов, таблица w и f(w) после каждого обновления, графики траекторий и потерь, сравнение с аналитическим минимумом.",
-        "en": "Optimizer implementations, per-step w and loss table, trajectory/loss plots and comparison to the analytic minimum."
+        "ru": "Ручной расчёт, функции GD/momentum/Adam/Newton, последовательности параметров и потерь, сравнительный график или таблица, тесты и вывод.",
+        "en": "Hand calculation, GD/momentum/Adam/Newton functions, parameter and loss traces, comparison plot or table, tests and conclusion."
       },
       "criteria": {
-        "ru": "Для lr=0.5 минимум достигается за один шаг, lr=1.1 приводит к росту потерь. Не смешивайте обновления параметров и шаги оптимизаторов.",
-        "en": "lr=0.5 reaches the minimum in one step, lr=1.1 diverges; distinguish parameter updates and optimizer steps."
+        "ru": "GD 0,1: w₁=0,6,w₂=1,08; GD 0,5 и Ньютон: w₁=3,L=0; GD 1,1: L₁=12,96 и дальнейший рост; momentum beta=0 совпадает с GD с точностью 10⁻⁹. Все траектории начинаются с L=9.",
+        "en": "GD 0.1: w₁=0.6,w₂=1.08; GD 0.5 and Newton: w₁=3,L=0; GD 1.1: L₁=12.96 followed by growth; momentum beta=0 matches GD within 10⁻⁹. All traces start at L=9."
       },
       "lessons": [
-        "optimization-sgd",
-        "optimization-newton",
-        "optimization-momentum"
+        "optimization-gd",
+        "optimization-momentum",
+        "optimization-adam",
+        "optimization-newton"
       ]
     }
   }

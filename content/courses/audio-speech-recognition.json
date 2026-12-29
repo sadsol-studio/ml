@@ -30,9 +30,19 @@
         "audio-speech-recognition-wer",
         "audio-speech-recognition-streaming"
       ]
+    },
+    {
+      "id": "audio-speech-recognition-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "audio-speech-recognition-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Automatic speech recognition",
     "ru": "Автоматическое распознавание речи"
@@ -91,7 +101,7 @@
   "lessons": [
     {
       "id": "audio-speech-recognition-pipeline",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Speech data and tokenization",
         "ru": "Речевые данные и токенизация"
@@ -186,8 +196,20 @@
           "id": "audio-speech-recognition-pipeline-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. For '  HELLO,   world! ' predict ['hello,','world!']; punctuation remains by stated convention. 2. Implement normalize_words. 3. Transfer mixed Cyrillic and Latin whitespace, ensure non-English retained. 4. Prepare a local manifest of own consented short sentences and silence: filename,reference,condition,session; validate count, sample rate and split, do not upload data.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. '  HELLO,   world! '→['hello,','world!'], пунктуация остаётся. 2. Реализуйте normalize_words. 3. Перенос кириллицы/латиницы и пробелов, языки сохраняются. 4. Локальный manifest собственных разрешённых фраз/тишины: filename,reference,condition,session; число, sample rate, split, без загрузки вовне."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. For '  HELLO,   world! ' predict ['hello,','world!']; punctuation remains by stated convention. 2. Implement normalize_words. 3. Transfer mixed Cyrillic and Latin whitespace, ensure non-English retained. 4. Prepare a local manifest of own consented short sentences and silence: filename,reference,condition,session; validate count, sample rate and split, do not upload data.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. '  HELLO,   world! '→['hello,','world!'], пунктуация остаётся. 2. Реализуйте normalize_words. 3. Перенос кириллицы/латиницы и пробелов, языки сохраняются. 4. Локальный manifest собственных разрешённых фраз/тишины: filename,reference,condition,session; число, sample rate, split, без загрузки вовне."
+          }
+        },
+        {
+          "id": "audio-speech-recognition-pipeline-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Согласование входа, временных признаков и текстовых меток",
+            "en": "Aligning input, temporal features, and text labels"
+          },
+          "text": {
+            "ru": "**Измерения и содержание.** ASR решает задачу преобразования последовательности акустических измерений в текстовую последовательность. Частота отсчётов определяет, сколько чисел представляют секунду сигнала. Речевая модель не обязана работать с исходным waveform напрямую: вход часто преобразуется в log-Mel признаки по коротким кадрам. Энкодер получает последовательность этих векторов и строит скрытое акустическое представление, а декодер использует его для выбора текстовых токенов. Длина акустической последовательности и длина текста не обязаны совпадать, что отличает ASR от обычной покадровой классификации с заранее известной меткой каждого кадра.\n\n**Расчёт формы данных.** Пусть разрешённая учебная запись длится 2 секунды, частота 16000 Гц, mono. Массив содержит 32000 отсчётов. Кадрирование без padding с L=400,H=160 даёт 1+floor((32000−400)/160)=198 полных кадров. При 80 Mel-полосах получаем признаки формы 198×80 или 80×198 в зависимости от интерфейса. Если энкодер последовательно уменьшает временное разрешение в четыре раза, используя соглашение округления вниз для длины, остаётся floor(198/4)=49 временных позиций. Текст может состоять из десяти токенов, то есть выравнивание нельзя получить простым присвоением токена каждой четвёртой позиции. Обратите внимание, конкретные свёртки с padding могут выдавать другую длину: нужно рассчитывать её по архитектуре.\n\n**Токенизация.** Словарь определяет, как текст превращается в последовательность ID. Словарные токены представляют целые слова, но неизвестное слово может отсутствовать. Символьная токенизация использует меньший словарь и может составлять незнакомые слова из символов, однако увеличивает длину последовательности. Подсловные токены балансируют эти свойства: распространённые последовательности букв кодируются целиком, менее распространённые разбиваются на части. Например, для игрушечного словаря допускаются фрагменты «лес», «ная», «троп», «а». Текст «лесная тропа» можно выразить четырьмя подсловными единицами, тогда как при символьной токенизации число элементов больше; способ кодирования пробела определяется словарём. Декодирование должно использовать те же правила, которыми обучалась модель.\n\n**Нормализация текстовых меток.** Слова, числа и сокращения могут иметь несколько записей, соответствующих произношению. Например, «два часа» и «2 часа» имеют разные токены при буквальном сравнении. Для оценки объявляют правила: сравнивать ли нормализованный устный текст или письменный формат с цифрами и пунктуацией. Нормализатор применяется одинаково к reference и prediction. Нельзя удалять трудные слова только из гипотезы, чтобы уменьшить измеренную ошибку. Для задач, где числа важны по смыслу, полезно сохранять отдельно метрику правильности числовых значений и обычную ошибку по словам.\n\n**Разделение данных и согласие.** У одного диктора разные короткие фрагменты могут иметь похожий тембр и фон. Нарезка одной записи на обучение и тест создаёт утечку условий, даже если слова различаются. Сначала определите независимые источники, сессии и разрешения, затем разделите коллекцию на части до аугментаций. Производные копии одного фрагмента должны оставаться в одной части. Используйте только разрешённые записи и необходимые транскрипции; не делайте выводов о личности диктора. В вычислительном тесте допустимы заранее заданные числа длин, формы массивов и текстовые примеры, поэтому для проверки пайплайна не нужно генерировать или воспроизводить аудио.\n\n**Дополнение батча.** При обучении нескольких примеров разные записи имеют разное число кадров. Для формирования тензора их часто дополняют до максимальной длины в группе, сохраняя фактические lengths и маску. Например, два образца с 100 и 150 кадрами образуют тензор на 300 кадров; реально измеренных кадров 250, остальные 50 добавлены. Эти позиции не должны влиять на оценку корректного выравнивания или качество распознавания. Сортировка похожих длин в батчи уменьшает долю padding и вычислительные затраты.",
+            "en": "**Measurements and content.** ASR transforms acoustic measurement sequences into text sequences. Sample rate determines how many numbers represent one second. A model may convert waveform to short-frame log-Mel features rather than ingest raw samples. An encoder builds hidden acoustic representations, then a decoder selects text tokens. Acoustic and textual lengths need not match, unlike frame classification with known labels for every frame.\n\n**Shape calculation.** A permitted two-second mono teaching recording at 16 kHz contains 32,000 samples. Unpadded framing with L=400,H=160 gives 1+floor((32000−400)/160)=198 complete frames. Eighty Mel bands produce shape 198×80 or 80×198 depending on layout. If an encoder reduces temporal length fourfold using floor rounding, 49 positions remain. A transcript might contain ten tokens; alignment cannot be obtained simply by assigning an output to every fourth position. Actual padded convolutions can produce different lengths, so use the architecture's formula.\n\n**Tokenization.** A vocabulary defines how text becomes token IDs. Whole-word vocabularies may lack unfamiliar words. Character vocabularies can compose unknown words from characters but produce longer sequences. Subword tokenization balances these properties by encoding common character spans together and splitting less common ones. For a fictional vocabulary containing “trail”, “s”, “wood” and “land”, the phrase “woodland trails” might use four subword units, while character tokenization uses more elements. Space representation depends on the vocabulary. Decoding must follow the same conventions used for training.\n\n**Text normalization.** Numbers and abbreviations can have different written forms for the same spoken content. “Two hours” and “2 hours” yield different literal tokens. Define whether evaluation uses normalized spoken text or punctuated written forms with digits. Apply normalization to both references and predictions. Do not remove difficult words only from predictions to reduce measured errors. Where quantities are important, retain separate numerical-correctness and ordinary word-error metrics.\n\n**Data splitting and consent.** Segments from one speaker or recording may share voice characteristics and background. Placing fragments of one source in both train and test creates leakage even with different words. Split independent sources and sessions before augmentation. Derived copies of a segment remain in the same partition. Use only authorized recordings and necessary transcripts; do not infer speaker identity. Numerical lengths, tensor dimensions, and fictional text suffice for testing pipeline logic without audio generation or playback. A good dataset record tracks its preprocessing version and consent basis, and separates transcript labels from unrelated metadata.\n\n**Batch padding.** Variable-length speech records may be padded to the longest example in a batch, with true lengths and masks retained. Two examples with 100 and 150 frames form a tensor containing 300 frame slots, of which 250 are measured and fifty padded. Padding must not contribute as real evidence to the objective or evaluation. Bucketing similar lengths reduces wasted computation and artificial positions. Validate the mask before analyzing model predictions."
           }
         }
       ],
@@ -307,7 +329,7 @@
     },
     {
       "id": "audio-speech-recognition-ctc",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "CTC alignment and blank tokens",
         "ru": "CTC: выравнивание и blank"
@@ -395,8 +417,8 @@
           "id": "audio-speech-recognition-ctc-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Collapse ['_','a','a','_','a','b','b','_']→['a','a','b']. 2. Implement ctc_collapse preserving blank as previous token. 3. Transfer a different blank symbol 0 and integer token IDs. 4. In torch CTCLoss toy logits with T,N,C, construct valid target [1,1] requiring blank separation and verify finite loss; decode by hand and compare greedy output.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. ['_','a','a','_','a','b','b','_']→['a','a','b']. 2. Реализуйте collapse, previous blank сохраняется. 3. Перенос: blank=0, integer token IDs. 4. В torch CTCLoss игрушечные logits T,N,C и target [1,1], blank нужен, проверьте finite loss; вручную сравните greedy."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Collapse ['_','a','a','_','a','b','b','_']→['a','a','b']. 2. Implement ctc_collapse preserving blank as previous token. 3. Transfer a different blank symbol 0 and integer token IDs. 4. In torch CTCLoss toy logits with T,N,C, construct valid target [1,1] requiring blank separation and verify finite loss; decode by hand and compare greedy output.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. ['_','a','a','_','a','b','b','_']→['a','a','b']. 2. Реализуйте collapse, previous blank сохраняется. 3. Перенос: blank=0, integer token IDs. 4. В torch CTCLoss игрушечные logits T,N,C и target [1,1], blank нужен, проверьте finite loss; вручную сравните greedy."
           }
         },
         {
@@ -412,6 +434,18 @@
           "text": {
             "ru": "### Лаборатория: CTC с градиентами\nУстановите PyTorch локально. Используйте logits T×N×C (временные шаги, батч, токены). Повтор A требует разделяющего blank. Запустите пример, затем задайте цель [1,2] и сравните потери; не трактуйте CTC loss как WER. Если цель длиннее допустимого числа шагов, loss может стать бесконечным; zero_infinity маскирует такую ситуацию, а не исправляет данные. Сдайте две потери и объяснение пустого токена.",
             "en": "### Lab: CTC gradients\nInstall PyTorch locally. Use T×N×C logits (time, batch, tokens). A repeated A requires a separating blank. Run the example, then change the target to [1,2] and compare losses; CTC loss is not WER. Infeasible alignment can produce infinite loss; zero_infinity masks it rather than fixing the data. Submit both losses and an explanation of blank."
+          }
+        },
+        {
+          "id": "audio-speech-recognition-ctc-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Монотонные пути, бланки и суммирование вероятностей",
+            "en": "Monotonic paths, blanks, and probability summation"
+          },
+          "text": {
+            "ru": "**Скрытое выравнивание.** При ASR длина акустической последовательности обычно больше числа символов текста. Нет однозначной метки «какой символ произнесён в каждом кадре». CTC описывает множество путей длины T над расширенным словарём, содержащим обычные метки и специальный blank. Некоторый путь может несколько раз повторять одну метку на соседних кадрах, а blank означает, что в данном месте путь не добавляет символ. Операция collapse объединяет соседние одинаковые метки, затем удаляет blank. Такое соглашение сохраняет различие между протяжённым звучанием одного символа и последовательностью двух одинаковых символов, разделённых blank.\n\n**Допустимая длина.** Если целевой текст имеет U токенов, минимально требуется U кадров, а каждая пара подряд идущих одинаковых целевых токенов требует ещё одного кадра для blank-разделителя. Например, цель «aba» может иметь путь [a,b,a] длины три, а цель «aa» требует минимум трёх кадров [a,blank,a]. Для «aab» минимальная длина четыре: [a,blank,a,b]. Если после encoder subsampling осталось лишь три кадра при цели «aab», допустимых путей нет. Это не проблема выбора learning rate: значение цели должно быть вообще достижимо в заданном количестве кадров. В реализации проверяйте lengths после энкодера и конкретный токенизатор.\n\n**Численный пример суммы.** Пусть словарь содержит a и blank, два кадра имеют одинаковые распределения p(a)=0,4, p(blank)=0,6. Все возможные пути длины два: [a,a] с вероятностью 0,16, [a,blank] и [blank,a] по 0,24, [blank,blank] с вероятностью 0,36. Первые три collapse в «a», их суммарная вероятность 0,64. Последний даёт пустой текст с вероятностью 0,36. Greedy выбирает blank в обоих кадрах, потому что 0,6>0,4, но наиболее вероятный итоговый текст среди этих двух — «a». Потеря CTC для цели «a» равна −ln(0,64)≈0,446. Именно суммирование путей, а не вероятность одного лучшего пути, входит в тренировочную цель.\n\n**Динамическое программирование.** Полный перебор путей имеет экспоненциальную сложность по длине кадров. Для заданного текста можно сформировать расширенную последовательность с blank перед, между и после символов. Динамическое программирование хранит суммарную вероятность оказаться на каждой позиции этой последовательности после заданного числа кадров. Переходы разрешают оставаться на позиции, продвигаться к следующей и при определённых условиях пропускать промежуточный blank. Пропуск не допускается, если он соединил бы два одинаковых целевых символа без необходимого разделения. Вероятности малых чисел при произведениях по длинной последовательности могут давать underflow, поэтому используют log-domain и log-sum-exp для устойчивого суммирования.\n\n**Практические проверки.** Задайте маленький словарь с отдельным blank ID. Проверьте collapse на [a,a,blank,a] и [blank,a,a,blank]; результаты должны быть «aa» и «a». Затем проверьте сумму вероятностей всех путей маленького примера и сравните расчёт с ручным. Обязательно храните длины реальных кадров отдельно от padding, чтобы дополненные позиции не влияли на допустимые пути. Beam decoding агрегирует возможные текстовые префиксы, но конкретный результат зависит от ширины beam и наличия языковой модели. Не утверждайте, что жадное декодирование или даже ограниченный beam всегда выдаёт глобально наиболее вероятный текст.\n\nЕсли обучающая цель содержит токен blank как обычную часть транскрипции, модель нарушает исходное соглашение: blank служит внутренней меткой пути и не является символом итогового текста. Проверяйте отсутствие blank ID в целевой последовательности. При пустой транскрипции все кадры должны быть blank в допустимом пути, поэтому вероятность такого текста составляет произведение соответствующих вероятностей. Пустой эталон может быть допустим для фрагмента без речи, но не должен возникать из-за случайного удаления всех слов нормализатором.",
+            "en": "**Hidden alignment.** ASR acoustic sequences are commonly longer than the output text. A frame-by-frame transcription is not given. CTC defines paths of length T over an extended vocabulary containing ordinary labels and special blank. A path may repeat a label over adjacent frames, while blank denotes a path position contributing no character. Collapse merges consecutive equal labels before removing blanks. This distinguishes a sustained single label from two identical output labels separated by a blank.\n\n**Feasible length.** For target length U, at least U frames are required, plus one for each adjacent identical token pair requiring separation. Target “aba” admits path [a,b,a] of length three, whereas “aa” requires at least [a,blank,a]. Target “aab” needs four frames, e.g. [a,blank,a,b]. If encoder subsampling leaves only three frames, no path can represent “aab”. This is not a learning rate issue: the target must be feasible under the available temporal positions. Validate lengths after encoding and tokenization.\n\n**Probability summation example.** Let vocabulary contain a and blank. Two frames have probabilities p(a)=0.4 and p(blank)=0.6. Four possible paths have probabilities: [a,a] 0.16, [a,blank] and [blank,a] 0.24 each, and [blank,blank] 0.36. The first three collapse to “a”, totaling 0.64. The last produces empty text with probability 0.36. Framewise greedy chooses blank twice because 0.6>0.4, yet “a” is the most likely collapsed transcript. CTC loss for target “a” is −ln(0.64)≈0.446. Training sums valid path probabilities rather than using the single largest path.\n\n**Dynamic programming.** Enumerating all paths grows exponentially with frame count. For a specified target, construct an expanded label sequence containing blanks before, between, and after labels. Dynamic programming stores total probability of being at each expanded position after a given number of frames. Transitions permit remaining at a position, advancing one position, and, where allowed, skipping an intervening blank. A skip is not permitted where it would merge identical consecutive target labels without their required separator. Long products of small probabilities can underflow; log-space calculations and log-sum-exp provide stable probability aggregation.\n\n**Tests.** Set a tiny vocabulary with a distinct blank ID. Collapse [a,a,blank,a] and [blank,a,a,blank] should yield “aa” and “a”. Sum tiny valid path probabilities and compare with manual computation. Preserve real frame lengths independently of padding so added positions do not affect alignment. Beam decoding aggregates transcript prefixes, but its result depends on beam width and optional language scoring. Neither greedy nor finite-width beam is guaranteed to return the global maximum-probability transcript.\n\nA training transcript must not include the reserved blank as an ordinary output token. Validate target IDs separately from path vocabulary. An empty transcript has only the all-blank valid path; its probability is the product of frame blank probabilities. A no-speech segment can legitimately have an empty reference, but accidental normalization of every word away must be detected. Record whether an empty target was intentionally annotated."
           }
         }
       ],
@@ -538,7 +572,7 @@
     },
     {
       "id": "audio-speech-recognition-decoder",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Encoder-decoder ASR",
         "ru": "Encoder-decoder ASR"
@@ -659,8 +693,8 @@
           "id": "audio-speech-recognition-decoder-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (45 min; theory 30 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compare paths [.9,.1] and [.5,.5], joint .09 and .25; second larger log sum. 2. Implement path_logprob with declared epsilon. 3. Transfer: append probability 1, unchanged score. 4. Run offline authorized Whisper lab with local official checkpoint only, own consented clips and silence, write transcripts.csv; compare raw hypothesis and reference; note hallucinations and compute duration.",
-            "ru": "### Осознанная практика (45 мин; теория 30 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [.9,.1] и [.5,.5] имеют joint .09 и .25, второй log выше. 2. Реализуйте path_logprob с epsilon. 3. Перенос: вероятность 1 не меняет score. 4. Offline Whisper с официальным локальным checkpoint, собственными разрешёнными клипами и тишиной, transcripts.csv; сравните raw/reference, галлюцинации и время."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Compare paths [.9,.1] and [.5,.5], joint .09 and .25; second larger log sum. 2. Implement path_logprob with declared epsilon. 3. Transfer: append probability 1, unchanged score. 4. Run offline authorized Whisper lab with local official checkpoint only, own consented clips and silence, write transcripts.csv; compare raw hypothesis and reference; note hallucinations and compute duration.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. [.9,.1] и [.5,.5] имеют joint .09 и .25, второй log выше. 2. Реализуйте path_logprob с epsilon. 3. Перенос: вероятность 1 не меняет score. 4. Offline Whisper с официальным локальным checkpoint, собственными разрешёнными клипами и тишиной, transcripts.csv; сравните raw/reference, галлюцинации и время."
           }
         },
         {
@@ -669,6 +703,18 @@
           "text": {
             "ru": "### Формат входа и показателей\nУстановите openai-whisper и FFmpeg из официальных источников; подайте проверенный локальный checkpoint и собственные разрешённые PCM WAV. CSV: filename,reference,condition (путь к WAV, эталон, категория условия); UTF-8, поля с запятыми в кавычках. RTF = время вычисления/длительность речи, меньше 1 означает обработку быстрее длительности записи, но не доказывает потоковую задержку. Сравнивайте WER по заранее определённым группам; не публикуйте частные записи и транскрипты.",
             "en": "### Input and measurement contract\nInstall openai-whisper and FFmpeg from official sources; supply an authentic local checkpoint and authorized PCM WAV files. CSV columns: filename,reference,condition, UTF-8 with quoted commas. RTF = compute time/audio duration; below 1 is faster than the recording but does not prove streaming latency. Compare WER across preset groups; keep private recordings and transcripts private."
+          }
+        },
+        {
+          "id": "audio-speech-recognition-decoder-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Авторегрессионное декодирование, EOS и акустический контекст",
+            "en": "Autoregressive decoding, EOS, and acoustic context"
+          },
+          "text": {
+            "ru": "**Энкодер и декодер.** Акустические признаки имеют достаточно длинную временную последовательность, а текст состоит из сравнительно малого числа токенов. Энкодер преобразует первые в последовательность скрытых векторов H. Декодер начинает с заданного стартового токена и на каждом шаге строит распределение вероятностей следующего токена, обусловленное предыдущим текстом и акустическими H. Механизм cross-attention позволяет текстовому запросу учитывать разные акустические позиции. Само распределение attention не является гарантированным точным выравниванием слов во времени; оно представляет внутренний способ обработки признаков.\n\n**Вероятность текста.** Для последовательности y1,…,yU вероятность равна произведению p(y_t|y_<t,x). Чтобы обозначить окончание, обычно включают EOS. Например, две гипотезы: A имеет условные вероятности [0,7;0,6;0,8(EOS)], B — [0,5;0,9;0,9(EOS)]. Их полные вероятности 0,336 и 0,405, поэтому B выше по этому критерию. Greedy выбор первого токена мог предпочесть A из-за 0,7>0,5, однако последующие оценки приводят к другому итоговому порядку. Для длинных текстов произведение малых чисел может стать близким к нулю, поэтому на практике суммируют логарифмы. Более высокое log probability означает больший вероятностный продукт при одинаковом соглашении о длине и EOS.\n\n**Beam search.** Beam хранит ограниченное число неполных последовательностей с лучшими оценками на каждом шаге. Их расширяют возможными следующими токенами и снова оставляют несколько лучших. При ширине B=3 и словаре V=4 на одном шаге можно рассмотреть до 12 расширений, если каждый префикс ещё не завершён. Число возможных полных последовательностей растёт экспоненциально, а beam только приближённо ищет лучшие. После появления EOS кандидат считается завершённым; его не следует расширять обычными токенами. Для сравнения гипотез разной длины иногда применяют length penalty или нормировку среднего логарифма. Эти меры меняют ранжирование и должны быть частью явной конфигурации. Меньшая обычная суммарная логарифмическая вероятность у более длинной последовательности не обязательно означает худшую нормированную оценку.\n\n**Teacher forcing и ошибки при генерации.** При обучении decoder может получать истинные прошлые токены эталона, даже если текущий прогноз был неверным. Это teacher forcing. При inference эталон недоступен, и модель использует собственные предыдущие выборы. Ошибка в начале фразы может изменить контекст последующих решений. Низкая тренировочная cross entropy не гарантирует отсутствие таких зависимых ошибок. Для оценки полезно декодировать целые новые разрешённые записи, используя тот же протокол, который будет применяться в работе, а не только измерять вероятности эталонных токенов.\n\n**Контроль отсутствующего содержания.** Авторегрессионный decoder способен строить правдоподобные слова на неоднозначном или пустом входе, потому что текстовая модель усваивает закономерности языка. Для оценки определите отдельную группу без речи или с неразборчивыми разрешёнными фрагментами и критерий нежелательных вставок. Низкая WER на обычных фразах не доказывает отсутствие вставок на тишине. Сохраняйте правила начального префикса, EOS, ограничения длины и языковых параметров. При анализе результатов не делайте выводов о личности диктора: ASR оценивает содержание, а не биометрическую принадлежность. Все базовые вероятностные примеры можно проверять по текстовым токенам и числам.\n\n**Особые токены и правила вывода.** В словаре существуют управляющие обозначения начала, окончания и иногда языка. Их не всегда выводят в транскрипцию как обычные слова. Перед вычислением WER нужно применить согласованное преобразование token IDs в текст, сохраняя EOS как условие остановки, а не дополнительное слово эталона. При достижении лимита без EOS отличайте принудительное усечение от завершённого ответа. Доля таких случаев помогает обнаружить слишком короткий предел вывода. Фиксируйте этот показатель отдельно.",
+            "en": "**Encoder and decoder.** Acoustic features form a comparatively long time sequence, while text uses fewer tokens. Encoder maps features into hidden vectors H. Decoder starts with a specified initial token and predicts next-token probabilities conditioned on preceding text and H. Cross-attention lets textual queries incorporate different acoustic positions. Attention weights do not guarantee exact spoken-word timestamps; they are an internal means of processing representations.\n\n**Text probability.** Sequence probability is the product of conditional probabilities p(y_t|y_<t,x), generally including EOS. Consider A with [0.7,0.6,0.8(EOS)] and B with [0.5,0.9,0.9(EOS)]. Full probabilities are 0.336 and 0.405, so B ranks higher. Greedy selection of the first token could favor A because 0.7>0.5, although subsequent probabilities reverse the ranking. Products of small probabilities approach numerical underflow for long sequences; sum log probabilities instead. Higher total log probability corresponds to larger product under the same length and EOS convention.\n\n**Beam search.** Beam maintains a bounded number of promising incomplete prefixes. It expands allowed next tokens and keeps the best candidates again. With beam width three and vocabulary size four, up to twelve expansions are considered in one step if all prefixes continue. Full sequences grow exponentially while beam approximates search. A candidate reaching EOS is complete and should not continue generating ordinary tokens. For comparisons across lengths, some implementations use a length penalty or mean-log normalization. These alter ranking and must be part of explicit configuration. A lower raw log sum for a longer sequence need not imply a lower normalized score.\n\n**Teacher forcing.** During training, decoder may receive actual prior reference tokens even if its current prediction was wrong. At inference the reference is unavailable, so it conditions on its own choices. An early mistake can change context for later decisions. Low training cross entropy does not guarantee the absence of such dependent errors. Evaluate fully decoded new authorized speech under the intended inference protocol instead of only scoring reference-token probabilities.\n\n**Unsupported content.** An autoregressive decoder can produce plausible words for ambiguous or silent input because it learns language regularities. Include an independent evaluation group with no speech or unintelligible authorized samples and define unwanted-insertion criteria. Low WER on ordinary phrases does not establish absence of hallucinations on silence. Record prefix, EOS, length bounds and language settings. Evaluate recognized content rather than speaker identity. Basic probability checks require only fictional text tokens and numerical distributions; they need no audio generation or playback.\n\n**Special tokens.** Start, end and optional language markers are control symbols and may not belong in the displayed transcript. Decode token IDs consistently before WER; EOS serves as a stopping condition rather than an extra reference word. If a length bound is reached without EOS, distinguish forced truncation from normal completion. Reporting that fraction can reveal an overly restrictive decoding limit even when the rest of the model is unchanged."
           }
         }
       ],
@@ -788,7 +834,7 @@
     },
     {
       "id": "audio-speech-recognition-wer",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Word and character error rates",
         "ru": "WER и CER"
@@ -883,8 +929,20 @@
           "id": "audio-speech-recognition-wer-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (45 min; theory 30 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Reference ['go','left'], hypothesis ['go','right','now'] needs substitution+insertion=2, WER=1. 2. Implement edit_distance recurrence and inspect table manually. 3. Transfer reverse order: edit cost symmetric even if WER denominator differs. 4. Run local CSV evaluation from prior decoder, include clean/noisy/silence counts and separate hallucination measure, report corpus denominator.",
-            "ru": "### Осознанная практика (45 мин; теория 30 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Reference ['go','left'], hypothesis ['go','right','now']: замена+вставка 2, WER=1. 2. Реализуйте DP, таблица вручную. 3. Перенос: обратный порядок сохраняет edit, WER меняет знаменатель. 4. Локальная CSV-оценка из decoder, clean/noisy/silence, отдельная галлюцинация и corpus знаменатель."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Reference ['go','left'], hypothesis ['go','right','now'] needs substitution+insertion=2, WER=1. 2. Implement edit_distance recurrence and inspect table manually. 3. Transfer reverse order: edit cost symmetric even if WER denominator differs. 4. Run local CSV evaluation from prior decoder, include clean/noisy/silence counts and separate hallucination measure, report corpus denominator.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. Reference ['go','left'], hypothesis ['go','right','now']: замена+вставка 2, WER=1. 2. Реализуйте DP, таблица вручную. 3. Перенос: обратный порядок сохраняет edit, WER меняет знаменатель. 4. Локальная CSV-оценка из decoder, clean/noisy/silence, отдельная галлюцинация и corpus знаменатель."
+          }
+        },
+        {
+          "id": "audio-speech-recognition-wer-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Редакционное расстояние, диагностика ошибок и метрики корпуса",
+            "en": "Edit distance, error diagnostics, and corpus metrics"
+          },
+          "text": {
+            "ru": "**Определение WER.** Эталонная последовательность слов длины N и предсказание сравниваются стоимостью минимального преобразования первой последовательности во вторую. Допустимые операции — удаление одного эталонного слова, вставка нового и замена слова. Стоимость каждой равна единице. Если слова совпадают, операция не нужна. WER=(S+D+I)/N, где S — число замен, D удалений, I вставок в одном минимальном выравнивании. Нулевая WER означает буквальное совпадение после заранее объявленной нормализации, но сама по себе не доказывает совпадение остальных свойств качества.\n\n**Пример.** Эталон «мы читаем книгу сегодня», гипотеза «мы читаем журнал». Можно заменить «книгу» на «журнал» и удалить «сегодня». Две операции, N=4, WER=0,5. Если гипотеза «мы сегодня читаем интересную книгу сегодня», одно из минимальных преобразований вставляет два слова: «сегодня» после «мы» и «интересную» перед «книгу». WER снова 0,5, хотя тип ошибки другой. Поэтому полезно сообщать S,D,I отдельно; разные виды ошибок требуют разных улучшений. В некоторых последовательностях существует несколько одинаково коротких выравниваний с разными распределениями типов операций. Суммарная стоимость остаётся одинаковой, но правило восстановления пути нужно зафиксировать для воспроизводимости разбивки.\n\n**Динамическое программирование.** Определим d(i,j) как минимальное число правок для первых i слов reference и j слов hypothesis. При j=0 надо удалить i слов, d(i,0)=i; при i=0 вставить j, d(0,j)=j. Для остальных ячеек выбираем минимум:\nd(i−1,j)+1 (удаление), d(i,j−1)+1 (вставка), d(i−1,j−1)+c (совпадение или замена, c=0 либо 1). Для эталона [A,B], гипотезы [A,C] матрица расстояний имеет три строки: [0,1,2], [1,0,1], [2,1,1]. Последняя ячейка равна 1 — одна замена. Заполнение всей матрицы требует O(NM) времени и памяти; если нужен только результат, можно хранить две строки, сокращая память до O(M). Для восстановления конкретных операций нужен путь назад или другой метод восстановления выравнивания.\n\n**Corpus WER и среднее по клипам.** Пусть первый клип содержит два эталонных слова и одну ошибку, второй — восемь эталонных слов и две ошибки. WER клипов 1/2=0,5 и 2/8=0,25. Невзвешенное среднее 0,375, а corpus WER=(1+2)/(2+8)=0,3. Последняя метрика придаёт каждому эталонному слову одинаковый вес; среднее по клипам — каждому клипу. Оба числа имеют смысл при явно обозначенном соглашении, но нельзя заменять одно другим при сравнении моделей. Если эталон пуст, WER отдельного клипа не определена. Можно отдельно сообщить число вставленных слов и долю пустых эталонов, по которым модель вставила текст. Нельзя исключать такие случаи так, чтобы незаметно скрыть нежелательные вставки.\n\n**Нормализация и CER.** Решите, считать ли пунктуацию, регистр, дефисы, цифры и варианты пробелов. CER рассчитывается аналогично, но по символам, что особенно полезно, если понятие слова зависит от сегментации языка. Запишите, считаются ли пробелы символами. Оценивайте метрики отдельно по условиям разрешённых записей: фон, темп, язык, длина, используемый источник. Более высокий общий результат может возникнуть из-за изменения состава корпуса, а не улучшения модели. Для проверки арифметики достаточно пар вымышленных текстовых последовательностей; никакие исходные звуковые материалы не нужны.\n\n**Интерпретация высокого WER.** Эталон содержит одно слово, а гипотеза — четыре слова, первое совпадает с эталоном. Минимум три вставки, WER=3/1=300%. Это допустимое значение, а не причина обрезать метрику до 100%. Для маленьких эталонов один ошибочный токен резко меняет процент, поэтому вместе с процентом полезно хранить количество слов и правок. Сопоставление моделей по абсолютной разности количества ошибок возможно только при одинаковом наборе эталонов. При разном объёме тестов необходимо учитывать знаменатель.",
+            "en": "**WER definition.** Compare reference words of length N and hypothesis using the minimum cost of transforming the former into the latter. Allowed operations are deleting one reference word, inserting a new word, and substituting one word for another. Each costs one. Matching words cost zero. WER=(S+D+I)/N for substitution, deletion and insertion counts in a minimum alignment. Zero WER means literal equivalence under declared normalization, not proof of all other quality properties.\n\n**Worked examples.** Reference “we read books today”, hypothesis “we read magazines”. Replace books with magazines and delete today. Two edits, N=4, WER=0.5. Hypothesis “we today read new books today” also requires two insertions relative to reference, yielding the same WER with different error types. Reporting S,D,I separately reveals distinct weaknesses. Some sequences admit multiple minimum alignments with different edit-category breakdowns. Total distance remains the same; specify tie-breaking for a reproducible decomposition.\n\n**Dynamic programming.** Let d(i,j) be minimum cost for first i reference words and first j hypothesis words. Boundaries d(i,0)=i and d(0,j)=j correspond to deleting or inserting all words. Each other cell takes the minimum of d(i−1,j)+1 (deletion), d(i,j−1)+1 (insertion), or d(i−1,j−1)+c, with c zero for match and one for substitution. For reference [A,B] and hypothesis [A,C], matrix rows are [0,1,2], [1,0,1], [2,1,1]. The last cell equals one. Full matrix computation needs O(NM) time and memory; retaining two rows reduces memory to O(M) if only distance is required. Recovering individual edits requires backtracking information or an alternative alignment-reconstruction algorithm.\n\n**Corpus versus per-clip averages.** In clip one, two reference words have one error. Clip two has eight reference words and two errors. Clip WERs are 0.5 and 0.25; their unweighted average equals 0.375. Corpus WER=(1+2)/(2+8)=0.3, weighting every reference word equally rather than every clip. Both metrics have a valid meaning when labeled, but are not interchangeable. Individual WER is undefined for empty reference. Report inserted-word count and rate of nonempty predictions for empty references separately. Do not silently hide unwanted insertions by removing such cases.\n\n**Normalization and CER.** Specify punctuation, casing, hyphens, digits and whitespace handling. CER follows the same procedure over characters and is useful when word segmentation varies across languages. Record whether spaces are included. Evaluate authorized data by conditions such as background, language, pace, recording source and length. A higher aggregate score may reflect changed corpus composition rather than model improvement. Testing arithmetic requires only fictional reference and hypothesis texts, without audio playback.\n\n**WER above one.** If a reference contains one word and the hypothesis contains four starting with that word, three insertions are necessary. WER=3/1=300%. This is valid; do not clamp the metric to 100%. On short references, a single token error strongly changes the rate. Report word and edit counts alongside percentages. Compare absolute edit differences only over the same reference population; different test sizes require explicit denominators and comparable conditions."
           }
         }
       ],
@@ -1011,7 +1069,7 @@
     },
     {
       "id": "audio-speech-recognition-streaming",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Chunking, endpointing and latency",
         "ru": "Chunking, endpointing и задержка"
@@ -1099,8 +1157,20 @@
           "id": "audio-speech-recognition-streaming-deliberate-practice",
           "type": "markdown",
           "text": {
-            "en": "### Deliberate practice (30 min; theory 20 min, video separately)\nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Left ['a','b','a'], next ['a','b','c'], longest exact overlap one, merged ['a','b','a','b','c']. 2. Implement merge_overlap. 3. Transfer overlapping repeated tokens; inspect ambiguous case, document heuristic. 4. Full ASR project: local clips chunked 1/3 s, compare RTF, first text/final delay, boundary mistakes, corpus WER/CER. Do not label batch chunking as a production streaming model.",
-            "ru": "### Осознанная практика (30 мин; теория 20 мин, видео отдельно)\nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. ['a','b','a'] и ['a','b','c'], overlap 1, merge ['a','b','a','b','c']. 2. Реализуйте merge_overlap. 3. Перенос: повторные токены и неоднозначность, задокументируйте эвристику. 4. ASR-проект локально chunks 1/3 с, RTF, первое/финальное время, boundary, corpus WER/CER. Batch chunking не production streaming."
+            "en": "### Deliberate practice \nDo the prediction manually before looking at the reference solution. Work through and record the following steps.\n\n1. Left ['a','b','a'], next ['a','b','c'], longest exact overlap one, merged ['a','b','a','b','c']. 2. Implement merge_overlap. 3. Transfer overlapping repeated tokens; inspect ambiguous case, document heuristic. 4. Full ASR project: local clips chunked 1/3 s, compare RTF, first text/final delay, boundary mistakes, corpus WER/CER. Do not label batch chunking as a production streaming model.",
+            "ru": "### Осознанная практика \nПредскажите вручную до просмотра эталонного решения. Выполните и запишите следующие шаги.\n\n1. ['a','b','a'] и ['a','b','c'], overlap 1, merge ['a','b','a','b','c']. 2. Реализуйте merge_overlap. 3. Перенос: повторные токены и неоднозначность, задокументируйте эвристику. 4. ASR-проект локально chunks 1/3 с, RTF, первое/финальное время, boundary, corpus WER/CER. Batch chunking не production streaming."
+          }
+        },
+        {
+          "id": "audio-speech-recognition-streaming-extended",
+          "type": "theory",
+          "heading": {
+            "ru": "Время обработки, буферизация и фиксация гипотез",
+            "en": "Processing time, buffering, and hypothesis commitment"
+          },
+          "text": {
+            "ru": "**Потоковая постановка.** В offline распознавании весь массив доступен до начала декодирования. В streaming система получает фрагменты по мере записи; модель может обновлять частичную гипотезу, сохраняя состояние энкодера и декодера. Chunk содержит новую порцию данных, а контекст может включать часть предыдущих кадров. Если требуются будущие кадры для устойчивого распознавания, их приходится ждать. Задержка складывается не только из времени вычисления, но и из накопления входа, дополнительного контекста и правил фиксации результата.\n\n**Численный бюджет задержки.** Пусть учебный streaming модуль ждёт 0,4 секунды для первого фрагмента, затем тратит 0,12 секунды вычислений и 0,03 секунды на отображение. Первое сообщение возникает примерно через 0,55 секунды от начала входа при последовательной схеме без других задержек. Если весь материал длится четыре секунды, а суммарное время вычислений 0,8 секунды, real-time factor равен 0,8/4=0,2. Малое значение RTF не означает, что первое слово появилось за 0,2 секунды или что окончательный результат появляется немедленно. При потоковой обработке важно также не накопить очередь: если новые фрагменты приходят каждые 0,4 секунды, а обработка одного занимает 0,6 секунды при единственном исполнителе, очередь растёт примерно на 0,2 секунды на каждый последующий фрагмент. Даже быстрый в среднем компонент может задерживать отдельные случаи при изменении нагрузки.\n\n**Перекрывающиеся части.** Возьмём вымышленные текстовые гипотезы двух перекрывающихся фрагментов: «мы проверяем отчёт» и «отчёт сегодня утром». При точном совпадении последнего слова первой части и первого слова второй, результат простого suffix-prefix merge — «мы проверяем отчёт сегодня утром». Если вторая часть начинается «новый отчёт сегодня», такое точное правило может не найти правильное соответствие. В словах с повторами тоже возможны неоднозначности. Более надёжные методы используют временные метки и состояние декодера, а частичные гипотезы могут пересматриваться. Не выдавайте каждый полученный фрагмент за окончательный неизменяемый результат.\n\n**Commit и endpointing.** Commit обозначает момент, когда часть текста становится стабильной для пользователя; промежуточная гипотеза ещё может измениться. Endpointing определяет конец речевого сегмента, например на основе некоторой длительности наблюдаемой тишины в согласованной модели. Если задержка конца слишком мала, система может обрезать фразу перед продолжением после естественной паузы. Слишком большой порог увеличивает ожидание окончательного текста после того, как человек перестал говорить. Выбирайте по целевому сценарию и проверяйте частоту преждевременного завершения вместе с задержкой. Для измерения finalization latency отсчёт часто ведут от известного конца речи до окончательного commit; нужно указать, включено ли время доставки результата.\n\n**Сравнение систем.** Сохраняйте размер chunk, overlap, требуемый контекст, среднее и высокие квантили задержки, RTF и правила endpoint. Если один алгоритм обрабатывает меньше данных за счёт агрессивного завершения, его ускорение может сопровождаться потерей текста. Сравнивайте WER готовых сегментов и полноту транскрипции одновременно с задержкой. Используйте отложенные разрешённые записи либо текстовые сценарии временных отметок для проверки арифметики. Не обещайте настоящий streaming режим только потому, что офлайн модель вызывается на последовательных перекрывающихся окнах: её архитектурное состояние и стоимость повторного вычисления могут существенно отличаться.\n\nДля оценки пользовательского восприятия частичных гипотез полезно измерять число пересмотров уже отображённого текста. Если первая версия «мы идём», вторая «мы едем», происходит замена одного ранее показанного слова. Если такое происходит часто, интерфейс может выглядеть нестабильно даже при правильном финальном результате. Отдельно показывайте задержку первого полезного текста, число пересмотров и время финальной фиксации. Высокая частота обновления интерфейса не гарантирует высокого качества потока: скорость выдачи должна оцениваться вместе со стабильностью.",
+            "en": "**Streaming setup.** Offline recognition sees the entire array before decoding. Streaming receives chunks over time, updating partial hypotheses and possibly retaining encoder and decoder state. New input can overlap earlier acoustic context. A model requiring future frames must wait for them. Delay combines input accumulation, processing, lookahead and commitment rules.\n\n**Latency budget.** A fictional streaming module waits 0.4 seconds for its first chunk, computes for 0.12 seconds and displays after 0.03 seconds. Its first output appears roughly 0.55 seconds after input starts under sequential processing without other delays. If full input lasts four seconds and computation totals 0.8 seconds, real-time factor=0.8/4=0.2. This does not imply first-word delay of 0.2 seconds or immediate finalization. Queue stability also matters: if chunks arrive every 0.4 seconds but one worker needs 0.6 seconds per chunk, waiting time grows by about 0.2 seconds per successive chunk. Even good average throughput can hide individual slow cases.\n\n**Overlapping hypotheses.** Consider fictional outputs “we review the report” and “report this morning”. Exact suffix-prefix matching merges them into “we review the report this morning”. If the second begins “new report this morning”, exact overlap matching may fail. Repeated words can also make matching ambiguous. More robust methods use timestamps or maintained decoder context, and partial outputs can undergo revision. Do not present every partial fragment as a final immutable result.\n\n**Commitment and endpoints.** Commit marks text considered stable for display; a partial hypothesis may still change. Endpointing detects segment completion, for example using observed inactivity duration under an agreed rule. An overly short endpoint threshold may cut off continued speech after a normal pause. A long threshold increases delay after a speaker actually finishes. Choose for the scenario and measure premature endpoint rate alongside latency. Finalization delay often begins at known speech end and ends at final commit; explicitly state whether delivery time is included.\n\n**Comparing systems.** Retain chunk size, overlap, context, average and upper-quantile latencies, RTF and endpoint rule. A system processing fewer frames due to aggressive early ending may trade speed for missing content. Compare finalized WER and transcript completeness along with latency. Use held-out authorized material or fictional timestamp tables to test computations. Running an offline model over successive overlapping chunks does not automatically make it a true streaming architecture; retained state and repeated computation costs may differ significantly. Measure queue growth separately from component execution times when assessing whether real-time throughput is sustainable.\n\nMeasure revisions of displayed partial hypotheses as another usability indicator. If “we walk” changes to “we drive”, one previously displayed word was replaced. Frequent revisions can make an interface feel unstable despite correct final text. Report first useful output delay, revision counts, and final commitment time separately. High display refresh rate alone does not establish good streaming behavior; output speed must be assessed together with stability and eventual transcript quality."
           }
         }
       ],
@@ -1224,6 +1294,170 @@
           }
         ]
       }
+    },
+    {
+      "id": "audio-speech-recognition-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: текстовые ошибки ASR",
+        "en": "Practicum: ASR text errors"
+      },
+      "summary": {
+        "ru": "Проверьте CTC collapse и корпусную оценку распознавания.",
+        "en": "Verify CTC collapse and corpus-level recognition evaluation."
+      },
+      "prerequisites": [
+        "audio-speech-recognition-streaming"
+      ],
+      "blocks": [
+        {
+          "id": "audio-speech-recognition-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "План практической работы",
+            "en": "Practicum workflow"
+          },
+          "text": {
+            "ru": "В этом практикуме используются готовые последовательности токенов, письменные эталоны и числовые метрики. Генерировать либо воспроизводить звук не нужно. Сначала проверьте операцию collapse в CTC: соседние одинаковые метки объединяются, затем blank удаляется. Blank разделяет два одинаковых выходных токена, поэтому порядок операций нельзя менять. Сохраните результат для путей, начинающихся и заканчивающихся blank, для пустого пути и для соседних повторов. Перечитайте урок CTC для минимальной длины допустимого пути. Автоматические тесты используют инертные идентификаторы токенов.\n\nВо второй части решите редакционное расстояние по последовательностям слов. Динамическая таблица начинается с цен удалений и вставок на краях; каждый следующий минимум учитывает замену или совпадение, вставку и удаление. Для корпуса сложите расстояния по фразам и количество слов эталонов, затем вычислите WER. Пустые эталоны нельзя делить на ноль: функция отдельно считает число вставок по ним и включает их в numerator общего показателя, если в корпусе есть непустые эталоны. Если все эталоны пусты, WER не определена.\n\nЛокально сформируйте шесть нейтральных вымышленных текстовых пар с одним видом ошибки и две с несколькими правками. Добавьте пустой эталон. Вручную проверьте расстояния и сравните простой baseline, возвращающий пустой текст, с готовыми гипотезами. Если есть собственные ранее записанные и разрешённые речевые фразы, можете провести ту же оценку локальной ASR, не передавая записи в сторонние сервисы; это отдельное расширение. Сохраните таблицу ошибок, число слов, условия нормализации и итоговый WER. Объясните предел метрики для неоднозначного написания и отсутствия речи.",
+            "en": "This practicum uses provided token sequences, written references and numerical metrics. No sound generation or playback is needed. First validate CTC collapse: merge adjacent equal labels before removing blanks. Blank separates identical output tokens, so operation order matters. Test leading and trailing blank, an empty path and repeated adjacent labels. Review the CTC lesson for minimum feasible alignment length. Tests operate on inert token IDs.\n\nThe second task computes edit distance for word sequences. Set initial deletion and insertion costs at matrix boundaries. Each later minimum considers substitution or match, insertion and deletion. For a corpus, sum edit distances and reference-word counts, then divide. Empty references cannot be divided by zero: the function separately reports insertion count for them and includes those insertions in the corpus numerator whenever any reference words exist. If every reference is empty, WER is undefined.\n\nLocally prepare six neutral fictional text pairs with single error types and two with multiple edits. Include one empty reference. Verify distances manually and compare an always-empty baseline with supplied hypotheses. If you already possess authorized recordings of your own speech, optionally apply the same assessment to a local ASR system without sending recordings to third parties; this is a separate extension. Save error counts, reference lengths, normalization rules and corpus WER. Explain metric limitations for alternative spelling and absence of speech. Keep both automatic metric output and example text alignments in your deliverable so errors can be checked independently."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "audio-speech-recognition-practicum-exercise",
+        "title": {
+          "ru": "Путь CTC",
+          "en": "CTC path"
+        },
+        "description": {
+          "ru": "collapse(path,blank) возвращает список токенов после сжатия соседних повторов и удаления blank.",
+          "en": "collapse(path,blank) returns token list after merging consecutive repeats then removing blank."
+        },
+        "starter": "def collapse(path,blank):\n    pass\n",
+        "solution": "def collapse(path,blank):\n    out=[]\n    for i,t in enumerate(path):\n        if t==blank: continue\n        if i==0 or path[i-1]!=t: out.append(t)\n    return out\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "collapse([1,1,0,1,2],0)==[1,1,2]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "collapse([0,2,2,0],0)==[2]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "collapse([],0)==[]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "collapse([0,0],0)==[]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 5",
+              "en": "Check 5"
+            },
+            "expression": "collapse([\"a\",\"x\",\"a\"],\"x\")==[\"a\",\"a\"]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "audio-speech-recognition-practicum-transfer",
+        "title": {
+          "ru": "Корпусная WER",
+          "en": "Corpus WER"
+        },
+        "description": {
+          "ru": "corpus(pairs) получает пары списков reference,hypothesis; возвращает (total_edits,total_reference_words,wer до 4 знаков или None, вставки на пустых эталонах).",
+          "en": "corpus(pairs) accepts reference,hypothesis list pairs; returns (total_edits,total_reference_words,wer to 4 decimals or None, insertions on empty references)."
+        },
+        "starter": "def corpus(pairs):\n    pass\n",
+        "solution": "def corpus(pairs):\n    edits=words=empty_i=0\n    for r,h in pairs:\n        row=list(range(len(h)+1))\n        for i,a in enumerate(r,1):\n            new=[i]\n            for j,b in enumerate(h,1):\n                new.append(min(row[j]+1,new[-1]+1,row[j-1]+(a!=b)))\n            row=new\n        edits+=row[-1];words+=len(r)\n        if not r:empty_i+=len(h)\n    return edits,words,round(edits/words,4) if words else None,empty_i\n",
+        "hint": {
+          "ru": "Проверьте один пример вручную; затем реализуйте формулу и шаги из условия.",
+          "en": "Check one case by hand; then implement the stated computation."
+        },
+        "explanation": {
+          "ru": "Решение вычисляет результаты для любых предоставленных входов, не подставляет константы из тестов. Проверьте граничные случаи.",
+          "en": "The solution computes the result from supplied inputs, not test constants. Check edge cases."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "corpus([([\"a\",\"b\"],[\"a\",\"c\"]),([],[\"x\"])])==(2,2,1.0,1)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "corpus([([],[\"x\",\"y\"])])==(2,0,None,2)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "corpus([([\"a\"],[]),([\"b\",\"c\"],[\"b\",\"c\"])])==(1,3,.3333,0)"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "corpus([])==(0,0,None,0)"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Можно ли делить число вставок на пустой эталон для WER отдельной фразы?",
+          "en": "Can you divide insertions by an empty reference for per-utterance WER?"
+        },
+        "choices": [
+          {
+            "ru": "Нет, знаменатель ноль",
+            "en": "No, denominator is zero"
+          },
+          {
+            "ru": "Да, всегда 0",
+            "en": "Yes, always zero"
+          },
+          {
+            "ru": "Да, всегда 1",
+            "en": "Yes, always one"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Отчитайте вставки отдельно.",
+          "en": "Report insertions separately."
+        }
+      }
     }
   ],
   "project": {
@@ -1238,16 +1472,36 @@
     },
     "steps": [
       {
-        "en": "Record consented utterances, define transcript normalization and data splits.",
-        "ru": "Запишите разрешённые фразы, задайте нормализацию текста и сплиты."
+        "ru": "Подготовьте 12 собственных коротких фраз без персональных данных, например нейтральные описания действий. Назначьте каждому клипу условие и file_id; запишите отдельно точный reference без помощи распознавателя. Сохраните файлы локально.",
+        "en": "Prepare 12 own short phrases without personal data, such as neutral activity descriptions. Assign conditions and file IDs; independently write exact reference transcripts. Keep recordings local."
       },
       {
-        "en": "Evaluate an authorized offline model with silence/noise controls.",
-        "ru": "Оцените разрешённую офлайн-модель с контролями тишины и шума."
+        "ru": "Запишите метаданные частоты, длительности, каналов и разрешения; отделите 4 фразы validation (по одной на условие) и 8 test. Два фрагмента без речи фиксируются отдельной тестовой группой. Не подавай test в подбор настройки.",
+        "en": "Record sampling, duration, channels and authorization; assign four validation utterances (one per condition) and eight test utterances. Keep two no-speech clips as a separate test group. Do not tune on test."
       },
       {
-        "en": "Report WER, CER, hallucinations, latency, privacy assumptions and failure cases.",
-        "ru": "Сообщите WER, CER, галлюцинации, задержку, приватность и ошибки."
+        "ru": "Выберите разрешённую предобученную офлайн ASR, уже доступную локально или из официального пакета (проверьте лицензию и настройки). Зафиксируйте модель, декодер, язык и нормализацию; преобразуйте каналы и sample rate согласно её требованиям. Не используйте внешний API с записями.",
+        "en": "Choose an authorized pretrained offline ASR already local or from its official package (check license/config). Fix model, decoder, language and normalization; convert channels/sample rate to requirements. Do not send recordings to external APIs."
+      },
+      {
+        "ru": "На четырёх validation фразах проверьте возможные параметры декодирования, затем заморозьте выбранные параметры. Запустите остальные 8 и два no-speech фрагмента; измерьте фактическое computation time и длительность входа для каждого.",
+        "en": "Check decoder options on four validation utterances, then freeze. Run the remaining eight and two no-speech clips; measure actual compute time and duration per file."
+      },
+      {
+        "ru": "Реализуйте edit distance с восстановлением S/D/I, вручную проверьте пары из урока WER и выполните встроенный transcript_errors. Примените одинаковую нормализацию к reference/hypothesis.",
+        "en": "Implement edit distance with S/D/I backtracking; verify manual examples from WER lesson and complete embedded transcript_errors. Apply identical normalization to reference/hypothesis."
+      },
+      {
+        "ru": "Посчитайте corpus WER/CER по test и по условиям, покажите числа слов/символов, S/D/I. Для no-speech отдельно посчитайте наличие вставок и их число; не делите на нулевой reference.",
+        "en": "Compute corpus WER/CER on test and per condition, showing counts and S/D/I. Separately count insertions and nonempty predictions for no-speech clips; no zero-reference division."
+      },
+      {
+        "ru": "Для каждого условия вычислите RTF=processing seconds/audio seconds, медиану и максимум. Выберите до пяти фактических ошибок и объясните, где проблема в нормализации, пропуске, вставке или замене, не придумывая причины о личности.",
+        "en": "Calculate per-condition RTF, median and max. Analyze up to five observed errors, separating normalization, deletion, insertion and substitution without inventing identity-based explanations."
+      },
+      {
+        "ru": "Сохраните локальные CSV, скрипт, параметры модели и отчёт; при отсутствии доступного разрешённого ASR завершите часть edit-distance по вымышленному тексту, но честно отметьте незавершённый запуск.",
+        "en": "Save local CSV, script, model settings and report. If no authorized local ASR is available, complete edit-distance on fictional text but mark the inference run incomplete."
       }
     ],
     "exercise": {
@@ -1296,21 +1550,23 @@
     },
     "brief": {
       "data": {
-        "ru": "Запишите или используйте 12 собственных разрешённых коротких нейтральных фраз, по три фразы на четыре акустических условия. Сделайте точные эталоны вручную.",
-        "en": "Record or use 12 consented own neutral short phrases, three per acoustic condition; create exact reference transcripts manually."
+        "ru": "12 собственных коротких нейтральных речевых фраз в четырёх согласованных условиях (например тихая комната/другая дистанция/медленная речь/естественные паузы), по 3 на условие. Дополнительно 2 собственных фрагмента без речи. Ручные точные эталоны, только разрешённые записи, локально, без музыки или чужих голосов.",
+        "en": "Twelve short own neutral utterances under four defined conditions (e.g. quiet room, altered distance, slower speech, natural pauses), three per condition; two own no-speech clips. Manual exact references, authorized local recordings only, no music or third-party voices."
       },
       "deliverables": {
-        "ru": "Manifest аудио/текста, локальный ASR, нормализация, WER/CER, время обрилитки, RTF и 5 разобранных ошибок распознавания.",
-        "en": "Audio/text manifest, local ASR, normalization, WER/CER, processing duration, RTF and five analyzed errors."
+        "ru": "Локальный manifest file_id, condition, sample_rate, seconds, reference, split; фиксированная offline ASR модель/версия, результаты и timings, нормализатор, edit alignment S/D/I, corpus WER/CER, таблица по условиям, ошибки пустых эталонов и отчёт о причинах.",
+        "en": "Local manifest with file_id, condition, sample_rate, seconds, reference, split; fixed offline ASR model/version, outputs and timings, normalization, S/D/I alignments, corpus WER/CER, condition table, no-speech insertion errors and analysis."
       },
       "criteria": {
-        "ru": "Нормализация одинакова для всех; суммируйте расстояния и длины, а не среднее по фразам. Данные остаются разрешёнными, условия записаны.",
-        "en": "Identical normalization, aggregate edit counts/lengths rather than mean phrase scores, consented data and recorded conditions."
+        "ru": "Модель работает локально на 12 разрешённых фразах и 2 пустых по речи фрагментах, параметры неизменны после validation; одинаковая нормализация; corpus denominators verifiable, пустой эталон не делится на ноль, RTF отдельно от задержки. Не утверждайте отсутствие ошибок либо универсальное качество.",
+        "en": "Run fixed local ASR on 12 authorized utterances and 2 no-speech clips; freeze configuration after validation; identical normalization, verifiable corpus denominators; no divide-by-zero on empty references, RTF distinct from latency. No claim of universal accuracy."
       },
       "lessons": [
-        "audio-speech-recognition-wer",
+        "audio-speech-recognition-pipeline",
+        "audio-speech-recognition-ctc",
         "audio-speech-recognition-decoder",
-        "audio-speech-recognition-ctc"
+        "audio-speech-recognition-wer",
+        "audio-speech-recognition-streaming"
       ]
     }
   }

@@ -1,0 +1,95 @@
+{
+  "lessonId": "nlp-classical-practicum",
+  "mode": "local",
+  "title": {
+    "ru": "Проверка итогового эксперимента",
+    "en": "Final experiment verification"
+  },
+  "instructions": {
+    "ru": "Выполните локальный шаблон SST-2 с файлами из практикума. Проверка вычисляет метрики из сохранённых объектов и прогнозов, не требует достижения произвольной точности.",
+    "en": "Run the SST-2 local template with practicum files. Verification computes metrics from fitted objects and predictions without an arbitrary accuracy threshold."
+  },
+  "starter": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.metrics import f1_score, confusion_matrix\n\ndef balanced(path, n):\n    df = pd.read_parquet(path)\n    df = df[df.label.isin([0,1])].copy()\n    df[\"norm\"] = df.sentence.str.casefold().str.split().str.join(\" \")\n    df = df.drop_duplicates(\"norm\")\n    return pd.concat([g.sample(n=n,random_state=42) for _,g in df.groupby(\"label\")])\na = balanced(\"train.parquet\",300)\ntr, dev = train_test_split(a,test_size=.2,stratify=a.label,random_state=42)\nte = balanced(\"validation.parquet\",100)\nte = te[~te.norm.isin(a.norm)]\nassert te.label.nunique()==2\nbaseline = DummyClassifier(strategy=\"most_frequent\").fit(tr.sentence,tr.label)\nbest = None\nfor gram in [(1,1),(1,2)]:\n    pipe=make_pipeline(TfidfVectorizer(ngram_range=gram),MultinomialNB(alpha=1))\n    pipe.fit(tr.sentence,tr.label)\n    score=f1_score(dev.label,pipe.predict(dev.sentence),average=\"macro\")\n    if best is None or score>best[0]:best=(score,pipe,gram)\npred=best[1].predict(te.sentence)\nprint(\"N\",len(te),\"baseline\", f1_score(te.label,baseline.predict(te.sentence),average=\"macro\"))\nprint(\"model\",best[2],f1_score(te.label,pred,average=\"macro\"))\nprint(confusion_matrix(te.label,pred,labels=[0,1]))\nprint(\"error IDs\",te.loc[pred!=te.label,\"idx\"].head(5).tolist())\n",
+  "validator": "\nfrom sklearn.metrics import accuracy_score\nimport numpy as np\nactual=te.label.astype(int).tolist()\npredicted=best[1].predict(te.sentence).astype(int).tolist()\nimport hashlib\ndef dig(s):return [hashlib.sha256(t.encode()).hexdigest() for t in s]\nevidence={'train_ids':dig(tr.norm),'dev_ids':dig(dev.norm),'test_ids':dig(te.norm),'y_true':actual,'y_pred':predicted}\nresults={'n_test':len(actual),'class_count':len(set(actual)), 'accuracy':float(accuracy_score(actual,predicted)),\n 'dev_choice':best[2] in [(1,1),(1,2)], 'vocabulary_nonempty':len(best[1].named_steps['tfidfvectorizer'].vocabulary_)>0}\n",
+  "rules": [
+    {
+      "id": "split_train_dev",
+      "label": {
+        "ru": "Train и development не пересекаются",
+        "en": "Training and development do not overlap"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "dev_ids"
+    },
+    {
+      "id": "split_train_test",
+      "label": {
+        "ru": "Train и test не пересекаются",
+        "en": "Training and test do not overlap"
+      },
+      "kind": "disjoint",
+      "left": "train_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "split_dev_test",
+      "label": {
+        "ru": "Development и test не пересекаются",
+        "en": "Development and test do not overlap"
+      },
+      "kind": "disjoint",
+      "left": "dev_ids",
+      "right": "test_ids"
+    },
+    {
+      "id": "n_test",
+      "label": {
+        "ru": "Размер независимого test",
+        "en": "Independent test size"
+      },
+      "kind": "range",
+      "min": 10,
+      "max": 200
+    },
+    {
+      "id": "class_count",
+      "label": {
+        "ru": "В test оба класса",
+        "en": "Test contains both classes"
+      },
+      "kind": "exact",
+      "expected": 2
+    },
+    {
+      "id": "accuracy",
+      "label": {
+        "ru": "Accuracy пересчитана из предсказаний",
+        "en": "Accuracy recalculated from predictions"
+      },
+      "kind": "accuracy",
+      "actual": "y_true",
+      "predicted": "y_pred",
+      "metric": "accuracy",
+      "tolerance": 1e-08
+    },
+    {
+      "id": "dev_choice",
+      "label": {
+        "ru": "Выбран допустимый диапазон n-грамм",
+        "en": "Selected valid n-gram range"
+      },
+      "kind": "exact",
+      "expected": true
+    },
+    {
+      "id": "vocabulary_nonempty",
+      "label": {
+        "ru": "Обученный словарь не пуст",
+        "en": "Fitted vocabulary nonempty"
+      },
+      "kind": "exact",
+      "expected": true
+    }
+  ]
+}

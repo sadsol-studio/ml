@@ -1,0 +1,334 @@
+{
+  "id": "llm-engineer-token-budget",
+  "role": "llm-engineer",
+  "level": "foundation",
+  "title": {
+    "ru": "Бюджет токенов",
+    "en": "Token budget"
+  },
+  "brief": {
+    "ru": "Рассчитайте ограничения контекстного окна по готовым счётчикам токенизатора для нескольких документов. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Calculate context window constraints from supplied tokenizer counts. Round fractional answers to four decimal places."
+  },
+  "minutes": 75,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Рассчитайте ограничения контекстного окна по готовым счётчикам токенизатора для нескольких документов.\nCalculate context window constraints from supplied tokenizer counts.",
+      "localized": {
+        "ru": "Рассчитайте ограничения контекстного окна по готовым счётчикам токенизатора для нескольких документов. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Calculate context window constraints from supplied tokenizer counts. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: system_tokens",
+        "en": "Input: system_tokens"
+      },
+      "content": "system_tokens = 120"
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: question_tokens",
+        "en": "Input: question_tokens"
+      },
+      "content": "question_tokens = 35"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: documents",
+        "en": "Input: documents"
+      },
+      "content": "documents = [440, 380, 210, 150]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          440,
+          380,
+          210,
+          150
+        ]
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: context_limit",
+        "en": "Input: context_limit"
+      },
+      "content": "context_limit = 1024"
+    },
+    {
+      "id": "A06",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: reserve_output",
+        "en": "Input: reserve_output"
+      },
+      "content": "reserve_output = 180"
+    },
+    {
+      "id": "A07",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Нумеруйте документы с 1 в исходном порядке. Если очередной документ не помещается, пропустите его и проверьте следующий.\nNumber documents from 1 in their supplied order. Skip a document that does not fit and continue with the next.",
+      "localized": {
+        "ru": "Нумеруйте документы с 1 в исходном порядке. Если очередной документ не помещается, пропустите его и проверьте следующий.",
+        "en": "Number documents from 1 in their supplied order. Skip a document that does not fit and continue with the next."
+      }
+    },
+    {
+      "id": "A08",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\nusable: Document token budget?\nall_docs: All document tokens?\nchosen_count: How many documents fit in ordered greedy selection?\nchosen_ids: Selected IDs comma-separated?\nused_tokens: Used document tokens?\nremaining: Remaining document budget?\nprompt_tokens: Total prompt tokens?\nmax_total: Prompt plus reserved output?",
+      "localized": {
+        "ru": "Переменные результата:\nusable: Токенов доступно для документов?\nall_docs: Сумма токенов всех документов?\nchosen_count: Сколько документов помещается при жадном обходе по порядку?\nchosen_ids: ID выбранных через запятую?\nused_tokens: Сколько токенов документов занято?\nremaining: Остаток бюджета документов?\nprompt_tokens: Токенов во входном запросе?\nmax_total: Вход плюс зарезервированный ответ?",
+        "en": "Result variables:\nusable: Document token budget?\nall_docs: All document tokens?\nchosen_count: How many documents fit in ordered greedy selection?\nchosen_ids: Selected IDs comma-separated?\nused_tokens: Used document tokens?\nremaining: Remaining document budget?\nprompt_tokens: Total prompt tokens?\nmax_total: Prompt plus reserved output?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "usable",
+          "kind": "number",
+          "prompt": {
+            "ru": "Токенов доступно для документов?",
+            "en": "Document token budget?"
+          },
+          "expected": "689",
+          "feedback": {
+            "ru": "Проверьте вычисление usable: budget. Для этих данных результат 689.",
+            "en": "Review usable: budget. On these data the result is 689."
+          }
+        },
+        {
+          "id": "all-docs",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сумма токенов всех документов?",
+            "en": "All document tokens?"
+          },
+          "expected": "1180",
+          "feedback": {
+            "ru": "Проверьте вычисление all_docs: sum(documents). Для этих данных результат 1180.",
+            "en": "Review all_docs: sum(documents). On these data the result is 1180."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "chosen-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько документов помещается при жадном обходе по порядку?",
+            "en": "How many documents fit in ordered greedy selection?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление chosen_count: len(chosen). Для этих данных результат 2.",
+            "en": "Review chosen_count: len(chosen). On these data the result is 2."
+          }
+        },
+        {
+          "id": "chosen-ids",
+          "kind": "text",
+          "prompt": {
+            "ru": "ID выбранных через запятую?",
+            "en": "Selected IDs comma-separated?"
+          },
+          "expected": "1,3",
+          "feedback": {
+            "ru": "Проверьте вычисление chosen_ids: \",\".join(map(str,chosen)). Для этих данных результат 1,3.",
+            "en": "Review chosen_ids: \",\".join(map(str,chosen)). On these data the result is 1,3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "used-tokens",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько токенов документов занято?",
+            "en": "Used document tokens?"
+          },
+          "expected": "650",
+          "feedback": {
+            "ru": "Проверьте вычисление used_tokens: used. Для этих данных результат 650.",
+            "en": "Review used_tokens: used. On these data the result is 650."
+          }
+        },
+        {
+          "id": "remaining",
+          "kind": "number",
+          "prompt": {
+            "ru": "Остаток бюджета документов?",
+            "en": "Remaining document budget?"
+          },
+          "expected": "39",
+          "feedback": {
+            "ru": "Проверьте вычисление remaining: budget-used. Для этих данных результат 39.",
+            "en": "Review remaining: budget-used. On these data the result is 39."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "prompt-tokens",
+          "kind": "number",
+          "prompt": {
+            "ru": "Токенов во входном запросе?",
+            "en": "Total prompt tokens?"
+          },
+          "expected": "805",
+          "feedback": {
+            "ru": "Проверьте вычисление prompt_tokens: system_tokens+question_tokens+used. Для этих данных результат 805.",
+            "en": "Review prompt_tokens: system_tokens+question_tokens+used. On these data the result is 805."
+          }
+        },
+        {
+          "id": "max-total",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вход плюс зарезервированный ответ?",
+            "en": "Prompt plus reserved output?"
+          },
+          "expected": "985",
+          "feedback": {
+            "ru": "Проверьте вычисление max_total: prompt_tokens+reserve_output. Для этих данных результат 985.",
+            "en": "Review max_total: prompt_tokens+reserve_output. On these data the result is 985."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Составьте бюджет контекста и резерв ответа, объясните порядок включения документов. Предложите более информативный порядок документов и правило отказа от чрезмерно длинных фрагментов.",
+    "en": "Present context and output budgets, explain document selection order. Propose a more informative ordering and a rule for oversized passages."
+  },
+  "exercise": {
+    "id": "llm-engineer-token-budget-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: usable, all_docs, chosen_count, chosen_ids, used_tokens, remaining, prompt_tokens, max_total. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: usable, all_docs, chosen_count, chosen_ids, used_tokens, remaining, prompt_tokens, max_total. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "system_tokens = 120\nquestion_tokens = 35\ndocuments = [440, 380, 210, 150]\ncontext_limit = 1024\nreserve_output = 180\n\n# TODO: implement the requested computations.\nusable = None  # Document token budget?\nall_docs = None  # All document tokens?\nchosen_count = None  # How many documents fit in ordered greedy selection?\nchosen_ids = None  # Selected IDs comma-separated?\nused_tokens = None  # Used document tokens?\nremaining = None  # Remaining document budget?\nprompt_tokens = None  # Total prompt tokens?\nmax_total = None  # Prompt plus reserved output?\n",
+    "solution": "system_tokens = 120\nquestion_tokens = 35\ndocuments = [440, 380, 210, 150]\ncontext_limit = 1024\nreserve_output = 180\nbudget=context_limit-system_tokens-question_tokens-reserve_output\nchosen=[];used=0\nfor i,n in enumerate(documents):\n if used+n<=budget:\n  chosen.append(i+1);used+=n\nusable = budget\nall_docs = sum(documents)\nchosen_count = len(chosen)\nchosen_ids = \",\".join(map(str,chosen))\nused_tokens = used\nremaining = budget-used\nprompt_tokens = system_tokens+question_tokens+used\nmax_total = prompt_tokens+reserve_output\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Токенов доступно для документов?",
+          "en": "Document token budget?"
+        },
+        "expression": "abs(usable - 689) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сумма токенов всех документов?",
+          "en": "All document tokens?"
+        },
+        "expression": "abs(all_docs - 1180) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Сколько документов помещается при жадном обходе по порядку?",
+          "en": "How many documents fit in ordered greedy selection?"
+        },
+        "expression": "abs(chosen_count - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "ID выбранных через запятую?",
+          "en": "Selected IDs comma-separated?"
+        },
+        "expression": "chosen_ids == '1,3'"
+      },
+      {
+        "label": {
+          "ru": "Сколько токенов документов занято?",
+          "en": "Used document tokens?"
+        },
+        "expression": "abs(used_tokens - 650) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Остаток бюджета документов?",
+          "en": "Remaining document budget?"
+        },
+        "expression": "abs(remaining - 39) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Токенов во входном запросе?",
+          "en": "Total prompt tokens?"
+        },
+        "expression": "abs(prompt_tokens - 805) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Вход плюс зарезервированный ответ?",
+          "en": "Prompt plus reserved output?"
+        },
+        "expression": "abs(max_total - 985) < 0.0001"
+      }
+    ]
+  }
+}

@@ -23,9 +23,19 @@
         "calculus-taylor",
         "calculus-jacobian-hessian"
       ]
+    },
+    {
+      "id": "calculus-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "calculus-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Calculus for ML",
     "ru": "Математический анализ для ML"
@@ -54,7 +64,7 @@
   "lessons": [
     {
       "id": "calculus-functions",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Functions, slopes and graphs",
         "ru": "Функции, наклоны и графики"
@@ -131,6 +141,18 @@
           }
         },
         {
+          "id": "calculus-functions-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Область определения, композиция и числовой график",
+            "en": "Domain, composition and numerical graphs"
+          },
+          "text": {
+            "ru": "Функцию полезно описывать тремя частями: допустимыми входами, правилом вычисления и пространством выходных значений. Например, f(x)=sqrt(x−2) в вещественных числах определена только при x≥2. При входе 6 получаем sqrt(4)=2. Вход 1 не допустим, поскольку квадратный корень из отрицательного числа не является вещественным. Область определения не следует путать с набором значений, которые случайно встретились во время обучения. Если обучающие значения все больше пяти, это не меняет математической области функции, но предсказания ниже пяти могут оказаться экстраполяцией.\n\nКомпозиция функций означает, что выход одной становится входом другой: (g∘f)(x)=g(f(x)). Возьмём f(x)=2x−1 и g(x)=x². Тогда g(f(3))=(6−1)²=25. В обратном порядке f(g(3))=2·9−1=17. Порядок операций принципиален; например, масштабирование данных, а затем применение нелинейной активации не эквивалентно перестановке этих действий. Чтобы композиция была корректно определена, выход f должен принадлежать области g. Для g(x)=ln x нужен положительный аргумент. Если вход f(x) может быть неположительным, композиция имеет ограничение, которое следует явно учитывать в коде и математике.\n\nГрафик позволяет оценить промежутки роста, убывания и характер изменения. Для функции f(x)=x² возьмём точки x=1,2,3. Значения равны 1,4,9; между соседними точками средний наклон меняется от (4−1)/(2−1)=3 до (9−4)/(3−2)=5. Это показывает, что скорость роста увеличивается. У линейной функции ax+b наклон на любом интервале одинаков и равен a. Но разреженный график может скрыть поведение между выбранными точками, например узкий пик или разрыв. Для проверки модели не приписывайте непрерывность только визуально гладкой линии; проверяйте известное правило и область. При построении графика указывайте единицы осей и не смешивайте значение f(x) с наклоном, который измеряется отношением единиц выхода к единицам входа. Для функции, отображающей два разных входа в одинаковый выход, обратная функция на всей области может не существовать. Например, квадрат даёт 4 и для 2, и для −2. Если требуется однозначное восстановление входа, необходимо ограничить область неотрицательными значениями и явно задокументировать это ограничение.",
+            "en": "A function is usefully described by three parts: allowed inputs, computation rule, and output values. For example f(x)=sqrt(x−2) over real numbers is defined only for x≥2. At input 6 the result is sqrt(4)=2; input 1 is invalid because a negative square root is not real. The mathematical domain differs from values that happen to occur in training. If every training input exceeds five, that does not change the function domain but predictions below five may be extrapolation.\n\nFunction composition means the output of one becomes input to another: (g∘f)(x)=g(f(x)). Let f(x)=2x−1 and g(x)=x². Then g(f(3))=(6−1)²=25. Reversing gives f(g(3))=2·9−1=17. Order is essential: scaling then applying a nonlinear activation is not equivalent to reversing the operations. Composition is valid only when f's output belongs to g's domain. For g(x)=ln x the argument must be positive. If f(x) may be nonpositive, the composition has a restriction that should be explicit in code and mathematics.\n\nGraphs reveal increasing and decreasing intervals and patterns of change. For f(x)=x² take x=1,2,3, giving 1,4,9. Average slope between neighboring points rises from (4−1)/(2−1)=3 to (9−4)/(3−2)=5. This indicates increasing growth rate. Linear ax+b has constant slope a on any interval. A sparsely sampled graph can hide intermediate behavior such as a narrow peak or discontinuity. Do not infer continuity solely from a visually smooth line; check known rules and domains. Label axis units and distinguish f(x) from slope, which has units of output per input. A function mapping distinct inputs to the same output may not have an inverse on its entire domain. Squaring maps both 2 and −2 to 4. Restrict domain if unique inversion is required."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -163,14 +185,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nFocus on how the horizontal input change and vertical output change determine a secant slope. Skip ahead only after drawing a simple function graph. Calculate the average slope of x² between 2 and4 and then build a linear-rule table in Python.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВыделите, как горизонтальное изменение входа и вертикальное изменение выхода задают наклон секущей. Продолжайте лишь после рисунка простого графика. Найдите средний наклон x² между 2 и4, затем постройте таблицу линейного правила в Python.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -293,7 +307,7 @@
     },
     {
       "id": "calculus-limits",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Limits and continuity",
         "ru": "Пределы и непрерывность"
@@ -384,6 +398,18 @@
           }
         },
         {
+          "id": "calculus-limits-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Односторонние пределы и устранимые разрывы",
+            "en": "One-sided limits and removable discontinuities"
+          },
+          "text": {
+            "ru": "Предел описывает значения функции в точках, приближающихся к заданной точке, а не обязательно значение в самой точке. Чтобы двусторонний предел существовал, левый и правый пределы должны существовать и совпадать. Если функция определена только с одной стороны, например sqrt(x) при x≥0, в нуле имеет смысл правый предел. Непрерывность в точке требует существования функции, предела и их равенства.\n\nРассмотрим g(x)=(x²−4)/(x−2). При x=2 формула не определена, поскольку знаменатель нулевой. Для x≠2 числитель раскладывается как (x−2)(x+2), поэтому g(x)=x+2. Следовательно lim_{x→2}g(x)=4. При подстановке x=1,9 получаем 3,9; x=2,1 даёт 4,1. Это пример устранимого разрыва: если дополнительно определить g(2)=4, функция станет непрерывной, а если определить g(2)=5, сохранится разрыв, поскольку значение не равно предельному. Сокращение множителя корректно лишь когда x−2≠0; оно не восстанавливает исходное значение автоматически.\n\nДругой пример — кусочная функция h(x)=−1 при x<0, h(x)=1 при x≥0. В нуле значение определено как 1, правый предел равен 1, левый равен −1. Двустороннего предела нет. Нельзя объявлять его нулём, усреднив значения по обе стороны: среднее не является определением предела. Ступенчатое правило важно при моделировании решений по порогу. Даже если вероятностный прогноз модели изменяется непрерывно, классификационная метка может скачком поменяться в точке порога. Например, f(p)=1 при p≥0,5 и 0 иначе. Малое изменение вероятности около 0,5 приводит к дискретному изменению метки; оптимизация непосредственно такой метки не похожа на оптимизацию гладкой вероятностной потери.\n\nПри численной оценке предела проверяйте обе стороны и несколько уменьшающихся расстояний. Значения при x=2−10⁻² и x=2−10⁻⁴ позволяют увидеть приближение, но конечный набор проверок не является математическим доказательством. Из-за округления слишком маленький шаг в компьютере может даже дать x+h=x. Для доказательства используйте свойства функции, алгебраические преобразования или определение предела. Если предел бесконечный, это не конечное число, которое можно подставить в функцию. Например, 1/x при x→0 справа не ограничена сверху, слева не ограничена снизу. Отдельно указывайте направление приближения, когда оно существенно для результата. При вычислении предела композиции нельзя забывать об области внешней функции: логарифм не определён при нулевом или отрицательном аргументе в вещественной постановке.",
+            "en": "A limit describes function values near a point, not necessarily the value at the point itself. A two-sided limit exists when both one-sided limits exist and agree. For a one-sided domain, such as sqrt(x) with x≥0, a right-hand limit at zero is meaningful. Continuity at a point requires the function value, its limit, and their equality.\n\nConsider g(x)=(x²−4)/(x−2). At x=2 this expression is undefined because the denominator vanishes. For x≠2 factor numerator as (x−2)(x+2), so g(x)=x+2. Thus lim_{x→2}g(x)=4. At x=1.9 the value is 3.9; x=2.1 gives 4.1. This is a removable discontinuity: defining g(2)=4 would make it continuous, whereas setting g(2)=5 leaves discontinuity because point value differs from limit. Cancellation is valid only when x−2≠0; it does not automatically define the original expression at the missing point.\n\nConsider another piecewise function h(x)=−1 if x<0 and h(x)=1 otherwise. Its zero value and right limit are 1, left limit −1. There is no two-sided limit. Averaging opposite one-sided values to zero is not the definition of a limit. A threshold rule matters in ML decisions. Even if probability prediction changes continuously, its class label can jump at a threshold. For example f(p)=1 when p≥0.5 and 0 otherwise. Tiny probability changes near 0.5 cause discrete label changes; optimizing labels directly behaves differently from optimizing smooth probability losses.\n\nWhen estimating limits numerically check both sides at several decreasing distances. Values at x=2−10⁻² and x=2−10⁻⁴ suggest convergence but finitely many evaluations do not prove it. If increments become too small for floating-point precision, x+h may even equal x. Use function properties, algebra, or the definition for proof. Infinite limits are not finite values to substitute. For example 1/x is unbounded above as x approaches zero from the right, unbounded below from the left. State direction when it matters. For limits of compositions, respect outer function domain: real logarithm is undefined at zero or negative input."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -416,14 +442,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nThis recording also supports the rate-of-change lesson; here focus on the values approached from the left and right and why evaluation at a point is not necessarily its limit. Simplify the quadratic difference quotient and then derive the cubic version before coding.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nЭта запись также поддерживает урок о скорости изменения; сейчас выделите значения, к которым приближаются слева и справа, и почему значение в точке необязательно равно пределу. Упростите квадратичное разностное отношение, затем выведите кубическую версию до кода.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -539,7 +557,7 @@
     },
     {
       "id": "calculus-derivatives",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Derivatives and local sensitivity",
         "ru": "Производные и локальная чувствительность"
@@ -630,6 +648,18 @@
           }
         },
         {
+          "id": "calculus-derivatives-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Производная и чувствительность конечного изменения",
+            "en": "Derivative and finite-change sensitivity"
+          },
+          "text": {
+            "ru": "Производную в точке x определяют как предел отношения [f(x+h)−f(x)]/h при h→0, если предел существует. Это локальный наклон касательной, а не само значение функции. Для f(x)=x² вычислим разность: (x+h)²−x²=2xh+h². После деления на h≠0 получаем 2x+h. Предел при h→0 равен 2x. При x=3 производная 6, хотя значение функции равно 9. Числа имеют разные роли: значение показывает уровень, производная — локальную скорость изменения.\n\nЛинеаризация оценивает малое изменение: f(x+h)≈f(x)+f'(x)h. Пусть x=3, h=0,1. Тогда линейная оценка 9+6·0,1=9,6, а точное значение 3,1²=9,61. Ошибка 0,01 вызвана квадратичным слагаемым h². При уменьшении h в десять раз линейная ошибка становится 0,0001. Но для большого изменения, например h=2, прогноз 9+12=21 отличается от точного 25 на 4. Следовательно производная хорошо оценивает локальную чувствительность, но не заменяет вычисление функции на произвольном расстоянии.\n\nУ гладких функций правила дифференцирования позволяют не вычислять предел заново для каждого выражения. Для суммы f+g производная равна f'+g'. Для произведения fg производная f'g+fg'. У f(x)=(x+1)x² раскрытие даёт x³+x², производная 3x²+2x. По правилу произведения получаем 1·x²+(x+1)·2x=3x²+2x, тот же результат. Это удобная независимая проверка алгебры. Правило частного требует ненулевого знаменателя.\n\nПроизводная не существует в некоторых точках даже непрерывных функций. Например, |x| имеет левый наклон −1 в нуле и правый наклон 1, поэтому обычной производной там нет. Это имеет значение для активаций и функций потерь: библиотека автоматического дифференцирования может выбрать соглашение для такой точки, но оно не превращает функцию в классически дифференцируемую. При оптимизации следует учитывать используемое правило.\n\nЧисленная центральная разность [f(x+h)−f(x−h)]/(2h) полезна для проверки реализованной производной. Например, для x² она точно даёт 2x в математической арифметике, потому что члены h² сокращаются. На компьютере слишком маленький h приводит к потере точности при вычитании близких чисел, а слишком большой отражает нелокальное поведение. Поэтому проверку выполняют с несколькими разумными значениями h и оценивают относительную и абсолютную ошибку. Не интерпретируйте отрицательную производную как отрицательную потерю: она обозначает направление локального изменения. Производную можно визуализировать как отдельную функцию: для квадрата она линейна и пересекает ноль в нуле. В данной точке значения производной слева отрицательны, справа положительны, поэтому функция сначала убывает, затем возрастает. Локальный знак производной помогает найти интервалы монотонности, но вывод о глобальном росте требует учитывать весь интервал и все точки, в которых производная не существует. При проверке запишите условия существования производной.",
+            "en": "A derivative at x is the limit of [f(x+h)−f(x)]/h as h→0, when it exists. It is a local tangent slope, not the function value itself. For f(x)=x², the difference is (x+h)²−x²=2xh+h². Dividing by nonzero h gives 2x+h. Its limit is 2x. At x=3 derivative is 6 while function value is 9. The numbers serve different roles: level and local rate of change.\n\nLinearization estimates a small change: f(x+h)≈f(x)+f'(x)h. Let x=3, h=0.1. The linear estimate is 9+6·0.1=9.6, exact value 3.1²=9.61. Error 0.01 comes from h². Reducing h by ten reduces the linear error to 0.0001. For a larger h=2, the estimate 9+12=21 differs from actual 25 by 4. A derivative thus models local sensitivity rather than replacing function evaluation over arbitrary distance.\n\nFor smooth functions differentiation rules avoid deriving every limit anew. Sum f+g differentiates to f'+g'; product fg to f'g+fg'. For f(x)=(x+1)x², expansion is x³+x², derivative 3x²+2x. Product rule gives 1·x²+(x+1)·2x=3x²+2x, providing an independent algebra check. Quotient rules require nonzero denominators.\n\nA derivative may fail even for continuous functions. For example |x| has left slope −1 at zero and right slope 1, so its classical derivative there does not exist. This matters for activations and losses: an automatic differentiation library may choose a convention at such a point, but that does not establish classical differentiability. Optimization must account for the chosen convention.\n\nCentral difference [f(x+h)−f(x−h)]/(2h) is useful for checking a derivative implementation. For x² it yields exactly 2x in mathematical arithmetic, because h² terms cancel. On a computer tiny h causes precision loss when subtracting nearby values; large h reflects nonlocal behavior. Check several reasonable h values and evaluate relative and absolute discrepancy. A negative derivative does not imply negative loss: it indicates a direction of local change. Derivative can be plotted as its own function: for a square it is linear and crosses zero at the origin. Negative slopes on the left and positive slopes on the right indicate decreasing and increasing intervals. Global monotonicity needs the full domain and nondifferentiable points."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -643,6 +673,11 @@
             "en": "University reference and further study",
             "ru": "Университетский источник для углубления"
           }
+        },
+        {
+          "id": "calculus-derivatives-interactive",
+          "type": "visualization",
+          "kind": "derivative"
         },
         {
           "type": "youtube-lecture",
@@ -662,14 +697,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nFocus on moving a secant toward the tangent and the meaning of local slope. Compute f′(−2) for f=x² by hand, estimate it with symmetric differences, then use your slope to approximate a nearby function value.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВыделите переход от секущей к касательной и смысл локального наклона. Найдите f′(−2) для f=x² вручную, оцените симметричными разностями, затем примените наклон к приближению соседнего значения.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -785,7 +812,7 @@
     },
     {
       "id": "calculus-integration",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Integrals and accumulated quantities",
         "ru": "Интегралы и накопленные величины"
@@ -876,6 +903,18 @@
           }
         },
         {
+          "id": "calculus-integration-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Численное накопление и выбор шага",
+            "en": "Numerical accumulation and choosing step size"
+          },
+          "text": {
+            "ru": "Определённый интеграл непрерывной функции на отрезке — предел сумм значений функции, умноженных на ширины маленьких подынтервалов. Для положительной функции он совпадает с площадью области под графиком, но для функции, меняющей знак, интеграл учитывает ориентированную площадь: области ниже оси дают отрицательный вклад. Поэтому интеграл не всегда является геометрической площадью в обычном смысле. Например, интеграл x от −1 до 1 равен нулю из-за симметрии, а интеграл |x| равен единице.\n\nРассмотрим скорость v(t)=2t метров в секунду на промежутке от 0 до 3 секунд. Перемещение s=∫₀³ 2t dt=[t²]₀³=9 метров. Если грубо разбить время на три отрезка длиной одна секунда и использовать левую границу для скорости, приближение даст 0+2+4=6 метров. Правая граница даст 2+4+6=12. Метод трапеций берёт среднее значений на концах каждого подынтервала, умноженное на ширину: (0+2)/2+(2+4)/2+(4+6)/2=1+3+5=9. Для линейной скорости трапеции дают точный ответ, потому что каждый участок графика является прямой. При нелинейной скорости такой метод лишь приближает интеграл, однако уменьшение шага обычно повышает точность для гладких функций. Не путайте скорость со значением накопленного перемещения: единицы интеграла получаются умножением м/с на с.\n\nВ вероятностных моделях интеграл плотности даёт вероятность. Плотность может быть высокой и узкой либо низкой и широкой, но площадь всего допустимого диапазона должна равняться единице. Если функция известна аналитически, используют первообразную; если известны только измерения или значения модели, применяют численное интегрирование с оговорённой процедурой. Проверяйте неравномерность интервалов: при отсчётах времени 0,1,3 различаются ширины, нельзя просто суммировать значения. Также не экстраполируйте за наблюдаемый диапазон без дополнительного обоснования.\n\nЧисленный интеграл удобно контролировать, вычисляя его с двумя разрешениями. Если при удвоении числа интервалов ответ стабилизируется, это практический признак малой чувствительности к шагу, но не универсальная гарантия точности: между узлами измерения может быть скрытая узкая особенность. Для приложений фиксируйте метод, число интервалов, используемые границы и единицы полученного результата. Если интегрируется эмпирическая таблица значений потерь по времени обучения, площадь зависит от того, измеряется ли время числом шагов, секундами или обработанными объектами. Сравнение требует общей оси времени. Нельзя складывать площадь по разным временным шкалам как одну и ту же метрику без преобразования.",
+            "en": "The definite integral of a continuous function on an interval is the limit of sums of function values multiplied by small subinterval widths. For a positive function it equals area underneath the graph; for a sign-changing function it counts oriented area, with negative contributions below the axis. Thus an integral is not always ordinary geometric area. For example the integral of x from −1 to 1 vanishes by symmetry, whereas integrating |x| gives one.\n\nConsider velocity v(t)=2t meters per second from zero to three seconds. Displacement s=∫₀³2t dt=[t²]₀³=9 meters. Dividing time into three one-second intervals and using left endpoints estimates 0+2+4=6 meters. Right endpoints give 2+4+6=12. The trapezoid rule averages endpoint values over each interval, times width: (0+2)/2+(2+4)/2+(4+6)/2=1+3+5=9. For linear velocity trapezoids are exact because each graph segment is straight. Nonlinear velocity makes the method approximate, but reducing step size usually improves accuracy for smooth functions. Do not confuse velocity with accumulated displacement: multiplying m/s by s gives meters.\n\nFor probability models, integrating a density gives probability. A density may be high and narrow or low and wide, but total admissible area must be one. If a function is analytically known, use an antiderivative; if only measurements or model values are known, use numerical integration with a stated procedure. Check unequal intervals: time observations at 0,1,3 have distinct widths, so merely adding values is wrong. Do not extrapolate beyond observations without justification.\n\nCheck numerical integration at two resolutions. Stabilization under doubled intervals suggests low step sensitivity but is not a universal accuracy guarantee: narrow features may hide between samples. Record method, interval count, integration bounds, and output units. Integrating empirical loss over training time depends on whether the horizontal axis is steps, seconds, or processed examples. Comparison needs a shared scale; areas from different axes are not directly equivalent."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -889,6 +928,11 @@
             "en": "University reference and further study",
             "ru": "Университетский источник для углубления"
           }
+        },
+        {
+          "id": "calculus-integration-interactive",
+          "type": "visualization",
+          "kind": "integration"
         },
         {
           "type": "youtube-lecture",
@@ -908,14 +952,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nFollow the construction of small intervals and rectangle areas. Draw four midpoint rectangles over f(x)=x, compare their sum with area, then implement midpoint and trapezoidal numerical integration as two independent approaches.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nПроследите построение малых интервалов и площадей прямоугольников. Нарисуйте четыре прямоугольника для f(x)=x, сравните сумму с площадью, затем реализуйте метод средних прямоугольников и трапеций как два подхода.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1031,7 +1067,7 @@
     },
     {
       "id": "calculus-partials",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Partial derivatives",
         "ru": "Частные производные"
@@ -1122,6 +1158,18 @@
           }
         },
         {
+          "id": "calculus-partials-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Фиксируем координаты и проверяем смешанные производные",
+            "en": "Fixing coordinates and checking mixed partial derivatives"
+          },
+          "text": {
+            "ru": "В функции нескольких переменных частная производная описывает изменение по одной координате при фиксированных остальных. Для f(x,y)=x²y+3y² при вычислении ∂f/∂x число y рассматривается как константа, поэтому производная равна 2xy. При вычислении ∂f/∂y фиксируется x, и производная равна x²+6y. В точке (2,1) получаем значения 4 и 10. Значение самой функции равно 4+3=7. Вблизи точки увеличение x и y на одинаковую маленькую величину может иметь разные вклады: изменение y в данном случае сильнее в первом приближении.\n\nПроверим численно производную по x. При x→2,1, y=1 новое значение функции 4,41+3=7,41. Конечная разность равна (7,41−7)/0,1=4,1, приближаясь к 4 при уменьшении шага. При x=2, y→1,1 новое значение 4·1,1+3·1,21=4,4+3,63=8,03. Разность (8,03−7)/0,1=10,3. Если изменить обе координаты сразу, получится другая величина, отражающая комбинированное направление, поэтому нельзя использовать такое изменение как проверку именно одной частной производной.\n\nСмешанные частные производные описывают изменение одной производной по другой координате. Для предыдущего f, ∂/∂y (∂f/∂x)=∂/∂y (2xy)=2x; в обратном порядке ∂/∂x (x²+6y)=2x. Совпадение следует из достаточной гладкости функции; для произвольной функции без условий непрерывности вторых производных равенство не гарантировано. В машинном обучении смешанные производные помогают описывать взаимное влияние параметров в локальной квадратичной модели. Если функция f(x,y)=x²+4y², смешанные производные равны нулю, поскольку изменения x не меняют производную по y. Но отсутствие смешанного члена в одном примере не означает независимость признаков данных.\n\nПри реализации математических функций назначайте понятные имена промежуточным величинам и проверяйте аргументы. Если функция общего вида f(w,x) вычисляет потерю модели, производная по изменяемому параметру w и производная по входному признаку x являются разными задачами. При оптимизации качества фиксируйте данные и дифференцируйте по параметрам; при анализе чувствительности входов параметры фиксированы. Для проверки частных производных сравните формулу с центральной разностью по каждому аргументу отдельно и убедитесь, что не меняются другие аргументы или состояние функции. Нельзя заменять градиент случайным набором конечных изменений без указания масштаба шага и направления. Вектор частных производных существует не всегда там, где сама функция определена. Даже существование всех частных производных в одной точке не доказывает полной дифференцируемости: значения по диагональному пути могут не согласовываться с линейной моделью. Для полезной интерпретации градиента как первого приближения обычно предполагают достаточную гладкость в окрестности. При проверке на нескольких направлениях контролируйте не только совпадение отдельных производных, но и точность линейного приближения общего изменения функции.",
+            "en": "In a multivariate function a partial derivative measures change along one coordinate holding others fixed. For f(x,y)=x²y+3y², when computing ∂f/∂x treat y as constant, giving 2xy. When computing ∂f/∂y fix x, giving x²+6y. At (2,1) these equal 4 and 10. Function value is 4+3=7. Near that point equal small changes in x and y contribute differently: changing y has a larger first-order effect here.\n\nCheck the x derivative numerically. Moving x to 2.1 while keeping y=1 yields 4.41+3=7.41. Difference quotient (7.41−7)/0.1=4.1 approaches 4 with smaller increments. Keeping x=2 and moving y to 1.1 yields 4·1.1+3·1.21=8.03. Quotient (8.03−7)/0.1=10.3. Changing both coordinates simultaneously produces a combined-direction quantity, so it does not check either individual partial derivative.\n\nMixed partials describe how one derivative changes along another coordinate. For previous f, ∂/∂y(∂f/∂x)=∂/∂y(2xy)=2x; reversing gives ∂/∂x(x²+6y)=2x. Agreement follows from sufficient smoothness; arbitrary functions without continuous second partials need not have equal mixed derivatives. In ML mixed partials describe interactions of parameters in local quadratic approximations. If f(x,y)=x²+4y², cross partials are zero because changing x does not change the y derivative. Absence of a mixed term in one function does not establish statistical independence of data features.\n\nGive intermediate quantities meaningful names in implementations and check arguments. If f(w,x) is model loss, differentiation with respect to parameter w and input feature x are separate tasks. In training, hold data fixed and differentiate parameters; for input sensitivity, hold model parameters fixed. Verify each partial via a central difference varying only its argument; other inputs or function state must stay unchanged. Do not substitute arbitrary finite changes for a gradient without specifying step scale and direction. Partial derivatives need not exist wherever a function is defined. Even existence of all partial derivatives at a point does not prove differentiability: diagonal behavior can contradict the linear approximation. Interpreting a gradient as a first-order model generally assumes sufficient regularity nearby. Check approximation along combined directions as well."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1154,14 +1202,6 @@
           "title": {
             "en": "University reference and further study",
             "ru": "Университетский источник для углубления"
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1277,7 +1317,7 @@
     },
     {
       "id": "calculus-gradients",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Gradients and directional change",
         "ru": "Градиенты и производные по направлению"
@@ -1368,6 +1408,18 @@
           }
         },
         {
+          "id": "calculus-gradients-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Направленная производная и геометрия градиента",
+            "en": "Directional derivatives and gradient geometry"
+          },
+          "text": {
+            "ru": "Градиент скалярной функции собирает частные производные в вектор ∇f=(∂f/∂x₁,...,∂f/∂x_d). При малом перемещении Δx первая часть изменения функции приближённо равна ∇f(x)·Δx. Для движения в направлении ненулевого вектора d сначала определите единичный вектор u=d/||d||. Направленная производная D_u f=∇f·u измеряет скорость изменения на единицу длины перемещения. Если d не нормировать, результат масштабируется вместе с d; это полезно как производная по параметру траектории, но отличается от скорости на единицу расстояния.\n\nПусть f(x,y)=x²+2y², точка (1,2). Градиент g=(2,8), евклидова норма sqrt(68). В направлении единичного вектора u=(1,0) скорость равна 2, в направлении (0,1) равна 8. В направлении d=(3,4), нормированном до (0,6;0,8), получаем 2·0,6+8·0,8=7,6. Если взять обратное направление, изменение будет −7,6. Наибольший рост среди единичных направлений достигается вдоль g, и по неравенству Коши–Буняковского равен ||g||. Наиболее быстрое локальное уменьшение — вдоль −g.\n\nИнженер может проверить это на числах. Малый шаг Δ=(-0,02;−0,08) равен −0,01g. Первая оценка изменения f равна g·Δ=−0,04−0,64=−0,68. Исходное f(1,2)=9; линейный прогноз нового значения 8,32. Точное f(0,98;1,92)=0,9604+2·3,6864=8,3332. Разница 0,0132 относится к отброшенной квадратичной части. Поэтому отрицательное скалярное произведение с градиентом указывает локально уменьшающее направление, но не гарантирует уменьшение для произвольной длины шага.\n\nГрадиент ортогонален линии уровня при условии дифференцируемости и ненулевого градиента. Если f одинаково вдоль гладкой кривой, её касательный вектор имеет нулевое скалярное произведение с ∇f. Для f=x²+y² линии уровня окружности, градиент (2x,2y) направлен радиально. В нуле градиент равен нулю, поэтому направление быстрейшего роста по первой производной не выделено. При обучении модели различайте стационарность и оптимальность: в невыпуклой цели нулевой градиент может быть также в седловой точке или максимуме. Градиент зависит и от масштаба координат, поэтому для интерпретации величин чувствительности фиксируйте единицы признаков. Направление ближайшего уменьшения определяется выбранной нормой. Рассуждение о максимальном скалярном произведении выше предполагает единичную евклидову длину направления. Если вместо неё ограничивать сумму абсолютных изменений координат, лучшая локальная стратегия может направить весь допустимый шаг в координату с наибольшим абсолютным компонентом градиента. Например, при g=(2,8) евклидово направление убывания пропорционально (−2,−8), а при L1-бюджете единицы направление (0,−1) даёт изменение −8. Разные ограничения на шаг могут приводить к разным алгоритмам оптимизации. Всегда отделяйте математический градиент в заданных координатах от правила, по которому из него строится обновление параметров. Это позволяет правильно интерпретировать адаптивные методы. Проверяйте выбранную норму при сравнении алгоритмов.",
+            "en": "The gradient of a scalar function collects partial derivatives ∇f=(∂f/∂x₁,...,∂f/∂x_d). Under small displacement Δx, first-order function change is approximately ∇f(x)·Δx. To move in a nonzero direction d, first define unit vector u=d/||d||. Directional derivative D_u f=∇f·u measures change per unit distance. Without normalization the result scales with d; that may describe change per trajectory parameter but differs from distance-normalized rate.\n\nLet f(x,y)=x²+2y² at (1,2). Gradient g=(2,8) has norm sqrt(68). Rate along unit (1,0) is 2; along (0,1) it is 8. Direction d=(3,4) normalizes to (0.6,0.8), giving 2·0.6+8·0.8=7.6. Reverse it and rate is −7.6. Maximum increase among unit directions occurs along g, equaling ||g|| by Cauchy–Schwarz. Fastest local decrease is opposite g.\n\nWe can verify numerically. Small step Δ=(−0.02,−0.08) equals −0.01g. First-order change g·Δ=−0.04−0.64=−0.68. Original f(1,2)=9, linear estimate 8.32. Exact f(0.98,1.92)=0.9604+2·3.6864=8.3332. Difference 0.0132 comes from discarded quadratic terms. Thus a negative dot product with gradient is a locally decreasing direction but does not guarantee decrease for arbitrary step length.\n\nThe gradient is orthogonal to a level curve when the function is differentiable and gradient nonzero. If f remains constant along a smooth curve, its tangent has zero dot product with ∇f. For f=x²+y² level curves are circles and gradient (2x,2y) is radial. At zero gradient vanishes, so first-order fastest direction is undetermined. In training distinguish stationarity from optimality: nonconvex zero gradients can be saddles or maxima too. Gradient components depend on coordinate scale, so retain feature units when interpreting sensitivity. Fastest descent depends on the chosen norm. Maximum dot product above assumes Euclidean unit direction. With an L1 budget of one, the best local strategy can put the entire permitted step into the coordinate of largest absolute gradient. For g=(2,8), Euclidean descent direction is proportional to (−2,−8), whereas L1-budget direction (0,−1) gives a change of −8. Different step constraints can yield different optimization algorithms. Separate the mathematical gradient in chosen coordinates from the rule constructing parameter updates, particularly in adaptive methods."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1400,14 +1452,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nConnect partial derivatives to the gradient vector and directional derivative. For g=[3,4] calculate the slope along each axis and against the gradient; code the normalized descent direction and handle the zero-gradient case.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nСвяжите частные производные с вектором градиента и производной по направлению. Для g=[3,4] найдите наклоны вдоль осей и против градиента; реализуйте нормированное направление спуска и случай нулевого градиента.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1523,7 +1567,7 @@
     },
     {
       "id": "calculus-chain",
-      "minutes": 50,
+      "minutes": 100,
       "title": {
         "en": "Chain rule and backpropagation",
         "ru": "Правило цепочки и обратное распространение"
@@ -1614,6 +1658,18 @@
           }
         },
         {
+          "id": "calculus-chain-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Цепочка промежуточных величин и накопление вкладов",
+            "en": "Intermediate chains and accumulated contributions"
+          },
+          "text": {
+            "ru": "Правило цепочки позволяет дифференцировать составную функцию, отслеживая зависимость выхода от промежуточных переменных. Для y=f(g(x)) производная dy/dx=f'(g(x))g'(x). Значение внешней производной оценивается не в x, а во внутреннем выходе g(x). Когда вычисление содержит несколько путей от одной переменной к результату, вклады этих путей суммируются. Это основа обратного распространения градиента в вычислительных графах.\n\nПусть a=2w+1, b=a², L=(b−4)². При w=1 имеем a=3, b=9, L=25. Сначала вычислим dL/db=2(b−4)=10. Затем db/da=2a=6, da/dw=2. Итого dL/dw=10·6·2=120. Проверка возможна через раскрытие выражения L=((2w+1)²−4)² или численную разность. Отдельно обратите внимание: если вычислить dL/db как 2·9=18, забыв целевое смещение 4, градиент станет неверным. Промежуточные значения нужны не только для прямого вычисления, но и для построения локальных производных.\n\nРассмотрим вычисление с несколькими ветками: a=w², b=3w, L=a+b². Теперь w влияет на L через a и через b. Первая ветка даёт da/dw·dL/da=2w·1=2w; вторая db/dw·dL/db=3·2b=6b=18w. Сумма 20w. При w=2 получаем 40. Игнорирование одной ветки приводит к частичной, а не полной производной результата по w. В графе вычислений при повторном использовании параметра необходимо накопить все вклады, а не перезаписать первый найденный градиент последним.\n\nАвтоматическое дифференцирование в обратном режиме вычисляет производные последней скалярной цели по всем параметрам, передавая градиенты от выхода к входным вершинам. Сначала сохраняют нужные промежуточные значения прямого вычисления. Затем для каждой операции используют её локальную производную и умножают на присланный сверху градиент. Это отличается от численного дифференцирования: последнее приближает производные по изменению значения функции при небольшом возмущении аргумента. Для проверки реализации часто полезно сравнить автоматический градиент с численным на маленьких тестовых данных.\n\nПри очень длинной цепочке произведения множителей, модули которых постоянно меньше единицы, могут приводить к затухающим градиентам; большие множители — к растущим. Например, десять множителей 0,5 дают 1/1024, а десять множителей 2 дают 1024. В реальной модели ветви, формы матриц и активации делают картину сложнее, но этот расчёт объясняет источник проблемы. Не выбирайте архитектуру лишь по длине цепочки: наблюдайте реальные распределения градиентов по слоям. Если параметр используется несколько раз в одном и том же вычислении, обратный проход складывает градиенты для этой общей вершины. При вычислении среднего по нескольким примерам появляется ещё множитель 1/N: суммарная производная потерь делится на число объектов. Это отличается от накопления суммы градиентов без деления. Проверьте настройку reduction у функции потерь, особенно при изменении размера пакета.",
+            "en": "The chain rule differentiates composite functions by tracking dependencies through intermediate variables. For y=f(g(x)), dy/dx=f'(g(x))g'(x). The outer derivative is evaluated at inner output g(x), not at x. When a computation contains multiple paths from one variable to the result, their derivative contributions add. This is foundational to backpropagation in computational graphs.\n\nLet a=2w+1, b=a², L=(b−4)². At w=1, a=3, b=9, L=25. First dL/db=2(b−4)=10, then db/da=2a=6, da/dw=2. Total dL/dw=10·6·2=120. Check via expansion L=((2w+1)²−4)² or numerical differences. Computing dL/db as 2·9=18 while forgetting the target shift 4 would produce a wrong gradient. Intermediates matter for both forward computation and local derivatives.\n\nFor multiple branches let a=w², b=3w, L=a+b². Now w affects L through a and b. First path contributes da/dw·dL/da=2w·1=2w; second db/dw·dL/db=3·2b=6b=18w. Sum 20w. At w=2 this equals 40. Ignoring one path gives an incomplete derivative. In a computation graph, repeated parameter use requires accumulating all contributions instead of overwriting a previous gradient.\n\nReverse-mode automatic differentiation computes derivatives of a final scalar objective with respect to all parameters, transmitting gradients from output back to input nodes. First save necessary forward-computation intermediates. Then each operation uses its local derivative multiplied by the incoming gradient. This differs from numerical differentiation, which approximates derivatives by perturbing arguments and measuring function changes. A small test dataset is useful for checking automatic gradients against numerical ones.\n\nIn long chains, products of factors consistently smaller than one in magnitude can cause vanishing gradients; large factors may cause exploding gradients. Ten factors of 0.5 give 1/1024, ten factors of 2 give 1024. Real model branching, matrix shapes, and activations complicate the picture, but this calculation explains the issue. Do not select architecture solely by chain length: inspect actual gradient distributions across layers. Shared graph vertices accumulate contributions when reused. A mean loss over N examples introduces another factor 1/N: sum individual loss derivatives, then divide by object count. This differs from accumulating a sum without division. Check loss reduction settings, especially after changing batch size. Confirm the exact denominator when observations are masked or batches have unequal sizes."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1646,14 +1702,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nFocus on following dependencies through a composition and multiplying local derivatives. Draw w→z→z²→loss, calculate forward quantities and reverse slopes, then solve the alternate graph containing a weight and bias.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nСледите за зависимостями через композицию и перемножением локальных производных. Нарисуйте w→z→z²→ошибка, вычислите прямые значения и обратные наклоны, затем решите альтернативный граф с весом и смещением.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 50 minutes\n\n**Theory and guided work: 20 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 30 minutes (60%).**\n\n1. 5 min — solve the numerical task manually from the inputs.\n2. 12 min — implement the primary exercise and inspect each automatic check.\n3. 10 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 3 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 50 минут\n\n**Теория и разбор с пояснениями: 20 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 30 минут (60%).**\n\n1. 5 мин — вручную разберите числовую задачу по исходным данным.\n2. 12 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 10 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 3 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -1769,7 +1817,7 @@
     },
     {
       "id": "calculus-taylor",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Taylor approximation and curvature",
         "ru": "Приближение Тейлора и кривизна"
@@ -1860,6 +1908,18 @@
           }
         },
         {
+          "id": "calculus-taylor-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Локальные приближения и порядок остатка",
+            "en": "Local approximations and remainder order"
+          },
+          "text": {
+            "ru": "Ряд Тейлора строит локальную аппроксимацию функции по значениям её производных. Для гладкой скалярной функции около x₀ первый порядок даёт f(x₀)+f'(x₀)h, второй добавляет f''(x₀)h²/2, где h=x−x₀. Если третья производная непрерывна и ограничена в интервале между x₀ и x, ошибка второго порядка имеет величину порядка |h|³; точнее по формуле Тейлора с остатком в форме Лагранжа она равна f‴(ξ)h³/6 для некоторой промежуточной ξ. Это условие важно: нельзя автоматически гарантировать такой остаток для негладких функций.\n\nРассмотрим f(x)=x³ около x₀=2. Значение 8, первая производная 12, вторая 12. При h=0,5 линейная аппроксимация равна 8+12·0,5=14. Квадратичная добавляет 12·0,25/2=1,5, итого 15,5. Точное значение 2,5³=15,625; ошибка второго порядка равна 0,125=h³. Это ожидаемо, потому что третья производная равна 6. При уменьшении h вдвое ошибка именно этой кубической функции уменьшается в восемь раз. Но для функций не являющихся полиномами последующие члены также могут влиять на результат. Чем дальше от точки разложения, тем важнее остаток.\n\nВ оптимизации второе приближение показывает, почему кривизна меняет масштаб шага. Для многомерной функции f(w) квадратичная модель около w содержит f(w)+gᵀs+sᵀHs/2. Если положительно определённый Гессиан примерно постоянен рядом с точкой, можно получить хорошее направление посредством решения Hs=−g. При большой длине s квадратичная модель может стать неточной, даже если локальные производные вычислены правильно. Поэтому проверяют фактическое значение функции после шага и при необходимости уменьшают шаг.\n\nКривизна и локальная аппроксимация полезны и при оценке погрешности измерения. Если показатель модели гладок около наблюдаемого входа, линейный член даёт скорость изменения, второй — приблизительную поправку за нелинейность. Обязательно указывайте точку разложения, размер возмущения и порядок приближения. Если используются численные производные, ошибка их оценки дополнительно влияет на результат. Для квадратичной функции третий и все дальнейшие члены равны нулю, поэтому её разложение второго порядка является точным во всей области определения, а не только рядом с центром.",
+            "en": "A Taylor expansion builds a local approximation using derivative values. For a smooth scalar function around x₀, the first-order model is f(x₀)+f'(x₀)h; second order adds f''(x₀)h²/2, where h=x−x₀. If the third derivative is continuous and bounded between x₀ and x, second-order error is of order |h|³; more precisely Lagrange remainder is f‴(ξ)h³/6 for an intermediate ξ. This assumption matters: do not claim that remainder bound for nonsmooth functions.\n\nTake f(x)=x³ around x₀=2. Value is 8, first derivative 12, second derivative 12. For h=0.5, linear approximation is 8+12·0.5=14. Quadratic term adds 12·0.25/2=1.5, total 15.5. Exact value is 2.5³=15.625; second-order error is 0.125=h³. This follows because third derivative equals 6. Halving h reduces the error of this specific cubic by eight. For non-polynomial functions later terms may also matter. Farther from the expansion center, remainder grows in importance.\n\nIn optimization the second-order model explains how curvature adjusts step scale. For multivariate f(w), quadratic model around w includes f(w)+gᵀs+sᵀHs/2. If a positive definite Hessian is approximately constant near the point, solving Hs=−g may produce a useful direction. For large s the approximation may be poor despite correctly calculated local derivatives. Verify actual objective after stepping and shorten step if needed.\n\nCurvature also helps interpret measurement error. For smooth model outputs near an observed input, the linear term gives change rate and the second term approximates nonlinear correction. Always record expansion center, perturbation size, and approximation order. Numerical derivative estimation errors additionally affect the approximation. For a quadratic function all higher terms vanish, so its second-order expansion is globally exact."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -1892,14 +1952,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nPay particular attention to value, first derivative and second derivative at the expansion point and the factor one half. Predict a nearby cubic value by both Taylor orders, then calculate their actual approximation errors.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВыделите значение, первую и вторую производные в точке разложения и множитель одна вторая. Спрогнозируйте близкое значение кубической функции двумя порядками Тейлора, затем вычислите их реальные погрешности.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -2022,7 +2074,7 @@
     },
     {
       "id": "calculus-jacobian-hessian",
-      "minutes": 75,
+      "minutes": 125,
       "title": {
         "en": "Jacobians, Hessians and local geometry",
         "ru": "Якобиан, гессиан и локальная геометрия"
@@ -2113,6 +2165,18 @@
           }
         },
         {
+          "id": "calculus-jacobian-hessian-worked-mechanism",
+          "type": "theory",
+          "heading": {
+            "ru": "Размеры Якобиана и локальная кривизна",
+            "en": "Jacobian shapes and local curvature"
+          },
+          "text": {
+            "ru": "Якобиан векторной функции F:ℝⁿ→ℝᵐ содержит производные каждого выходного компонента по каждому входу. Используем соглашение, где выходы идут строками, а входы столбцами: Jᵢⱼ=∂Fᵢ/∂xⱼ, форма m×n. При малом изменении Δx приближение ΔF≈JΔx имеет согласованные размеры. Если F имеет два выхода и три входа, J размером 2×3. У скалярной функции Гессиан, напротив, содержит вторые частные производные, его форма n×n независимо от числа объектов в выборке.\n\nРазберём F(x,y)=(x²+y,xy). В точке (2,3) Якобиан J=[[4,1],[3,2]]. При Δ=(0,1;−0,2) линейное изменение первого выхода равно 4·0,1−0,2=0,2; второго 3·0,1+2·(−0,2)=−0,1. Исходные выходы F=(7,6). При новом входе (2,1;2,8) получаем F=(4,41+2,8;2,1·2,8)=(7,21;5,88). Фактическое изменение (0,21;−0,12) близко к линейной оценке, но не равно ей из-за нелинейности.\n\nЕсли после F вычисляется скалярная потеря L(F), её градиент по входам при столбцовом представлении равен Jᵀ∇_F L. Это объединяет производные всех выходов. Например, градиент по двум выходам равен (1,−2); умножение Jᵀ на него даёт (4−6,1−4)=(−2,−3). Не требуется строить полный Якобиан для каждой операции: автоматическое дифференцирование может вычислять произведение с градиентом непосредственно, что экономит память.\n\nГессиан гладкой скалярной функции симметричен при непрерывных вторых частных производных. Если f=x²+3xy+2y², H=[[2,3],[3,4]]. Квадратичная форма dᵀHd может принимать значения разных знаков; например, при d=(−1,1) она равна 2−6+4=0, при d=(−3,2) равна 18−36+16=−2. Это демонстрирует отрицательную кривизну в одном направлении, хотя диагональные элементы положительны. Проверка только диагонали недостаточна для вывода о выпуклости. При вычислении больших матриц проверяйте форму, симметрию при соответствующих предпосылках и корректность порядка координат. Для практического сравнения двух реализаций Якобиана можно выбирать несколько фиксированных единичных направлений и оценивать изменения выходного вектора центральными разностями. Каждое такое направление проверяет соответствующий столбец матрицы. Проверка суммы нескольких столбцов через комбинированное направление дополнительно помогает обнаружить ошибки формы, нераспознанное транспонирование и перестановку признаков.",
+            "en": "The Jacobian of vector function F:ℝⁿ→ℝᵐ contains derivatives of every output component with respect to each input. Use the convention outputs as rows and inputs as columns: Jᵢⱼ=∂Fᵢ/∂xⱼ, shape m×n. For small change Δx, approximation ΔF≈JΔx has matching dimensions. If F has two outputs and three inputs, J is 2×3. In contrast, the Hessian of a scalar function contains second partial derivatives and has shape n×n independently of dataset size.\n\nTake F(x,y)=(x²+y,xy). At point (2,3), Jacobian J=[[4,1],[3,2]]. For Δ=(0.1,−0.2), linear change of first output is 4·0.1−0.2=0.2; of second 3·0.1+2·(−0.2)=−0.1. Initial output F=(7,6). At new input (2.1,2.8), output is (4.41+2.8,2.1·2.8)=(7.21,5.88). Actual change (0.21,−0.12) is close but not identical to the linear estimate because of nonlinearity.\n\nIf a scalar loss L(F) follows F, its input gradient in column-vector convention is Jᵀ∇_F L. This combines derivatives from every output. For output gradient (1,−2), multiplying by Jᵀ gives (4−6,1−4)=(−2,−3). It is unnecessary to construct an explicit full Jacobian for every operation: automatic differentiation can compute the product directly, saving memory.\n\nThe Hessian of a smooth scalar function is symmetric under continuous second partial derivatives. For f=x²+3xy+2y², H=[[2,3],[3,4]]. Quadratic form dᵀHd may take different signs; at d=(−1,1) it is 2−6+4=0, at d=(−3,2) it is 18−36+16=−2. This shows negative curvature in a direction despite positive diagonal. Checking diagonal alone cannot establish convexity. For large matrices verify shape, symmetry under suitable assumptions, and coordinate order. Compare Jacobian implementations by central differences along unit inputs; each checks a column. Combined directions can reveal ordering and transposition errors."
+          }
+        },
+        {
           "id": "example",
           "type": "code",
           "language": "python",
@@ -2157,14 +2221,6 @@
           "text": {
             "en": "### Watch with a purpose → practice\n\nUse the first recording for the derivative as a linear map and the rows and columns of the Jacobian, and the second for second derivatives and curvature. Skip advanced matrix-function details if necessary. Compute a quadratic change using H and independently estimate the Jacobian by perturbing one input at a time.\n\nWatch the relevant explanation at your pace; pause to reproduce the example before continuing. Then complete the primary and independent transfer exercise below. Other topics in the recording are enrichment, not required prerequisites.",
             "ru": "### Лекция и переход к практике\n\nВ первой записи выделите производную как линейное отображение, строки и столбцы якобиана, во второй — вторые производные и кривизну. При необходимости пропустите углублённые матричные функции. Вычислите квадратичное изменение через H и отдельно приблизьте якобиан, меняя по одному входу.\n\nСмотрите нужное объяснение в своём темпе; остановитесь, чтобы воспроизвести пример, и продолжайте. Затем выполните основное и самостоятельное задание ниже. Остальные темы записи — углубление, а не обязательные предварительные знания."
-          }
-        },
-        {
-          "id": "study-session",
-          "type": "markdown",
-          "text": {
-            "en": "### Learning session — 75 minutes\n\n**Theory and guided work: 30 minutes (40%).** Read the foundations, explain each symbol aloud, reproduce the diagram or worked calculation on paper, and answer the self-check without looking at its explanation.\n\n**Independent practice: 45 minutes (60%).**\n\n1. 7 min — solve the numerical task manually from the inputs.\n2. 18 min — implement the primary exercise and inspect each automatic check.\n3. 15 min — solve the different transfer task without opening its solution or reusing a memorized output.\n4. 5 min — compare with the explanation, record one mistake and try a changed numerical example.\n\nThe time is a suggested allocation, not a deadline. Video lecture time is additional.",
-            "ru": "### Учебная сессия — 75 минут\n\n**Теория и разбор с пояснениями: 30 минут (40%).** Прочитайте основы, назовите смысл каждого обозначения, воспроизведите рисунок или вычисление на бумаге и ответьте на самопроверку, не заглядывая в объяснение.\n\n**Самостоятельная практика: 45 минут (60%).**\n\n1. 7 мин — вручную разберите числовую задачу по исходным данным.\n2. 18 мин — реализуйте основное задание и изучите результат каждой автопроверки.\n3. 15 мин — решите самостоятельную задачу с другой постановкой, не открывая её решение и не подставляя запомненный ответ.\n4. 5 мин — сверьтесь с объяснением, запишите одну ошибку и проверьте изменённый числовой пример.\n\nЭто рекомендуемое распределение времени, а не ограничение по времени. Просмотр видеолекции не входит в него."
           }
         }
       ],
@@ -2288,6 +2344,169 @@
           }
         ]
       }
+    },
+    {
+      "id": "calculus-practicum",
+      "kind": "practicum",
+      "minutes": 120,
+      "title": {
+        "ru": "Практикум: интеграл скорости и чувствительность",
+        "en": "Practicum: integrating rate and measuring sensitivity"
+      },
+      "summary": {
+        "ru": "Сопоставьте аналитический интеграл и численную квадратуру на новом сигнале.",
+        "en": "Compare an analytic integral and numerical quadrature on a new signal."
+      },
+      "prerequisites": [
+        "calculus-jacobian-hessian"
+      ],
+      "blocks": [
+        {
+          "id": "calculus-practicum-guide-1",
+          "type": "theory",
+          "heading": {
+            "ru": "Задача и базовый метод",
+            "en": "Scenario and baseline"
+          },
+          "text": {
+            "ru": "Скорость поступления данных задана моделью r(t)=2t²+1 МБ/с на отрезке 0≤t≤3 секунд. Нужно оценить накопленный объём. Вспомните уроки о функциях, производных и интегралах: производная объёма S(t) равна скорости r(t), а интеграл скорости на отрезке даёт приращение объёма. Вручную вычислите первообразную S(t)=2t³/3+t и её значения на концах: S(3)−S(0)=21 МБ. Единицы важны: скорость в МБ/с умножается на время в секундах. Постоянный baseline r(0)×3=3 МБ недооценивает рост. Проверьте, что при постоянной скорости сумма трапеций совпадает с интегралом при любом положительном n. Для исходной квадратичной функции сравните численный результат с точным независимо от кода.",
+            "en": "Data arrival rate is r(t)=2t²+1 MB/s over 0≤t≤3 seconds. Estimate accumulated volume. Review functions, derivatives and integrals: volume derivative S(t) is rate r(t), and integrating rate over an interval yields volume increase. By hand derive antiderivative S(t)=2t³/3+t and evaluate endpoints: S(3)−S(0)=21 MB. Units matter: rate in MB/s times seconds. Constant baseline r(0)×3=3 MB underestimates growth. Check that for a constant rate the trapezoid sum matches the integral at every positive n. For the original quadratic, compare numerical and exact estimates independently of code."
+          }
+        },
+        {
+          "id": "calculus-practicum-guide-2",
+          "type": "theory",
+          "heading": {
+            "ru": "Практическая квадратура",
+            "en": "Practical quadrature"
+          },
+          "text": {
+            "ru": "Разбейте интервал на n равных частей шириной h=(b−a)/n. Метод трапеций заменяет график на отрезке прямой между соседними точками. Площадь одной трапеции h*(r(t_i)+r(t_{i+1}))/2. Сначала при n=3 вычислите значения r(0)=1,r(1)=3,r(2)=9,r(3)=19; площади 2,6,14, итог 22. Затем реализуйте общий код с функцией r и параметрами a,b,n. Пройдите n=3,6,12,24, составьте таблицу численного результата и абсолютной ошибки |approx−21|. При уменьшении шага ошибка должна уменьшаться на гладком квадратичном примере.",
+            "en": "Divide the interval into n equal parts of width h=(b−a)/n. The trapezoid method approximates the graph on each interval by a straight line. One trapezoid has area h*(r(t_i)+r(t_{i+1}))/2. First at n=3 compute r(0)=1,r(1)=3,r(2)=9,r(3)=19; areas 2,6,14 total 22. Implement general code accepting r and a,b,n. Run n=3,6,12,24 and tabulate estimates and absolute error |approx−21|. On this smooth quadratic example, decreasing the step should reduce error."
+          }
+        },
+        {
+          "id": "calculus-practicum-guide-3",
+          "type": "theory",
+          "heading": {
+            "ru": "Чувствительность и проверка",
+            "en": "Sensitivity and verification"
+          },
+          "text": {
+            "ru": "При фиксированном начале 0 объём зависит от конца t: S(t). В уроке о производной вы изучали симметричную разность [S(t+h)−S(t−h)]/(2h); сравните с аналитической r(t) в нескольких внутренних точках t=1,2. При h=0,1, затем 0,01 оцените погрешность. Не используйте нулевой шаг и отрицательное время в прикладном интервале. Для квадратуры проверьте постоянную скорость и нулевую длину интервала, ожидая точный ответ. Постройте таблицу t, r(t), S(t) или начертите два графика. Объясните, почему у накопленного объёма скорость изменения растёт и почему численная ошибка не является ошибкой исходной модели.",
+            "en": "With fixed start zero, volume depends on endpoint t: S(t). Recall the symmetric difference [S(t+h)−S(t−h)]/(2h); compare it with analytic r(t) at interior points t=1,2. At h=0.1 then 0.01 estimate error. Avoid zero step and negative time in the applied interval. For quadrature test a constant rate and zero interval length, expecting exact answers. Tabulate t,r(t),S(t) or draw both graphs. Explain why accumulated volume has increasing rate of change and why numerical error is not automatically model error."
+          }
+        }
+      ],
+      "exercise": {
+        "title": {
+          "ru": "Трапеции",
+          "en": "Trapezoids"
+        },
+        "description": {
+          "ru": "Вычислите интеграл f на [a,b] методом n трапеций, n>0.",
+          "en": "Estimate integral of f on [a,b] using n trapezoids, n>0."
+        },
+        "starter": "def trap(f,a,b,n):\n    return None",
+        "solution": "def trap(f,a,b,n):\n    h=(b-a)/n\n    return h*sum((f(a+i*h)+f(a+(i+1)*h))/2 for i in range(n))",
+        "hint": {
+          "ru": "Одна трапеция — средняя высота × ширина.",
+          "en": "One trapezoid = mean height times width."
+        },
+        "explanation": {
+          "ru": "Сумма покрывает все n отрезков.",
+          "en": "The sum covers all n intervals."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "trap(lambda t:2*t*t+1,0,3,3)==22"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "trap(lambda t:5,0,2,4)==10"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "trap(lambda t:t,2,2,3)==0"
+          }
+        ],
+        "id": "calculus-practicum-exercise"
+      },
+      "transfer": {
+        "title": {
+          "ru": "Численная производная",
+          "en": "Numerical derivative"
+        },
+        "description": {
+          "ru": "Верните центральную разность f при x,h>0 для h.",
+          "en": "Return central difference of f at x, with h>0."
+        },
+        "starter": "def deriv(f,x,h):\n    return None",
+        "solution": "def deriv(f,x,h):\n    return (f(x+h)-f(x-h))/(2*h)",
+        "hint": {
+          "ru": "Вычитайте значения в симметричных точках.",
+          "en": "Subtract values at symmetric points."
+        },
+        "explanation": {
+          "ru": "Делитель — расстояние между ними 2h.",
+          "en": "Divide by distance 2h."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "abs(deriv(lambda t:2*t**3/3+t,2,.001)-9)<1e-5"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "deriv(lambda t:4*t,2,.5)==4"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "deriv(lambda t:7,1,.1)==0"
+          }
+        ],
+        "id": "calculus-practicum-transfer"
+      },
+      "quiz": {
+        "question": {
+          "ru": "Почему численная ошибка уменьшается на гладкой функции?",
+          "en": "Why does numerical error shrink on a smooth function?"
+        },
+        "choices": [
+          {
+            "ru": "Мелкие отрезки лучше приближают кривую.",
+            "en": "Smaller intervals better approximate the curve."
+          },
+          {
+            "ru": "Исходная скорость изменена.",
+            "en": "The original rate has changed."
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Меняется приблизительный способ интегрирования, не сама модель.",
+          "en": "The approximation changes, not the model."
+        }
+      }
     }
   ],
   "project": {
@@ -2302,16 +2521,36 @@
     },
     "steps": [
       {
-        "en": "Compute predictions and batch MSE.",
-        "ru": "Вычислите прогнозы и MSE пакета."
+        "ru": "Задайте три точки и модель yhat=w*x+b. Запишите потерю L=Σ(yhat−y)²/n; не используйте библиотечное автоматическое дифференцирование.",
+        "en": "Set three points and model yhat=w*x+b. Write loss L=Σ(yhat−y)²/n; do not use automatic differentiation."
       },
       {
-        "en": "Derive the gradient with respect to both weight and bias.",
-        "ru": "Выведите градиент по весу и смещению."
+        "ru": "Вручную при w=1,b=0 заполните прогнозы 1,2,3, остатки −2,−3,−4 и квадраты 4,9,16; получите L=29/3.",
+        "en": "By hand at w=1,b=0 list predictions 1,2,3, residuals −2,−3,−4 and squares 4,9,16; obtain L=29/3."
       },
       {
-        "en": "Check both gradients numerically before optimizing.",
-        "ru": "Проверьте оба градиента численно перед оптимизацией."
+        "ru": "Выведите частные производные: dL/dw=2Σ((w*x+b−y)*x)/n и dL/db=2Σ(w*x+b−y)/n, показывая применение правила цепочки. Реализуйте loss и gradient.",
+        "en": "Derive partials: dL/dw=2Σ((w*x+b−y)*x)/n and dL/db=2Σ(w*x+b−y)/n, showing the chain rule. Implement loss and gradient."
+      },
+      {
+        "ru": "Напишите numerical_gradient с центральными разностями: отдельно меняйте w на ±h, удерживая b, затем b на ±h, удерживая w. Проверьте h=0,1, 0,001, 0,00001.",
+        "en": "Write numerical_gradient with central differences: vary w by ±h with b fixed, then b by ±h with w fixed. Test h=0.1, 0.001, 0.00001."
+      },
+      {
+        "ru": "Составьте таблицу h, аналитических и численных производных, абсолютных расхождений. Сравните дополнительно loss при w=0,1,2,3 с фиксированным b=0, чтобы увидеть минимум по сечению.",
+        "en": "Tabulate h, analytic and numerical derivatives, and absolute discrepancies. Additionally compare loss for w=0,1,2,3 with b fixed at 0 to see the slice minimum."
+      },
+      {
+        "ru": "Сделайте один одновременный шаг w_new=w−0,05*dw, b_new=b−0,05*db из старых значений. Запишите L до/после, сравните с контрольной моделью w=2,b=1.",
+        "en": "Perform one simultaneous update w_new=w−0.05*dw, b_new=b−0.05*db from old values. Record L before/after and compare with the reference model w=2,b=1."
+      },
+      {
+        "ru": "Проверьте точное решение w=2,b=1, набор одной точки и h>0. Для пустого набора или h=0 напишите понятное предупреждение вместо деления на ноль.",
+        "en": "Test the exact fit w=2,b=1, a single-point dataset and h>0. For empty data or h=0, report a clear warning instead of dividing by zero."
+      },
+      {
+        "ru": "Объясните отличие аналитической формулы от численной проверки и почему градиент показывает локальную чувствительность. Укажите, что один успешный шаг не доказывает сходимость метода на любых задачах.",
+        "en": "Explain the analytic formula versus numerical check and why the gradient describes local sensitivity. Note that one successful update does not prove convergence on every problem."
       }
     ],
     "exercise": {
@@ -2353,21 +2592,22 @@
     },
     "brief": {
       "data": {
-        "ru": "Используйте точки (1,3), (2,5), (3,7), параметры w=1, b=0 и MSE. Для численной проверки возьмите h=10^-5.",
-        "en": "Use points (1,3),(2,5),(3,7), w=1,b=0, MSE and h=10^-5."
+        "ru": "Точки (1,3),(2,5),(3,7), начальные w=1,b=0, h=0,1; 0,001; 0,00001, шаг 0,05; контроль w=2,b=1.",
+        "en": "Points (1,3),(2,5),(3,7), initial w=1,b=0, h=0.1; 0.001; 0.00001, step 0.05; reference w=2,b=1."
       },
       "deliverables": {
-        "ru": "Функции loss, gradient и numerical_gradient; таблица аналитических и численных производных; эксперимент с одним шагом спуска.",
-        "en": "loss, gradient and numerical_gradient functions; table of analytic/numeric derivatives; one gradient update experiment."
+        "ru": "Ручной вывод, функции loss/gradient/numerical_gradient, таблицы потерь и расхождений, расчёт одного шага, проверки границ и вывод.",
+        "en": "Hand derivation, loss/gradient/numerical_gradient functions, loss and discrepancy tables, one update, boundary tests and conclusion."
       },
       "criteria": {
-        "ru": "Расхождения обеих производных меньше 10^-5; изменение w и b использует старые параметры одновременно; подходящий шаг снижает MSE.",
-        "en": "Both derivative discrepancies below 1e-5; update w and b simultaneously from old values; a suitable step decreases MSE."
+        "ru": "Исходная MSE=29/3, градиент (−40/3,−6). При h=10⁻⁵ расхождения <10⁻⁵. Шаг даёт w≈1,6667,b=0,3,L≈1,94185; точная модель имеет L=0 и нулевой градиент.",
+        "en": "Initial MSE=29/3, gradient (−40/3,−6). At h=10⁻⁵ discrepancies <10⁻⁵. Update gives w≈1.6667,b=0.3,L≈1.94185; exact fit has L=0 and zero gradient."
       },
       "lessons": [
-        "calculus-taylor",
         "calculus-partials",
-        "calculus-limits"
+        "calculus-gradients",
+        "calculus-chain",
+        "calculus-taylor"
       ]
     }
   }

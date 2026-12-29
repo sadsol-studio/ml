@@ -1,0 +1,856 @@
+{
+  "rl-advanced-offline": [
+    {
+      "id": "rl-advanced-offline-applied-1",
+      "title": {
+        "ru": "Покрытие выборки",
+        "en": "Dataset coverage"
+      },
+      "brief": {
+        "ru": "Лог X: L=18,R=2; Y:L=5,R=0. Порог достаточного числа наблюдений 3.",
+        "en": "Log X:L=18,R=2; Y:L=5,R=0. Minimum count threshold 3."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Сколько из 4 пар достигают порога?",
+            "en": "How many of 4 pairs meet threshold?"
+          },
+          "explanation": {
+            "ru": "X,L и Y,L.",
+            "en": "X,L and Y,L."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Доля R в X?",
+            "en": "R fraction at X?"
+          },
+          "explanation": {
+            "ru": "2/20=0,1.",
+            "en": "2/20=0.1."
+          },
+          "expected": "0.1"
+        }
+      ]
+    },
+    {
+      "id": "rl-advanced-offline-applied-2",
+      "title": {
+        "ru": "Вес выборки",
+        "en": "Importance weight"
+      },
+      "brief": {
+        "ru": "μ(A)=0,8,μ(B)=0,2; π(A)=0,4,π(B)=0,6.",
+        "en": "μ(A)=0.8,μ(B)=0.2; π(A)=0.4,π(B)=0.6."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вес A?",
+            "en": "Weight A?"
+          },
+          "explanation": {
+            "ru": "0,4/0,8=0,5.",
+            "en": "0.4/0.8=0.5."
+          },
+          "expected": "0.5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вес B?",
+            "en": "Weight B?"
+          },
+          "explanation": {
+            "ru": "0,6/0,2=3.",
+            "en": "0.6/0.2=3."
+          },
+          "expected": "3"
+        }
+      ]
+    },
+    {
+      "id": "rl-advanced-offline-applied-3",
+      "title": {
+        "ru": "Ограниченный выбор",
+        "en": "Supported choice"
+      },
+      "brief": {
+        "ru": "Q A=3,B=9,C=5; число наблюдений A=50,B=0,C=8; порог 5.",
+        "en": "Q A=3,B=9,C=5; observation counts A=50,B=0,C=8; threshold 5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Жадный выбор без ограничения?",
+            "en": "Unrestricted greedy action?"
+          },
+          "explanation": {
+            "ru": "9 — максимум.",
+            "en": "9 is maximum."
+          },
+          "expected": "B"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Жадный выбор среди поддержанных?",
+            "en": "Greedy supported action?"
+          },
+          "explanation": {
+            "ru": "C=5>A=3.",
+            "en": "C=5>A=3."
+          },
+          "expected": "C"
+        }
+      ]
+    }
+  ],
+  "rl-advanced-model": [
+    {
+      "id": "rl-advanced-model-applied-1",
+      "title": {
+        "ru": "Граница координаты",
+        "en": "Coordinate boundary"
+      },
+      "brief": {
+        "ru": "Истинно clip(x+u,0,5), модель x+u. x=4,u=2.",
+        "en": "True clip(x+u,0,5), predictor x+u. x=4,u=2."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Истинный следующий x?",
+            "en": "True next x?"
+          },
+          "explanation": {
+            "ru": "clip(6,0,5)=5.",
+            "en": "clip(6,0,5)=5."
+          },
+          "expected": "5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Абсолютная ошибка модели?",
+            "en": "Absolute predictor error?"
+          },
+          "explanation": {
+            "ru": "|6−5|=1.",
+            "en": "|6−5|=1."
+          },
+          "expected": "1"
+        }
+      ]
+    },
+    {
+      "id": "rl-advanced-model-applied-2",
+      "title": {
+        "ru": "Накопление ошибки",
+        "en": "Error accumulation"
+      },
+      "brief": {
+        "ru": "Истинный шаг +2, модель +2,5, старт 1, 4 шага.",
+        "en": "True increment +2, model +2.5, start 1, four steps."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Истинное положение?",
+            "en": "True position?"
+          },
+          "explanation": {
+            "ru": "1+4·2=9.",
+            "en": "1+4·2=9."
+          },
+          "expected": "9"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ошибка rollout?",
+            "en": "Rollout error?"
+          },
+          "explanation": {
+            "ru": "1+4·2,5−9=2.",
+            "en": "1+4·2.5−9=2."
+          },
+          "expected": "2"
+        }
+      ]
+    },
+    {
+      "id": "rl-advanced-model-applied-3",
+      "title": {
+        "ru": "Нелинейная награда",
+        "en": "Nonlinear reward"
+      },
+      "brief": {
+        "ru": "Модель исходов: x=−2 или +2 с равной вероятностью; r=x².",
+        "en": "Outcomes x=−2 or +2 with equal probability; r=x²."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Среднее x?",
+            "en": "Mean x?"
+          },
+          "explanation": {
+            "ru": "(−2+2)/2=0.",
+            "en": "(−2+2)/2=0."
+          },
+          "expected": "0"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средняя награда?",
+            "en": "Expected reward?"
+          },
+          "explanation": {
+            "ru": "0,5·4+0,5·4=4.",
+            "en": "0.5·4+0.5·4=4."
+          },
+          "expected": "4"
+        }
+      ]
+    }
+  ],
+  "rl-advanced-planning": [
+    {
+      "id": "rl-advanced-planning-applied-1",
+      "title": {
+        "ru": "Два плана",
+        "en": "Two plans"
+      },
+      "brief": {
+        "ru": "A награды [3,0], B=[0,8], γ=0,5.",
+        "en": "A rewards [3,0], B=[0,8], γ=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Плановая оценка B?",
+            "en": "Plan B score?"
+          },
+          "explanation": {
+            "ru": "0+0,5·8=4.",
+            "en": "0+0.5·8=4."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Лучший план?",
+            "en": "Best plan?"
+          },
+          "explanation": {
+            "ru": "B=4>A=3.",
+            "en": "B=4>A=3."
+          },
+          "expected": "B"
+        }
+      ]
+    },
+    {
+      "id": "rl-advanced-planning-applied-2",
+      "title": {
+        "ru": "Терминальная оценка",
+        "en": "Horizon value"
+      },
+      "brief": {
+        "ru": "План A длины 2 имеет дисконтированную сумму 2, конечную V=8; план B сумму 3, V=0; γ=0,5, оба не терминальны.",
+        "en": "Plan A length 2 has discounted sum 2, final V=8; B sum 3,V=0; γ=0.5, both nonterminal."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Оценка A с V?",
+            "en": "A score with V?"
+          },
+          "explanation": {
+            "ru": "2+0,25·8=4.",
+            "en": "2+0.25·8=4."
+          },
+          "expected": "4"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Лучший план с V?",
+            "en": "Best plan with V?"
+          },
+          "explanation": {
+            "ru": "4>3.",
+            "en": "4>3."
+          },
+          "expected": "A"
+        }
+      ]
+    },
+    {
+      "id": "rl-advanced-planning-applied-3",
+      "title": {
+        "ru": "Перечисление кандидатов",
+        "en": "Candidate enumeration"
+      },
+      "brief": {
+        "ru": "4 действия на шаг, фиксированный горизонт 3. После сокращения до горизонта 2 доступные действия не меняются.",
+        "en": "4 actions per step, horizon 3. After reducing horizon to 2, action set unchanged."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Кандидатов на горизонте 3?",
+            "en": "Candidates at horizon 3?"
+          },
+          "explanation": {
+            "ru": "4³=64.",
+            "en": "4³=64."
+          },
+          "expected": "64"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "На горизонте 2?",
+            "en": "At horizon 2?"
+          },
+          "explanation": {
+            "ru": "4²=16.",
+            "en": "4²=16."
+          },
+          "expected": "16"
+        }
+      ]
+    }
+  ],
+  "rl-advanced-multiagent": [
+    {
+      "id": "rl-advanced-multiagent-applied-1",
+      "title": {
+        "ru": "Лучший ответ",
+        "en": "Best response"
+      },
+      "brief": {
+        "ru": "Награда LL=6, RR=4, несовпадение=0. Партнёр L с p=0,3.",
+        "en": "Reward LL=6, RR=4, mismatch=0. Partner L with p=0.3."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ожидаемый выигрыш L?",
+            "en": "Expected payoff L?"
+          },
+          "explanation": {
+            "ru": "0,3·6=1,8.",
+            "en": "0.3·6=1.8."
+          },
+          "expected": "1.8"
+        },
+        {
+          "id": "answer-2",
+          "kind": "text",
+          "prompt": {
+            "ru": "Лучший ответ L/R?",
+            "en": "Best response L/R?"
+          },
+          "explanation": {
+            "ru": "R=0,7·4=2,8.",
+            "en": "R=0.7·4=2.8."
+          },
+          "expected": "R"
+        }
+      ]
+    },
+    {
+      "id": "rl-advanced-multiagent-applied-2",
+      "title": {
+        "ru": "Совместные действия",
+        "en": "Joint actions"
+      },
+      "brief": {
+        "ru": "Три агента имеют 2,3,4 действия соответственно.",
+        "en": "Three agents have 2,3,4 actions respectively."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Размер совместного пространства?",
+            "en": "Joint action count?"
+          },
+          "explanation": {
+            "ru": "2·3·4=24.",
+            "en": "2·3·4=24."
+          },
+          "expected": "24"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Если третьему доступно только 2?",
+            "en": "If third has only 2 allowed?"
+          },
+          "explanation": {
+            "ru": "2·3·2=12.",
+            "en": "2·3·2=12."
+          },
+          "expected": "12"
+        }
+      ]
+    },
+    {
+      "id": "rl-advanced-multiagent-applied-3",
+      "title": {
+        "ru": "Перенос координации",
+        "en": "Coordination transfer"
+      },
+      "brief": {
+        "ru": "Политика A всегда L, партнёры P1=L, P2=L, P3=R. Совпадение даёт 5, иначе 0. Все партнёры равновесны по оценке.",
+        "en": "Policy A always L; partners P1=L,P2=L,P3=R. Match reward 5 otherwise 0. Equally weighted partners."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Партнёров с успешной координацией?",
+            "en": "Successful partner count?"
+          },
+          "explanation": {
+            "ru": "P1,P2.",
+            "en": "P1,P2."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Средний выигрыш до двух знаков?",
+            "en": "Average reward to two decimals?"
+          },
+          "explanation": {
+            "ru": "(5+5+0)/3≈3,33.",
+            "en": "(5+5+0)/3≈3.33."
+          },
+          "expected": "3.33"
+        }
+      ]
+    }
+  ],
+  "rl-advanced-preference": [
+    {
+      "id": "rl-advanced-preference-applied-1",
+      "title": {
+        "ru": "Разность оценок",
+        "en": "Score difference"
+      },
+      "brief": {
+        "ru": "Reward model A=4,B=2; второй запуск A=9,B=7. Предпочтение первого: σ(A−B).",
+        "en": "Reward model A=4,B=2; second run A=9,B=7. First-preference probability σ(A−B)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Первая разность?",
+            "en": "First margin?"
+          },
+          "explanation": {
+            "ru": "4−2=2.",
+            "en": "4−2=2."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вторая разность?",
+            "en": "Second margin?"
+          },
+          "explanation": {
+            "ru": "9−7=2.",
+            "en": "9−7=2."
+          },
+          "expected": "2"
+        }
+      ]
+    },
+    {
+      "id": "rl-advanced-preference-applied-2",
+      "title": {
+        "ru": "Согласие разметчиков",
+        "en": "Annotator agreement"
+      },
+      "brief": {
+        "ru": "7 респондентов: 5 за X, 2 за Y.",
+        "en": "7 annotators: 5 prefer X, 2 Y."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Эмпирическая доля X до трёх знаков?",
+            "en": "Empirical X fraction to three decimals?"
+          },
+          "explanation": {
+            "ru": "5/7≈0,714.",
+            "en": "5/7≈0.714."
+          },
+          "expected": "0.714"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число несогласных с большинством?",
+            "en": "Annotations disagreeing with majority?"
+          },
+          "explanation": {
+            "ru": "Две оценки Y.",
+            "en": "Two Y labels."
+          },
+          "expected": "2"
+        }
+      ]
+    },
+    {
+      "id": "rl-advanced-preference-applied-3",
+      "title": {
+        "ru": "Сравнение вероятностей",
+        "en": "Comparing probabilities"
+      },
+      "brief": {
+        "ru": "Победитель A. Модель M1 p(A)=0,8, M2 p(A)=0,4. Используйте −ln p.",
+        "en": "A is chosen. M1 p(A)=0.8,M2 p(A)=0.4. Use −ln p."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какая модель имеет меньшую loss?",
+            "en": "Which model has lower loss?"
+          },
+          "explanation": {
+            "ru": "−ln0,8 < −ln0,4.",
+            "en": "−ln0.8 < −ln0.4."
+          },
+          "expected": "M1"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Loss M1 до трёх знаков?",
+            "en": "M1 loss to three decimals?"
+          },
+          "explanation": {
+            "ru": "−ln0,8≈0,223.",
+            "en": "−ln0.8≈0.223."
+          },
+          "expected": "0.223"
+        }
+      ]
+    }
+  ],
+  "rl-advanced-dpo": [
+    {
+      "id": "rl-advanced-dpo-applied-1",
+      "title": {
+        "ru": "Разность разностей",
+        "en": "Difference of differences"
+      },
+      "brief": {
+        "ru": "Policy chosen=−2,rejected=−6; ref chosen=−3,rejected=−5; β=0,5.",
+        "en": "Policy chosen=−2,rejected=−6; ref chosen=−3,rejected=−5; β=0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Relative margin?",
+            "en": "Relative margin?"
+          },
+          "explanation": {
+            "ru": "(−2+6)−(−3+5)=2.",
+            "en": "(−2+6)−(−3+5)=2."
+          },
+          "expected": "2"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "β·margin?",
+            "en": "β·margin?"
+          },
+          "explanation": {
+            "ru": "0,5·2=1.",
+            "en": "0.5·2=1."
+          },
+          "expected": "1"
+        }
+      ]
+    },
+    {
+      "id": "rl-advanced-dpo-applied-2",
+      "title": {
+        "ru": "Логарифм вероятности ответа",
+        "en": "Response log probability"
+      },
+      "brief": {
+        "ru": "Chosen token logps [−1,−2,−0,5], rejected [−1,−3,−1].",
+        "en": "Chosen token logps [−1,−2,−0.5], rejected [−1,−3,−1]."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Chosen sequence logprob?",
+            "en": "Chosen sequence logprob?"
+          },
+          "explanation": {
+            "ru": "−1−2−0,5=−3,5.",
+            "en": "−1−2−0.5=−3.5."
+          },
+          "expected": "-3.5"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Разность chosen−rejected?",
+            "en": "Chosen−rejected difference?"
+          },
+          "explanation": {
+            "ru": "−3,5−(−5)=1,5.",
+            "en": "−3.5−(−5)=1.5."
+          },
+          "expected": "1.5"
+        }
+      ]
+    },
+    {
+      "id": "rl-advanced-dpo-applied-3",
+      "title": {
+        "ru": "Градиент на нуле",
+        "en": "Zero-margin gradient"
+      },
+      "brief": {
+        "ru": "m=0, β=0,8. Loss=−logσ(βm).",
+        "en": "m=0, β=0.8. Loss=−logσ(βm)."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Loss до трёх знаков?",
+            "en": "Loss to three decimals?"
+          },
+          "explanation": {
+            "ru": "−ln0,5≈0,693.",
+            "en": "−ln0.5≈0.693."
+          },
+          "expected": "0.693"
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "dL/dm при m=0?",
+            "en": "dL/dm at m=0?"
+          },
+          "explanation": {
+            "ru": "−β/2=−0,4.",
+            "en": "−β/2=−0.4."
+          },
+          "expected": "-0.4"
+        }
+      ]
+    }
+  ],
+  "rl-advanced-practicum": [
+    {
+      "id": "rl-advanced-practicum-applied-1",
+      "title": {
+        "ru": "Покрытие",
+        "en": "Coverage"
+      },
+      "brief": {
+        "ru": "Журнал: A 5 наблюдений, B 2, C 0. Порог 3.",
+        "en": "Log: A 5, B 2, C 0. Threshold 3."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Наблюдаемых вариантов?",
+            "en": "Observed actions?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "A и B.",
+            "en": "A and B."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вариантов с достаточной поддержкой?",
+            "en": "Sufficiently supported actions?"
+          },
+          "expected": "1",
+          "explanation": {
+            "ru": "Только A.",
+            "en": "A only."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rl-advanced-practicum-applied-2",
+      "title": {
+        "ru": "Importance weights",
+        "en": "Importance weights"
+      },
+      "brief": {
+        "ru": "μ(A)=0,8, μ(B)=0,2; π обоих 0,5.",
+        "en": "μ(A)=0.8, μ(B)=0.2; target both 0.5."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вес A?",
+            "en": "Weight A?"
+          },
+          "expected": "0.625",
+          "explanation": {
+            "ru": "0,5/0,8.",
+            "en": "0.5/0.8."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "Вес B?",
+            "en": "Weight B?"
+          },
+          "expected": "2.5",
+          "explanation": {
+            "ru": "0,5/0,2.",
+            "en": "0.5/0.2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rl-advanced-practicum-applied-3",
+      "title": {
+        "ru": "Ошибка границы",
+        "en": "Boundary error"
+      },
+      "brief": {
+        "ru": "Старт 4, upper=5, ходы +2,+1. Истинная модель clip, предиктор без clip.",
+        "en": "Start 4, upper=5, moves +2,+1. Truth clipped; model unclipped."
+      },
+      "minutes": 10,
+      "fields": [
+        {
+          "id": "answer-1",
+          "kind": "number",
+          "prompt": {
+            "ru": "Конечная ошибка?",
+            "en": "Final error?"
+          },
+          "expected": "2",
+          "explanation": {
+            "ru": "7−5=2.",
+            "en": "7−5=2."
+          }
+        },
+        {
+          "id": "answer-2",
+          "kind": "number",
+          "prompt": {
+            "ru": "MAE?",
+            "en": "MAE?"
+          },
+          "expected": "1.5",
+          "explanation": {
+            "ru": "(1+2)/2.",
+            "en": "(1+2)/2."
+          }
+        }
+      ]
+    }
+  ]
+}

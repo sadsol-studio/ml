@@ -19,9 +19,19 @@
         "ml-distributed-training-accumulation",
         "ml-distributed-training-checkpoint"
       ]
+    },
+    {
+      "id": "ml-distributed-training-practicum-module",
+      "title": {
+        "ru": "Практикум",
+        "en": "Practicum"
+      },
+      "lessons": [
+        "ml-distributed-training-practicum"
+      ]
     }
   ],
-  "release": "0.1.0",
+  "release": "0.2.0",
   "title": {
     "en": "Distributed training",
     "ru": "Распределённое обучение"
@@ -138,7 +148,7 @@
         "en": "Data and model parallelism",
         "ru": "Параллелизм данных и модели"
       },
-      "minutes": 50,
+      "minutes": 100,
       "prerequisites": [],
       "blocks": [
         {
@@ -252,6 +262,18 @@
           "text": {
             "en": "**50 minutes: 20 theory (40%), 30 practice (60%).** Spend 8 minutes on notation, 7 on the worked calculation, 5 on diagnostics and quiz; optional video is additional.\n\n**Browser practice (15 min):** implement the function contract, compute the provided example manually, run checks and one additional custom case. This tests the mathematical concept only, not multi-device performance.\n\n**Independent transfer (15 min):** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Create 23 IDs, compare 1,2,4,8 workers and report shard lengths, coverage and balance. Then simulate a slow worker: if compute is proportional to local count, which worker limits the synchronous step? In a local PyTorch install, compare distributed sampler indices if multiple processes are available; otherwise explicitly report simulation only. Record commands, actual outputs and system limitations in notes. Local code may need Python packages or hardware; measure only authorized local workloads.",
             "ru": "**50 минут: 20 теория (40%), 30 практика (60%).** 8 минут на обозначения, 7 на разобранный расчёт, 5 на диагностику и квиз; видео дополнительно.\n\n**Браузерная практика (15 мин):** реализуйте контракт, вручную посчитайте пример, запустите проверки и дополнительный собственный случай. Это проверка математического понятия, не производительности нескольких устройств.\n\n**Самостоятельный перенос (15 мин):** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Создайте 23 ID, сравните 1,2,4,8 worker, запишите длины, покрытие, баланс. Смоделируйте медленного worker: при времени пропорциональном размеру shard кто ограничивает синхронный шаг? Локально PyTorch сравните distributed sampler indices при доступных процессах; иначе явно отметьте только симуляцию. Запишите команды, фактические результаты и ограничения системы. Локальный код может требовать библиотеки/оборудование; измеряйте только собственные локальные задачи."
+          }
+        },
+        {
+          "id": "ml-distributed-training-parallel-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Параллелизм данных реплицирует модель на устройствах и распределяет примеры; после вычисления градиентов реплики синхронизируются. Параллелизм модели распределяет параметры или вычислительные стадии, когда модель не помещается на одном устройстве. Первый ограничивается объёмом коммуникации, второй требует передачи промежуточных значений. Разбиение данных должно исключать непреднамеренные повторения примеров между репликами и согласовывать размер последнего батча. Общее число устройств не равно эффективному ускорению, потому что синхронизация и дисбаланс создают ожидание.\n\n**Глобальный размер батча.** Формула предполагает одинаковый размер локальных батчей и один шаг обновления. В учебном примере исходные наблюдения таковы: реплики: 4; локальный батч: 16. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b × …. Подстановка этих данных даёт 64. Порог для данного примера установлен заранее: не более 256. Следовательно, измерение удовлетворяет этому количественному условию. Произведение применимо, если каждый множитель действительно повторяется одинаковое число раз или используется постоянный размер. Например, количество элементов умножается на объём каждого элемента; результат получает составную размерность. При неодинаковых элементах сумма индивидуальных размеров точнее, чем умножение на случайный типичный размер. Если множители являются независимыми измерениями, их разброс может усиливать неопределённость оценки. Нулевое наблюдение и отсутствующий множитель различаются: второй не позволяет выполнить расчёт. Для ограничения ресурса проверяйте также накладные расходы, которые не входят в идеализированное произведение. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Дисбаланс реплик.** При синхронном шаге ожидают самую медленную реплику, даже если остальные готовы. В учебном примере исходные наблюдения таковы: время реплики 1 мс: 30; реплика 2 мс: 32; реплика 3 мс: 39. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: максимум ряда. Подстановка этих данных даёт 39. Порог для данного примера установлен заранее: не более 50. Следовательно, измерение удовлетворяет этому количественному условию. Максимум описывает крупнейшее наблюдаемое значение, а не ожидаемую верхнюю границу будущих наблюдений. Для синхронных операций он может определять время ожидания всех участников, если независимые ветви стартуют одновременно. Для последовательной цепочки нужен другой расчёт: складывают её звенья. Слишком малая выборка не исключает более медленного события в следующей серии. Сохраните значения всех ветвей, чтобы увидеть дисбаланс, а не только победивший максимум. Не заменяйте пропущенную или незавершённую ветвь нулём: для такой цепочки итог неизвестен. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Число разделов.** Последний раздел может быть неполным; правило распределения должно описывать остаток. В учебном примере исходные наблюдения таковы: примеры: 1200; примеры на раздел: 128. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: ceil(a / b). Подстановка этих данных даёт 10. Порог для данного примера установлен заранее: не более 7. Следовательно, измерение не удовлетворяет этому количественному условию. Округление вверх требуется при формировании достаточного числа групп фиксированной вместимости: неполная последняя группа всё равно расходует одну единицу. Например, три полные группы и один оставшийся объект требуют четвёртую группу. Другой режим, отбрасывание остатка, использует округление вниз и исключает примеры из обработки; его нельзя подменить незаметно. Условие предполагает положительную вместимость. Если размер группы меняется, простой расчёт перестаёт быть точным. Фиксируйте политику последней группы, иначе число шагов и количество реально обработанных примеров могут расходиться. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Data parallelism replicates a model across devices and shards examples; replicas synchronize after computing gradients. Model parallelism distributes parameters or computation stages when a model cannot fit on one device. The former is constrained by communication, the latter transfers intermediate values. Data partitioning should avoid unintended duplicate examples and coordinate the final batch size. Device count is not effective speedup because synchronization and imbalance create waiting.\n\n**Global batch size.** Assumes equally sized local batches and one optimizer update. In a worked synthetic example, the observations are: replicas: 4; local batch: 16. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b × …. Substitution gives 64. The predefined threshold for this illustration is at most 256. Therefore the measurement satisfies this quantitative criterion. A product assumes each repeated factor occurs the stated number of times or has a constant size. For example, item count times item size produces a composite unit. With heterogeneous items, adding individual sizes is more accurate than multiplying by an arbitrary typical size. When factors are measured quantities, variability may compound uncertainty. A zero observation differs from a missing factor, which prevents computation. For resource limits check overheads omitted by the idealized product. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Replica imbalance.** A synchronous update waits for the slowest replica. In a worked synthetic example, the observations are: replica 1 ms: 30; replica 2 ms: 32; replica 3 ms: 39. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is maximum of the series. Substitution gives 39. The predefined threshold for this illustration is at most 50. Therefore the measurement satisfies this quantitative criterion. Maximum describes largest observed value, not an expected upper bound for future cases. For synchronized operations it may determine the wait for all participants if independent branches start simultaneously. A serial chain instead needs summation. Small samples cannot rule out slower events in the next run. Keep every branch value to identify imbalance rather than only the largest. Do not replace a missing or incomplete branch with zero: its overall result is unknown. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Dataset shard count.** Final shard may be incomplete; partition policy must describe the remainder. In a worked synthetic example, the observations are: examples: 1200; examples per shard: 128. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is ceil(a / b). Substitution gives 10. The predefined threshold for this illustration is at most 7. Therefore the measurement does not satisfy this quantitative criterion. Ceiling is necessary to create enough batches of fixed capacity: a partial final batch still consumes one unit. For example, three full batches and one leftover item require a fourth batch. Dropping the remainder uses floor and excludes examples, and must not be silently substituted. Capacity must be positive. If group size varies, simple division no longer gives exact results. Record treatment of the final group or step count may diverge from actual examples processed. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
           }
         }
       ],
@@ -379,7 +401,7 @@
         "en": "Gradient synchronization and all-reduce",
         "ru": "Синхронизация градиентов и all-reduce"
       },
-      "minutes": 50,
+      "minutes": 100,
       "prerequisites": [
         "ml-distributed-training-parallel"
       ],
@@ -492,6 +514,18 @@
           "language": "python",
           "runtime": "local",
           "code": "import os\nimport torch\nimport torch.distributed as dist\n\ndist.init_process_group('gloo')\ntry:\n    rank=dist.get_rank()\n    world=dist.get_world_size()\n    assert world==2\n    grads=[2.] if rank==0 else [3.,4.,5.]\n    totals=torch.tensor([sum(grads),float(len(grads))])\n    dist.all_reduce(totals,op=dist.ReduceOp.SUM)\n    mean=totals[0]/totals[1]\n    assert torch.isclose(mean,torch.tensor(3.5))\n    print('rank',rank,'global mean',mean.item())\nfinally:\n    dist.destroy_process_group()\n"
+        },
+        {
+          "id": "ml-distributed-training-allreduce-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "All-reduce коллективно объединяет значения на нескольких устройствах и возвращает результат каждому участнику. Для обучения часто используют сумму градиентов и деление на число участников при равных локальных батчах. Если размеры различаются, среднее средних не равно среднему по отдельным примерам; требуется взвешивание числом объектов. Синхронизация удерживает реплики согласованными при одинаковых начальных параметрах и обновлениях. Это не делает стохастический порядок вычислений побитно одинаковым на разных устройствах.\n\n**Среднее равных реплик.** Одинаковый размер локального батча позволяет усреднять локальные средние напрямую. В учебном примере исходные наблюдения таковы: градиент A: 0.4; градиент B: 0.8; градиент C: 1.2. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: сумма значений / количество. Подстановка этих данных даёт 0.8. Порог для данного примера установлен заранее: не более 1. Следовательно, измерение удовлетворяет этому количественному условию. Среднее даёт одно значение центра выборки и предполагает, что каждый элемент получает одинаковый вес. Оно чувствительно к крайним наблюдениям и не описывает разброс. Если наблюдения относятся к группам разной численности, среднее групповых средних может быть неверным; вес должен соответствовать единице анализа. Повторные измерения одного объекта не считаются автоматически независимыми объектами. Сохраняйте исходный ряд, объём выборки и отдельно показатели вариации. При отсутствии наблюдений среднее неопределено. Округлять отдельные элементы до вычисления не следует, поскольку ошибки округления могут накапливаться. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Неравные локальные батчи.** Вес каждой реплики равен числу примеров, а не единице. В учебном примере исходные наблюдения таковы: градиент A: 1; число A: 3; градиент B: 3; число B: 1. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: (a × b + c × d) / (b + d). Подстановка этих данных даёт 1.5. Порог для данного примера установлен заранее: не более 3. Следовательно, измерение удовлетворяет этому количественному условию. Взвешенное среднее восстанавливает общий показатель, если a и c являются средними по группам, b и d — числа наблюдений, а группы не пересекаются. Сначала умножают каждое среднее на размер соответствующей группы, затем складывают суммы и делят на общий размер. Большая группа сильнее влияет на общий результат. Это свойство полезно для правильной агрегации, но способно скрыть проблемы меньшей группы. Поэтому сохраняют показатели обеих групп и проверяют их собственные ограничения. При нулевом общем размере показатель неопределён. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Длительность синхронного обновления.** Здесь нет перекрытия вычислений и коммуникации; если оно есть, простая сумма завышает время. В учебном примере исходные наблюдения таковы: вычисление мс: 30; коллектив мс: 8; обновление мс: 4. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a + b + …. Подстановка этих данных даёт 42. Порог для данного примера установлен заранее: не более 60. Следовательно, измерение удовлетворяет этому количественному условию. Сумма имеет смысл, только когда слагаемые выражены в совместимых единицах и не пересекаются в отношении учитываемого ресурса. Времена последовательных стадий складываются, а для параллельных стадий требуется учитывать перекрытие. При сложении объёмов памяти важно, удерживаются ли буферы одновременно. Количество уникальных записей разных групп складывается без повторного счёта. Суммарный бюджет не гарантирует выполнение каждого отдельного ограничения; итоговое решение может требовать дополнительных критериев. Поэтому полезно сохранить вклад каждого слагаемого, чтобы увидеть, какая составляющая определяет итог. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "All-reduce is a collective that combines values across devices and returns the result to every participant. Training often sums gradients and divides by participants when local batches are equal. With unequal sizes, the mean of means differs from the example-level mean; weight by sample counts. Synchronization keeps replicas aligned with matching initial parameters and updates. It does not ensure bitwise identical floating-point evaluation across hardware.\n\n**Equal-size gradient mean.** Equal local batch sizes allow direct averaging of local means. In a worked synthetic example, the observations are: gradient A: 0.4; gradient B: 0.8; gradient C: 1.2. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is sum of values / count. Substitution gives 0.8. The predefined threshold for this illustration is at most 1. Therefore the measurement satisfies this quantitative criterion. A mean summarizes a sample center and gives every element equal weight. It is sensitive to extremes and does not describe dispersion. If observations represent groups of different sizes, averaging group means may be wrong; weights must match the unit of analysis. Repeated measurements of one item are not automatically independent entities. Preserve raw observations, sample size and separate variability metrics. Without observations mean is undefined. Avoid rounding individual elements before computing because rounding errors may accumulate. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Unequal local batch means.** Weight by each replica sample count rather than giving every replica weight one. In a worked synthetic example, the observations are: gradient A: 1; count A: 3; gradient B: 3; count B: 1. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is (a × b + c × d) / (b + d). Substitution gives 1.5. The predefined threshold for this illustration is at most 3. Therefore the measurement satisfies this quantitative criterion. A weighted mean reconstructs a pooled statistic when a and c are group means, b and d their respective observation counts, and groups are disjoint. Multiply each mean by corresponding group size, sum the totals and divide by pooled count. Larger groups influence the result more. This yields valid aggregation but can mask issues in small groups, so retain individual group measures and check their constraints. With zero total size the statistic is undefined. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Synchronous update duration.** Here communication and computation do not overlap; with overlap summation overestimates elapsed time. In a worked synthetic example, the observations are: compute ms: 30; collective ms: 8; update ms: 4. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a + b + …. Substitution gives 42. The predefined threshold for this illustration is at most 60. Therefore the measurement satisfies this quantitative criterion. A sum is meaningful when terms have compatible units and are nonoverlapping in the resource being counted. Sequential durations add; parallel durations require overlap analysis. When adding memory buffers, determine whether they are live concurrently. Counts of distinct groups add without double counting. A total budget does not ensure every individual constraint holds; additional gates may apply. Preserve the contribution of every term to identify what drives the total. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
+          }
         }
       ],
       "exercise": {
@@ -618,7 +652,7 @@
         "en": "Communication and scaling efficiency",
         "ru": "Коммуникации и эффективность масштабирования"
       },
-      "minutes": 50,
+      "minutes": 100,
       "prerequisites": [
         "ml-distributed-training-allreduce"
       ],
@@ -710,6 +744,18 @@
           "text": {
             "en": "**50 minutes: 20 theory (40%), 30 practice (60%).** Spend 8 minutes on notation, 7 on the worked calculation, 5 on diagnostics and quiz; optional video is additional.\n\n**Browser practice (15 min):** implement the function contract, compute the provided example manually, run checks and one additional custom case. This tests the mathematical concept only, not multi-device performance.\n\n**Independent transfer (15 min):** Complete the separate auto-checked transfer exercise before looking at its solution. For extra practice after the timed lesson: Use synthetic measured times [100,61,38,35] for workers [1,2,4,8]. Build a table of speedup, efficiency, worker-seconds; explain where doubling devices no longer helps much. Locally benchmark fixed NumPy or Python task at two worker counts and report actual data, not promised speedup. Record commands, actual outputs and system limitations in notes. Local code may need Python packages or hardware; measure only authorized local workloads.",
             "ru": "**50 минут: 20 теория (40%), 30 практика (60%).** 8 минут на обозначения, 7 на разобранный расчёт, 5 на диагностику и квиз; видео дополнительно.\n\n**Браузерная практика (15 мин):** реализуйте контракт, вручную посчитайте пример, запустите проверки и дополнительный собственный случай. Это проверка математического понятия, не производительности нескольких устройств.\n\n**Самостоятельный перенос (15 мин):** Пройдите отдельное проверяемое задание переноса до просмотра решения. Дополнительная работа после основного занятия: Возьмите условные времена [100,61,38,35] для worker [1,2,4,8]. Постройте speedup, efficiency, worker-seconds; объясните, где удвоение уже слабо помогает. Локально измерьте фиксированную задачу NumPy/Python при двух количествах worker, сообщите реальные данные. Запишите команды, фактические результаты и ограничения системы. Локальный код может требовать библиотеки/оборудование; измеряйте только собственные локальные задачи."
+          }
+        },
+        {
+          "id": "ml-distributed-training-communication-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Распределённое обучение тратит время на связь, синхронизацию и ожидание. Speedup равен времени на одном устройстве, делённому на время аналогичной задачи с несколькими устройствами; эффективность делит ускорение на число устройств. Strong scaling фиксирует объём задачи, weak scaling увеличивает работу пропорционально числу устройств. Эти постановки нельзя смешивать. Уменьшение числа байтов связи помогает при ограничении bandwidth, но при маленьких сообщениях важны latency и число коллективов. Профилирование позволяет отличить коммуникационный bottleneck от медленной реплики.\n\n**Ускорение фиксированной задачи.** Сравнимы объём данных, алгоритм и критерий окончания задачи. В учебном примере исходные наблюдения таковы: одно устройство секунды: 200; группа секунды: 80. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a / b. Подстановка этих данных даёт 2.5. Порог для данного примера установлен заранее: не менее 3. Следовательно, измерение не удовлетворяет этому количественному условию. Отношение позволяет нормировать значение на единицу ресурса. Оно может быть больше единицы и не обязано лежать между нулём и ста. Указывайте размерность: секунды на объект отличаются от объектов в секунду, а отношение двух времён безразмерно. При делении на ноль вычисление неопределено. Если нужны целые неделимые единицы вместимости, результат округляют вниз, а количество необходимых пакетов — вверх. Нельзя сравнивать значения с обращёнными местами числителя и знаменателя. Когда условия изменяются с размером задачи, расчёт по средней скорости является оценкой, а не универсальной зависимостью. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Эффективность масштабирования.** Значение 0,75 означает 75% идеального линейного ускорения в выбранном эксперименте. В учебном примере исходные наблюдения таковы: ускорение: 3.2; число устройств: 4. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a / b. Подстановка этих данных даёт 0.8. Порог для данного примера установлен заранее: не менее 0.75. Следовательно, измерение удовлетворяет этому количественному условию. Отношение позволяет нормировать значение на единицу ресурса. Оно может быть больше единицы и не обязано лежать между нулём и ста. Указывайте размерность: секунды на объект отличаются от объектов в секунду, а отношение двух времён безразмерно. При делении на ноль вычисление неопределено. Если нужны целые неделимые единицы вместимости, результат округляют вниз, а количество необходимых пакетов — вверх. Нельзя сравнивать значения с обращёнными местами числителя и знаменателя. Когда условия изменяются с размером задачи, расчёт по средней скорости является оценкой, а не универсальной зависимостью. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Доля связи.** Время связи, перекрывающее вычисления, не обязательно можно убрать из критического пути. В учебном примере исходные наблюдения таковы: связь мс: 20; полный шаг мс: 100. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 20. Порог для данного примера установлен заранее: не более 20. Следовательно, измерение удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Distributed training spends time on communication, synchronization and waiting. Speedup divides one-device runtime by multi-device runtime for the same task; efficiency divides speedup by device count. Strong scaling fixes total workload; weak scaling grows it with device count. Do not mix the setups. Reducing bytes helps bandwidth-bound workloads, while latency and collective count matter for tiny messages. Profiling separates communication bottlenecks from slow replicas.\n\n**Fixed workload speedup.** Data volume, algorithm and completion criterion must match. In a worked synthetic example, the observations are: one device seconds: 200; group seconds: 80. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a / b. Substitution gives 2.5. The predefined threshold for this illustration is at least 3. Therefore the measurement does not satisfy this quantitative criterion. A ratio expresses a quantity per unit resource. It can exceed one and need not lie between zero and one hundred. State units: seconds per item and items per second differ, while a ratio of elapsed times is dimensionless. Division by zero is undefined. Round down when calculating indivisible capacity and up when calculating required batches. Do not compare results with numerator and denominator reversed. When conditions vary with task size, an estimate based on average throughput is not a universal scaling law. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Scaling efficiency.** A value of 0.75 means 75% of ideal linear speedup in the stated experiment. In a worked synthetic example, the observations are: speedup: 3.2; device count: 4. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a / b. Substitution gives 0.8. The predefined threshold for this illustration is at least 0.75. Therefore the measurement satisfies this quantitative criterion. A ratio expresses a quantity per unit resource. It can exceed one and need not lie between zero and one hundred. State units: seconds per item and items per second differ, while a ratio of elapsed times is dimensionless. Division by zero is undefined. Round down when calculating indivisible capacity and up when calculating required batches. Do not compare results with numerator and denominator reversed. When conditions vary with task size, an estimate based on average throughput is not a universal scaling law. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Communication fraction.** Communication overlapping computation may not be removable from the critical path. In a worked synthetic example, the observations are: communication ms: 20; total step ms: 100. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 20. The predefined threshold for this illustration is at most 20. Therefore the measurement satisfies this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
           }
         }
       ],
@@ -837,7 +883,7 @@
         "en": "Gradient accumulation and effective batch",
         "ru": "Накопление градиентов и effective batch"
       },
-      "minutes": 50,
+      "minutes": 100,
       "prerequisites": [
         "ml-distributed-training-communication"
       ],
@@ -937,6 +983,18 @@
           "language": "python",
           "runtime": "local",
           "code": "import torch\nfrom torch import nn\ntorch.manual_seed(2)\nx=torch.randn(12,2)\ny=x.sum(1,keepdim=True)\na=nn.Linear(2,1);b=nn.Linear(2,1)\nb.load_state_dict(a.state_dict())\noa=torch.optim.SGD(a.parameters(),lr=.1)\nob=torch.optim.SGD(b.parameters(),lr=.1)\noa.zero_grad();((a(x)-y).square().mean()).backward();oa.step()\nob.zero_grad()\nfor lo,hi in [(0,3),(3,6),(6,12)]:\n    ((b(x[lo:hi])-y[lo:hi]).square().mean()*(hi-lo)/len(x)).backward()\nob.step()\nfor p,q in zip(a.parameters(),b.parameters()):\n    assert torch.allclose(p,q,atol=1e-6)\nprint('equal update')\n"
+        },
+        {
+          "id": "ml-distributed-training-accumulation-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Накопление градиента обрабатывает несколько микробатчей перед одним обновлением оптимизатора. Эффективный батч равен сумме примеров, вошедших в обновление; при одинаковых микробатчах произведению их размера, числа итераций и реплик. Масштабирование градиента должно учитывать нормализацию функции потерь: сумма средних без деления увеличивает шаг. BatchNorm и другие зависящие от батча операции вычисляются по микробатчам, поэтому полное численное равенство с большим батчем не гарантировано. Scheduler должен считать нужную единицу: обновления или примеры.\n\n**Эффективный батч.** Предполагаются одинаковые размеры микробатчей и синхронный шаг. В учебном примере исходные наблюдения таковы: реплики: 2; микробатч: 8; накопление: 4. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b × …. Подстановка этих данных даёт 64. Порог для данного примера установлен заранее: не более 512. Следовательно, измерение удовлетворяет этому количественному условию. Произведение применимо, если каждый множитель действительно повторяется одинаковое число раз или используется постоянный размер. Например, количество элементов умножается на объём каждого элемента; результат получает составную размерность. При неодинаковых элементах сумма индивидуальных размеров точнее, чем умножение на случайный типичный размер. Если множители являются независимыми измерениями, их разброс может усиливать неопределённость оценки. Нулевое наблюдение и отсутствующий множитель различаются: второй не позволяет выполнить расчёт. Для ограничения ресурса проверяйте также накладные расходы, которые не входят в идеализированное произведение. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Число обновлений.** Округление вверх подразумевает выполнение неполного последнего шага, без drop_last. В учебном примере исходные наблюдения таковы: число примеров: 1000; эффективный батч: 64. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: ceil(a / b). Подстановка этих данных даёт 16. Порог для данного примера установлен заранее: не более 20. Следовательно, измерение удовлетворяет этому количественному условию. Округление вверх требуется при формировании достаточного числа групп фиксированной вместимости: неполная последняя группа всё равно расходует одну единицу. Например, три полные группы и один оставшийся объект требуют четвёртую группу. Другой режим, отбрасывание остатка, использует округление вниз и исключает примеры из обработки; его нельзя подменить незаметно. Условие предполагает положительную вместимость. Если размер группы меняется, простой расчёт перестаёт быть точным. Фиксируйте политику последней группы, иначе число шагов и количество реально обработанных примеров могут расходиться. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Масштаб усреднения.** При равных размерах батчей среднее локальных средних корректно; для разных нужна взвешенная сумма. В учебном примере исходные наблюдения таковы: сумма локальных средних: 2.4; число микробатчей: 4. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a / b. Подстановка этих данных даёт 0.6. Порог для данного примера установлен заранее: не более 0.75. Следовательно, измерение удовлетворяет этому количественному условию. Отношение позволяет нормировать значение на единицу ресурса. Оно может быть больше единицы и не обязано лежать между нулём и ста. Указывайте размерность: секунды на объект отличаются от объектов в секунду, а отношение двух времён безразмерно. При делении на ноль вычисление неопределено. Если нужны целые неделимые единицы вместимости, результат округляют вниз, а количество необходимых пакетов — вверх. Нельзя сравнивать значения с обращёнными местами числителя и знаменателя. Когда условия изменяются с размером задачи, расчёт по средней скорости является оценкой, а не универсальной зависимостью. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Gradient accumulation processes several microbatches before one optimizer update. Effective batch equals the number of examples entering the update; with equal microbatches multiply their size, accumulation iterations and replicas. Gradient scaling needs to respect loss normalization: summing averages without division increases update magnitude. BatchNorm and other batch-dependent operations run on microbatches, so exact equivalence to a large batch is not assured. Schedulers should count intended units: updates or examples.\n\n**Effective batch.** Assumes equal microbatch sizes and a synchronized update. In a worked synthetic example, the observations are: replicas: 2; microbatch: 8; accumulation: 4. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b × …. Substitution gives 64. The predefined threshold for this illustration is at most 512. Therefore the measurement satisfies this quantitative criterion. A product assumes each repeated factor occurs the stated number of times or has a constant size. For example, item count times item size produces a composite unit. With heterogeneous items, adding individual sizes is more accurate than multiplying by an arbitrary typical size. When factors are measured quantities, variability may compound uncertainty. A zero observation differs from a missing factor, which prevents computation. For resource limits check overheads omitted by the idealized product. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Optimizer update count.** Ceiling assumes a final partial update is performed rather than drop_last. In a worked synthetic example, the observations are: example count: 1000; effective batch: 64. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is ceil(a / b). Substitution gives 16. The predefined threshold for this illustration is at most 20. Therefore the measurement satisfies this quantitative criterion. Ceiling is necessary to create enough batches of fixed capacity: a partial final batch still consumes one unit. For example, three full batches and one leftover item require a fourth batch. Dropping the remainder uses floor and excludes examples, and must not be silently substituted. Capacity must be positive. If group size varies, simple division no longer gives exact results. Record treatment of the final group or step count may diverge from actual examples processed. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Accumulation normalization.** Mean of batch means works for equal sizes; unequal sizes need weighted aggregation. In a worked synthetic example, the observations are: sum of microbatch means: 2.4; microbatch count: 4. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a / b. Substitution gives 0.6. The predefined threshold for this illustration is at most 0.75. Therefore the measurement satisfies this quantitative criterion. A ratio expresses a quantity per unit resource. It can exceed one and need not lie between zero and one hundred. State units: seconds per item and items per second differ, while a ratio of elapsed times is dimensionless. Division by zero is undefined. Round down when calculating indivisible capacity and up when calculating required batches. Do not compare results with numerator and denominator reversed. When conditions vary with task size, an estimate based on average throughput is not a universal scaling law. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
+          }
         }
       ],
       "exercise": {
@@ -1063,7 +1121,7 @@
         "en": "Checkpoints and failure recovery",
         "ru": "Контрольные точки и восстановление"
       },
-      "minutes": 50,
+      "minutes": 100,
       "prerequisites": [
         "ml-distributed-training-accumulation"
       ],
@@ -1163,6 +1221,18 @@
           "language": "python",
           "runtime": "local",
           "code": "import tempfile,torch\nfrom torch import nn\ntorch.manual_seed(3)\nx=torch.randn(4,2);y=x.sum(1,keepdim=True)\ndef step(m,opt):\n    opt.zero_grad();loss=(m(x)-y).square().mean()\n    loss.backward();opt.step()\n    return loss.item()\na=nn.Linear(2,1);oa=torch.optim.Adam(a.parameters(),lr=.01)\nstep(a,oa)\nwith tempfile.TemporaryDirectory() as folder:\n    p=folder+'/own.pt'\n    torch.save({'model':a.state_dict(),'optimizer':oa.state_dict(),'step':1},p)\n    b=nn.Linear(2,1);ob=torch.optim.Adam(b.parameters(),lr=.01)\n    state=torch.load(p,weights_only=True)\n    b.load_state_dict(state['model']);ob.load_state_dict(state['optimizer'])\n    assert state['step']==1\n    step(a,oa);step(b,ob)\n    assert all(torch.allclose(i,j) for i,j in zip(a.parameters(),b.parameters()))\nprint('resumed update matches')\n"
+        },
+        {
+          "id": "ml-distributed-training-checkpoint-engineering-deep-dive",
+          "type": "theory",
+          "heading": {
+            "ru": "Механизмы, количественная оценка и ограничения",
+            "en": "Mechanisms, quantitative evaluation and limitations"
+          },
+          "text": {
+            "ru": "Checkpoint сохраняет параметры, состояния оптимизатора, scheduler, номер шага и при необходимости состояние генераторов случайных чисел и выборки. Только веса позволяют выполнять инференс, но не обязательно продолжить обучение с тем же шагом. Контрольная точка должна фиксироваться согласованно между устройствами; незавершённый файл не считается доступной версией. Проверяют возможность восстановления, а не только существование объекта. Частота сохранения компромиссна: редкие копии увеличивают объём повторной работы, слишком частые расходуют время и место.\n\n**Повторная работа.** Разница даёт объём повторяемых шагов при восстановлении, не потерянные исходные данные. В учебном примере исходные наблюдения таковы: шаг сбоя: 5200; последний подтверждённый шаг: 5000. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a − b. Подстановка этих данных даёт 200. Порог для данного примера установлен заранее: не более 250. Следовательно, измерение удовлетворяет этому количественному условию. Разность измеряет абсолютное изменение в исходных единицах. Для двух долей в процентах результат выражается в процентных пунктах; это не то же самое, что относительное изменение в процентах. Знак зависит от порядка: необходимо заранее определить, что является первым значением. В задачах на длительность отсчёт начинается от указанного события, а не от произвольной точки времени. Если условие симметрично по отношению к базовому наблюдению, применяется абсолютная величина отклонения. Прежде чем толковать разность как эффект изменения, проверьте сопоставимость объектов, метода измерения и времени наблюдения. Инженерная проверка использует заранее объявленное правило допуска и сопоставимые наблюдения. В рабочем отчёте удобно приводить рядом исходные величины, расчёт и результат по условию. Это позволяет отличить проверяемую величину от решения о всей системе: один успешный показатель не является доказательством выполнения других обязательных требований. Проверяющий должен иметь возможность повторить вычисление без доступа к скрытому промежуточному результату.\n\n**Стоимость сохранения.** Оценка предполагает последовательные сохранения без перекрытия с вычислением. В учебном примере исходные наблюдения таковы: количество сохранений: 20; секунды на сохранение: 8. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: a × b × …. Подстановка этих данных даёт 160. Порог для данного примера установлен заранее: не более 280. Следовательно, измерение удовлетворяет этому количественному условию. Произведение применимо, если каждый множитель действительно повторяется одинаковое число раз или используется постоянный размер. Например, количество элементов умножается на объём каждого элемента; результат получает составную размерность. При неодинаковых элементах сумма индивидуальных размеров точнее, чем умножение на случайный типичный размер. Если множители являются независимыми измерениями, их разброс может усиливать неопределённость оценки. Нулевое наблюдение и отсутствующий множитель различаются: второй не позволяет выполнить расчёт. Для ограничения ресурса проверяйте также накладные расходы, которые не входят в идеализированное произведение. Если измерение отличается от ожидаемого, сначала проверьте единицы, состав выборки и способ агрегации. Затем сформулируйте проверяемую гипотезу об источнике расхождения. Изменение одного условия с сохранением остальных помогает отличить причинный эффект от совпадения. Не следует менять порог после результата или исключать неудобное наблюдение без основания; это ухудшает сопоставимость следующего эксперимента.\n\n**Полнота восстановления.** Проверка всех компонентов требуется для точного продолжения, но не гарантирует идентичное аппаратное округление. В учебном примере исходные наблюдения таковы: проверенные компоненты: 5; требуемые компоненты: 6. За обозначения a, b, c и далее принимаются значения в указанном порядке. Формула: 100 × a / b. Подстановка этих данных даёт 83.33. Порог для данного примера установлен заранее: не менее 100. Следовательно, измерение не удовлетворяет этому количественному условию. Доля отвечает на вопрос, какая часть выбранной совокупности соответствует свойству. Числитель должен учитывать те же единицы наблюдения, что и знаменатель, и быть его подмножеством; количество уведомлений нельзя делить на количество уникальных объектов. Для доли успешных проверок 0% при наличии наблюдений отличается от отсутствия проверок. При нулевом знаменателе вычисление не имеет смысла. Общее число объектов и число объектов с неизвестным статусом хранят рядом с процентом. Сравнивать периоды с изменившимися правилами учёта допустимо только после приведения к общей совокупности. Для повторной оценки сохраняют измерительный протокол и заданное ограничение, а не копируют предыдущий числовой результат. Новую выборку обрабатывают тем же методом и сравнивают с прежней; при изменении протокола явно отмечают различие. Ограничение в учебном примере включительное, поэтому значение на границе считается допустимым. В реальные решения дополнительно входит оценка качества и доступности исходных сведений.",
+            "en": "Checkpoint stores parameters, optimizer state, scheduler, step number and where needed random-generator and sampler state. Weights alone enable inference but may not resume training from the same step. Checkpoints should commit coherently across devices; an incomplete file is not an available version. Test restoration rather than mere existence. Checkpoint frequency balances repeated work after failure against time and storage cost.\n\n**Repeat work estimate.** Difference gives repeated training steps on restoration, not lost source data. In a worked synthetic example, the observations are: failure step: 5200; last verified step: 5000. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a − b. Substitution gives 200. The predefined threshold for this illustration is at most 250. Therefore the measurement satisfies this quantitative criterion. A difference measures absolute change in original units. Subtracting two percentage values gives percentage points, not relative percent change. Its sign depends on order, so predefine which value is first. For elapsed-time tasks use the specified starting event rather than an arbitrary clock reference. For a criterion symmetric around a baseline, use absolute deviation. Before interpreting a difference as an intervention effect, verify comparable objects, measurement definitions and observation times. Engineering review uses a predefined acceptance rule and comparable observations. A report should include input quantities, calculation and threshold outcome together. This distinguishes the evaluated metric from judgment about the whole system: one passing metric does not establish other mandatory requirements. A reviewer should be able to repeat computation without accessing a hidden intermediate result.\n\n**Checkpoint overhead.** Estimate assumes synchronous saves without overlap with computation. In a worked synthetic example, the observations are: checkpoint count: 20; seconds per checkpoint: 8. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is a × b × …. Substitution gives 160. The predefined threshold for this illustration is at most 280. Therefore the measurement satisfies this quantitative criterion. A product assumes each repeated factor occurs the stated number of times or has a constant size. For example, item count times item size produces a composite unit. With heterogeneous items, adding individual sizes is more accurate than multiplying by an arbitrary typical size. When factors are measured quantities, variability may compound uncertainty. A zero observation differs from a missing factor, which prevents computation. For resource limits check overheads omitted by the idealized product. If a measurement differs from expectation, check units, population and aggregation first. Then state a testable hypothesis about the source of discrepancy. Changing one condition while holding others fixed helps distinguish causal effect from coincidence. Do not change the threshold after seeing the result or discard inconvenient observations without justification; this compromises the comparability of subsequent experiments.\n\n**Restore evidence coverage.** All components must be checked for exact resumption, but hardware rounding may still differ. In a worked synthetic example, the observations are: verified components: 5; required components: 6. Assign a, b, c and subsequent symbols to the values in the displayed order. The formula is 100 × a / b. Substitution gives 83.33. The predefined threshold for this illustration is at least 100. Therefore the measurement does not satisfy this quantitative criterion. A proportion asks what share of a defined population has a property. Numerator and denominator must count the same unit and the numerator must be a subset; do not divide notification count by unique entities. Zero percent when observations exist differs from no checks being performed. With a zero denominator the ratio is undefined. Preserve total count and unknown-status count alongside the percentage. Comparing windows with different counting rules requires first aligning their populations. For reassessment preserve the measurement protocol and defined constraint rather than copy the previous numeric result. Process new observations by the same method and compare to the previous set; if protocol changes, note the difference explicitly. The teaching threshold is inclusive, so a boundary value qualifies. Real decisions additionally involve assessment of evidence quality and availability."
+          }
         }
       ],
       "exercise": {
@@ -1278,6 +1348,159 @@
           }
         ]
       }
+    },
+    {
+      "id": "ml-distributed-training-practicum",
+      "kind": "practicum",
+      "title": {
+        "ru": "Синхронный шаг и контроль восстановления",
+        "en": "Synchronous update and restore verification"
+      },
+      "summary": {
+        "ru": "Смоделируйте взвешивание локальных градиентов и проверку checkpoint без кластера.",
+        "en": "Simulate weighted local gradients and checkpoint assurance without a cluster."
+      },
+      "minutes": 125,
+      "prerequisites": [
+        "ml-distributed-training-checkpoint"
+      ],
+      "blocks": [
+        {
+          "id": "ml-distributed-training-practicum-guide",
+          "type": "theory",
+          "heading": {
+            "ru": "Задача, данные и рабочий процесс",
+            "en": "Scenario, data and workflow"
+          },
+          "text": {
+            "ru": "Вы проверяете учебное синхронное обучение на трёх виртуальных репликах. Каждая реплика сообщает (count, gradient_vector), где count — число фактически обработанных примеров, gradient_vector — их средний градиент. Все векторы имеют одинаковую ненулевую длину, count положительное целое. Для глобального усреднения каждую компоненту умножаем на count, суммируем по репликам и делим на общее число примеров. Это корректно для MSE средней по объектам. Например (2,[1,3]),(1,[4,0]) дают [(2·1+4)/3,(2·3+0)/3]=[2,2]. Простое среднее градиентов [2,5;1,5] было бы неверным при разных размерах локального батча. Функция aggregate(workers) должна вернуть список глобальных компонент, оставляя переданные данные неизменными. Не нужен настоящий GPU или сеть: мы проверяем математический контракт all-reduce.\n\nДалее вам передан учебный манифест восстановления. Для продолжения обучения требуется комплект model, optimizer, scheduler, sampler с флагом verified=True одного и того же шага. Записи формата (step,component,verified). Выберите максимальный шаг, для которого присутствуют все четыре проверенных компонента. Дубли одинаковых положительных записей не увеличивают число необходимых видов. В данных гарантировано отсутствие противоречивых результатов по одной паре step/component. Неизвестный или отрицательный результат представлен False; шаг с отсутствующим компонентом не готов. Если полных шагов нет, верните None. Одна запись model не достаточна для точного продолжения обучения. Реализуйте проверку и воспроизведите расчёт, затем используйте новые кейсы. В отчёте укажите размеры локальных выборок, глобальный градиент, влияние неравных батчей, выбранный checkpoint и конкретные недостающие компоненты отвергнутых шагов. План повторения обучения начинается после последнего подтверждённого шага. Не считайте такую проверку манифеста доказательством битовой воспроизводимости; она дополняется тестом загрузки и совпадения выхода на контрольных данных.",
+            "en": "Review fictional synchronous training across three virtual replicas. Each reports (count,gradient_vector), where count is examples actually processed and gradient_vector their mean gradient. All vectors have same nonzero length, counts positive integers. For global mean multiply each coordinate by count, sum across replicas and divide by total examples. This is correct for sample-mean MSE. For (2,[1,3]),(1,[4,0]) result is [(2·1+4)/3,(2·3+0)/3]=[2,2]. Simple worker mean [2.5,1.5] is wrong for unequal batch sizes. aggregate(workers) returns global coordinates without mutating supplied data. No actual GPU or network needed: verify mathematical all-reduce contract.\n\nNext review fictional recovery manifest. Training resumption requires model,optimizer,scheduler,sampler with verified=True at same step. Rows (step,component,verified). Select maximum step containing all four verified components. Duplicate positive records do not increase requisite component count. Dataset guarantees no conflicting results for same step/component. Unknown or failing evidence is False; missing component means incomplete step. Return None if none complete. Model weights alone do not establish exact restoration. Implement checker, reproduce calculation, solve new cases. Report local sample counts, aggregate, unequal-batch effect, chosen checkpoint and missing components for rejected steps. Repeated computation starts from last verified step. This manifest check does not prove bitwise reproducibility; supplement with restoration and matching control output checks. Retain input manifest and the selected checkpoint identifier for reproducibility."
+          }
+        }
+      ],
+      "exercise": {
+        "id": "ml-distributed-training-practicum-exercise",
+        "title": {
+          "ru": "Взвешенный градиент реплик",
+          "en": "Weighted worker gradient"
+        },
+        "description": {
+          "ru": "workers непустой список (count,vector) с одинаковыми размерностями, count>0. Верните список средних.",
+          "en": "workers nonempty list (count,vector), equal widths, count>0. Return global mean list."
+        },
+        "starter": "def aggregate(workers):\n    return None",
+        "solution": "def aggregate(workers):\n    total=sum(n for n,_ in workers); d=len(workers[0][1])\n    return [sum(n*g[j] for n,g in workers)/total for j in range(d)]",
+        "hint": {
+          "ru": "Вес равен количеству примеров.",
+          "en": "Weight by example count."
+        },
+        "explanation": {
+          "ru": "Делите на общий размер, не число реплик.",
+          "en": "Divide by total examples, not replica count."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "aggregate([(2,[1,3]),(1,[4,0])])==[2,2]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "aggregate([(1,[2]),(3,[4])])==[3.5]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "aggregate([(5,[0,2,4])])==[0,2,4]"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "aggregate([(2,[-1,2]),(2,[1,0])])==[0,1]"
+          }
+        ]
+      },
+      "transfer": {
+        "id": "ml-distributed-training-practicum-transfer",
+        "title": {
+          "ru": "Готовый checkpoint",
+          "en": "Verified checkpoint"
+        },
+        "description": {
+          "ru": "rows=(step,component,verified), нет конфликтов на одной паре. Верните максимальный полный шаг или None.",
+          "en": "rows=(step,component,verified), no conflicts for same pair. Return maximum complete step or None."
+        },
+        "starter": "def checkpoint(rows):\n    return None",
+        "solution": "def checkpoint(rows):\n    need={\"model\",\"optimizer\",\"scheduler\",\"sampler\"}; seen={}\n    for step,c,ok in rows:\n        if ok is True: seen.setdefault(step,set()).add(c)\n    complete=[s for s,v in seen.items() if need<=v]\n    return max(complete) if complete else None",
+        "hint": {
+          "ru": "Соберите множества по шагам.",
+          "en": "Build component sets by step."
+        },
+        "explanation": {
+          "ru": "Все требуемые виды должны быть на одном шаге.",
+          "en": "All required kinds on one step."
+        },
+        "checks": [
+          {
+            "label": {
+              "ru": "Проверка 1",
+              "en": "Check 1"
+            },
+            "expression": "checkpoint([(10,c,True) for c in [\"model\",\"optimizer\",\"scheduler\",\"sampler\"]]+[(20,\"model\",True)])==10"
+          },
+          {
+            "label": {
+              "ru": "Проверка 2",
+              "en": "Check 2"
+            },
+            "expression": "checkpoint([(1,\"model\",True),(1,\"optimizer\",True),(2,\"scheduler\",True),(2,\"sampler\",True)]) is None"
+          },
+          {
+            "label": {
+              "ru": "Проверка 3",
+              "en": "Check 3"
+            },
+            "expression": "checkpoint([(5,c,True) for c in [\"model\",\"optimizer\",\"scheduler\",\"sampler\"]]+[(6,c,True) for c in [\"model\",\"optimizer\",\"scheduler\",\"sampler\"]])==6"
+          },
+          {
+            "label": {
+              "ru": "Проверка 4",
+              "en": "Check 4"
+            },
+            "expression": "checkpoint([(7,\"model\",True),(7,\"optimizer\",True),(7,\"scheduler\",True),(7,\"sampler\",False)]) is None"
+          }
+        ]
+      },
+      "quiz": {
+        "question": {
+          "ru": "Можно ли объединить model шага 100 и optimizer шага 110 в проверенный checkpoint?",
+          "en": "Can model at 100 and optimizer at 110 form verified checkpoint?"
+        },
+        "choices": [
+          {
+            "ru": "Нет",
+            "en": "No"
+          },
+          {
+            "ru": "Да",
+            "en": "Yes"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "ru": "Компоненты должны принадлежать одному шагу.",
+          "en": "Components must share a step."
+        }
+      }
     }
   ],
   "project": {
@@ -1306,6 +1529,26 @@
       {
         "ru": "Добавьте worker без примеров и случай, когда пусты все worker. В отчёте покажите, почему равный вес двух групп даёт другой результат.",
         "en": "Add an empty worker and all-empty case. Show why equal worker weighting differs."
+      },
+      {
+        "ru": "Напишите функцию, возвращающую сумму градиентов и число объектов для фрагмента; отдельно проверьте один объект вручную.",
+        "en": "Write a function returning gradient sums and count for a shard; verify one item manually."
+      },
+      {
+        "ru": "Разделите данные на 1, 2, 4 фрагмента, включая неравные размеры. Сравните объединённые градиенты и одно обновление с вычислением на полном наборе.",
+        "en": "Partition data into 1, 2 and 4 shards, including unequal sizes. Compare merged gradients and one update with the full dataset."
+      },
+      {
+        "ru": "Смоделируйте потерю одного фрагмента через исключение этого ID из списка готовых результатов; проверка должна выявлять неполный комплект и не продолжать обновление как с полными данными.",
+        "en": "Simulate a missing shard by withholding its ID from ready results. Validation must detect incompleteness instead of treating it as the full batch."
+      },
+      {
+        "ru": "Вычислите объём передаваемых чисел и количество фрагментов в каждом варианте; отделите формальную оценку трафика от реального распределённого запуска.",
+        "en": "Calculate transmitted number count and shard count; distinguish a theoretical communication estimate from an actual distributed run."
+      },
+      {
+        "ru": "Сохраните checkpoint параметров после успешного шага, восстановите его и сравните результаты следующего шага с непрерывным экспериментом.",
+        "en": "Save parameter state after a successful update, restore it and compare the next step with an uninterrupted run."
       }
     ],
     "exercise": {
@@ -1354,16 +1597,16 @@
     },
     "brief": {
       "data": {
-        "ru": "Возьмите 7 объектов линейной регрессии с x=0…6, y=3x+2, параметры w=0,b=0. Разделите объекты на worker A (2) и B (5), не дублируя элементы.",
-        "en": "Use 7 regression rows x=0…6,y=3x+2,w=0,b=0. Assign workers A (2) and B (5) without duplicate items."
+        "ru": "Возьмите 7 объектов линейной регрессии с x=0…6, y=3x+2, параметры w=0,b=0. Разделите объекты на worker A (2) и B (5), не дублируя элементы.\n\nПродолжите с 24 строками x=0…23, y=3x+2 и заранее заданными параметрами и learning rate. Сымитируйте worker на списках Python, выполняя всё в одном локальном процессе.",
+        "en": "Use 7 regression rows x=0…6,y=3x+2,w=0,b=0. Assign workers A (2) and B (5) without duplicate items.\n\nExtend to 24 rows x=0…23, y=3x+2 using fixed parameters and learning rate. Simulate workers with Python lists in one local process."
       },
       "deliverables": {
-        "ru": "Локальные средние градиенты, счётчики примеров, взвешенный агрегат, однопроцессный эталон и отчёт об обрилитке worker без примеров.",
-        "en": "Local mean gradients, example counts, weighted aggregate, single-process reference and empty-worker handling report."
+        "ru": "Локальные средние градиенты, счётчики примеров, взвешенный агрегат, однопроцессный эталон и отчёт об обрилитке worker без примеров.\n\nКод симуляции, таблица разбиений и градиентов, тест пустого/неполного фрагмента, checkpoint и отчёт о воспроизводимости.",
+        "en": "Local mean gradients, example counts, weighted aggregate, single-process reference and empty-worker handling report.\n\nSimulation code, shard and gradient table, empty/missing-shard tests, checkpoint and reproducibility report."
       },
       "criteria": {
-        "ru": "Взвешенный градиент и обновление совпадают с единым батчем; простое равное среднее при 2/5 ошибочно. Ноль примеров не меняет параметры.",
-        "en": "Weighted gradient/update match whole batch; equal worker mean is wrong at 2/5; zero examples preserve weights."
+        "ru": "Взвешенный градиент и обновление совпадают с единым батчем; простое равное среднее при 2/5 ошибочно. Ноль примеров не меняет параметры.\n\nСуммы по фрагментам совпадают с расчётом на всех объектах с учётом округления. Пустая обучающая выборка и неполные результаты не маскируются.",
+        "en": "Weighted gradient/update match whole batch; equal worker mean is wrong at 2/5; zero examples preserve weights.\n\nShard sums agree with full-data computation within rounding tolerance. Empty training input and missing results are not hidden."
       },
       "lessons": [
         "ml-distributed-training-checkpoint",

@@ -1,0 +1,318 @@
+{
+  "id": "python-developer-regression-checks",
+  "role": "python-developer",
+  "level": "advanced",
+  "title": {
+    "ru": "Регрессия нормализации",
+    "en": "Normalization regression"
+  },
+  "brief": {
+    "ru": "Сравните две реализации преобразования по заранее заданному контракту и найдите граничные случаи. Дробные ответы округляйте до четырёх знаков после запятой.",
+    "en": "Compare two implementations against a specified contract and identify boundary cases. Round fractional answers to four decimal places."
+  },
+  "minutes": 95,
+  "artifacts": [
+    {
+      "id": "A01",
+      "kind": "brief",
+      "label": {
+        "ru": "Условия проекта",
+        "en": "Project context"
+      },
+      "content": "Сравните две реализации преобразования по заранее заданному контракту и найдите граничные случаи.\nCompare two implementations against a specified contract and identify boundary cases.",
+      "localized": {
+        "ru": "Сравните две реализации преобразования по заранее заданному контракту и найдите граничные случаи. Дробные ответы округляйте до четырёх знаков после запятой.",
+        "en": "Compare two implementations against a specified contract and identify boundary cases. Round fractional answers to four decimal places."
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: inputs",
+        "en": "Input: inputs"
+      },
+      "content": "inputs = [-2, 0, 1, 2, 5, 10]",
+      "preview": {
+        "kind": "series",
+        "values": [
+          -2,
+          0,
+          1,
+          2,
+          5,
+          10
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: min_value",
+        "en": "Input: min_value"
+      },
+      "content": "min_value = 0"
+    },
+    {
+      "id": "A04",
+      "kind": "dataset",
+      "label": {
+        "ru": "Вход: max_value",
+        "en": "Input: max_value"
+      },
+      "content": "max_value = 5"
+    },
+    {
+      "id": "A05",
+      "kind": "criteria",
+      "label": {
+        "ru": "Правила вычисления",
+        "en": "Calculation rules"
+      },
+      "content": "Контракт clamp в [0,5], включая границы. Реализация A возвращает max(min_value,min(max_value,x)); реализация B возвращает min(max_value,x). Сравните их с контрактом на предоставленных синтетических входах.\nClamp contract [0,5], inclusive. Implementation A returns max(min_value,min(max_value,x)); implementation B returns min(max_value,x). Compare both with the contract on the supplied synthetic inputs.",
+      "localized": {
+        "ru": "Контракт clamp в [0,5], включая границы. Реализация A возвращает max(min_value,min(max_value,x)); реализация B возвращает min(max_value,x). Сравните их с контрактом на предоставленных синтетических входах.",
+        "en": "Clamp contract [0,5], inclusive. Implementation A returns max(min_value,min(max_value,x)); implementation B returns min(max_value,x). Compare both with the contract on the supplied synthetic inputs."
+      }
+    },
+    {
+      "id": "A06",
+      "kind": "submission",
+      "label": {
+        "ru": "Контракт результата",
+        "en": "Output contract"
+      },
+      "content": "Variables to compute:\ntests: Cases?\na_pass: A passes?\nb_pass: B passes?\nb_fail: B failures?\nfirst_failure: First failing input for B?\nexpected_boundary: Expected result for input 10?\nchanged_count: Inputs altered by correct normalization?\ncandidate: Implementation passing all supplied cases A/B?",
+      "localized": {
+        "ru": "Переменные результата:\ntests: Контрольных примеров?\na_pass: Успешных у A?\nb_pass: Успешных у B?\nb_fail: Ошибок B?\nfirst_failure: Первый вход с ошибкой B?\nexpected_boundary: Эталон для входа 10?\nchanged_count: Число входов изменённых корректной нормализацией?\ncandidate: Какая реализация проходит все предоставленные контрольные примеры, A/B?",
+        "en": "Result variables:\ntests: Cases?\na_pass: A passes?\nb_pass: B passes?\nb_fail: B failures?\nfirst_failure: First failing input for B?\nexpected_boundary: Expected result for input 10?\nchanged_count: Inputs altered by correct normalization?\ncandidate: Which implementation passes all supplied test cases, A/B?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": {
+        "ru": "Исходные данные",
+        "en": "Input data"
+      },
+      "tasks": [
+        {
+          "id": "tests",
+          "kind": "number",
+          "prompt": {
+            "ru": "Контрольных примеров?",
+            "en": "Cases?"
+          },
+          "expected": "6",
+          "feedback": {
+            "ru": "Проверьте вычисление tests: len(inputs). Для этих данных результат 6.",
+            "en": "Review tests: len(inputs). On these data the result is 6."
+          }
+        },
+        {
+          "id": "a-pass",
+          "kind": "number",
+          "prompt": {
+            "ru": "Успешных у A?",
+            "en": "A passes?"
+          },
+          "expected": "6",
+          "feedback": {
+            "ru": "Проверьте вычисление a_pass: sum(ra). Для этих данных результат 6.",
+            "en": "Review a_pass: sum(ra). On these data the result is 6."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": {
+        "ru": "Расчёт базовой модели",
+        "en": "Baseline calculation"
+      },
+      "tasks": [
+        {
+          "id": "b-pass",
+          "kind": "number",
+          "prompt": {
+            "ru": "Успешных у B?",
+            "en": "B passes?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление b_pass: sum(rb). Для этих данных результат 5.",
+            "en": "Review b_pass: sum(rb). On these data the result is 5."
+          }
+        },
+        {
+          "id": "b-fail",
+          "kind": "number",
+          "prompt": {
+            "ru": "Ошибок B?",
+            "en": "B failures?"
+          },
+          "expected": "1",
+          "feedback": {
+            "ru": "Проверьте вычисление b_fail: len(rb)-sum(rb). Для этих данных результат 1.",
+            "en": "Review b_fail: len(rb)-sum(rb). On these data the result is 1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": {
+        "ru": "Проверка результата",
+        "en": "Evaluation"
+      },
+      "tasks": [
+        {
+          "id": "first-failure",
+          "kind": "number",
+          "prompt": {
+            "ru": "Первый вход с ошибкой B?",
+            "en": "First failing input for B?"
+          },
+          "expected": "-2",
+          "feedback": {
+            "ru": "Проверьте вычисление first_failure: next(x for x,ok in zip(inputs,rb) if not ok). Для этих данных результат -2.",
+            "en": "Review first_failure: next(x for x,ok in zip(inputs,rb) if not ok). On these data the result is -2."
+          }
+        },
+        {
+          "id": "expected-boundary",
+          "kind": "number",
+          "prompt": {
+            "ru": "Эталон для входа 10?",
+            "en": "Expected result for input 10?"
+          },
+          "expected": "5",
+          "feedback": {
+            "ru": "Проверьте вычисление expected_boundary: expected(10). Для этих данных результат 5.",
+            "en": "Review expected_boundary: expected(10). On these data the result is 5."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": {
+        "ru": "Интерпретация и решение",
+        "en": "Interpretation"
+      },
+      "tasks": [
+        {
+          "id": "changed-count",
+          "kind": "number",
+          "prompt": {
+            "ru": "Число входов изменённых корректной нормализацией?",
+            "en": "Inputs altered by correct normalization?"
+          },
+          "expected": "2",
+          "feedback": {
+            "ru": "Проверьте вычисление changed_count: sum(expected(x)!=x for x in inputs). Для этих данных результат 2.",
+            "en": "Review changed_count: sum(expected(x)!=x for x in inputs). On these data the result is 2."
+          }
+        },
+        {
+          "id": "candidate",
+          "kind": "text",
+          "prompt": {
+            "ru": "Какая реализация проходит все предоставленные контрольные примеры, A/B?",
+            "en": "Which implementation passes all supplied test cases, A/B?"
+          },
+          "expected": "A",
+          "feedback": {
+            "ru": "Проверьте вычисление candidate: \"A\" if all(ra) else \"B\". Для этих данных результат A.",
+            "en": "Review candidate: \"A\" if all(ra) else \"B\". On these data the result is A."
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "ru": "Сопоставьте обе реализации с контрактом на каждой границе, укажите подтверждённые нарушения. Предложите минимальный набор регрессионных тестов и исправление.",
+    "en": "Compare both implementations against the contract at every boundary, identify observed failures. Propose minimal regression tests and remediation."
+  },
+  "exercise": {
+    "id": "python-developer-regression-checks-code",
+    "title": {
+      "ru": "Выполните расчёты в Python",
+      "en": "Implement the calculations in Python"
+    },
+    "description": {
+      "ru": "Напишите вычисления на предоставленных данных. Заполните переменные: tests, a_pass, b_pass, b_fail, first_failure, expected_boundary, changed_count, candidate. Не подставляйте заранее известные числа: результат должен следовать из входов.",
+      "en": "Implement calculations on supplied data. Fill variables: tests, a_pass, b_pass, b_fail, first_failure, expected_boundary, changed_count, candidate. Do not hardcode outputs; derive them from the inputs."
+    },
+    "starter": "inputs = [-2, 0, 1, 2, 5, 10]\nmin_value = 0\nmax_value = 5\n\ndef impl_a(x):\n    return max(min_value, min(max_value, x))\n\ndef impl_b(x):\n    return min(max_value, x)\n\n# TODO: implement the requested computations.\ntests = None  # Cases?\na_pass = None  # A passes?\nb_pass = None  # B passes?\nb_fail = None  # B failures?\nfirst_failure = None  # First failing input for B?\nexpected_boundary = None  # Expected result for input 10?\nchanged_count = None  # Inputs altered by correct normalization?\ncandidate = None  # Implementation passing all supplied cases A/B?\n",
+    "solution": "inputs = [-2, 0, 1, 2, 5, 10]\nmin_value = 0\nmax_value = 5\ndef expected(x):return max(min_value,min(max_value,x))\ndef impl_a(x):return max(min_value,min(max_value,x))\ndef impl_b(x):return min(max_value,x)\nra=[impl_a(x)==expected(x) for x in inputs];rb=[impl_b(x)==expected(x) for x in inputs]\ntests = len(inputs)\na_pass = sum(ra)\nb_pass = sum(rb)\nb_fail = len(rb)-sum(rb)\nfirst_failure = next(x for x,ok in zip(inputs,rb) if not ok)\nexpected_boundary = expected(10)\nchanged_count = sum(expected(x)!=x for x in inputs)\ncandidate = \"A\" if all(ra) else \"B\"\n",
+    "hint": {
+      "ru": "Разложите вычисления на отдельные промежуточные значения. Сначала проверьте один небольшой случай вручную.",
+      "en": "Break calculations into intermediate values. First verify one small case manually."
+    },
+    "explanation": {
+      "ru": "Эталон строит все показатели из исходных данных, не из ответов. Сопоставьте результат с собственным расчётом и проверьте граничный случай.",
+      "en": "The reference derives every metric from inputs, not answer literals. Compare with your calculation and test a boundary case."
+    },
+    "checks": [
+      {
+        "label": {
+          "ru": "Контрольных примеров?",
+          "en": "Cases?"
+        },
+        "expression": "abs(tests - 6) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Успешных у A?",
+          "en": "A passes?"
+        },
+        "expression": "abs(a_pass - 6) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Успешных у B?",
+          "en": "B passes?"
+        },
+        "expression": "abs(b_pass - 5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Ошибок B?",
+          "en": "B failures?"
+        },
+        "expression": "abs(b_fail - 1) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Первый вход с ошибкой B?",
+          "en": "First failing input for B?"
+        },
+        "expression": "abs(first_failure - -2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Эталон для входа 10?",
+          "en": "Expected result for input 10?"
+        },
+        "expression": "abs(expected_boundary - 5) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Число входов изменённых корректной нормализацией?",
+          "en": "Inputs altered by correct normalization?"
+        },
+        "expression": "abs(changed_count - 2) < 0.0001"
+      },
+      {
+        "label": {
+          "ru": "Какая реализация проходит все предоставленные контрольные примеры, A/B?",
+          "en": "Which implementation passes all supplied test cases, A/B?"
+        },
+        "expression": "candidate == 'A'"
+      }
+    ]
+  }
+}
